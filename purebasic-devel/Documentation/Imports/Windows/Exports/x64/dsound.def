@@ -1,8 +1,0 @@
-LIBRARY "DSOUND.DLL"
-EXPORTS
-DirectSoundCaptureCreate
-DirectSoundCaptureEnumerateA
-DirectSoundCaptureEnumerateW
-DirectSoundCreate
-DirectSoundEnumerateA
-DirectSoundEnumerateW

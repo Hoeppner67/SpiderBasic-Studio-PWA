@@ -1,4 +1,0 @@
-LIBRARY "DINPUT_A.DLL"
-EXPORTS
-DirectInputCreateA
-DirectInputCreateW

@@ -1,4 +1,0 @@
-LIBRARY "DPLAY.DLL"
-EXPORTS
-_DirectPlayCreateOLD@12
-_DirectPlayEnumerateOLD@8

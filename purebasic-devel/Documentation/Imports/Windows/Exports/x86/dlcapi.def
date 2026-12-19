@@ -1,5 +1,0 @@
-LIBRARY "DLCAPI.DLL"
-EXPORTS
-_AcsLan@8
-_DlcCallDriver@24
-_NtAcsLan@16
