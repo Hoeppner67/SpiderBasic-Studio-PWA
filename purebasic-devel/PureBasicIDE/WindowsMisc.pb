@@ -626,6 +626,7 @@ CompilerIf #CompileWindows
   Procedure RunOnce_Startup(InitialSourceLine)
     Protected Result, File$, Mutex$, Timeout.q, Target, AllowSetForeground, TargetPID, List$
     Protected copydata.COPYDATASTRUCT
+    Protected InstallationID.i, Done.i, GiveUp.q
     
     Result = #False ; do not quit IDE
     
@@ -683,7 +684,7 @@ CompilerIf #CompileWindows
         ;
         NewMap SentTo()
         Done = #False
-        GiveUp.q = ElapsedMilliseconds() + 20000
+        GiveUp = ElapsedMilliseconds() + 20000
         
         Repeat
           Debug "broadcast"
@@ -962,3 +963,10 @@ CompilerIf #CompileWindows
   EndProcedure
   
 CompilerEndIf
+
+; IDE Options = PureBasic 6.50 (Windows - x64)
+; CursorPosition = 8
+; FirstLine = 4
+; Folding = ------
+; EnableXP
+; DPIAware
