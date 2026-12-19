@@ -1,0 +1,12 @@
+# Lokale Quellen, Installationskopien, Build- und Testausgaben
+.local/
+Build/
+**/Build/
+*.prefs
+History.db
+UpdateCheck.xml
+.env
+.env.*
+!.env.example
+# Keine lokal lizenzierten Compiler-/Installationsarchive im öffentlichen Repo
+purebasic-devel.zip
