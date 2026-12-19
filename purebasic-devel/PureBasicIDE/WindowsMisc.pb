@@ -626,7 +626,7 @@ CompilerIf #CompileWindows
   Procedure RunOnce_Startup(InitialSourceLine)
     Protected Result, File$, Mutex$, Timeout.q, Target, AllowSetForeground, TargetPID, List$
     Protected copydata.COPYDATASTRUCT
-    Protected InstallationID.i, Done.i, GiveUp.q
+    Protected InstallationID.i, Done.i, GiveUp.q, NoAnswer.q
     
     Result = #False ; do not quit IDE
     
@@ -691,7 +691,7 @@ CompilerIf #CompileWindows
           PostMessage_(#HWND_BROADCAST, RunOnceMessageID, AsciiConst('O', 'P', 'E', 'N'), WindowID(0))
           
           ; wait for a response (a running instance answers at once)
-          NoAnswer.q = ElapsedMilliseconds() + 1500
+          NoAnswer = ElapsedMilliseconds() + 1500
           
           While ElapsedMilliseconds() < NoAnswer
             If WaitWindowEvent(100) = RunOnceMessageID
@@ -965,8 +965,8 @@ CompilerIf #CompileWindows
 CompilerEndIf
 
 ; IDE Options = PureBasic 6.50 (Windows - x64)
-; CursorPosition = 8
-; FirstLine = 4
+; CursorPosition = 628
+; FirstLine = 613
 ; Folding = ------
 ; EnableXP
 ; DPIAware
