@@ -14,33 +14,49 @@ set "SBSTUDIO_SB_INPUT=%~f3"
 set "SBSTUDIO_RUN=%~f4"
 set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 set "ROBO=%SystemRoot%\System32\robocopy.exe"
-set "STEP=Preflight"
+echo [PRECHECK] Source:       "%SBSTUDIO_SOURCE%"
+echo [PRECHECK] PureBasic:    "%SBSTUDIO_PB_INPUT%"
+echo [PRECHECK] SpiderBasic:  "%SBSTUDIO_SB_INPUT%"
+echo [PRECHECK] New build:    "%SBSTUDIO_RUN%"
 set "ENTERED="
-if not exist "%PS%" goto fail
-if not exist "%ROBO%" goto fail
+set "RUN_CREATED="
+set "STEP=Preflight - Windows tools"
+set "REQUIRED=%PS%"
+if not exist "%REQUIRED%" goto missing
+set "REQUIRED=%ROBO%"
+if not exist "%REQUIRED%" goto missing
+set "STEP=Preflight - directory and isolation checks"
+echo [PRECHECK] Checking directory existence, overlap and reparse points...
 
 rem Use literal paths, reject overlaps, existing destinations and reparse points.
 rem The destination parent must already exist. Do not run as administrator.
 "%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $p=@($env:SBSTUDIO_SOURCE,$env:SBSTUDIO_PB_INPUT,$env:SBSTUDIO_SB_INPUT,$env:SBSTUDIO_RUN); for($i=0;$i -lt 4;$i++){if($p[$i] -notmatch '^[A-Za-z]:\\.+'){throw 'Only local non-root drive paths are supported.'}; $p[$i]=[IO.Path]::GetFullPath($p[$i]).TrimEnd('\'); if($i -lt 3){$item=Get-Item -LiteralPath $p[$i] -Force; if(!$item.PSIsContainer){throw 'Input is not a directory.'}; $p[$i]=$item.FullName.TrimEnd('\')} }; if(Test-Path -LiteralPath $p[3]){throw 'Build destination already exists.'}; $parent=Get-Item -LiteralPath ([IO.Path]::GetDirectoryName($p[3])) -Force; if(!$parent.PSIsContainer){throw 'Destination parent is not a directory.'}; $p[3]=[IO.Path]::Combine($parent.FullName,[IO.Path]::GetFileName($p[3])); for($i=0;$i -lt 4;$i++){for($j=$i+1;$j -lt 4;$j++){if($p[$i] -ieq $p[$j] -or $p[$i].StartsWith($p[$j]+'\',[StringComparison]::OrdinalIgnoreCase) -or $p[$j].StartsWith($p[$i]+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Input and destination directories must be disjoint.'}}; $d=if($i -eq 3){$parent}else{Get-Item -LiteralPath $p[$i] -Force}; while($d){if($d.Attributes -band [IO.FileAttributes]::ReparsePoint){throw ('Reparse point: '+$d.FullName)}; $d=$d.Parent}; if($i -lt 3){$dirs=New-Object 'System.Collections.Generic.Stack[string]'; $dirs.Push($p[$i]); while($dirs.Count){foreach($f in (Get-ChildItem -LiteralPath ($dirs.Pop()) -Force)){if($f.Attributes -band [IO.FileAttributes]::ReparsePoint){throw ('Reparse point: '+$f.FullName)}; if($f.PSIsContainer){$dirs.Push($f.FullName)}}}} }; Write-Host 'Directory preflight OK'"
 if errorlevel 1 goto fail
 
-if not exist "%SBSTUDIO_SOURCE%\PureBasicIDE\PureBasic.pb" goto fail
-if not exist "%SBSTUDIO_SOURCE%\PureBasicIDE\tools\makebuildinfo.pb" goto fail
-if not exist "%SBSTUDIO_SOURCE%\PureBasicIDE\tools\makeversion.pb" goto fail
-if not exist "%SBSTUDIO_SOURCE%\PureBasicIDE\tools\maketheme.pb" goto fail
-if not exist "%SBSTUDIO_SOURCE%\PureBasicIDE\data\SpiderBasic\Logo.ico" goto fail
-if not exist "%SBSTUDIO_PB_INPUT%\Compilers\pbcompiler.exe" goto fail
-if not exist "%SBSTUDIO_SB_INPUT%\Compilers\sbcompiler.exe" goto fail
-if not exist "%SBSTUDIO_SB_INPUT%\SpiderBasic.exe" goto fail
-
-echo Source:       "%SBSTUDIO_SOURCE%"
-echo PureBasic:    "%SBSTUDIO_PB_INPUT%"
-echo SpiderBasic:  "%SBSTUDIO_SB_INPUT%"
-echo New build:    "%SBSTUDIO_RUN%"
+set "STEP=Preflight - required source and compiler files"
+echo [PRECHECK] Checking required files...
+set "REQUIRED=%SBSTUDIO_SOURCE%\PureBasicIDE\PureBasic.pb"
+if not exist "%REQUIRED%" goto missing
+set "REQUIRED=%SBSTUDIO_SOURCE%\PureBasicIDE\tools\makebuildinfo.pb"
+if not exist "%REQUIRED%" goto missing
+set "REQUIRED=%SBSTUDIO_SOURCE%\PureBasicIDE\tools\makeversion.pb"
+if not exist "%REQUIRED%" goto missing
+set "REQUIRED=%SBSTUDIO_SOURCE%\PureBasicIDE\tools\maketheme.pb"
+if not exist "%REQUIRED%" goto missing
+set "REQUIRED=%SBSTUDIO_SOURCE%\PureBasicIDE\data\SpiderBasic\Logo.ico"
+if not exist "%REQUIRED%" goto missing
+set "REQUIRED=%SBSTUDIO_PB_INPUT%\Compilers\pbcompiler.exe"
+if not exist "%REQUIRED%" goto missing
+set "REQUIRED=%SBSTUDIO_SB_INPUT%\Compilers\sbcompiler.exe"
+if not exist "%REQUIRED%" goto missing
+set "REQUIRED=%SBSTUDIO_SB_INPUT%\SpiderBasic.exe"
+if not exist "%REQUIRED%" goto missing
+echo [PRECHECK] All required files found.
 
 set "STEP=Create fresh build directory"
 mkdir "%SBSTUDIO_RUN%"
 if errorlevel 1 goto fail
+set "RUN_CREATED=1"
 set "PUREBASIC_HOME=%SBSTUDIO_RUN%\PureBasic-Test"
 set "SPIDERBASIC_HOME=%SBSTUDIO_RUN%\SpiderBasic-Test"
 set "SRC=%SBSTUDIO_RUN%\Source"
@@ -153,12 +169,17 @@ echo Start manually after closing all original IDE instances:
 echo   "%SPIDERBASIC_HOME%\SpiderBasic.exe" /PORTABLE
 exit /b 0
 
+:missing
+echo [ERROR] Required file not found: "%REQUIRED%"
+goto fail
+
 :fail
 if defined ENTERED popd
 echo.
 echo BUILD FAILED at: %STEP%
 echo Do not launch an incomplete test installation.
-echo A partially created run directory is kept for diagnosis.
+if defined RUN_CREATED echo The new run directory is kept for diagnosis.
+if not defined RUN_CREATED echo No new build directory was successfully created by this run.
 echo No automatic cleanup or retry is performed.
 exit /b 1
 
