@@ -1,106 +1,129 @@
 # Windows-Build – unveränderte SpiderBasic-IDE
 
-**Status: statisch hergeleitete Anleitung, nicht praktisch ausgeführt.** Ausschließlich mit getrennten lokalen Kopien arbeiten. Keine Administratorrechte oder Änderungen an der Originalinstallation voraussetzen.
+**Phase 0.1.0 / PARTIAL – Skript statisch geprüft; Windows-Ausführung noch offen.**
 
-## 1. Vorbereitung
+## 1. Voraussetzungen
 
-- Windows mit einer funktionsfähigen, lizenzierten PureBasic-Installation (native IDE wird durch **pbcompiler.exe** gebaut). Exakte kompatible PureBasic-Version ist aus dem Snapshot nicht eindeutig ableitbar. Version und Architektur erfassen. WindowsMisc.pb:84–99 nennt x86 für die SpiderBasic-IDE in einer speziellen internen Debug-Konfiguration; daher ist x86 als erster Prüfversuch sinnvoll, aber kein allgemeiner Release-Zwang nachgewiesen. DLL-Architektur beachten.
-- Funktionsfähige SpiderBasic-4.00-Installation, einschließlich originaler Compiler- und Runtime-Ressourcen, Browser und vorhandener IDE-Ressourcen. Beide Installationen vollständig in getrennte Arbeitsordner kopieren.
-- Git for Windows (von makebuildinfo/makeversion für Revisionsinformationen verwendet), GNU Make und Windows-kompatible Tools `pwd`, `cp`, `rm`, `mkdir` und `touch`, `zip` verfügbar machen. Upstream BUILD.md verweist auf GnuWin bzw. UnixTools-4-Win. Nicht ungeprüfte Programme herunterladen; vorhandene Tools bevorzugen. Kein Android SDK, Xcode oder Cordova für diesen WebApp-Test installieren.
-- Quellarchiv `purebasic-devel.zip` aus der bereitgestellten Datei in einem eigenen Arbeitsordner entpacken; Hash laut [Phasenbericht](Phase-0.1.0.md) vergleichen, z. B. PowerShell `Get-FileHash -Algorithm SHA256 <Pfad>`.
-- Originale IDE schließen, vor dem Build Hash der Original-EXE(s) erfassen. Für die isolierte Windows-Prüfung ein separates Benutzerprofil oder eine VM bevorzugen, da weitere Einstellungen selbst mit /PORTABLE nicht vollständig ausgeschlossen sind.
+- Windows, vorhandene vollständige Installationen von **PureBasic 6.50 x64** (vom Projektinhaber angegeben) und **SpiderBasic 4.00**. Exakte Kompatibilität der x64-IDE und ihrer DLLs/Browser-Komponenten noch nicht nachgewiesen.
+- `cmd.exe`, Windows PowerShell 5.1 und Robocopy (Windows-Bordmittel). Git for Windows ist für die Revisionsabfrage des originalen Hilfsprogramms hilfreich, aber keine Git-Historie des ZIP-Archivs wird vorausgesetzt.
+- Entpacktes, unverändertes `purebasic-devel.zip` mit SHA-256 `70430aa7bc59b6429799af022ea44a15f0160bfafb6a7a857869e600dd5d86d8`. In PowerShell prüfbar mit `Get-FileHash -Algorithm SHA256`.
+- Genügend freier Speicher für eine zusätzliche vollständige Quellcode-, PureBasic- und SpiderBasic-Kopie pro Build.
+- Normale lokale, disjunkte Verzeichnisse auf direkten Laufwerkspfaden (keine UNC-/Netzlaufwerke, SUBST-Laufwerke, 8.3-Alias-Pfade oder Reparse Points, einschließlich Junctions/Symlinks). Bestehender Ausgabe-Elternordner, neuer noch nicht existierender Ausgabeordner. Pfade mit Leerzeichen immer in Anführungszeichen. Exotische CMD-Sonderzeichen, Nicht-ASCII-Pfade und sehr lange Pfade sind nicht praktisch geprüft.
+- Keine Administratorrechte erforderlich. Originale IDEs vor Teststart schließen. Keine Produktivprojekte öffnen. Für stärkste Isolation separates Windows-Benutzerprofil/VM.
 
-Beispielpfade (anpassen, keine Leerzeichen; die Verzeichnisse müssen tatsächlich getrennte Kopien sein):
+GNU Make, Unix-Tools, ZIP-Programm, Java SDK, Cordova, Android- oder iOS-Tools sind für diesen vorgesehenen WebApp-Build nicht notwendig.
+
+## 2. Aufbau der lokalen Verzeichnisse
+
+Beispiel (an eigene Verzeichnisse anpassen):
 
 ```text
-C:\SBStudio\PB-test
-C:\SBStudio\SB400-test
-C:\SBStudio\purebasic-devel
-C:\SBStudio\Smoke
+C:\SBStudio\
+  SpiderBasic-Studio-PWA\      Git-Arbeitskopie (develop)
+    BuildSpiderBasic.cmd
+    Docs\
+  Source\purebasic-devel\     unverändertes entpacktes Quellarchiv
+  PureBasic-Test\             vorhandene vollständige PB-Installation/Testkopie
+  SpiderBasic-Test\           vorhandene vollständige SB-Installation/Testkopie
+  SmokeTest\                   separate Beispieldateien
 ```
 
-## 2. Warum nicht MakeWindows.cmd?
+Die drei Eingabepfade werden nur als Kopierquellen genutzt. Der Build läuft bewusst in einer zusätzlichen frischen Arbeitskopie. Auch bereits angelegte Testinstallationen können daher unverändert bleiben. Wenn du stattdessen die Originalinstallationen als Eingabepfade angibst, kopiert das Skript diese und startet ausschließlich die kopierten Compiler. Bei bereits geöffneten IDEs können gesperrte Dateien die Kopie verhindern; dann abbrechen und die IDEs schließen.
 
-`PureBasicIDE/MakeWindows.cmd` baut ausdrücklich PureBasic.exe mit PureBasic-Icon und ohne `SpiderBasic=1`. Für den unveränderten SpiderBasic-Build die Makefile-Route nutzen.
+## 3. Skript starten
 
-`BuildEnv.cmd` setzt bei Übergabe einer SpiderBasic-Installation zwar PB_JAVASCRIPT=1, setzt aber PUREBASIC_HOME auf den übergebenen Pfad und bestimmt in diesem Zweig PB_PROCESSOR nicht. Das Makefile verlangt gleichzeitig PUREBASIC_HOME für den nativen Compiler und SPIDERBASIC_HOME für das Ziel. Deshalb zunächst BuildEnv für die PureBasic-Testkopie ausführen und die SB-Variablen anschließend explizit setzen. Das verändert keine Upstream-Datei.
-
-## 3. Build-Umgebung in cmd.exe
-
-Die folgenden Befehle sind ein **zu prüfender** Ablauf, kein erfolgreich getestetes Skript. Jeden Schritt einzeln ausführen und bei Fehlern stoppen. Keine Pfade auf die produktiven Installationen setzen.
+Repository lokal auf `develop` aktualisieren (keine Änderungen an main). In der Windows-Eingabeaufforderung:
 
 ```bat
-cd /d C:\SBStudio\purebasic-devel
-set PB_BATCH=1
-call BuildEnv.cmd C:\SBStudio\PB-test
-set PB_JAVASCRIPT=1
-set SPIDERBASIC_HOME=C:\SBStudio\SB400-test
-
-echo %PUREBASIC_HOME%
-echo %SPIDERBASIC_HOME%
-echo %PB_PROCESSOR%
-echo %PB_WINDOWS%
-echo %PB_JAVASCRIPT%
-where pbcompiler
-where make
-where pwd
-where cp
-where rm
-where mkdir.exe
-where touch
-where zip
-where git
-
-"%PUREBASIC_HOME%\Compilers\pbcompiler.exe" /VERSION
-"%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe" /VERSION
+cd /d "C:\SBStudio\SpiderBasic-Studio-PWA"
+git switch develop
+git pull --ff-only
 ```
 
-PB_PROCESSOR muss mit der Architektur des nativen PB-Compilers übereinstimmen (z. B. X86). PB_WINDOWS=1 und PB_JAVASCRIPT=1. Prüfe insbesondere, dass pbcompiler aus PB-test verwendet wird; keine Leerzeichen in den Build-Pfaden. SB-Version anhand tatsächlicher Ausgabe prüfen (nicht nur anhand Exit-Code; /VERSION kann bei SB 4.00 trotz gültiger Ausgabe nicht null sein). Der konkrete PureBasic-Minimalstand bleibt offen.
-
-## 4. Build
+Das Skript akzeptiert exakt vier Positionsargumente: Quellcode-Wurzel, PureBasic-Wurzel, SpiderBasic-Wurzel, **neuer** Ausgabeordner. Beispiel mit einem Leerzeichen im Ausgabepfad:
 
 ```bat
-cd /d C:\SBStudio\purebasic-devel\PureBasicIDE
-make -n ide
+BuildSpiderBasic.cmd "C:\SBStudio\Source\purebasic-devel" "C:\SBStudio\PureBasic-Test" "C:\SBStudio\SpiderBasic-Test" "C:\SBStudio\Build 001"
 ```
 
-Vor Ausführung kontrollieren: Ziel muss **C:/SBStudio/SB400-test/SpiderBasic.exe** sein (Schreibweise kann variieren), verwendeter Compiler aus PB-test, Compiler-Konstante `/CONSTANT SpiderBasic=1`, SB-Icon, keine Befehle gegen Produktivpfade. Das Makefile erzeugt Build/<Architektur>/BuildInfo.pb, VersionInfo.rc und Themes; kopiert außerdem ColorTable.xml, Themes und Farbschemata in die Zielkopie. Fehlende Ziel-Unterordner ausschließlich in SB400-test anlegen.
+Wenn die Dateien woanders liegen, nur die Pfade anpassen. Der vierte Pfad darf nicht existieren, sein Elternordner muss bereits vorhanden sein. Das Skript startet keine IDE automatisch. Nach einem Fehler den ausgegebenen Schritt und die Konsolenausgabe sichern; zum Wiederholen einen neuen Build-Ordner verwenden (z. B. Build 002). Keine automatische Bereinigung oder Überschreibung alter Builds.
 
-```bat
-make ide
+## 4. Was das Skript macht
+
+| Schritt | Grundlage / Ergebnis |
+|---|---|
+| Pfadprüfung | Literalpfade, getrennte Eingabe-/Ausgabeordner, bestehendes Ziel und Reparse Points ablehnen. Robocopy ohne Spiegelung oder Löschung. |
+| Kopien | Jeweils frische Source-, PB- und SB-Kopie; Build/.git im Quellcode werden nicht übernommen. Übliche lokale SB-IDE-Statusdateien werden ausgelassen. |
+| Umgebung | PUREBASIC_HOME, SPIDERBASIC_HOME, PB_JAVASCRIPT=1, PB_WINDOWS=1, PB_PROCESSOR=X64, PB_SUBSYSTEM=purelibraries/. Keine globale Änderung von PATH. |
+| Versionsprüfung | Tatsächliche /VERSION-Ausgaben der **kopierten** Compiler; PB 6.50 (auch 6.5) x64, SB 4.00 Windows. SB /VERSION kann trotz gültiger Ausgabe nicht null sein; geparster Text ist entscheidend. Wortlautabweichungen/Beta-Versionen führen bewusst zum Abbruch. |
+| Themes | Originales tools/maketheme.pb kompilieren und DefaultTheme.zip (in die IDE eingebettet) sowie SilkTheme.zip erzeugen. |
+| BuildInfo | Originales tools/makebuildinfo.pb kompilieren und Build/x64/BuildInfo.pb erstellen. |
+| Versionsressource | Originales tools/makeversion.pb kompilieren; PB_JAVASCRIPT=1 und SPIDERBASIC_HOME wählen den SB-Compiler. Erzeugt Build/x64/VersionInfo.rc mit SB-Icon und SB-Versionsinformation. |
+| Native Kompilierung | Originales PureBasic.pb mit PB-Compiler und Makefile-Flags einschließlich /CONSTANT SpiderBasic=1, /RESOURCE, SB-Icon und /OPTIMIZER. |
+| Dateiprüfung | Tool-Exitcodes, erzeugte Dateien, BuildInfo-Schlüssel, nichtleere ZIPs, RC-Produktversion, x64-PE-Header, EXE-Produktressource und binärer Vergleich nach Kopie. |
+| Bereitstellung | Übernahme von ColorTable.xml, SilkTheme.zip, DefaultColorSchemes und der neuen EXE ausschließlich in die frische SB-Testkopie. Bestehende SB-EXE dieser Kopie als SpiderBasic-original.exe im Build-Ordner gesichert. |
+
+### Hintergrund der Anpassungen
+
+- `PureBasicIDE/MakeWindows.cmd`: erzeugt Hilfsprogramme und Ressourcen, baut aber **PureBasic.exe** mit PureBasic-Icon ohne SpiderBasic-Konstante und unterstützt Pfade nicht durchgängig mit Anführungszeichen.
+- `PureBasicIDE/Makefile`: offizieller SB-Build verwendet PB_JAVASCRIPT=1, SB-Icon, zwei unterschiedliche Installationspfade, Build/x64 und die oben genannten Ressourcen. Das Skript übernimmt diese Release-Build-Schritte ohne GNU Make.
+- `BuildEnv.cmd`: bei SB-Eingabe setzt der vorhandene Zweig PB_JAVASCRIPT, bestimmt aber PB_PROCESSOR nicht und setzt PUREBASIC_HOME auf den SB-Pfad; daher werden die Variablen direkt gesetzt.
+- `PureBasicIDE/tools/makebuildinfo.pb`: erwartet die native PureBasic-Version über --version. Ohne echte Git-Metadaten dürfen Branch/Revision leer sein; die Archiv-SHA-256 ist unsere Baseline. GIT_CEILING_DIRECTORIES verhindert die irrtümliche Zuordnung einer übergeordneten Git-Arbeitskopie. Der Helper schreibt auch den lokalen Benutzernamen in die BuildInfo; keine solchen Artefakte ungeprüft veröffentlichen.
+- `PureBasicIDE/tools/makeversion.pb`: erwartet die originale /VERSION-Ausgabe mit dem Marker " - (c)" und nutzt die numerische Revision 0 für die RC-Datei. Sollte der Parser scheitern, genaue Ausgabe sichern, nicht VersionInfo fälschen.
+- `PureBasicIDE/tools/maketheme.pb`: native ZIP-Erstellung flacher Theme-Verzeichnisse als Ersatz für das Unix-ZIP-Tool.
+
+**Keine Änderungen an ursprünglichen IDE-Quelldateien** – nur generierte Build-Dateien in der frischen Source-Kopie. Keine Übersetzungs-, PWA-, Git- oder KI-Erweiterungen.
+
+### Ausgabe nach erfolgreichem Build
+
+```text
+C:\SBStudio\Build 001\
+  PureBasic-Test\
+  Source\PureBasicIDE\Build\x64\
+    PureBasic-version.txt
+    SpiderBasic-version.txt
+    BuildInfo.pb
+    VersionInfo.rc
+    DefaultTheme.zip
+    SilkTheme.zip
+    SpiderBasic-original.exe
+    SpiderBasic.exe
+  SpiderBasic-Test\SpiderBasic.exe
 ```
 
-Exit-Code, vollständige Fehlerausgabe, neue EXE (Zeitstempel/Hash) und Build-Architektur sichern. Bei erster Kompilierabweichung Ursache dokumentieren. Keine Quellcodekorrektur in dieser Phase ohne Freigabe.
+Ein Rückgabecode 0 und die Meldung BUILD OK bestätigen nur Build-/Dateiprüfungen im tatsächlichen Windows-Lauf, nicht die Laufzeitkompatibilität. Bei BUILD FAILED die Testkopie nicht starten.
 
-Sollte makeversion die Versionsausgabe nicht verstehen, die Ausgabe der Originalcompiler festhalten; es erwartet unter anderem den Textmarker " - (c)" (tools/makeversion.pb:158–162). Bei einem Problem mit DLLs, WebView oder Compilerstandby keine produktiven Ressourcen austauschen.
+## 5. Praktische Abnahme
 
-Hinweis: Der Snapshot enthält keine verifizierbare Upstream-Commit-ID. Bei einem entpackten ZIP können die Git-Revisionsinformationen leer sein; die Archiv-SHA-256 ist dann die dokumentierte Identität. Keinen Upstream-Commit vortäuschen.
+In der aktuellen Linux-Analyseumgebung war weder Windows cmd.exe/PowerShell noch der native PureBasic-/SpiderBasic-Compiler verfügbar. Das Skript ist noch nicht praktisch verifiziert; insbesondere die Behandlung von Leerzeichen durch die unveränderten Upstream-Hilfsprogramme, die Versionserkennung und x64-DLL-Kompatibilität bleiben zu testen.
 
-## 5. Start und Smoke-Test
+Gezielte Minimalprüfung:
 
-Nur falls der Build erfolgreich war:
+1. Vor dem Build Hash der Original-EXE(s) erfassen. Einmal mit neuem Build-Ordner mit Leerzeichen ausführen. Beim versehentlich bestehenden Ziel muss das Skript vor dem Kopieren ablehnen. Bei falscher Compiler-Version muss es vor der Kompilierung stoppen.
+2. Nach BUILD OK Hash der Original-EXE(s) vergleichen (unverändert). Build-Ausgabe und Versionstexte sichern. Keine produktiven Einstellungen oder Registry-Zuordnungen aus Testinstallation anlegen.
+3. Nur danach die neu erzeugte IDE manuell starten:
 
 ```bat
-cd /d C:\SBStudio\SB400-test
+cd /d "C:\SBStudio\Build 001\SpiderBasic-Test"
 SpiderBasic.exe /PORTABLE
 ```
 
-Der Schalter ist in Commandline.pb:435–443 vorhanden und aktiviert lokale Einstellungen sowie das Unterlassen der Dateiendungsregistrierung. Prüfe die Pfade in der IDE und dass keine bestehende SpiderBasic-Instanz übernommen wird. Andere Seiteneffekte sind nicht praktisch ausgeschlossen. Teste zunächst auf Englisch, ohne Update- oder Mobile-Setup zu starten.
+Der Schalter ist in Commandline.pb:435–443 vorgesehen und nutzt lokale Einstellungen sowie keine Dateiendungsregistrierung. /PORTABLE ist keine vollständige Sandbox: überprüfe die IDE-Pfade und schließe die Originalinstanz vorab. Der Build-Launcher startet nichts selbst.
 
-Lege in C:\SBStudio\Smoke eine Datei Smoke.sb an:
+Anschließend zunächst auf Englisch in einem separaten SmokeTest-Ordner eine Datei Smoke.sb anlegen:
 
 ```spiderbasic
 EnableExplicit
 OpenWindow(0, 0, 0, 400, 180, "Studio Smoke")
-TextGadget(0, 20, 20, 350, 30, "SpiderBasic 4.00 – Smoke-Test")
+TextGadget(0, 20, 20, 350, 30, "SpiderBasic 4.00 - Smoke-Test")
 Debug "Studio Smoke OK"
 ```
 
-1. Öffnen und als .sb speichern; Syntaxprüfung durchführen.
-2. Kompilieren/ausführen im Browser; sichtbaren Text und Debug-Ausgabe prüfen.
-3. Über den vorhandenen Erstellungsdialog die WebApp in einem separaten Testordner exportieren und im Browser prüfen (gegebenenfalls lokaler Testserver).
-4. Gezielt einen Syntaxfehler einfügen, Diagnose und Zeilensprung prüfen, danach korrigieren.
-5. Im Sprachdialog nach Deutsch suchen. Vorhandene Installationskataloge anhand LanguageInfo/Application prüfen; den ZIP-Katalog nicht ungeprüft über bestehende Dateien kopieren. Englischen Fallback dokumentieren.
-6. IDE schließen und neu starten; lokale Einstellungen prüfen. Hash der Original-EXE(s) muss unverändert sein. Testkopie darf geändert sein.
+- Öffnen, speichern und Syntaxprüfung ausführen.
+- Kompilieren/ausführen im Browser; sichtbaren Text und Debug-Ausgabe prüfen.
+- WebApp in eigenen Testordner exportieren und im Browser prüfen.
+- Einen Syntaxfehler einfügen, Diagnose/Zeilensprung prüfen und korrigieren.
+- Deutsch im Sprachdialog prüfen, vorhandene Kataloge nicht ungeprüft ersetzen. Siehe Phasenbericht.
+- IDE schließen, neu starten, lokale Einstellungen prüfen.
 
-Ergebnisse in [Phase-0.1.0.md](Phase-0.1.0.md) notieren. Ohne echten Windows-Build und Browserprüfung bleibt die Phase PARTIAL. Die Sprachkorrektur und alle neuen Funktionen gehören in spätere Phasen.
+Ergebnisse in [Phase-0.1.0.md](Phase-0.1.0.md) erfassen. Bis zum echten Build und Smoke-Test bleibt der Gesamtstatus PARTIAL.

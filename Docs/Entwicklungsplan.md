@@ -15,9 +15,9 @@ Der Plan ist bewusst schlank. Jede Phase endet mit einer gezielten Funktionsprü
 
 ## Phase 0.1.0
 - Statische Analyse und Archividentität: durchgeführt.
-- Build-Anleitung: erstellt, noch nicht unter Windows ausgeführt.
+- Natives Build-Skript und aktualisierte Build-Anleitung für PureBasic 6.50 x64 / SpiderBasic 4.00: statisch geprüft, noch nicht unter Windows ausgeführt.
 - Beschaffung bzw. Nachweis der passenden PureBasic-Version und Architektur, Standby-Protokoll von SpiderBasic 4.00, deutsche Kataloge zur Laufzeit: offen.
-- Kein IDE-Source-Import oder Produktivcode in dieser Initialisierung. Originalarchiv bleibt lokale Referenz.
+- Kein IDE-Source-Import oder IDE-Produktivcode in dieser Initialisierung. Originalarchiv bleibt lokale Referenz.
 - Nächste Aktion: Anleitung in einer isolierten Windows-Umgebung ausführen und Ergebnisse in [Phase-0.1.0.md](Phase-0.1.0.md) ergänzen. Erst danach Entscheidung über Phase 0.2.0.
 
 ## Bewusst zurückgestellt

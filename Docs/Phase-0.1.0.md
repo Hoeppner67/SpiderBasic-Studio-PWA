@@ -9,7 +9,7 @@ Stand: 19.12.2026. **Gesamtstatus: PARTIAL.**
 - 3.857 ZIP-Einträge, davon 3.721 Dateien; ZIP-CRC-Prüfung ohne Fehler.
 - Quellcode-Wurzel: purebasic-devel/. README.md verweist auf https://github.com/fantaisie-software/purebasic. Exakter Commit/Tag im Snapshot nicht nachgewiesen.
 - README.md nennt GPLv3 und Fantaisie Software License; Lizenzdateien im Archiv vorhanden. Vor Import öffentlicher Quellcodebestand und Lizenz-/Urheberhinweise abgleichen. Keine Compiler-/Runtime-Binärdateien aus Installationen übernehmen.
-- Das Archiv blieb unverändert. Kein Quellcode-Import in das öffentliche Repository bis zur gesonderten Baseline-Übernahme; diese Phase initialisiert nur die Dokumentation.
+- Das Archiv blieb unverändert. Kein Quellcode-Import in das öffentliche Repository bis zur gesonderten Baseline-Übernahme; diese Phase enthält Dokumentation und ein externes Build-Skript, keinen IDE-Source-Import.
 
 ## Windows-Build: statische Befunde
 
@@ -51,6 +51,12 @@ Konkreter Blocker für die Wiederverwendung: Language.pb:27–49 akzeptiert nur 
 
 Phase 0.1.0 verändert weder den Katalog noch Preferences oder Spracheinstellungen im Quellcode. In der Testinstallation zunächst die vorhandenen SB-Kataloge prüfen. In Phase 0.2.0 korrekte SB-Kennung, Encoding, aktive Schlüssel, Platzhalter und deutsche Defaults gezielt prüfen und korrigieren.
 
+## Windows-Build-Skript (19.12.2026)
+
+Der direkte IDE-Kompilierversuch meldete die fehlende generierte Build/x64/BuildInfo.pb. Deshalb wurde [BuildSpiderBasic.cmd](../BuildSpiderBasic.cmd) neu erstellt: kopiert die drei Eingabeverzeichnisse in einen frischen Build-Ordner, prüft Compiler-Versionen, verwendet die originalen Theme-, BuildInfo- und RC-Generatoren, übernimmt die SB-Makefile-Flags und schreibt das Ergebnis ausschließlich in die neue SB-Testkopie. Behandelt Leerzeichen durch quoted paths / LiteralPath; die unveränderten Upstream-Programme müssen dies auf Windows noch bestätigen. Kein IDE-Start und keine Änderung der Ursprungsdateien.
+
+Statisch geprüft: neun referenzierte Upstream-Dateien/-Verzeichnisse im Archiv, Sprungmarken, CMD-Zeilenlängen, Build-/Ressourcenflags, Reihenfolge Erzeugung vor Kompilierung und Prüfung vor Bereitstellung, keine Lösch-/Mirror-Befehle, ASCII/CRLF. Archivhash erneut bestätigt. Diese Teilprüfung ist PASS, keine Ausführung der Windows-Befehle und keine EXE-Prüfung in der Analyseumgebung; Status des Skripts PARTIAL. Die genaue Bedienung und Abnahme stehen in [Build-Windows.md](Build-Windows.md).
+
 ## Abnahmeprotokoll
 
 | Prüfung | Status | Nachweis/Offener Punkt |
@@ -58,7 +64,8 @@ Phase 0.1.0 verändert weder den Katalog noch Preferences oder Spracheinstellung
 | ZIP-Integrität und Hash | PASS | CRC erfolgreich, SHA-256 oben |
 | Statische Build-Analyse | PASS | Makefile-/Script-Befunde dokumentiert |
 | Deutsche Kataloge statisch untersucht | PASS | Kennungsproblem und Abdeckungsgrenze dokumentiert |
-| PureBasic-Version/Architektur | OFFEN | Installierte, passende Windows-Version ermitteln |
+| PureBasic-Version/Architektur | PARTIAL | Nutzer meldet PureBasic 6.50 x64; Build-Kompatibilität unbestätigt |
+| Native Build-Automatisierung | PARTIAL | Skript statisch geprüft, Windows-Ausführung offen |
 | Unveränderter Windows-Build | NICHT AUSGEFÜHRT | Keine Windows-/PB-/SB-Installation im Analyseumfeld |
 | IDE-Start und SB-4.00-Handshake | NICHT AUSGEFÜHRT | Windows-Test erforderlich |
 | Syntaxprüfung, Fehlerdiagnose, Browserlauf, WebApp-Export, Debugger | NICHT AUSGEFÜHRT | Smoke-Test laut Build-Anleitung |

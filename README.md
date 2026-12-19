@@ -4,7 +4,7 @@ Eigenständiges, natives Entwicklungswerkzeug für SpiderBasic-WebApps und PWAs 
 
 ## Status: Phase 0.1.0 – PARTIAL
 
-Die Quellcodebasis und die Build-Anforderungen wurden statisch geprüft. Der originale Windows-Build und die Laufzeitkompatibilität mit SpiderBasic 4.00 sind noch nicht nachgewiesen. Es gibt noch keine fertige Studio-EXE.
+Die Quellcodebasis und die Build-Anforderungen wurden statisch geprüft; ein natives Build-Skript für PureBasic 6.50 x64 / SpiderBasic 4.00 ist vorbereitet. Der originale Windows-Build und die Laufzeitkompatibilität mit SpiderBasic 4.00 sind noch nicht nachgewiesen. Es gibt noch keine fertige Studio-EXE.
 
 ## Zielumfang
 
@@ -18,6 +18,7 @@ Die Quellcodebasis und die Build-Anforderungen wurden statisch geprüft. Der ori
 ## Dokumentation
 
 - [Entwicklungsplan](Docs/Entwicklungsplan.md)
+- [BuildSpiderBasic.cmd](BuildSpiderBasic.cmd) (statisch geprüft; tatsächlicher Windows-Build offen)
 - [Windows-Build-Anleitung](Docs/Build-Windows.md)
 - [Analyse und Abnahme Phase 0.1.0](Docs/Phase-0.1.0.md)
 - [Entwicklungsanweisungen](AGENTS.md)
