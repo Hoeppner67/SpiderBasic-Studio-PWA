@@ -1,14 +1,15 @@
-; sbWebServer - Windows-only local static HTTP preview, Phase 0.2.0
-; PureBasic 6.50 x86/x64 target. Single owner calls Start, Pump and Stop.
-; Experimental: not a public-facing server and not yet integrated into the IDE.
+; sbWebServer - Windows-only local static HTTP preview, Phase 0.2.2.1
+; PureBasic 6.50 x86/x64. One owner calls Start, Pump and Stop.
+; Experimental local development server; not public-facing.
 DeclareModule sbWebServer
   Declare.i Start(RootPath.s, RequestedPort.i = 19080, RuntimePath.s = "")
   Declare Pump()
-  Declare Stop()
-  Declare.i IsRunning()
-  Declare.i GetPort()
-  Declare.s GetURL()
-  Declare.s GetLastError()
+  Declare Stop(ServerID.i)
+  Declare StopAll()
+  Declare.i IsRunning(ServerID.i)
+  Declare.i GetPort(ServerID.i)
+  Declare.s GetURL(ServerID.i)
+  Declare.s GetLastError(ServerID.i)
 EndDeclareModule
 
 Module sbWebServer
@@ -31,6 +32,7 @@ Module sbWebServer
   #OpenReparsePointFlag = $00200000
 
   Structure ClientState
+    ServerID.i
     Connection.i
     *Buffer
     Used.i
@@ -46,12 +48,20 @@ Module sbWebServer
     Prefix.s
   EndStructure
 
-  ; Pointer-width handles, fixed-width Win32 DWORDs.
+  Structure ServerState
+    Server.i
+    ActivePort.i
+    DocumentRoot.StaticRoot
+    JavaScriptRoot.StaticRoot
+    LastError.s
+  EndStructure
+
+  ; Pointer-width handles, fixed-width Win32 DWORDs. API pointer is shared.
   Prototype.l FinalPathFunction(Handle.i, *Buffer, Count.l, Flags.l)
   Global FinalPath.FinalPathFunction
-  Global KernelLibrary.i, Server.i, ActivePort.i
-  Global DocumentRoot.StaticRoot, JavaScriptRoot.StaticRoot
-  Global LastError.s
+  Global KernelLibrary.i, NextServerID.i = 1
+  Global LastError.s, LastStartError.s
+  Global NewMap Servers.ServerState()
   Global NewMap Clients.ClientState()
 
   Procedure.s CanonicalPath(Handle.i)
@@ -105,9 +115,9 @@ Module sbWebServer
     ProcedureReturn #True
   EndProcedure
 
-  Procedure.i ValidateRuntime()
-    Protected AppPrefixLower.s = LCase(DocumentRoot\Prefix)
-    Protected RuntimePrefixLower.s = LCase(JavaScriptRoot\Prefix)
+  Procedure.i ValidateRuntime(*Instance.ServerState)
+    Protected AppPrefixLower.s = LCase(*Instance\DocumentRoot\Prefix)
+    Protected RuntimePrefixLower.s = LCase(*Instance\JavaScriptRoot\Prefix)
     Protected Marker.s, Attributes.l, Index.i
     If Right(RuntimePrefixLower, Len("\libraries\javascript\")) <> "\libraries\javascript\"
       LastError = "Runtime root must be the SpiderBasic Libraries\JavaScript directory."
@@ -119,13 +129,23 @@ Module sbWebServer
     EndIf
     For Index = 1 To 4
       Marker = StringField("platform.js|init.js|main.js|dojo\dojo.js", Index, "|")
-      Attributes = GetFileAttributes_(JavaScriptRoot\Prefix + Marker)
+      Attributes = GetFileAttributes_(*Instance\JavaScriptRoot\Prefix + Marker)
       If Attributes = -1 Or (Attributes & (#FILE_ATTRIBUTE_DIRECTORY | #FILE_ATTRIBUTE_REPARSE_POINT))
         LastError = "Missing or invalid SpiderBasic runtime asset: " + Marker
         ProcedureReturn #False
       EndIf
     Next
     ProcedureReturn #True
+  EndProcedure
+
+  Procedure.i CountClientsForServer(ServerID.i)
+    Protected Count.i
+    ForEach Clients()
+      If Clients()\ServerID = ServerID
+        Count + 1
+      EndIf
+    Next
+    ProcedureReturn Count
   EndProcedure
 
   Procedure DropClient(CloseConnection.i)
@@ -141,57 +161,89 @@ Module sbWebServer
     DeleteMapElement(Clients())
   EndProcedure
 
-  Procedure Stop()
-    ForEach Clients()
-      DropClient(#True)
-    Next
-    If Server
-      CloseNetworkServer(Server)
-      Server = 0
+  Procedure Stop(ServerID.i)
+    If Not FindMapElement(Servers(), Str(ServerID))
+      ProcedureReturn
     EndIf
-    CloseRoot(@DocumentRoot)
-    CloseRoot(@JavaScriptRoot)
-    If KernelLibrary
+    ForEach Clients()
+      If Clients()\ServerID = ServerID
+        DropClient(#True)
+      EndIf
+    Next
+    If Servers()\Server
+      CloseNetworkServer(Servers()\Server)
+    EndIf
+    CloseRoot(@Servers()\DocumentRoot)
+    CloseRoot(@Servers()\JavaScriptRoot)
+    DeleteMapElement(Servers(), Str(ServerID))
+    If MapSize(Servers()) = 0 And KernelLibrary
       CloseLibrary(KernelLibrary)
       KernelLibrary = 0
+      FinalPath = 0
     EndIf
-    FinalPath = 0
-    ActivePort = 0
+  EndProcedure
+
+  Procedure StopAll()
+    Protected ServerID.i
+    While MapSize(Servers()) > 0
+      FirstMapElement(Servers())
+      ServerID = Val(MapKey(Servers()))
+      Stop(ServerID)
+    Wend
   EndProcedure
 
   Procedure.i Start(RootPath.s, RequestedPort.i = 19080, RuntimePath.s = "")
-    Protected FirstPort.i, LastPort.i, Candidate.i
-    If Server
-      LastError = "Server already running; stop it first."
-      ProcedureReturn #False
-    EndIf
-    LastError = ""
+    Protected FirstPort.i, LastPort.i, Candidate.i, ServerID.i, Key.s
+    Protected *Instance.ServerState
+    LastStartError = ""
     If RequestedPort < 0 Or RequestedPort > 65000
-      LastError = "Port must be 0 (automatic) or 1-65000."
-      ProcedureReturn #False
+      LastStartError = "Port must be 0 (automatic) or 1-65000."
+      ProcedureReturn 0
     EndIf
 
-    KernelLibrary = OpenLibrary(#PB_Any, "kernel32.dll")
-    If KernelLibrary
-      FinalPath = GetFunction(KernelLibrary, "GetFinalPathNameByHandleW")
+    If Not FinalPath
+      KernelLibrary = OpenLibrary(#PB_Any, "kernel32.dll")
+      If KernelLibrary
+        FinalPath = GetFunction(KernelLibrary, "GetFinalPathNameByHandleW")
+      EndIf
     EndIf
     If Not FinalPath
-      LastError = "Cannot resolve Windows canonical path API."
-      Stop()
-      ProcedureReturn #False
+      LastStartError = "Cannot resolve Windows canonical path API."
+      If KernelLibrary
+        CloseLibrary(KernelLibrary)
+        KernelLibrary = 0
+      EndIf
+      ProcedureReturn 0
     EndIf
-    If Not OpenRoot(RootPath, "Document root", @DocumentRoot)
-      Stop()
-      ProcedureReturn #False
+
+    ServerID = NextServerID
+    NextServerID + 1
+    Key = Str(ServerID)
+    If Not AddMapElement(Servers(), Key)
+      LastStartError = "Cannot allocate server instance."
+      ProcedureReturn 0
+    EndIf
+    *Instance = @Servers()
+    If Not OpenRoot(RootPath, "Document root", @*Instance\DocumentRoot)
+      LastStartError = LastError
+      CloseRoot(@*Instance\DocumentRoot)
+      DeleteMapElement(Servers(), Key)
+      ProcedureReturn 0
     EndIf
     If RuntimePath <> ""
-      If Not OpenRoot(RuntimePath, "Runtime root", @JavaScriptRoot)
-        Stop()
-        ProcedureReturn #False
+      If Not OpenRoot(RuntimePath, "Runtime root", @*Instance\JavaScriptRoot)
+        LastStartError = LastError
+        CloseRoot(@*Instance\DocumentRoot)
+        CloseRoot(@*Instance\JavaScriptRoot)
+        DeleteMapElement(Servers(), Key)
+        ProcedureReturn 0
       EndIf
-      If Not ValidateRuntime()
-        Stop()
-        ProcedureReturn #False
+      If Not ValidateRuntime(*Instance)
+        LastStartError = LastError
+        CloseRoot(@*Instance\DocumentRoot)
+        CloseRoot(@*Instance\JavaScriptRoot)
+        DeleteMapElement(Servers(), Key)
+        ProcedureReturn 0
       EndIf
     EndIf
 
@@ -202,35 +254,50 @@ Module sbWebServer
       LastPort = #AutoLastPort
     EndIf
     For Candidate = FirstPort To LastPort
-      ; Never bind to all interfaces. Test the actual bind, not a separate probe.
-      Server = CreateNetworkServer(#PB_Any, Candidate, #PB_Network_TCP | #PB_Network_IPv4, "127.0.0.1")
-      If Server
-        ActivePort = Candidate
-        ProcedureReturn #True
+      *Instance\Server = CreateNetworkServer(#PB_Any, Candidate, #PB_Network_TCP | #PB_Network_IPv4, "127.0.0.1")
+      If *Instance\Server
+        *Instance\ActivePort = Candidate
+        ProcedureReturn ServerID
       EndIf
     Next
-    LastError = "Cannot bind 127.0.0.1:" + Str(FirstPort) + "-" + Str(LastPort)
-    Stop()
+    LastStartError = "Cannot bind 127.0.0.1:" + Str(FirstPort) + "-" + Str(LastPort)
+    CloseRoot(@*Instance\DocumentRoot)
+    CloseRoot(@*Instance\JavaScriptRoot)
+    DeleteMapElement(Servers(), Key)
+    If MapSize(Servers()) = 0 And KernelLibrary
+      CloseLibrary(KernelLibrary)
+      KernelLibrary = 0
+      FinalPath = 0
+    EndIf
+    ProcedureReturn 0
+  EndProcedure
+
+  Procedure.i IsRunning(ServerID.i)
+    If FindMapElement(Servers(), Str(ServerID))
+      ProcedureReturn Bool(Servers()\Server <> 0)
+    EndIf
     ProcedureReturn #False
   EndProcedure
 
-  Procedure.i IsRunning()
-    ProcedureReturn Bool(Server <> 0)
+  Procedure.i GetPort(ServerID.i)
+    If FindMapElement(Servers(), Str(ServerID))
+      ProcedureReturn Servers()\ActivePort
+    EndIf
+    ProcedureReturn 0
   EndProcedure
 
-  Procedure.i GetPort()
-    ProcedureReturn ActivePort
-  EndProcedure
-
-  Procedure.s GetURL()
-    If Server
-      ProcedureReturn "http://127.0.0.1:" + Str(ActivePort) + "/"
+  Procedure.s GetURL(ServerID.i)
+    If FindMapElement(Servers(), Str(ServerID)) And Servers()\Server
+      ProcedureReturn "http://127.0.0.1:" + Str(Servers()\ActivePort) + "/"
     EndIf
     ProcedureReturn ""
   EndProcedure
 
-  Procedure.s GetLastError()
-    ProcedureReturn LastError
+  Procedure.s GetLastError(ServerID.i)
+    If FindMapElement(Servers(), Str(ServerID))
+      ProcedureReturn Servers()\LastError
+    EndIf
+    ProcedureReturn LastStartError
   EndProcedure
 
   Procedure.i HexDigit(Value.s)
@@ -360,9 +427,9 @@ Module sbWebServer
     EndIf
     ; Route only the reserved runtime subtree, after one shared path
     ; validation. Never fall back to the app root for /spiderbasic/.
-    Prefix = DocumentRoot\Prefix
+    Prefix = Servers()\DocumentRoot\Prefix
     If LCase(Left(Relative, Len(#RuntimeNamespace))) = #RuntimeNamespace
-      If Left(Relative, Len(#RuntimeAlias)) <> #RuntimeAlias Or JavaScriptRoot\Prefix = ""
+      If Left(Relative, Len(#RuntimeAlias)) <> #RuntimeAlias Or Servers()\JavaScriptRoot\Prefix = ""
         ErrorReply("404 Not Found")
         ProcedureReturn
       EndIf
@@ -371,7 +438,7 @@ Module sbWebServer
         ErrorReply("404 Not Found")
         ProcedureReturn
       EndIf
-      Prefix = JavaScriptRoot\Prefix
+      Prefix = Servers()\JavaScriptRoot\Prefix
     EndIf
     Mime = MimeType(Relative)
     If Mime = ""
@@ -482,7 +549,7 @@ Module sbWebServer
     Next
     ; Restrict the Host (including port), even for HTTP/1.0, to prevent
     ; serving requests addressed to arbitrary DNS names.
-    If HostCount <> 1 Or Host <> "127.0.0.1:" + Str(ActivePort) Or InvalidBody Or LengthCount > 1
+    If HostCount <> 1 Or Host <> "127.0.0.1:" + Str(Servers()\ActivePort) Or InvalidBody Or LengthCount > 1
       ErrorReply("400 Bad Request")
       ProcedureReturn
     EndIf
@@ -558,57 +625,61 @@ Module sbWebServer
   EndProcedure
 
   Procedure Pump()
-    Protected Event.i, Connection.i, Key.s, Index.i, Now.q
-    If Not Server
-      ProcedureReturn
-    EndIf
-    ; Bound the work per event-loop iteration.
-    For Index = 1 To 32
-      Event = NetworkServerEvent(Server)
-      If Event = #PB_NetworkEvent_None
-        Break
-      EndIf
-      Connection = EventClient()
-      Key = Str(Connection)
-      Select Event
-        Case #PB_NetworkEvent_Connect
-          If FindMapElement(Clients(), Key)
-            DropClient(#False)
+    Protected Event.i, Connection.i, Key.s, Index.i, Now.q, ServerID.i
+    ; Process each listener separately. Client keys include the server ID because
+    ; PureBasic connection handles are not assumed to be globally unique.
+    ForEach Servers()
+      If Servers()\Server
+        ServerID = Val(MapKey(Servers()))
+        For Index = 1 To 32
+          Event = NetworkServerEvent(Servers()\Server)
+          If Event = #PB_NetworkEvent_None
+            Break
           EndIf
-          If MapSize(Clients()) >= #MaxClients
-            CloseNetworkConnection(Connection)
-          Else
-            If Not AddMapElement(Clients(), Key)
-              CloseNetworkConnection(Connection)
-              Continue
-            EndIf
-            Clients()\Connection = Connection
-            Clients()\Buffer = AllocateMemory(#BufferSize)
-            Clients()\Stamp = ElapsedMilliseconds()
-            If Not Clients()\Buffer
+          Connection = EventClient()
+          Key = Str(ServerID) + "_" + Str(Connection)
+          Select Event
+            Case #PB_NetworkEvent_Connect
+              If FindMapElement(Clients(), Key)
+                DropClient(#False)
+              EndIf
+              If CountClientsForServer(ServerID) >= #MaxClients
+                CloseNetworkConnection(Connection)
+              ElseIf AddMapElement(Clients(), Key)
+                Clients()\ServerID = ServerID
+                Clients()\Connection = Connection
+                Clients()\Buffer = AllocateMemory(#BufferSize)
+                Clients()\Stamp = ElapsedMilliseconds()
+                If Not Clients()\Buffer
+                  DropClient(#True)
+                EndIf
+              Else
+                CloseNetworkConnection(Connection)
+              EndIf
+            Case #PB_NetworkEvent_Data
+              If FindMapElement(Clients(), Key)
+                ReceiveRequest()
+              EndIf
+            Case #PB_NetworkEvent_Disconnect
+              If FindMapElement(Clients(), Key)
+                DropClient(#False)
+              EndIf
+          EndSelect
+        Next
+        Now = ElapsedMilliseconds()
+        ForEach Clients()
+          If Clients()\ServerID = ServerID
+            If Clients()\Reply
+              If Now - Clients()\Stamp >= #SendTimeout
+                DropClient(#True)
+              Else
+                SendReply()
+              EndIf
+            ElseIf Now - Clients()\Stamp >= #HeaderTimeout
               DropClient(#True)
             EndIf
           EndIf
-        Case #PB_NetworkEvent_Data
-          If FindMapElement(Clients(), Key)
-            ReceiveRequest()
-          EndIf
-        Case #PB_NetworkEvent_Disconnect
-          If FindMapElement(Clients(), Key)
-            DropClient(#False)
-          EndIf
-      EndSelect
-    Next
-    Now = ElapsedMilliseconds()
-    ForEach Clients()
-      If Clients()\Reply
-        If Now - Clients()\Stamp >= #SendTimeout
-          DropClient(#True)
-        Else
-          SendReply()
-        EndIf
-      ElseIf Now - Clients()\Stamp >= #HeaderTimeout
-        DropClient(#True)
+        Next
       EndIf
     Next
   EndProcedure
