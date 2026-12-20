@@ -54,3 +54,10 @@ Der Offline-Test wurde zunächst korrekt abgewiesen, solange der Server noch err
 **Ergebnis:** 29 HTTP-/Sicherheitsprüfungen + 13 Lifecycle-Prüfungen + 4 Online-Prüfungen + 1 Offline-Prüfung = **47 bestandene funktionale Prüfungen** für die getestete Windows-x64-Konfiguration. Die Testdatenbereinigung ist zusätzlich bestätigt, wird aber nicht als funktionale Prüfung gezählt.
 
 Der Webserver ist weiterhin eine ausschließlich lokale Entwicklungsfunktion. Diese Abnahme ist keine allgemeine Sicherheits-, PWA- oder Produktionsfreigabe. Phase 0.2.1 ist für die getestete x64-Konfiguration abgeschlossen. Phase 0.2.2 kann mit der IDE-Integration beginnen: Mongoose-Anbindung kontrolliert durch das native Modul ersetzen, gültige URL nur nach erfolgreichem Serverstart, Projekt-/Port-Lebensdauer, Debugger und x64-Build separat behandeln.
+
+
+## Nachtrag – Phase 0.2.2.1
+
+Die in dieser Abnahme dokumentierten **13/13 Lifecycle-Prüfungen** bezogen sich auf die vorherige Single-Instance-API. Sie bleiben als historischer Anwendernachweis für diese damalige Version erhalten, sind aber kein Nachweis für die neue Multi-Instance-Implementierung.
+
+Die neue Multi-Instance-Lifecycle-Prüfung befindet sich in [Phase 0.2.2.1](Phase-0.2.2.1-MultiInstance.md). Ihre Kompilierung und Ausführung unter Windows x64/x86 sind noch offen. Die vorhandenen 29 HTTP-/Sicherheitsprüfungen müssen gegen die aktualisierte Modulversion erneut ausgeführt werden.
