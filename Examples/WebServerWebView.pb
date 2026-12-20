@@ -3,7 +3,7 @@ EnableExplicit
 XIncludeFile "../Modules/sbWebServer.pbi"
 
 Define Event.i, URL.s, RuntimePath.s, Argument.s, PortText.s
-Define Port.i, HasPort.i, Index.i, Position.i
+Define Port.i, HasPort.i, Index.i, Position.i, ServerID.i
 If CountProgramParameters() < 1 Or CountProgramParameters() > 3
   MessageRequester("Studio Preview", "Pass the absolute WebApp directory, optionally Libraries\JavaScript and --port=19080.")
   End 2
@@ -31,13 +31,14 @@ For Index = 1 To CountProgramParameters() - 1
     End 2
   EndIf
 Next
-If Not sbWebServer::Start(ProgramParameter(0), Port, RuntimePath)
-  MessageRequester("Studio Preview - server error", sbWebServer::GetLastError())
+ServerID = sbWebServer::Start(ProgramParameter(0), Port, RuntimePath)
+If ServerID = 0
+  MessageRequester("Studio Preview - server error", sbWebServer::GetLastError(0))
   End 1
 EndIf
-URL = sbWebServer::GetURL()
+URL = sbWebServer::GetURL(ServerID)
 If Not OpenWindow(0, 0, 0, 960, 640, URL, #PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_ScreenCentered)
-  sbWebServer::Stop()
+  sbWebServer::Stop(ServerID)
   End 1
 EndIf
 If Not WebViewGadget(0, 0, 0, WindowWidth(0), WindowHeight(0), #PB_WebView_Debug)
