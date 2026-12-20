@@ -2,17 +2,17 @@
 EnableExplicit
 XIncludeFile "../Modules/sbWebServer.pbi"
 
-Define Root.s, Port.i = 19080, PortText.s, Position.i, QuitKey.s
+Define Root.s, RuntimePath.s, Port.i = 19080, PortText.s, Position.i, QuitKey.s
 If Not OpenConsole()
   End 1
 EndIf
-If CountProgramParameters() < 1 Or CountProgramParameters() > 2
-  PrintN("Usage: WebServerPreview.exe <absolute-export-directory> [port]")
+If CountProgramParameters() < 1 Or CountProgramParameters() > 3
+  PrintN("Usage: WebServerPreview.exe <absolute-export-directory> [port] [absolute Libraries\JavaScript directory]")
   PrintN("Example: WebServerPreview.exe " + Chr(34) + "C:\Test WebApp" + Chr(34) + " 19080")
   End 2
 EndIf
 Root = ProgramParameter(0)
-If CountProgramParameters() = 2
+If CountProgramParameters() >= 2
   PortText = ProgramParameter(1)
   If Len(PortText) < 1 Or Len(PortText) > 5
     PrintN("ERROR: invalid port.")
@@ -26,7 +26,10 @@ If CountProgramParameters() = 2
   Next
   Port = Val(PortText)
 EndIf
-If Not sbWebServer::Start(Root, Port)
+If CountProgramParameters() = 3
+  RuntimePath = ProgramParameter(2)
+EndIf
+If Not sbWebServer::Start(Root, Port, RuntimePath)
   PrintN("ERROR: " + sbWebServer::GetLastError())
   End 1
 EndIf

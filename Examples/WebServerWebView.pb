@@ -2,12 +2,15 @@
 EnableExplicit
 XIncludeFile "../Modules/sbWebServer.pbi"
 
-Define Event.i, URL.s
-If CountProgramParameters() <> 1
-  MessageRequester("Studio Preview", "Pass an absolute WebApp export directory as the only argument.")
+Define Event.i, URL.s, RuntimePath.s
+If CountProgramParameters() < 1 Or CountProgramParameters() > 2
+  MessageRequester("Studio Preview", "Pass the absolute WebApp directory and optionally the SpiderBasic Libraries\JavaScript directory.")
   End 2
 EndIf
-If Not sbWebServer::Start(ProgramParameter(0), 0)
+If CountProgramParameters() = 2
+  RuntimePath = ProgramParameter(1)
+EndIf
+If Not sbWebServer::Start(ProgramParameter(0), 0, RuntimePath)
   MessageRequester("Studio Preview - server error", sbWebServer::GetLastError())
   End 1
 EndIf

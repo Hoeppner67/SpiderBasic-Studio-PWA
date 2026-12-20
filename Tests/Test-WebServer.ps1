@@ -13,19 +13,24 @@ if (-not [IO.Path]::IsPathRooted($exe) -or [IO.Path]::GetExtension($exe) -ne '.e
 $work = Join-Path ([IO.Path]::GetTempPath()) ('SB Studio HTTP ' + [Guid]::NewGuid().ToString('N'))
 $root = Join-Path $work 'Web App'
 $outside = Join-Path $work 'Outside'
+$installation = Join-Path $work 'SB Test'
+$runtime = Join-Path $installation 'Libraries\JavaScript'
+$runtimeJunction = Join-Path $runtime 'escape'
 $junction = Join-Path $root 'escape'
 $hardlink = Join-Path $root 'linked.txt'
 $server = $null
 $second = $null
 $junctionMade = $false
+$runtimeJunctionMade = $false
 $encoding = [Text.Encoding]::GetEncoding(28591)
 $crlf = "`r`n"
 $checks = 0
 
-function Start-Preview([int]$requestedPort) {
+function Start-Preview([int]$requestedPort, [string]$runtimePath = '') {
     $psi = New-Object Diagnostics.ProcessStartInfo
     $psi.FileName = $exe
     $psi.Arguments = '"' + $root + '" ' + $requestedPort
+    if ($runtimePath) { $psi.Arguments += ' "' + $runtimePath + '"' }
     $psi.WorkingDirectory = $work
     $psi.UseShellExecute = $false
     $psi.RedirectStandardOutput = $true
@@ -90,7 +95,16 @@ function Request-Raw([string]$target, [string]$method = 'GET', [string]$hostValu
 }
 
 try {
-    New-Item -ItemType Directory -Path $root, $outside | Out-Null
+    New-Item -ItemType Directory -Path $work | Out-Null
+    New-Item -ItemType Directory -Path $root, $outside, (Join-Path $runtime 'dojo'), (Join-Path $root 'spiderbasic\libraries\javascript'), (Join-Path $root 'spiderbasic\compilers') -Force | Out-Null
+    foreach ($marker in @('platform.js','init.js','main.js','dojo\dojo.js')) {
+        [IO.File]::WriteAllText((Join-Path $runtime $marker), 'RUNTIME ' + $marker, [Text.Encoding]::ASCII)
+    }
+    # Decoys prove that the reserved namespace never falls back to the app root.
+    [IO.File]::WriteAllText((Join-Path $root 'spiderbasic\libraries\javascript\platform.js'), 'APP SHADOW', [Text.Encoding]::ASCII)
+    [IO.File]::WriteAllText((Join-Path $root 'spiderbasic\libraries\javascript\missing.js'), 'APP SHADOW', [Text.Encoding]::ASCII)
+    [IO.File]::WriteAllText((Join-Path $root 'spiderbasic\compilers\secret.js'), 'APP SHADOW', [Text.Encoding]::ASCII)
+    [IO.File]::WriteAllText((Join-Path $installation 'secret.txt'), 'INSTALLATION SECRET', [Text.Encoding]::ASCII)
     [IO.File]::WriteAllText((Join-Path $root 'index.html'), '<!doctype html><title>Studio</title><p>HTTP preview OK</p>', [Text.Encoding]::ASCII)
     [IO.File]::WriteAllText((Join-Path $root 'app.js'), 'console.log("Studio");', [Text.Encoding]::ASCII)
     [IO.File]::WriteAllBytes((Join-Path $root 'empty module.wasm'), [byte[]](0,97,115,109,1,0,0,0))
@@ -104,7 +118,10 @@ try {
     $junctionMade = $true
     New-Item -ItemType HardLink -Path $hardlink -Target (Join-Path $outside 'secret.txt') | Out-Null
 
-    $server = Start-Preview 0
+    New-Item -ItemType Junction -Path $runtimeJunction -Target $outside | Out-Null
+    $runtimeJunctionMade = $true
+
+    $server = Start-Preview 0 $runtime
     $ready = $server.StandardOutput.ReadLineAsync()
     if (-not $ready.Wait(10000)) { throw 'No READY line in 10 seconds.' }
     if ($ready.Result -notmatch '^READY http://127\.0\.0\.1:(\d+)/$') { throw "Unexpected server start: $($ready.Result)" }
@@ -131,6 +148,15 @@ try {
         Assert-True ($r.Status -in @(403,404) -and $r.Body.Length -eq 0) "Reject $target"
     }
 
+    $r = Request-Raw '/spiderbasic/libraries/javascript/platform.js?t=42'
+    Assert-True ($r.Status -eq 200 -and $encoding.GetString($r.Body) -ceq 'RUNTIME platform.js' -and $r.Header -match 'text/javascript') 'Runtime alias, query and correct source root'
+    $r = Request-Raw '/spiderbasic/libraries/javascript/dojo/dojo.js'
+    Assert-True ($r.Status -eq 200 -and $encoding.GetString($r.Body) -ceq 'RUNTIME dojo\dojo.js') 'Nested runtime asset'
+    foreach ($target in @('/spiderbasic/libraries/javascript/missing.js','/spiderbasic/compilers/secret.js','/spiderbasic/secret.txt','/spiderbasic/libraries/javascript/%2e%2e/%2e%2e/secret.txt','/spiderbasic/libraries/javascript/escape/secret.txt')) {
+        $r = Request-Raw $target
+        Assert-True ($r.Status -in @(403,404) -and $r.Body.Length -eq 0) "Runtime isolation: $target"
+    }
+
     $second = Start-Preview $port
     if (-not $second.WaitForExit(5000)) { throw 'Second server did not reject occupied port.' }
     Assert-True ($second.ExitCode -ne 0) 'Explicit occupied port rejected'
@@ -141,5 +167,6 @@ try {
     Stop-Preview $server
     # Delete the junction itself first; never recursively traverse it.
     if ($junctionMade) { [IO.Directory]::Delete($junction) }
+    if ($runtimeJunctionMade) { [IO.Directory]::Delete($runtimeJunction) }
     if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
 }
