@@ -1,6 +1,6 @@
 # Phase 0.2.0 – Beginn des Mongoose-Ersatzes
 
-Stand: 20.12.2026 · **Funktionsprototyp bestätigt (Anwenderbericht, x64); Gesamtstatus PARTIAL bis zur Abnahme in Phase 0.2.1.**
+Stand: 20.12.2026 · **Funktionsprototyp bestätigt (Anwenderbericht, x64); Multi-Instance-Refaktorierung implementiert, neue Windows-Abnahme offen. Gesamtstatus PARTIAL.**
 
 ## Ziel und Abgrenzung
 
@@ -20,7 +20,7 @@ Quelle: purebasic-devel.zip (SHA-256 siehe Phase-0.1.0.md), PureBasicIDE/Compile
 
 ## Neuer Server
 
-- [Modules/sbWebServer.pbi](../Modules/sbWebServer.pbi): separates Modul, ein Server pro Prozess mit einem App-Root und optionalem JavaScript-Runtime-Root, Single-Owner-API. Kein Thread erforderlich; Pump muss regelmäßig im Eventloop desselben Threads aufgerufen werden. `Start(RootPath, Port=19080, RuntimePath="")`, `Pump()`, `Stop()`, `IsRunning()`, `GetPort()`, `GetURL()`, `GetLastError()`.
+- [Modules/sbWebServer.pbi](../Modules/sbWebServer.pbi): separates Modul mit unabhängigen Serverinstanzen. Jede Instanz besitzt einen App-Root, optional einen JavaScript-Runtime-Root, einen eigenen Listener/Port und getrennte Client-Zustände. Kein Thread erforderlich; `Pump()` muss regelmäßig im Eventloop desselben Threads aufgerufen werden. API: `Start(RootPath, Port=19080, RuntimePath="")` liefert eine positive Server-ID oder 0; `Pump()`, `Stop(ServerID)`, `StopAll()`, `IsRunning(ServerID)`, `GetPort(ServerID)`, `GetURL(ServerID)`, `GetLastError(ServerID)`. Bei einem fehlgeschlagenen Start kann der Fehler über `GetLastError(0)` abgefragt werden.
 - [Examples/WebServerPreview.pb](../Examples/WebServerPreview.pb): eigenständige native Konsolen-Testanwendung; zeigt READY mit tatsächlich gebundener URL oder ERROR. Esc beendet den Server und schließt die Handles. Das ist noch kein Drop-in-Ersatz für sbmongoose.
 - [Examples/WebServerWebView.pb](../Examples/WebServerWebView.pb): eigenständige native WebView-Testanwendung (kein IDE-Patch). Prüft die Kombination aus Server und WebView2 unabhängig von SpiderBasic Studio.
 - [Tests/Test-WebServer.ps1](../Tests/Test-WebServer.ps1): kompakter Windows-Smoke-Test mit synthetischen Testdateien. Keine Produktivprojekte oder Installationen verändern.
@@ -29,14 +29,14 @@ Quelle: purebasic-devel.zip (SHA-256 siehe Phase-0.1.0.md), PureBasicIDE/Compile
 
 | Bereich | Umsetzung / Grenze |
 |---|---|
-| Bindung | Ausschließlich IPv4 127.0.0.1. Fester Port standardmäßig 19080; bei Konflikt Abbruch mit Fehler. Port 0 versucht die Ports 19080–19111 nacheinander durch tatsächliches Binden und meldet den gewählten Port (kein OS-Ephemeral-Port). |
+| Bindung | Ausschließlich IPv4 127.0.0.1. Jede Instanz bindet ihren eigenen Port. Fester Port standardmäßig 19080; bei Konflikt Abbruch mit Fehler. Port 0 versucht die Ports 19080–19111 nacheinander durch tatsächliches Binden und meldet den gewählten Port (kein OS-Ephemeral-Port). |
 | HTTP | GET und HEAD, HTTP/1.0 bzw. 1.1 mit explizitem exakt passendem Host. Ein Request pro Verbindung, Connection: close; keine Uploads, kein CORS, keine Request-Bodies, kein Upgrade oder Proxy. |
 | Dateien | HTML, JS/MJS, CSS, JSON, WebManifest, WASM und ausgewählte Web-Assets. `index.html` bei abschließendem Slash; keine Verzeichnisauflistung, keine SPA-Fallbacks. 128 MiB je Datei; Übertragung in 16-KiB-Blöcken, Teilübertragungen werden berücksichtigt. |
 | Pfade | Absoluter lokaler Dokumentordner; Pfadanteile der URL zunächst konservativ ASCII, Prozentkodierung für erlaubte Zeichen (z. B. %20). Keine doppelten/traversierenden Segmente, Backslashes, ADS, Gerätepfade, versteckten Datei-/Systemattribute, Doppel-Decodierung, UNC oder Laufwerkswurzel. Exakte Dateinamen-Schreibweise nötig. |
 | Dateihandles | Separate Windows-Handles für die beiden konfigurierten Roots; zu liefernde Datei einmal öffnen, kanonischen Pfad mit erwartetem Pfad vergleichen und denselben Handle lesen. Abweisung von finalen Reparse Points, Mehrfach-Hardlinks, nicht regulären Dateien und abweichender kanonischer Zuordnung. Kein Anspruch auf Schutz vor sämtlichen lokalen Race Conditions/Dateisystemvarianten. |
 | Grenzen | 32 Clients; Header max. 16 KiB, Header-Timeout 10 s, Sende-Inaktivitätsgrenze 30 s bei regelmäßigem Pump. Das tatsächliche Blockierungs-/Timeout-Verhalten der PB-Netzwerkfunktionen ist nicht nachgewiesen. |
 | Cache / PWA | Cache-Control: no-store; eine explizit gespeicherte Portwahl ermöglicht dieselbe Origin. Korrekte MIME-Typen als Voraussetzung; Service Worker, Cache API, IndexedDB und Installierbarkeit noch nicht getestet. |
-| Weitere Grenzen | Keine Range-Requests, HTTPS, WebSockets oder Live Reload. Genau ein optionaler Runtime-Alias `/spiderbasic/libraries/javascript/`; keine weiteren Aliase oder parallelen App-Roots in einem Prozess. Keine Freigabe als Netzwerk- oder Produktionsserver. |
+| Weitere Grenzen | Keine Range-Requests, HTTPS, WebSockets oder Live Reload. Pro Instanz genau ein optionaler Runtime-Alias `/spiderbasic/libraries/javascript/`; keine weiteren Aliase innerhalb derselben Instanz. Mehrere unabhängige App-Roots/Listener sind pro Prozess möglich. Keine Freigabe als Netzwerk- oder Produktionsserver. |
 
 Sicherheit: ausschließlich ein eigener, vertrauenswürdiger, separater **WebApp-Ausgabeordner** mit ausschließlich zu veröffentlichenden Dateien. Zusätzlich darf optional nur der separate JavaScript-Runtime-Unterordner `Libraries\JavaScript` der passenden SB-Installation angegeben werden. Niemals Benutzerordner, Repository-Wurzel, gesamte Test-/Originalinstallation, Verzeichnisse mit privaten Daten oder fremde Inhalte freigeben. Loopback ist keine Zugriffsberechtigung; andere lokale Prozesse können den Server erreichen. Keine pauschale Behauptung, dieser Prototyp sei sicherer als Mongoose. Sicherheitsgrenzen und Laufzeitverhalten sind vor produktiver Nutzung unter Windows zu prüfen.
 
@@ -96,6 +96,7 @@ Alternativ in PureBasic beim Kompilieren/Starten über F5 die beiden Verzeichnis
 | Einfache HTML-/JavaScript-WebView | PASS (Anwenderbericht zur ersten Version) |
 | Echte SpiderBasic-WebApp in WebView2 | PASS (Anwenderbericht nach Runtime-Alias, anschließend x64 erfolgreich); separater externer Browser-Test offen |
 | Runtime-Pfade einer SB-4.00-IDE-Kompilierung erfassen | PASS für HTML-Referenzen im Anwenderarchiv; zusätzliche dynamische Anforderungen praktisch prüfen |
+| Multi-Instance-Modul und Lifecycle-Regression | Implementiert; Windows-Kompilierung und Laufzeittest dieser Änderung OFFEN |
 | Server-Integration in die IDE, Debugger, mehrere Projekte, Stop/Neustart | NICHT BEGONNEN |
 | PWA-Funktionen und x64-IDE-Abnahme | OFFEN |
 
