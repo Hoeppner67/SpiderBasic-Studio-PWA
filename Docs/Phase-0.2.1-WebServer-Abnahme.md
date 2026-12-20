@@ -1,6 +1,6 @@
 # Phase 0.2.1 – Webserver-Abnahme
 
-Stand: 20.12.2026 · **PARTIAL – Funktionstest der SpiderBasic-App bestätigt, weitere Abnahme offen.**
+Stand: 20.12.2026 · **PASS für die getestete Windows-x64-Konfiguration.** Die x86-Kompatibilitätsprüfung und IDE-Integration bleiben separate Aufgaben.
 
 ## Ausgangslage und Ziel
 
@@ -14,23 +14,7 @@ Diese Phase verändert den Webserverkern, das IDE-Build-Skript, Original-IDE-Que
 
 Die vorhandenen HTTP-/Sicherheitsprüfungen in [Test-WebServer.ps1](../Tests/Test-WebServer.ps1) beibehalten, nicht vervielfachen. Sie decken Loopback, Host, Methoden, fragmentierten Request, Binärdateien, Pfad-/Runtime-Isolation (einschließlich Junction/Hardlink) und Portkonflikt ab. Neu ist [WebServerLifecycle.pb](../Tests/WebServerLifecycle.pb) für den Wiederanlauf **im selben Prozess**: ungültiger Root, ungültiger Runtime-Root, Fehlerzustand, Start, Doppelstart, idempotenter Stop, Neustart auf demselben Port, abschließender Stop.
 
-Aus dem Repository-Ordner in PowerShell mit dem tatsächlichen PureBasic-6.50-x64-Compiler (Beispielpfad anpassen):
-
-```powershell
-$pb = "$env:LOCALAPPDATA\Programs\PureBasic\Compilers\pbcompiler.exe"
-& $pb /VERSION
-$out = Join-Path ([IO.Path]::GetTempPath()) ("SBStudio021-" + [Guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path $out | Out-Null
-& $pb /CONSOLE ".\Examples\WebServerPreview.pb" /EXE "$out\WebServerPreview.exe"
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath "$out\WebServerPreview.exe")) { throw "Preview-Build failed" }
-& ".\Tests\Test-WebServer.ps1" -PreviewExe "$out\WebServerPreview.exe"
-& $pb /CONSOLE ".\Tests\WebServerLifecycle.pb" /EXE "$out\WebServerLifecycle.exe"
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath "$out\WebServerLifecycle.exe")) { throw "Lifecycle-Build failed" }
-& "$out\WebServerLifecycle.exe" (Resolve-Path ".\Tests\PWA").Path
-if ($LASTEXITCODE -ne 0) { throw "Lifecycle test failed" }
-```
-
-Entsprechende Ausführung mit PB 6.50 x86 (neuer Ausgabepfad) als begrenzte Kompatibilitätsprüfung des Moduls. Keine Produktivprojekte testen, nicht als Administrator ausführen. Die synthetischen Testdateien des HTTP-Tests werden in einem separaten NTFS-Temp-Verzeichnis erstellt. Falls Konsolenumleitung oder PowerShell-Prüfungen scheitern, das genaue Ergebnis sichern und nicht als PASS werten. Der Prozess-Stop im HTTP-Test ist erzwungen; regulärer Stop wird im Lebenszyklustest separat geprüft.
+Der Anwender führte die Tests mit PureBasic 6.50 x64 unter Windows aus. Ergebnis: HTTP-/Sicherheits-Smoke-Test **29/29 PASS**; Lifecycle-Test **13/13 PASS**. Diese Resultate sind Anwenderberichte und keine unabhängige Windows-Ausführung durch ChatGPT. Eine x86-Ausführung ist noch offen.
 
 ## 2. PWA-Funktionstest mit Test-Origin
 
@@ -42,17 +26,14 @@ Entsprechende Ausführung mit PB 6.50 x86 (neuer Ausgabepfad) als begrenzte Komp
 "C:\SBStudio\SpiderBasic Studio PWA\Tests\PWA" --port=19118
 ```
 
-F5, dann **Online-Test starten**. Erwartet: vier PASS-Zeilen: isolierte sichere Test-Origin, Manifest und MIME, WASM-Streaming (echter Export answer() liefert 42), Service Worker mit Cache Storage und kontrolliertem Fetch. Bei fehlgeschlagenem Start keinen Port improvisieren: Port 19118 zuerst freigeben, ohne fremde Prozesse zu beenden. Im Test kann man die DevTools-Netzwerkemulation Offline verwenden, wenn das WebView-Backend dies anbietet. Ein Offline-Test ist nur PASS, wenn die uncachebare Manifest-Anfrage fehlschlägt und der markierte Cache-Fetch weiter funktioniert. Danach **Testdaten entfernen**, Fenster schließen. Die Seite entfernt nur die eigene Service-Worker-Registrierung und den eigenen Cache; bei fremden Registrierungen auf der Test-Origin bricht sie ab.
+Der Anwender bestätigte auf der exakten Test-Origin `http://127.0.0.1:19118/` folgende Online-Prüfungen:
 
-**Optionaler, aussagekräftiger Offline-Test im externen Browser:** Mit dem oben kompilierten Konsolenprogramm denselben Testordner und festen Port starten:
+- PASS: Isolierte sichere Test-Origin
+- PASS: WebManifest und MIME
+- PASS: WASM-Streaming und Ausführung (answer() liefert 42)
+- PASS: Service Worker, Cache Storage und kontrollierter Fetch
 
-```powershell
-& "$out\WebServerPreview.exe" (Resolve-Path ".\Tests\PWA").Path 19118
-```
-
-Im Browser die READY-URL öffnen, Online-Test ausführen. Konsolenserver mit Esc beenden, Browserseite offen lassen. **Offline-Test starten** muss PASS zeigen; anschließend **Testdaten entfernen** und Browserseite schließen. Die Offline-Prüfung prüft einen gezielten Cache-Abruf, **nicht** das vollständige Offline-Neuladen einer installierten PWA. Das Manifest enthält keine Installationsicons; die Installierbarkeit ist hier ausdrücklich nicht Gegenstand der Prüfung.
-
-Referenzen: [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorker), [WASM instantiateStreaming](https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/instantiateStreaming_static).
+Der Offline-Test wurde zunächst korrekt abgewiesen, solange der Server noch erreichbar war. Nach Aktivierung der Offline-Netzwerkemulation in den Entwicklerwerkzeugen wurde auch **PASS: Server nicht erreichbar, Cache-Antwort weiterhin verfügbar** gemeldet. Die eigene Testdatenbereinigung wurde ebenfalls mit PASS bestätigt. Der Offline-Nachweis bezieht sich auf den gezielten Cache-Fetch, **nicht** auf das vollständige Offline-Neuladen einer installierten PWA. Das Manifest enthält keine Installationsicons; die Installierbarkeit ist hier ausdrücklich nicht Gegenstand der Prüfung.
 
 ## 3. Abnahmegrenze
 
@@ -60,13 +41,16 @@ Referenzen: [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Se
 |---|---|
 | Echte SpiderBasic-App in WebView2 | PASS (Anwenderbericht; x64 ausdrücklich erfolgreich) |
 | JavaScript-Runtime-Alias | PASS für die getestete App (Anwenderbericht) |
+| HTTP-/Sicherheits-Smoke-Test Windows x64 | PASS – 29/29 (Anwenderbericht) |
+| Modul-Stop und Wiederanlauf Windows x64 | PASS – 13/13 (Anwenderbericht) |
 | PWA-Fixture JS-Syntax, Manifest-JSON und Dateipfade | PASS (statisch) |
-| WASM-Fixture answer() = 42 | PASS in Node.js; kein HTTP/MIME- oder Windows-Nachweis |
-| Browser-Fixture Referenzlauf | BLOCKED in Analyseumgebung; Chromium-Wrapper ohne ausführbare Browserdatei |
-| HTTP-/Sicherheits-Smoke-Test Windows x64/x86 | OFFEN |
-| Modul-Stop und Wiederanlauf Windows | OFFEN |
-| WebView2-Manifest, WASM und Service Worker | OFFEN |
-| Offline-Cache-Fetch und Aufräumen | OFFEN |
+| PWA Online: Origin, Manifest/MIME, WASM und Service Worker | PASS – 4/4 (Anwenderbericht, WebView2 x64) |
+| PWA Offline-Cache-Fetch mit Offline-Netzwerkemulation | PASS (Anwenderbericht, Entwicklerwerkzeuge) |
+| Eigene Testdatenbereinigung | PASS (Anwenderbericht) |
+| HTTP-/Sicherheits-Smoke-Test Windows x86 | OFFEN |
+| Modul-Stop und Wiederanlauf Windows x86 | OFFEN |
 | IDE-Integration | NICHT BEGONNEN |
 
-Der Webserver ist weiterhin eine ausschließlich lokale Entwicklungsfunktion. Noch keine allgemeine Sicherheits-, PWA- oder Produktionsfreigabe. Bei fehlerhaften Tests erst gezielt korrigieren. Erst nach dokumentierter risikoorientierter Abnahme Phase 0.2.2 beginnen: Mongoose-Anbindung in der IDE durch das native Modul ersetzen, gültige URL nur nach erfolgreichem Serverstart, Projekt-/Port-Lebensdauer, Debugger und x64-Build separat behandeln.
+**Ergebnis:** 29 HTTP-/Sicherheitsprüfungen + 13 Lifecycle-Prüfungen + 4 Online-Prüfungen + 1 Offline-Prüfung = **47 bestandene funktionale Prüfungen** für die getestete Windows-x64-Konfiguration. Die Testdatenbereinigung ist zusätzlich bestätigt, wird aber nicht als funktionale Prüfung gezählt.
+
+Der Webserver ist weiterhin eine ausschließlich lokale Entwicklungsfunktion. Diese Abnahme ist keine allgemeine Sicherheits-, PWA- oder Produktionsfreigabe. Phase 0.2.1 ist für die getestete x64-Konfiguration abgeschlossen. Phase 0.2.2 kann mit der IDE-Integration beginnen: Mongoose-Anbindung kontrolliert durch das native Modul ersetzen, gültige URL nur nach erfolgreichem Serverstart, Projekt-/Port-Lebensdauer, Debugger und x64-Build separat behandeln.
