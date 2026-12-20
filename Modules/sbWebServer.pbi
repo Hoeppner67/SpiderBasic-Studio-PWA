@@ -192,6 +192,14 @@ Module sbWebServer
     Wend
   EndProcedure
 
+  Procedure ReleaseKernelIfIdle()
+    If MapSize(Servers()) = 0 And KernelLibrary
+      CloseLibrary(KernelLibrary)
+      KernelLibrary = 0
+      FinalPath = 0
+    EndIf
+  EndProcedure
+
   Procedure.i Start(RootPath.s, RequestedPort.i = 19080, RuntimePath.s = "")
     Protected FirstPort.i, LastPort.i, Candidate.i, ServerID.i, Key.s
     Protected *Instance.ServerState
@@ -228,6 +236,7 @@ Module sbWebServer
       LastStartError = LastError
       CloseRoot(@*Instance\DocumentRoot)
       DeleteMapElement(Servers(), Key)
+      ReleaseKernelIfIdle()
       ProcedureReturn 0
     EndIf
     If RuntimePath <> ""
@@ -236,6 +245,7 @@ Module sbWebServer
         CloseRoot(@*Instance\DocumentRoot)
         CloseRoot(@*Instance\JavaScriptRoot)
         DeleteMapElement(Servers(), Key)
+        ReleaseKernelIfIdle()
         ProcedureReturn 0
       EndIf
       If Not ValidateRuntime(*Instance)
@@ -264,11 +274,7 @@ Module sbWebServer
     CloseRoot(@*Instance\DocumentRoot)
     CloseRoot(@*Instance\JavaScriptRoot)
     DeleteMapElement(Servers(), Key)
-    If MapSize(Servers()) = 0 And KernelLibrary
-      CloseLibrary(KernelLibrary)
-      KernelLibrary = 0
-      FinalPath = 0
-    EndIf
+    ReleaseKernelIfIdle()
     ProcedureReturn 0
   EndProcedure
 
