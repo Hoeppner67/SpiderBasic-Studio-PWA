@@ -34,3 +34,9 @@ Repeat
 Until Event = #PB_Event_CloseWindow
 sbWebServer::Stop()
 End 0
+
+; IDE Options = PureBasic 6.50 (Windows - x64)
+; EnableXP
+; DPIAware
+; Executable = ..\WebServer.exe
+; CommandLine = "C:\Users\Thors\Documents\Entwicklung\SpiderBasic\Module\sbPDF\Examples" "C:\Program Files (x86)\SpiderBasic\Libraries\javascript"
