@@ -42,3 +42,9 @@ sbWebServer::Stop()
 Check(Bool(Not sbWebServer::IsRunning() And sbWebServer::GetURL() = ""), "Final stop")
 PrintN("Lifecycle test passed.")
 End 0
+
+; IDE Options = PureBasic 6.50 (Windows - x64)
+; Folding = -
+; EnableXP
+; DPIAware
+; Executable = WebServerLifecycle.exe

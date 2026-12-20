@@ -60,4 +60,4 @@ End 0
 ; EnableXP
 ; DPIAware
 ; Executable = ..\WebServer.exe
-; CommandLine = "C:\Users\Thors\Documents\Entwicklung\SpiderBasic\Module\sbPDF\Examples" "C:\Program Files (x86)\SpiderBasic\Libraries\javascript"
+; CommandLine = "C:\Users\Thors\Documents\Entwicklung\SpiderBasic\SpiderBasic Studio PWA\Tests\PWA" --port=19118

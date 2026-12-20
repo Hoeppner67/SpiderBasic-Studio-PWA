@@ -42,3 +42,8 @@ Repeat
 Until QuitKey = Chr(27)
 sbWebServer::Stop()
 End 0
+
+; IDE Options = PureBasic 6.50 (Windows - x64)
+; EnableXP
+; DPIAware
+; Executable = ..\WebServerPreview.exe
