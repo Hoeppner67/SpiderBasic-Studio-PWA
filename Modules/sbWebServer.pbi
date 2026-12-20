@@ -89,7 +89,7 @@ Module sbWebServer
     ActivePort = 0
   EndProcedure
 
-  Procedure.i Start(RootPath.s, RequestedPort.i)
+  Procedure.i Start(RootPath.s, RequestedPort.i = 19080)
     Protected Info.BY_HANDLE_FILE_INFORMATION
     Protected FirstPort.i, LastPort.i, Candidate.i
     If Server
@@ -549,3 +549,11 @@ Module sbWebServer
     Next
   EndProcedure
 EndModule
+
+; IDE Options = PureBasic 6.50 (Windows - x86)
+; CursorPosition = 91
+; FirstLine = 66
+; Folding = ----
+; EnableXP
+; DPIAware
+; Executable = ..\WebServer.exe
