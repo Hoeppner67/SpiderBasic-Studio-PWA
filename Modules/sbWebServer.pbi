@@ -2,7 +2,7 @@
 ; PureBasic 6.50 x86/x64 target. Single owner calls Start, Pump and Stop.
 ; Experimental: not a public-facing server and not yet integrated into the IDE.
 DeclareModule sbWebServer
-  Declare.i Start(RootPath.s, RequestedPort.i = 19080)
+  Declare.i Start(RootPath.s, RequestedPort.i = 19080, RuntimePath.s = "")
   Declare Pump()
   Declare Stop()
   Declare.i IsRunning()
@@ -25,6 +25,8 @@ Module sbWebServer
   #MaxFileSize = 128 * 1024 * 1024
   #AutoFirstPort = 19080
   #AutoLastPort = 19111
+  #RuntimeNamespace = "spiderbasic\"
+  #RuntimeAlias = "spiderbasic\libraries\javascript\"
   ; Win32 FILE_FLAG_OPEN_REPARSE_POINT (explicit for PB WinAPI constant compatibility).
   #OpenReparsePointFlag = $00200000
 
@@ -39,11 +41,17 @@ Module sbWebServer
     Stamp.q
   EndStructure
 
+  Structure StaticRoot
+    Handle.i
+    Prefix.s
+  EndStructure
+
   ; Pointer-width handles, fixed-width Win32 DWORDs.
   Prototype.l FinalPathFunction(Handle.i, *Buffer, Count.l, Flags.l)
   Global FinalPath.FinalPathFunction
-  Global KernelLibrary.i, RootHandle.i, Server.i, ActivePort.i
-  Global RootPrefix.s, LastError.s
+  Global KernelLibrary.i, Server.i, ActivePort.i
+  Global DocumentRoot.StaticRoot, JavaScriptRoot.StaticRoot
+  Global LastError.s
   Global NewMap Clients.ClientState()
 
   Procedure.s CanonicalPath(Handle.i)
@@ -53,6 +61,71 @@ Module sbWebServer
       ProcedureReturn ""
     EndIf
     ProcedureReturn PeekS(@Result, Count, #PB_Unicode)
+  EndProcedure
+
+  Procedure CloseRoot(*Root.StaticRoot)
+    If *Root\Handle And *Root\Handle <> -1
+      CloseHandle_(*Root\Handle)
+    EndIf
+    *Root\Handle = 0
+    *Root\Prefix = ""
+  EndProcedure
+
+  Procedure.i OpenRoot(Path.s, Kind.s, *Root.StaticRoot)
+    Protected Info.BY_HANDLE_FILE_INFORMATION
+    If Len(Path) < 4 Or Mid(Path, 2, 2) <> ":\"
+      LastError = Kind + ": use an absolute local directory path."
+      ProcedureReturn #False
+    EndIf
+    While Right(Path, 1) = "\" And Len(Path) > 3
+      Path = Left(Path, Len(Path) - 1)
+    Wend
+    ; Keep each root open without delete sharing for the server lifetime.
+    *Root\Handle = CreateFile_(Path, #FILE_READ_ATTRIBUTES, #FILE_SHARE_READ | #FILE_SHARE_WRITE, 0, #OPEN_EXISTING, #FILE_FLAG_BACKUP_SEMANTICS | #OpenReparsePointFlag, 0)
+    If *Root\Handle = -1
+      LastError = Kind + ": cannot open directory."
+      ProcedureReturn #False
+    EndIf
+    If GetFileType_(*Root\Handle) <> #FILE_TYPE_DISK Or Not GetFileInformationByHandle_(*Root\Handle, @Info)
+      LastError = Kind + ": cannot inspect directory."
+      ProcedureReturn #False
+    EndIf
+    If Not (Info\dwFileAttributes & #FILE_ATTRIBUTE_DIRECTORY) Or (Info\dwFileAttributes & #FILE_ATTRIBUTE_REPARSE_POINT)
+      LastError = Kind + ": regular directory required, not a reparse point."
+      ProcedureReturn #False
+    EndIf
+    *Root\Prefix = CanonicalPath(*Root\Handle)
+    If Left(*Root\Prefix, 4) <> "\\?\" Or Mid(*Root\Prefix, 6, 2) <> ":\" Or Len(*Root\Prefix) <= 7
+      LastError = Kind + ": invalid canonical directory (drive roots and UNC excluded)."
+      ProcedureReturn #False
+    EndIf
+    If Right(*Root\Prefix, 1) <> "\"
+      *Root\Prefix + "\"
+    EndIf
+    ProcedureReturn #True
+  EndProcedure
+
+  Procedure.i ValidateRuntime()
+    Protected AppPrefixLower.s = LCase(DocumentRoot\Prefix)
+    Protected RuntimePrefixLower.s = LCase(JavaScriptRoot\Prefix)
+    Protected Marker.s, Attributes.l, Index.i
+    If Right(RuntimePrefixLower, Len("\libraries\javascript\")) <> "\libraries\javascript\"
+      LastError = "Runtime root must be the SpiderBasic Libraries\JavaScript directory."
+      ProcedureReturn #False
+    EndIf
+    If Left(AppPrefixLower, Len(RuntimePrefixLower)) = RuntimePrefixLower Or Left(RuntimePrefixLower, Len(AppPrefixLower)) = AppPrefixLower
+      LastError = "Document and runtime roots must be disjoint."
+      ProcedureReturn #False
+    EndIf
+    For Index = 1 To 4
+      Marker = StringField("platform.js|init.js|main.js|dojo\dojo.js", Index, "|")
+      Attributes = GetFileAttributes_(JavaScriptRoot\Prefix + Marker)
+      If Attributes = -1 Or (Attributes & (#FILE_ATTRIBUTE_DIRECTORY | #FILE_ATTRIBUTE_REPARSE_POINT))
+        LastError = "Missing or invalid SpiderBasic runtime asset: " + Marker
+        ProcedureReturn #False
+      EndIf
+    Next
+    ProcedureReturn #True
   EndProcedure
 
   Procedure DropClient(CloseConnection.i)
@@ -76,35 +149,23 @@ Module sbWebServer
       CloseNetworkServer(Server)
       Server = 0
     EndIf
-    If RootHandle And RootHandle <> -1
-      CloseHandle_(RootHandle)
-    EndIf
-    RootHandle = 0
+    CloseRoot(@DocumentRoot)
+    CloseRoot(@JavaScriptRoot)
     If KernelLibrary
       CloseLibrary(KernelLibrary)
       KernelLibrary = 0
     EndIf
     FinalPath = 0
-    RootPrefix = ""
     ActivePort = 0
   EndProcedure
 
-  Procedure.i Start(RootPath.s, RequestedPort.i = 19080)
-    Protected Info.BY_HANDLE_FILE_INFORMATION
+  Procedure.i Start(RootPath.s, RequestedPort.i = 19080, RuntimePath.s = "")
     Protected FirstPort.i, LastPort.i, Candidate.i
     If Server
       LastError = "Server already running; stop it first."
       ProcedureReturn #False
     EndIf
     LastError = ""
-    ; Explicit local directory, not a drive root or UNC/device path.
-    If Len(RootPath) < 4 Or Mid(RootPath, 2, 2) <> ":\"
-      LastError = "Use an absolute local directory path."
-      ProcedureReturn #False
-    EndIf
-    While Right(RootPath, 1) = "\" And Len(RootPath) > 3
-      RootPath = Left(RootPath, Len(RootPath) - 1)
-    Wend
     If RequestedPort < 0 Or RequestedPort > 65000
       LastError = "Port must be 0 (automatic) or 1-65000."
       ProcedureReturn #False
@@ -119,32 +180,19 @@ Module sbWebServer
       Stop()
       ProcedureReturn #False
     EndIf
-    ; Keep the directory open without delete sharing for the server lifetime.
-    RootHandle = CreateFile_(RootPath, #FILE_READ_ATTRIBUTES, #FILE_SHARE_READ | #FILE_SHARE_WRITE, 0, #OPEN_EXISTING, #FILE_FLAG_BACKUP_SEMANTICS | #OpenReparsePointFlag, 0)
-    If RootHandle = -1
-      LastError = "Cannot open document root."
+    If Not OpenRoot(RootPath, "Document root", @DocumentRoot)
       Stop()
       ProcedureReturn #False
     EndIf
-    If GetFileType_(RootHandle) <> #FILE_TYPE_DISK Or Not GetFileInformationByHandle_(RootHandle, @Info)
-      LastError = "Cannot inspect document root."
-      Stop()
-      ProcedureReturn #False
-    EndIf
-    If Not (Info\dwFileAttributes & #FILE_ATTRIBUTE_DIRECTORY) Or (Info\dwFileAttributes & #FILE_ATTRIBUTE_REPARSE_POINT)
-      LastError = "Document root must be a regular directory, not a reparse point."
-      Stop()
-      ProcedureReturn #False
-    EndIf
-    RootPrefix = CanonicalPath(RootHandle)
-    ; Only normalized local drive paths returned by the opened handle.
-    If Left(RootPrefix, 4) <> "\\?\" Or Mid(RootPrefix, 6, 2) <> ":\" Or Len(RootPrefix) <= 7
-      LastError = "Invalid canonical document root (drive roots and UNC excluded)."
-      Stop()
-      ProcedureReturn #False
-    EndIf
-    If Right(RootPrefix, 1) <> "\"
-      RootPrefix + "\"
+    If RuntimePath <> ""
+      If Not OpenRoot(RuntimePath, "Runtime root", @JavaScriptRoot)
+        Stop()
+        ProcedureReturn #False
+      EndIf
+      If Not ValidateRuntime()
+        Stop()
+        ProcedureReturn #False
+      EndIf
     EndIf
 
     FirstPort = RequestedPort
@@ -261,7 +309,8 @@ Module sbWebServer
       Case "jpg", "jpeg": ProcedureReturn "image/jpeg"
       Case "webp": ProcedureReturn "image/webp"
       Case "gif": ProcedureReturn "image/gif"
-      Case "ico": ProcedureReturn "image/x-icon"
+      Case "ico", "cur": ProcedureReturn "image/x-icon"
+      Case "eot": ProcedureReturn "application/vnd.ms-fontobject"
       Case "woff": ProcedureReturn "font/woff"
       Case "woff2": ProcedureReturn "font/woff2"
       Case "ttf": ProcedureReturn "font/ttf"
@@ -303,11 +352,26 @@ Module sbWebServer
 
   Procedure ServeFile(Target.s, HeadOnly.i)
     Protected Relative.s = RelativePath(Target)
-    Protected Mime.s, Actual.s, Expected.s, Handle.i, Length.q
+    Protected Mime.s, Actual.s, Expected.s, Prefix.s, Handle.i, Length.q
     Protected Info.BY_HANDLE_FILE_INFORMATION
     If Relative = ""
       ErrorReply("403 Forbidden")
       ProcedureReturn
+    EndIf
+    ; Route only the reserved runtime subtree, after one shared path
+    ; validation. Never fall back to the app root for /spiderbasic/.
+    Prefix = DocumentRoot\Prefix
+    If LCase(Left(Relative, Len(#RuntimeNamespace))) = #RuntimeNamespace
+      If Left(Relative, Len(#RuntimeAlias)) <> #RuntimeAlias Or JavaScriptRoot\Prefix = ""
+        ErrorReply("404 Not Found")
+        ProcedureReturn
+      EndIf
+      Relative = Mid(Relative, Len(#RuntimeAlias) + 1)
+      If Relative = ""
+        ErrorReply("404 Not Found")
+        ProcedureReturn
+      EndIf
+      Prefix = JavaScriptRoot\Prefix
     EndIf
     Mime = MimeType(Relative)
     If Mime = ""
@@ -317,7 +381,7 @@ Module sbWebServer
 
     ; Open once, validate and read the SAME handle. No reopen by path.
     ; Deny final reparse points, non-disk files, and multi-linked files.
-    Expected = RootPrefix + Relative
+    Expected = Prefix + Relative
     Handle = CreateFile_(Expected, #GENERIC_READ, #FILE_SHARE_READ, 0, #OPEN_EXISTING, #OpenReparsePointFlag, 0)
     If Handle = -1
       ErrorReply("404 Not Found")
