@@ -2,7 +2,7 @@
 EnableExplicit
 XIncludeFile "../Modules/sbWebServer.pbi"
 
-Define Root.s, RuntimePath.s, Port.i = 19080, PortText.s, Position.i, QuitKey.s
+Define Root.s, RuntimePath.s, Port.i = 19080, PortText.s, Position.i, QuitKey.s, ServerID.i
 If Not OpenConsole()
   End 1
 EndIf
@@ -29,18 +29,19 @@ EndIf
 If CountProgramParameters() = 3
   RuntimePath = ProgramParameter(2)
 EndIf
-If Not sbWebServer::Start(Root, Port, RuntimePath)
-  PrintN("ERROR: " + sbWebServer::GetLastError())
+ServerID = sbWebServer::Start(Root, Port, RuntimePath)
+If ServerID = 0
+  PrintN("ERROR: " + sbWebServer::GetLastError(0))
   End 1
 EndIf
-PrintN("READY " + sbWebServer::GetURL())
+PrintN("READY " + sbWebServer::GetURL(ServerID))
 PrintN("Press Esc to stop.")
 Repeat
   sbWebServer::Pump()
   QuitKey = Inkey()
   Delay(2)
 Until QuitKey = Chr(27)
-sbWebServer::Stop()
+sbWebServer::Stop(ServerID)
 End 0
 
 ; IDE Options = PureBasic 6.50 (Windows - x64)
