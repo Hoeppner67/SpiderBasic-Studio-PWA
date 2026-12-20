@@ -229,6 +229,7 @@ Module sbWebServer
     Key = Str(ServerID)
     If Not AddMapElement(Servers(), Key)
       LastStartError = "Cannot allocate server instance."
+      ReleaseKernelIfIdle()
       ProcedureReturn 0
     EndIf
     *Instance = @Servers()
@@ -253,6 +254,7 @@ Module sbWebServer
         CloseRoot(@*Instance\DocumentRoot)
         CloseRoot(@*Instance\JavaScriptRoot)
         DeleteMapElement(Servers(), Key)
+        ReleaseKernelIfIdle()
         ProcedureReturn 0
       EndIf
     EndIf
