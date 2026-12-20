@@ -1,6 +1,6 @@
 # Phase 0.2.0 – Beginn des Mongoose-Ersatzes
 
-Stand: 20.12.2026 · **PARTIAL / experimentell; keine Freigabe zur IDE-Integration.**
+Stand: 20.12.2026 · **Funktionsprototyp bestätigt (Anwenderbericht, x64); Gesamtstatus PARTIAL bis zur Abnahme in Phase 0.2.1.**
 
 ## Ziel und Abgrenzung
 
@@ -49,7 +49,7 @@ Referenzdokumentation:
 
 ## Runtime-Kompatibilität: Korrektur nach Anwenderbericht
 
-Der einfache HTML-/JavaScript-WebView-Test war laut Anwender erfolgreich, die kompilierte SpiderBasic-App zeigte dagegen nur eine leere Seite. Compilerarchitektur des erfolgreichen Tests nicht ausdrücklich bestätigt; der zuletzt vom Anwender eingecheckte Modul-Kommentar nennt Windows x86. Die neue Version reserviert `/spiderbasic/` vollständig; nur `/spiderbasic/libraries/javascript/` wird bei gesetztem Runtime-Pfad auf den exakt angegebenen Ordner abgebildet. Der Pfad muss kanonisch auf `Libraries\JavaScript` enden, die Roots müssen disjunkt sein und die vier Runtime-Marker (platform.js, init.js, main.js, dojo/dojo.js) existieren. Dieselbe Pfad- und Dateihandle-Prüfung gilt für beide Roots. Fehlende Runtime-Dateien und andere Installationspfade liefern keine App-Root-Fallbacks. Ergänzt wurden MIME-Typen für EOT/CUR. Keine Veränderung von `index.html`, `spiderbasic.js` oder der Installation.
+Der einfache HTML-/JavaScript-WebView-Test war laut Anwender erfolgreich, die kompilierte SpiderBasic-App zeigte dagegen nur eine leere Seite. Zunächst war die Architektur nicht ausdrücklich bestätigt. Nach Einführung des Runtime-Alias meldete der Anwender die erfolgreiche App-Darstellung und anschließend ausdrücklich den erfolgreichen x64-Test. Die neue Version reserviert `/spiderbasic/` vollständig; nur `/spiderbasic/libraries/javascript/` wird bei gesetztem Runtime-Pfad auf den exakt angegebenen Ordner abgebildet. Der Pfad muss kanonisch auf `Libraries\JavaScript` enden, die Roots müssen disjunkt sein und die vier Runtime-Marker (platform.js, init.js, main.js, dojo/dojo.js) existieren. Dieselbe Pfad- und Dateihandle-Prüfung gilt für beide Roots. Fehlende Runtime-Dateien und andere Installationspfade liefern keine App-Root-Fallbacks. Ergänzt wurden MIME-Typen für EOT/CUR. Keine Veränderung von `index.html`, `spiderbasic.js` oder der Installation.
 
 ## Praktischer Test (Windows, aktualisierte Quellen noch nicht ausgeführt)
 
@@ -91,12 +91,14 @@ Alternativ in PureBasic beim Kompilieren/Starten über F5 die beiden Verzeichnis
 |---|---|
 | Originalanbindung statisch untersucht | PASS (Archiv) |
 | Erste native Modul- und Testquellen | Erstellt; Struktur, API-Deklarationen, Loopback-Parameter, Handle-Datenfluss und Win32-Konstanten statisch geprüft |
-| PureBasic 6.50 x86/x64-Kompilierung | Erste Version laut Anwender erfolgreich, Architektur nicht eindeutig bestätigt; aktualisierte Version OFFEN |
+| PureBasic 6.50 x86/x64-Kompilierung | Erfolgreiche Kompilierung und x64-Funktionstest laut Anwender; separate automatisierte Abnahme offen |
 | Sicherheits-/HTTP-Smoke-Test unter Windows | OFFEN |
 | Einfache HTML-/JavaScript-WebView | PASS (Anwenderbericht zur ersten Version) |
-| Echte SpiderBasic-WebApp im Browser und WebView2 | Fehlgeschlagen (Leerbildschirm mit erster Version); Wiederholung mit Runtime-Alias OFFEN |
+| Echte SpiderBasic-WebApp in WebView2 | PASS (Anwenderbericht nach Runtime-Alias, anschließend x64 erfolgreich); separater externer Browser-Test offen |
 | Runtime-Pfade einer SB-4.00-IDE-Kompilierung erfassen | PASS für HTML-Referenzen im Anwenderarchiv; zusätzliche dynamische Anforderungen praktisch prüfen |
 | Server-Integration in die IDE, Debugger, mehrere Projekte, Stop/Neustart | NICHT BEGONNEN |
 | PWA-Funktionen und x64-IDE-Abnahme | OFFEN |
 
 **Abnahmegrenze:** Mongoose erst aus der IDE entfernen, wenn beide Zielarchitekturen mit dem Modul sowie echte SB-WebApps (einschließlich Runtime-Ressourcen, Browser und WebView) funktionieren. Erst danach die x64-IDE auf Basis der x64-SB-Installation integrieren und testen. Phase 0.1.0 bleibt in ihrem eigenen Abnahmezustand; ihre x86-Build-Vorgaben wurden nicht geändert. Testprinzip: so viele Tests wie nötig, so wenige wie möglich.
+
+Die gezielte weitere Abnahme wird in [Phase 0.2.1](Phase-0.2.1-WebServer-Abnahme.md) geführt. Mongoose bleibt bis zur Freigabe in der IDE erhalten.

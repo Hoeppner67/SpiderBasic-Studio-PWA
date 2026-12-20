@@ -2,15 +2,36 @@
 EnableExplicit
 XIncludeFile "../Modules/sbWebServer.pbi"
 
-Define Event.i, URL.s, RuntimePath.s
-If CountProgramParameters() < 1 Or CountProgramParameters() > 2
-  MessageRequester("Studio Preview", "Pass the absolute WebApp directory and optionally the SpiderBasic Libraries\JavaScript directory.")
+Define Event.i, URL.s, RuntimePath.s, Argument.s, PortText.s
+Define Port.i, HasPort.i, Index.i, Position.i
+If CountProgramParameters() < 1 Or CountProgramParameters() > 3
+  MessageRequester("Studio Preview", "Pass the absolute WebApp directory, optionally Libraries\JavaScript and --port=19080.")
   End 2
 EndIf
-If CountProgramParameters() = 2
-  RuntimePath = ProgramParameter(1)
-EndIf
-If Not sbWebServer::Start(ProgramParameter(0), 0, RuntimePath)
+For Index = 1 To CountProgramParameters() - 1
+  Argument = ProgramParameter(Index)
+  If Left(Argument, 7) = "--port="
+    PortText = Mid(Argument, 8)
+    If HasPort Or Len(PortText) < 1 Or Len(PortText) > 5
+      MessageRequester("Studio Preview", "Invalid port argument.")
+      End 2
+    EndIf
+    For Position = 1 To Len(PortText)
+      If Not FindString("0123456789", Mid(PortText, Position, 1))
+        MessageRequester("Studio Preview", "Invalid port argument.")
+        End 2
+      EndIf
+    Next
+    Port = Val(PortText)
+    HasPort = #True
+  ElseIf RuntimePath = "" And Argument <> ""
+    RuntimePath = Argument
+  Else
+    MessageRequester("Studio Preview", "Invalid runtime argument.")
+    End 2
+  EndIf
+Next
+If Not sbWebServer::Start(ProgramParameter(0), Port, RuntimePath)
   MessageRequester("Studio Preview - server error", sbWebServer::GetLastError())
   End 1
 EndIf

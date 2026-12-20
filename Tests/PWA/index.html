@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpiderBasic Studio – PWA-Funktionstest</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; color: #20232a; background: #f6f7f9; }
+    main { background: white; padding: 1.5rem; border: 1px solid #dfe2e7; border-radius: 12px; }
+    h1 { font-size: 1.5rem; }
+    button { font: inherit; margin: .25rem .25rem .25rem 0; padding: .6rem .8rem; cursor: pointer; }
+    li { margin: .5rem 0; overflow-wrap: anywhere; }
+    .pass { color: #16783b; } .fail { color: #b22020; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>PWA-Funktionstest</h1>
+  <p>Nur für die separate Test-Origin <code>http://127.0.0.1:19118</code>. Keine echten Anwendungsdaten.</p>
+  <button id="run">Online-Test starten</button>
+  <button id="offline" disabled>Offline-Test starten</button>
+  <button id="cleanup" disabled>Testdaten entfernen</button>
+  <p id="status" role="status">Bereit.</p>
+  <ul id="results"></ul>
+</main>
+<script>
+"use strict";
+const origin = "http://127.0.0.1:19118";
+const cacheName = "sbstudio-pwa-acceptance-021-v1";
+const workerURL = new URL("./sw.js", location.href).href;
+const scopeURL = new URL("./", location.href).href;
+const run = document.getElementById("run");
+const offline = document.getElementById("offline");
+const cleanup = document.getElementById("cleanup");
+const status = document.getElementById("status");
+const results = document.getElementById("results");
+let ready = false;
+let authorized = false;
+let cleaned = false;
+
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function report(label, pass, detail = "") {
+  const item = document.createElement("li");
+  item.className = pass ? "pass" : "fail";
+  item.textContent = (pass ? "PASS: " : "FAIL: ") + label + (detail ? " – " + detail : "");
+  results.append(item);
+}
+async function step(label, action) {
+  try { await action(); report(label, true); return true; }
+  catch (error) { report(label, false, error.message); return false; }
+}
+async function timed(promise, message, ms = 10000) {
+  let timer;
+  try {
+    return await Promise.race([promise, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(message)), ms);
+    })]);
+  } finally { clearTimeout(timer); }
+}
+async function ensureScope() {
+  check(location.origin === origin && scopeURL === origin + "/", "Falsche Test-Origin oder falscher Startpfad.");
+  check(window.isSecureContext && "serviceWorker" in navigator && "caches" in window, "Secure Context oder Browser-API fehlt.");
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  for (const reg of registrations) {
+    check(reg.scope === scopeURL && [reg.active, reg.waiting, reg.installing].filter(Boolean).every(w => w.scriptURL === workerURL),
+      "Fremder Service Worker auf der Test-Origin. Keine Änderung durchgeführt.");
+  }
+  authorized = true;
+}
+async function cachedProbe() {
+  const response = await timed(fetch("./probe.txt", {cache: "no-store"}), "Cache-Probe ohne Antwort.");
+  check(response.ok && response.headers.get("X-SBStudio-Test") === "cache", "Antwort stammt nicht aus dem Test-Service-Worker.");
+  check((await response.text()).trim() === "SBSTUDIO-OFFLINE-OK", "Falscher Cache-Inhalt.");
+}
+function setButtons(busy) {
+  run.disabled = busy || ready || cleaned;
+  offline.disabled = busy || !ready;
+  cleanup.disabled = busy || !authorized;
+}
+run.addEventListener("click", async () => {
+  results.replaceChildren();
+  status.textContent = "Online-Test läuft …";
+  setButtons(true);
+  try {
+    if (!await step("Isolierte sichere Test-Origin", ensureScope)) return;
+    const manifestOK = await step("WebManifest und MIME", async () => {
+      const response = await timed(fetch("./manifest.webmanifest", {cache: "no-store"}), "Manifest nicht erreichbar.");
+      check(response.ok && response.headers.get("Content-Type")?.split(";")[0].trim() === "application/manifest+json", "Manifest-MIME oder Status falsch.");
+      const data = await response.json();
+      check(data.name === "SB Studio PWA Test" && data.start_url === "./index.html", "Manifest-Inhalt falsch.");
+    });
+    const wasmOK = await step("WASM-Streaming und Ausführung", async () => {
+      const result = await timed(WebAssembly.instantiateStreaming(fetch("./probe.wasm", {cache: "no-store"})), "WASM-Timeout.");
+      check(result.instance.exports.answer() === 42, "WASM-Funktion liefert falsches Ergebnis.");
+    });
+    const swOK = await step("Service Worker, Cache Storage und kontrollierter Fetch", async () => {
+      await timed(navigator.serviceWorker.register("./sw.js", {scope: "./"}), "Registrierung fehlgeschlagen.");
+      await timed(navigator.serviceWorker.ready, "Service Worker nicht bereit.");
+      const deadline = Date.now() + 10000;
+      while (navigator.serviceWorker.controller?.scriptURL !== workerURL && Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      check(navigator.serviceWorker.controller?.scriptURL === workerURL, "Seite wird nicht vom Test-Service-Worker kontrolliert.");
+      await cachedProbe();
+    });
+    ready = manifestOK && wasmOK && swOK;
+  } finally {
+    status.textContent = ready ? "Online-Test bestanden. Für Offline: im externen Browser den Testserver beenden, Seite offen lassen und Offline-Test starten." : "Online-Test nicht vollständig bestanden.";
+    setButtons(false);
+  }
+});
+offline.addEventListener("click", async () => {
+  setButtons(true);
+  status.textContent = "Offline-Test läuft …";
+  try {
+    const ok = await step("Server nicht erreichbar, Cache-Antwort weiterhin verfügbar", async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      let reachable = false;
+      try {
+        await fetch("./manifest.webmanifest?online=" + Date.now(), {cache: "no-store", signal: controller.signal});
+        reachable = true;
+      } catch (_) { /* uncached network request failed */ }
+      finally { clearTimeout(timer); }
+      check(!reachable, "Server noch erreichbar. Testserver beenden oder DevTools Offline aktivieren.");
+      await cachedProbe();
+    });
+    status.textContent = ok ? "Offline-Cache-Test bestanden." : "Offline-Test nicht bestanden.";
+  } finally { setButtons(false); }
+});
+cleanup.addEventListener("click", async () => {
+  setButtons(true);
+  try {
+    if (!await step("Eigene Testdaten entfernt", async () => {
+      await ensureScope();
+      for (const reg of await navigator.serviceWorker.getRegistrations()) {
+        if (reg.scope === scopeURL && [reg.active, reg.waiting, reg.installing].filter(Boolean).every(w => w.scriptURL === workerURL)) await reg.unregister();
+      }
+      const remaining = await navigator.serviceWorker.getRegistrations();
+      check(!remaining.some(reg => reg.scope === scopeURL), "Registrierung noch vorhanden.");
+      await caches.delete(cacheName);
+      check(!(await caches.has(cacheName)), "Cache konnte nicht entfernt werden.");
+    })) return;
+    ready = false;
+    authorized = false;
+    status.textContent = "Testdaten entfernt. Fenster schließen; vor einem erneuten Test Seite neu laden.";
+    cleaned = true;
+  } finally { setButtons(false); }
+});
+</script>
+</body>
+</html>
