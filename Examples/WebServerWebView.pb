@@ -43,7 +43,7 @@ If Not OpenWindow(0, 0, 0, 960, 640, URL, #PB_Window_SystemMenu | #PB_Window_Siz
 EndIf
 If Not WebViewGadget(0, 0, 0, WindowWidth(0), WindowHeight(0), #PB_WebView_Debug)
   MessageRequester("Studio Preview", "WebView creation failed.")
-  sbWebServer::Stop()
+  sbWebServer::Stop(ServerID)
   End 1
 EndIf
 SetGadgetText(0, URL)
@@ -54,7 +54,7 @@ Repeat
   EndIf
   sbWebServer::Pump()
 Until Event = #PB_Event_CloseWindow
-sbWebServer::Stop()
+sbWebServer::Stop(ServerID)
 End 0
 
 ; IDE Options = PureBasic 6.50 (Windows - x64)
