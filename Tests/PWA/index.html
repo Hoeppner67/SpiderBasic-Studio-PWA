@@ -151,7 +151,7 @@ async function updateDiagnostics() {
       }
     }
   } catch (error) { add("Manifest-Abfrage:", error.message); }
-  diagnostics.textContent = lines.join("\\n");
+  diagnostics.textContent = lines.join("\n");
 }
 function setButtons(busy) {
   run.disabled = busy || ready || cleaned;
