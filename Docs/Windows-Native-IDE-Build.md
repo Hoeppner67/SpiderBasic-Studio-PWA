@@ -80,11 +80,11 @@ Die folgenden Ergebnisse wurden nach dem Build mit `MakeWindows.cmd` lokal best�
 | SpiderBasic-Compilerintegration | PASS | Der installierte SpiderBasic-Compiler wurde von der IDE erkannt. |
 | SpiderBasic-Test | PASS | Der vom Nutzer durchgeführte Compiler-Test war erfolgreich. |
 | Themewechsel | PASS | Der Wechsel zwischen den verfügbaren Themes funktionierte. |
+| WebView-Vorschau und lokaler Webserver | PASS | Das Testprogramm wurde in der integrierten Vorschau unter `http://127.0.0.1:19080/SpiderBasic_Compilation0.html` angezeigt. |
 
 Noch nicht durch diese Ergebnisse abgedeckt sind:
 
 - Dateieigenschaften und Versionsressourcen der EXE im Detail.
-- Der vollständige WebView-Vorschauworkflow einschließlich integriertem lokalem Webserver.
 - Ein separater Regressionstest des unveränderten PureBasic-Standardbuilds.
 
 Der Status **PASS** gilt nur für die jeweils ausdrücklich bestätigte Prüfung. Die offenen Punkte bleiben bis zu ihrer praktischen Prüfung offen.
