@@ -2328,7 +2328,11 @@ Procedure LoadSource()
     Path$ = SourcePath$
   EndIf
   
-  FileName$ = OpenFileRequester(Language("FileStuff","OpenFileTitle"), Path$, Language("FileStuff","Pattern"), SelectedFilePattern, #PB_Requester_MultiSelection)
+  CompilerIf #SpiderBasic
+    FileName$ = OpenFileRequester(Language("FileStuff","OpenFileTitle"), Path$, Language("FileStuff","SpiderBasicPattern"), SelectedFilePattern, #PB_Requester_MultiSelection)
+  CompilerElse
+    FileName$ = OpenFileRequester(Language("FileStuff","OpenFileTitle"), Path$, Language("FileStuff","Pattern"), SelectedFilePattern, #PB_Requester_MultiSelection)
+  CompilerEndIf
   If FileName$ <> ""
     
     While WindowEvent() : Wend
