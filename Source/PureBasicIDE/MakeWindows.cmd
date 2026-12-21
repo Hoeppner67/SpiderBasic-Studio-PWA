@@ -61,11 +61,6 @@ if errorlevel 1 (
 )
 :: SpiderBasic 4.00 sbcompiler.exe may be a 32-bit Windows process.
 :: It is used for version metadata; the native IDE is built as x64 by PBCompiler.
-if not exist "%SPIDERBASIC_HOME%\Themes\" mkdir "%SPIDERBASIC_HOME%\Themes"
-if errorlevel 1 (
-  echo ERROR: Could not create the SpiderBasic Themes directory.
-  exit /b 1
-)
 if not exist "data\SpiderBasic\Logo.ico" (
   echo ERROR: SpiderBasic IDE icon is missing: data\SpiderBasic\Logo.ico
   exit /b 1
@@ -102,12 +97,12 @@ mkdir "%BUILD%"
 if errorlevel 1 goto build_failed
 type NUL > "%BUILD%\dummy"
 
-:: Generate themes for the selected product installation.
+:: Generate all build artifacts locally. Do not write into the installed product.
 PBCompiler /QUIET /CONSOLE tools\maketheme.pb /EXE "%BUILD%\maketheme.exe"
 if errorlevel 1 goto build_failed
 "%BUILD%\maketheme.exe" "%BUILD%\DefaultTheme.zip" data\DefaultTheme
 if errorlevel 1 goto build_failed
-"%BUILD%\maketheme.exe" "%TARGET_HOME%\Themes\SilkTheme.zip" data\SilkTheme
+"%BUILD%\maketheme.exe" "%BUILD%\SilkTheme.zip" data\SilkTheme
 if errorlevel 1 goto build_failed
 
 :: BuildInfo records the native PureBasic compiler used to build the IDE.
@@ -123,13 +118,19 @@ if errorlevel 1 goto build_failed
 if errorlevel 1 goto build_failed
 
 :: Compile the native IDE. SpiderBasic mode is selected at compile time only.
-PBCompiler /QUIET PureBasic.pb /EXE "%TARGET_HOME%\%TARGET_NAME%.exe" /THREAD /UNICODE /XP /USER /ICON "%IDE_ICON%" /DPIAWARE /RESOURCE "%BUILD%\VersionInfo.rc" %IDE_CONSTANTS%
+:: SpiderBasic output stays in the local build directory; PureBasic keeps its legacy target.
+if "%PB_JAVASCRIPT%"=="1" (
+  set "OUTPUT_EXE=%BUILD%\SpiderBasic.exe"
+) else (
+  set "OUTPUT_EXE=%TARGET_HOME%\%TARGET_NAME%.exe"
+)
+PBCompiler /QUIET PureBasic.pb /EXE "%OUTPUT_EXE%" /THREAD /UNICODE /XP /USER /ICON "%IDE_ICON%" /DPIAWARE /RESOURCE "%BUILD%\VersionInfo.rc" %IDE_CONSTANTS%
 if errorlevel 1 goto build_failed
 
 @echo off
 echo.
 echo BUILD OK: %TARGET_NAME%.exe
-echo Output: "%TARGET_HOME%\%TARGET_NAME%.exe"
+echo Output: "%OUTPUT_EXE%"
 exit /b 0
 
 :usage
