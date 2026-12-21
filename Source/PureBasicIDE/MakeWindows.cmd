@@ -59,11 +59,8 @@ if errorlevel 1 (
   echo ERROR: SpiderBasic 4.00 compiler is required for this build.
   exit /b 1
 )
-"%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe" /VERSION | findstr /C:" - x64)" >nul
-if errorlevel 1 (
-  echo ERROR: The SpiderBasic x64 compiler is required for this build.
-  exit /b 1
-)
+:: SpiderBasic 4.00 sbcompiler.exe may be a 32-bit Windows process.
+:: It is used for version metadata; the native IDE is built as x64 by PBCompiler.
 if not exist "%SPIDERBASIC_HOME%\Themes\" mkdir "%SPIDERBASIC_HOME%\Themes"
 if errorlevel 1 (
   echo ERROR: Could not create the SpiderBasic Themes directory.
