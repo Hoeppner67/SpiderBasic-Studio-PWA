@@ -44,6 +44,26 @@ if not exist "%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe" (
   echo ERROR: SpiderBasic compiler not found: "%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe"
   exit /b 1
 )
+PBCompiler /VERSION | findstr /C:"PureBasic 6.50" >nul
+if errorlevel 1 (
+  echo ERROR: The SpiderBasic IDE must be built with PureBasic 6.50.
+  exit /b 1
+)
+PBCompiler /VERSION | findstr /C:" - x64)" >nul
+if errorlevel 1 (
+  echo ERROR: The SpiderBasic IDE must be built with the PureBasic x64 compiler.
+  exit /b 1
+)
+"%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe" /VERSION | findstr /C:"SpiderBasic 4.00" >nul
+if errorlevel 1 (
+  echo ERROR: SpiderBasic 4.00 compiler is required for this build.
+  exit /b 1
+)
+"%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe" /VERSION | findstr /C:" - x64)" >nul
+if errorlevel 1 (
+  echo ERROR: The SpiderBasic x64 compiler is required for this build.
+  exit /b 1
+)
 if not exist "%SPIDERBASIC_HOME%\Themes\SilkTheme.zip" (
   echo ERROR: SpiderBasic SilkTheme.zip not found in "%SPIDERBASIC_HOME%\Themes".
   exit /b 1
