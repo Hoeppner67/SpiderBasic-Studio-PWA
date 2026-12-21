@@ -89,6 +89,7 @@
                 </hbox>
               </gridbox>
             </frame>
+            <text lang="WebApp:PWADisplayModeHint" />
           </vbox>
         </tab>
       
