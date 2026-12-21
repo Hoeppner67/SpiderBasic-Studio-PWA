@@ -64,8 +64,9 @@ if errorlevel 1 (
   echo ERROR: The SpiderBasic x64 compiler is required for this build.
   exit /b 1
 )
-if not exist "%SPIDERBASIC_HOME%\Themes\SilkTheme.zip" (
-  echo ERROR: SpiderBasic SilkTheme.zip not found in "%SPIDERBASIC_HOME%\Themes".
+if not exist "%SPIDERBASIC_HOME%\Themes\" mkdir "%SPIDERBASIC_HOME%\Themes"
+if errorlevel 1 (
+  echo ERROR: Could not create the SpiderBasic Themes directory.
   exit /b 1
 )
 if not exist "data\SpiderBasic\Logo.ico" (
