@@ -68,4 +68,5 @@ End 0
 ; Folding = -
 ; EnableXP
 ; DPIAware
-; Executable = WebServerLifecycle.exe
+; Executable = ..\WebServerLifecycle.exe
+; CommandLine = "C:\Users\Thors\Documents\Entwicklung\SpiderBasic\WebApp"
