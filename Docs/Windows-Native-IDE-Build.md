@@ -81,11 +81,12 @@ Die folgenden Ergebnisse wurden nach dem Build mit `MakeWindows.cmd` lokal best�
 | SpiderBasic-Test | PASS | Der vom Nutzer durchgeführte Compiler-Test war erfolgreich. |
 | Themewechsel | PASS | Der Wechsel zwischen den verfügbaren Themes funktionierte. |
 | WebView-Vorschau und lokaler Webserver | PASS | Das Testprogramm wurde in der integrierten Vorschau unter `http://127.0.0.1:19080/SpiderBasic_Compilation0.html` angezeigt. |
+| EXE-Versionsressourcen | PASS | Windows zeigt Dateibeschreibung, Dateiversion 4.10.0.0, Produktname SpiderBasic, Produktversion „SpiderBasic 4.10 beta 1 (Windows - x86)“, Copyright und Originaldateiname korrekt an. |
 
 Noch nicht durch diese Ergebnisse abgedeckt sind:
 
-- Dateieigenschaften und Versionsressourcen der EXE im Detail.
 - Ein separater Regressionstest des unveränderten PureBasic-Standardbuilds.
+- Die PE-Architektur der aktuell erzeugten EXE wurde in diesem Abnahmelauf noch nicht separat erneut ausgelesen. Der Build verwendet den PureBasic-6.50-x64-Compiler und das Zielverzeichnis `Build\\x64`.
 
 Der Status **PASS** gilt nur für die jeweils ausdrücklich bestätigte Prüfung. Die offenen Punkte bleiben bis zu ihrer praktischen Prüfung offen.
 
@@ -93,7 +94,7 @@ Der Status **PASS** gilt nur für die jeweils ausdrücklich bestätigte Prüfung
 
 1. PureBasic-Modus bauen und bestätigen, dass weiterhin `PureBasic.exe` im PureBasic-Ziel entsteht.
 2. SpiderBasic-Modus bauen und bestätigen, dass `SpiderBasic.exe` sowie beide Theme-Dateien unter `Source\\PureBasicIDE\\Build\\x64` entstehen.
-3. Dateieigenschaften der SpiderBasic-EXE prüfen: Produktname, Produktversion, Dateibeschreibung und Originaldateiname müssen SpiderBasic ausweisen.
+3. Dateieigenschaften der SpiderBasic-EXE prüfen: **PASS am 21.12.2026**. Produktname, Produktversion, Dateibeschreibung, Dateiversion, Copyright und Originaldateiname werden korrekt angezeigt.
 4. SpiderBasic-IDE starten; About-Dialog und SpiderBasic-Projekt-/Dateierweiterungen kontrollieren.
 5. Ein kleines `.sb`-Projekt kompilieren und die lokale WebView-Vorschau einschließlich des integrierten lokalen Webservers testen.
 
