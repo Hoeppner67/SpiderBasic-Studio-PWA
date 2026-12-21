@@ -21,8 +21,12 @@
   <button id="run">Online-Test starten</button>
   <button id="offline" disabled>Offline-Test starten</button>
   <button id="cleanup" disabled>Testdaten entfernen</button>
+  <button id="diagnose">Diagnose aktualisieren</button>
   <p id="status" role="status">Bereit.</p>
   <ul id="results"></ul>
+  <h2>Technische Diagnose</h2>
+  <p>Die Diagnose zeigt Browser- und PWA-Rahmenbedingungen sowie verfügbare Speicher- und Service-Worker-Informationen.</p>
+  <pre id="diagnostics" aria-live="polite">Noch nicht ermittelt.</pre>
 </main>
 <script>
 "use strict";
@@ -35,6 +39,8 @@ const offline = document.getElementById("offline");
 const cleanup = document.getElementById("cleanup");
 const status = document.getElementById("status");
 const results = document.getElementById("results");
+const diagnostics = document.getElementById("diagnostics");
+const diagnoseButton = document.getElementById("diagnose");
 let ready = false;
 let authorized = false;
 let cleaned = false;
@@ -75,11 +81,85 @@ async function cachedProbe() {
   check(response.ok && response.headers.get("X-SBStudio-Test") === "cache", "Antwort stammt nicht aus dem Test-Service-Worker.");
   check((await response.text()).trim() === "SBSTUDIO-OFFLINE-OK", "Falscher Cache-Inhalt.");
 }
+async function updateDiagnostics() {
+  const lines = [];
+  const add = (label, value) => lines.push(label.padEnd(25) + String(value));
+  add("Zeitpunkt:", new Date().toLocaleString());
+  add("Browser / User-Agent:", navigator.userAgent);
+  add("Plattform:", navigator.platform || "nicht gemeldet");
+  add("Sprache:", navigator.language || "unbekannt");
+  add("Online laut Browser:", navigator.onLine);
+  add("URL:", location.href);
+  add("Origin:", location.origin);
+  add("Protokoll:", location.protocol);
+  add("Secure Context:", window.isSecureContext);
+  add("Standalone-Modus:", window.matchMedia("(display-mode: standalone)").matches);
+  add("Manifest-Link:", document.querySelector('link[rel="manifest"]')?.href || "fehlt");
+  add("Service-Worker-API:", "serviceWorker" in navigator);
+  add("Cache-API:", "caches" in window);
+  add("WebAssembly:", "WebAssembly" in window);
+  add("Aktiver Controller:", navigator.serviceWorker?.controller?.scriptURL || "keiner");
+  if ("serviceWorker" in navigator) {
+    try {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      add("SW-Registrierungen:", registrations.length);
+      registrations.forEach((reg, index) => {
+        const worker = reg.active || reg.waiting || reg.installing;
+        add("SW " + (index + 1) + " Scope:", reg.scope);
+        add("SW " + (index + 1) + " Zustand:", worker?.state || "kein Worker");
+        add("SW " + (index + 1) + " Script:", worker?.scriptURL || "unbekannt");
+        add("SW " + (index + 1) + " Update:", reg.updateViaCache || "Standard");
+      });
+    } catch (error) { add("SW-Abfragefehler:", error.message); }
+  }
+  if ("caches" in window) {
+    try {
+      const names = await caches.keys();
+      add("Cache-Anzahl:", names.length);
+      add("Cache-Namen:", names.join(", ") || "keine");
+      if (names.includes(cacheName)) {
+        const cache = await caches.open(cacheName);
+        add("Test-Cache-Einträge:", (await cache.keys()).length);
+      }
+    } catch (error) { add("Cache-Abfragefehler:", error.message); }
+  }
+  if (navigator.storage?.estimate) {
+    try {
+      const estimate = await navigator.storage.estimate();
+      add("Speicher belegt:", estimate.usage == null ? "unbekannt" : Math.round(estimate.usage / 1024) + " KiB");
+      add("Speicherbudget:", estimate.quota == null ? "unbekannt" : Math.round(estimate.quota / 1024 / 1024) + " MiB");
+    } catch (error) { add("Speicherabfrage:", error.message); }
+  } else add("Speicherabfrage:", "nicht unterstützt");
+  try {
+    const response = await fetch("./manifest.webmanifest", {cache: "no-store"});
+    add("Manifest-HTTP-Status:", response.status);
+    if (response.ok) {
+      const manifest = await response.json();
+      add("Manifest-Name:", manifest.name || "fehlt");
+      add("Manifest-Start-URL:", manifest.start_url || "fehlt");
+      add("Manifest-Scope:", manifest.scope || "Browser-Standard");
+      add("Manifest-Display:", manifest.display || "Browser-Standard");
+      add("Manifest-Icons:", Array.isArray(manifest.icons) ? manifest.icons.length : 0);
+      if (Array.isArray(manifest.icons)) {
+        for (const icon of manifest.icons) {
+          const iconURL = new URL(icon.src, response.url);
+          try {
+            const iconResponse = await fetch(iconURL, {method: "HEAD", cache: "no-store"});
+            add("Icon " + (icon.sizes || icon.src) + ":", iconResponse.status + " " + iconURL.pathname);
+          } catch (error) { add("Icon " + icon.src + ":", "Fehler: " + error.message); }
+        }
+      }
+    }
+  } catch (error) { add("Manifest-Abfrage:", error.message); }
+  diagnostics.textContent = lines.join("\\n");
+}
 function setButtons(busy) {
   run.disabled = busy || ready || cleaned;
   offline.disabled = busy || !ready;
   cleanup.disabled = busy || !authorized;
 }
+diagnoseButton.addEventListener("click", updateDiagnostics);
+updateDiagnostics();
 run.addEventListener("click", async () => {
   results.replaceChildren();
   status.textContent = "Online-Test läuft …";
