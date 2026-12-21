@@ -1,0 +1,41 @@
+; For SpiderBasic, always C
+C
+
+; Number of cordova plugins to use
+;
+0
+
+; For SpiderBasic, always LIB
+;
+LIB
+
+; SpiderBasic libraries needed by the library
+;
+0
+
+; Help directory name
+;
+Person
+
+; Library functions
+;
+
+; Init function, will be called at the very start of the SpiderBasic program
+;
+InitPerson ()
+InitFunction
+
+FreePerson, Long, (#Person)
+None
+
+IsPerson, Long (#Person) - Tests if the given '#Person' is an initialized person object.
+Long
+
+CreatePerson, Long, String, (#Person, Name$) - Create a new person
+Long
+
+GetPersonName, Long, (#Person) - Get the person name
+String
+
+SetPersonName, Long, String, (#Person, Name$) - Set person name
+None

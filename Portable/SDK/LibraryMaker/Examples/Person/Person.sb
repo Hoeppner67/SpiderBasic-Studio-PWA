@@ -1,0 +1,13 @@
+﻿
+CreatePerson(0, "Paul")
+John = CreatePerson(#PB_Any, "John")
+
+Debug GetPersonName(0)
+Debug GetPersonName(John)
+
+SetPersonName(0, "Paul 2")
+SetPersonName(John, "Paul 2")
+
+Debug "IsPerson(0): " + IsPerson(0)
+Debug "IsPerson(1): " + IsPerson(1)
+Debug "IsPerson(John): " + IsPerson(John)
