@@ -370,7 +370,6 @@ Procedure CreatePWAServiceWorker(OutputDirectory$, CacheName$)
   Worker$ + "});" + #CRLF$
   Worker$ + "self.addEventListener('activate', event => {" + #CRLF$
   Worker$ + "  event.waitUntil(self.clients.claim());" + #CRLF$
-  Worker$ + "  })());" + #CRLF$
   Worker$ + "});" + #CRLF$
   Worker$ + "self.addEventListener('fetch', event => {" + #CRLF$
   Worker$ + "  const request = event.request;" + #CRLF$
