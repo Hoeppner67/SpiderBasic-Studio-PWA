@@ -59,6 +59,24 @@ Procedure OpenCreateAppWindow(*Target.CompileTarget, IsProject)
       *CurrentAppTarget = *Target
       CurrentAppIsProject = IsProject
       
+      ; Apply sensible defaults for new or older source files without PWA settings.
+      ; PWA remains disabled until the user explicitly enables it.
+      If *CurrentAppTarget\PWAManifestFilename$ = ""
+        *CurrentAppTarget\PWAManifestFilename$ = "manifest.webmanifest"
+      EndIf
+      If *CurrentAppTarget\PWAStartURL$ = ""
+        *CurrentAppTarget\PWAStartURL$ = "./"
+      EndIf
+      If *CurrentAppTarget\PWADisplayMode < 0 Or *CurrentAppTarget\PWADisplayMode > 3
+        *CurrentAppTarget\PWADisplayMode = 1
+      EndIf
+      If *CurrentAppTarget\PWAThemeColor$ = ""
+        *CurrentAppTarget\PWAThemeColor$ = "#ffffff"
+      EndIf
+      If *CurrentAppTarget\PWABackgroundColor$ = ""
+        *CurrentAppTarget\PWABackgroundColor$ = "#ffffff"
+      EndIf
+      
       SetGadgetText(#GADGET_WebApp_Name                   , *Target\WebAppName$)
       SetGadgetText(#GADGET_WebApp_Icon                   , *Target\WebAppIcon$)
       SetGadgetText(#GADGET_WebApp_HtmlFilename           , *Target\HtmlFilename$)
