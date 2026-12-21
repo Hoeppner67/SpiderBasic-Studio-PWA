@@ -14,6 +14,18 @@ Procedure UpdateCreateAppWindow()
   IsDisabled = Bool(Not GetGadgetState(#GADGET_WebApp_EnableResourceDirectory))
   DisableGadget(#GADGET_WebApp_ResourceDirectory, IsDisabled)
   DisableGadget(#GADGET_WebApp_SelectResourceDirectory, IsDisabled)
+
+  IsDisabled = Bool(Not GetGadgetState(#GADGET_PWA_Enabled))
+  DisableGadget(#GADGET_PWA_ShortName, IsDisabled)
+  DisableGadget(#GADGET_PWA_ManifestFilename, IsDisabled)
+  DisableGadget(#GADGET_PWA_StartURL, IsDisabled)
+  DisableGadget(#GADGET_PWA_DisplayMode, IsDisabled)
+  DisableGadget(#GADGET_PWA_ThemeColor, IsDisabled)
+  DisableGadget(#GADGET_PWA_BackgroundColor, IsDisabled)
+  DisableGadget(#GADGET_PWA_Icon192, IsDisabled)
+  DisableGadget(#GADGET_PWA_SelectIcon192, IsDisabled)
+  DisableGadget(#GADGET_PWA_Icon512, IsDisabled)
+  DisableGadget(#GADGET_PWA_SelectIcon512, IsDisabled)
   
   
 EndProcedure
@@ -58,6 +70,15 @@ Procedure OpenCreateAppWindow(*Target.CompileTarget, IsProject)
       SetGadgetState(#GADGET_WebApp_EnableResourceDirectory, *Target\EnableResourceDirectory)
       SetGadgetText(#GADGET_WebApp_ResourceDirectory      , *Target\ResourceDirectory$)
       SetGadgetState(#GADGET_WebApp_EnableDebugger        , *Target\WebAppEnableDebugger)
+      SetGadgetState(#GADGET_PWA_Enabled                  , *Target\PWAEnabled)
+      SetGadgetText(#GADGET_PWA_ShortName                   , *Target\PWAShortName$)
+      SetGadgetText(#GADGET_PWA_ManifestFilename            , *Target\PWAManifestFilename$)
+      SetGadgetText(#GADGET_PWA_StartURL                    , *Target\PWAStartURL$)
+      SetGadgetText(#GADGET_PWA_DisplayMode                 , Str(*Target\PWADisplayMode))
+      SetGadgetText(#GADGET_PWA_ThemeColor                  , *Target\PWAThemeColor$)
+      SetGadgetText(#GADGET_PWA_BackgroundColor             , *Target\PWABackgroundColor$)
+      SetGadgetText(#GADGET_PWA_Icon192                      , *Target\PWAIcon192$)
+      SetGadgetText(#GADGET_PWA_Icon512                      , *Target\PWAIcon512$)
       
       
       
@@ -90,6 +111,15 @@ Procedure AppWindowChanged()
   If *CurrentAppTarget\EnableResourceDirectory<> GetGadgetState(#GADGET_WebApp_EnableResourceDirectory) : Changed = #True : EndIf
   If *CurrentAppTarget\ResourceDirectory$     <> GetGadgetText(#GADGET_WebApp_ResourceDirectory) : Changed = #True : EndIf
   If *CurrentAppTarget\WebAppEnableDebugger   <> GetGadgetState(#GADGET_WebApp_EnableDebugger) : Changed = #True : EndIf
+  If *CurrentAppTarget\PWAEnabled             <> GetGadgetState(#GADGET_PWA_Enabled) : Changed = #True : EndIf
+  If *CurrentAppTarget\PWAShortName$          <> GetGadgetText(#GADGET_PWA_ShortName) : Changed = #True : EndIf
+  If *CurrentAppTarget\PWAManifestFilename$   <> GetGadgetText(#GADGET_PWA_ManifestFilename) : Changed = #True : EndIf
+  If *CurrentAppTarget\PWAStartURL$           <> GetGadgetText(#GADGET_PWA_StartURL) : Changed = #True : EndIf
+  If *CurrentAppTarget\PWADisplayMode         <> Val(GetGadgetText(#GADGET_PWA_DisplayMode)) : Changed = #True : EndIf
+  If *CurrentAppTarget\PWAThemeColor$         <> GetGadgetText(#GADGET_PWA_ThemeColor) : Changed = #True : EndIf
+  If *CurrentAppTarget\PWABackgroundColor$    <> GetGadgetText(#GADGET_PWA_BackgroundColor) : Changed = #True : EndIf
+  If *CurrentAppTarget\PWAIcon192$            <> GetGadgetText(#GADGET_PWA_Icon192) : Changed = #True : EndIf
+  If *CurrentAppTarget\PWAIcon512$            <> GetGadgetText(#GADGET_PWA_Icon512) : Changed = #True : EndIf
   
 
   ProcedureReturn Changed
@@ -144,6 +174,15 @@ Procedure UpdateCreateAppSettings()
   *CurrentAppTarget\EnableResourceDirectory= GetGadgetState(#GADGET_WebApp_EnableResourceDirectory)
   *CurrentAppTarget\ResourceDirectory$     = GetGadgetText(#GADGET_WebApp_ResourceDirectory)
   *CurrentAppTarget\WebAppEnableDebugger   = GetGadgetState(#GADGET_WebApp_EnableDebugger)
+  *CurrentAppTarget\PWAEnabled             = GetGadgetState(#GADGET_PWA_Enabled)
+  *CurrentAppTarget\PWAShortName$          = GetGadgetText(#GADGET_PWA_ShortName)
+  *CurrentAppTarget\PWAManifestFilename$   = GetGadgetText(#GADGET_PWA_ManifestFilename)
+  *CurrentAppTarget\PWAStartURL$           = GetGadgetText(#GADGET_PWA_StartURL)
+  *CurrentAppTarget\PWADisplayMode         = Val(GetGadgetText(#GADGET_PWA_DisplayMode))
+  *CurrentAppTarget\PWAThemeColor$         = GetGadgetText(#GADGET_PWA_ThemeColor)
+  *CurrentAppTarget\PWABackgroundColor$    = GetGadgetText(#GADGET_PWA_BackgroundColor)
+  *CurrentAppTarget\PWAIcon192$            = GetGadgetText(#GADGET_PWA_Icon192)
+  *CurrentAppTarget\PWAIcon512$            = GetGadgetText(#GADGET_PWA_Icon512)
   
 
 EndProcedure
@@ -210,6 +249,15 @@ Procedure CreateAppWindowEvents(EventID)
 
         Case #GADGET_WebApp_EnableResourceDirectory
           UpdateCreateAppWindow()
+
+        Case #GADGET_PWA_Enabled
+          UpdateCreateAppWindow()
+
+        Case #GADGET_PWA_SelectIcon192
+          RelativeFilenameRequester(#GADGET_PWA_Icon192, Language("PWA", "SelectIcon192"), "PNG images|*.png")
+
+        Case #GADGET_PWA_SelectIcon512
+          RelativeFilenameRequester(#GADGET_PWA_Icon512, Language("PWA", "SelectIcon512"), "PNG images|*.png")
           
 
         Case #GADGET_App_OK
