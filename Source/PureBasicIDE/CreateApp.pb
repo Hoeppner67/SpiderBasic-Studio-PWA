@@ -213,10 +213,71 @@ Procedure.s PWAJsonString(Value$)
 EndProcedure
 
 
+Procedure UpdatePWAHtmlManifestLink(HtmlFilename$, ManifestHref$)
+  Protected InputFile, OutputFile, Html$, LowerHtml$, LinkStart, LinkEnd, HeadEnd, Position, Tag$, TempFilename$
+  
+  InputFile = ReadFile(#PB_Any, HtmlFilename$)
+  If InputFile = 0
+    ProcedureReturn #False
+  EndIf
+  Html$ = ReadString(InputFile, #PB_UTF8 | #PB_File_IgnoreEOL)
+  CloseFile(InputFile)
+  
+  LowerHtml$ = LCase(Html$)
+  Position = 1
+  Repeat
+    LinkStart = FindString(LowerHtml$, "<link", Position)
+    If LinkStart = 0
+      Break
+    EndIf
+    LinkEnd = FindString(LowerHtml$, ">", LinkStart)
+    If LinkEnd = 0
+      Break
+    EndIf
+    Tag$ = Mid(LowerHtml$, LinkStart, LinkEnd - LinkStart + 1)
+    If FindString(Tag$, "rel") And FindString(Tag$, "manifest")
+      Html$ = Left(Html$, LinkStart - 1) + Mid(Html$, LinkEnd + 1)
+      LowerHtml$ = LCase(Html$)
+      Position = LinkStart
+    Else
+      Position = LinkEnd + 1
+    EndIf
+  ForEver
+  
+  HeadEnd = FindString(LCase(Html$), "</head>")
+  If HeadEnd = 0
+    ProcedureReturn #False
+  EndIf
+  
+  Html$ = Left(Html$, HeadEnd - 1) + "  <link rel=" + Chr(34) + "manifest" + Chr(34) + " href=" + Chr(34) + ManifestHref$ + Chr(34) + ">" + #CRLF$ + Mid(Html$, HeadEnd)
+  
+  TempFilename$ = HtmlFilename$ + ".pwa.tmp"
+  OutputFile = CreateFile(#PB_Any, TempFilename$)
+  If OutputFile = 0
+    ProcedureReturn #False
+  EndIf
+  WriteString(OutputFile, Html$, #PB_UTF8)
+  CloseFile(OutputFile)
+  
+  If FileSize(TempFilename$) < 0
+    ProcedureReturn #False
+  EndIf
+  If DeleteFile(HtmlFilename$) = 0
+    DeleteFile(TempFilename$)
+    ProcedureReturn #False
+  EndIf
+  If RenameFile(TempFilename$, HtmlFilename$) = 0
+    ProcedureReturn #False
+  EndIf
+  
+  ProcedureReturn #True
+EndProcedure
+
+
 Procedure CreatePWAFiles()
   Protected OutputHtml$, OutputDirectory$, ManifestName$, ManifestPath$
   Protected IconDirectory$, Icon192Source$, Icon512Source$, Icon192Target$, Icon512Target$
-  Protected ShortName$, StartURL$, DisplayMode$, Manifest$, File
+  Protected ShortName$, StartURL$, DisplayMode$, Manifest$, ManifestHref$, File
   
   OutputHtml$ = ResolveRelativePath(Options_CurrentBasePath$, *CurrentAppTarget\HtmlFilename$)
   OutputDirectory$ = GetPathPart(OutputHtml$)
@@ -226,6 +287,7 @@ Procedure CreatePWAFiles()
     ManifestName$ = "manifest.webmanifest"
   EndIf
   ManifestPath$ = OutputDirectory$ + ManifestName$
+  ManifestHref$ = ReplaceString(ManifestName$, Chr(92), "/")
   
   ShortName$ = *CurrentAppTarget\PWAShortName$
   If Trim(ShortName$) = ""
@@ -282,6 +344,10 @@ Procedure CreatePWAFiles()
   If File
     WriteString(File, Manifest$, #PB_UTF8)
     CloseFile(File)
+    If UpdatePWAHtmlManifestLink(OutputHtml$, ManifestHref$) = #False
+      MessageRequester(#ProductName$, "The PWA manifest link could not be added to the HTML file:" + #CRLF$ + OutputHtml$, #FLAG_Error)
+      ProcedureReturn #False
+    EndIf
     ProcedureReturn #True
   EndIf
   MessageRequester(#ProductName$, "The PWA manifest could not be created:" + #CRLF$ + ManifestPath$, #FLAG_Error)
