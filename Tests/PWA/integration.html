@@ -116,12 +116,13 @@ async function inspectStartURL() {
 }
 async function inspectRegistration() {
   frame.hidden = false;
-  frame.src = appURL.href;
-  await new Promise((resolve, reject) => {
+  const firstLoad = new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("WebApp-Vorschau hat nicht geladen.")), 15000);
     frame.onload = () => { clearTimeout(timer); resolve(); };
     frame.onerror = () => { clearTimeout(timer); reject(new Error("WebApp-Vorschau konnte nicht geladen werden.")); };
   });
+  frame.src = appURL.href;
+  await firstLoad;
   const win = frame.contentWindow;
   check(win && win.location.origin === location.origin, "WebApp-Vorschau ist nicht same-origin.");
   check("serviceWorker" in win.navigator, "Service-Worker-API fehlt im Browser.");
@@ -175,6 +176,7 @@ async function offlineTest() {
     frame.src = target.href;
     await loaded;
     check(win.location.origin === location.origin, "WebApp ist nach Offline-Navigation nicht same-origin.");
+    check(win.navigator.serviceWorker.controller?.scriptURL === workerURL.href, "Die erzeugte WebApp wird nach Offline-Navigation nicht mehr vom erwarteten Service Worker kontrolliert.");
     report("Offline-Navigation der erzeugten WebApp", true, "HTML wurde aus der Service-Worker-Cache-Strategie geliefert.");
     status.textContent = "Offline-Navigation erfolgreich. Prüfe zusätzlich, ob die App-Funktionen ohne Netzwerk nutzbar sind.";
   } catch (error) {
