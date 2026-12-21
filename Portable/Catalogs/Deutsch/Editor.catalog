@@ -882,21 +882,6 @@ SelectHtmlFile        = HTML-Hauptdatei auswählen
 ResourceDirectory     = Ressourcenverzeichnis
 
  
-[PWA]
-Tab              = PWA
-Settings         = PWA-Einstellungen
-Enabled          = PWA-Unterstützung aktivieren
-ShortName        = Kurzname
-ManifestFilename = Manifest-Dateiname
-StartURL         = Start-URL
-DisplayMode      = Darstellungsmodus (0=browser, 1=standalone, 2=minimal-ui, 3=fullscreen)
-ThemeColor       = Theme-Farbe
-BackgroundColor  = Hintergrundfarbe
-Icon192          = App-Icon 192 × 192
-Icon512          = App-Icon 512 × 512
-SelectIcon192    = PWA-Icon 192 × 192 auswählen
-SelectIcon512    = PWA-Icon 512 × 512 auswählen
-
 [AndroidApp]
 Settings              = Einstellungen
 NoJDK                 = Zum Erstellen einer Android-App muss unter Allgemein/Compiler der Pfad zum JDK 17 angegeben werden.
