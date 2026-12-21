@@ -59,6 +59,38 @@
           
           </vbox>
         </tab>
+
+        <tab lang="PWA:Tab">
+          <vbox spacing="8" expand="item:3">
+            <frame lang="PWA:Settings" text=": ">
+              <gridbox colexpand="item:2" colspacing="10">
+                <checkbox id="#GADGET_PWA_Enabled" lang="PWA:Enabled" colspan="2" />
+                <text lang="PWA:ShortName" text=": " />
+                <string id="#GADGET_PWA_ShortName" />
+                <text lang="PWA:ManifestFilename" text=": " />
+                <string id="#GADGET_PWA_ManifestFilename" />
+                <text lang="PWA:StartURL" text=": " />
+                <string id="#GADGET_PWA_StartURL" />
+                <text lang="PWA:DisplayMode" text=": " />
+                <string id="#GADGET_PWA_DisplayMode" />
+                <text lang="PWA:ThemeColor" text=": " />
+                <string id="#GADGET_PWA_ThemeColor" />
+                <text lang="PWA:BackgroundColor" text=": " />
+                <string id="#GADGET_PWA_BackgroundColor" />
+                <text lang="PWA:Icon192" text=": " />
+                <hbox expand="item:1">
+                  <string id="#GADGET_PWA_Icon192" width="150" />
+                  <button id="#GADGET_PWA_SelectIcon192" text="..." width="30" height="ignore" />
+                </hbox>
+                <text lang="PWA:Icon512" text=": " />
+                <hbox expand="item:1">
+                  <string id="#GADGET_PWA_Icon512" width="150" />
+                  <button id="#GADGET_PWA_SelectIcon512" text="..." width="30" height="ignore" />
+                </hbox>
+              </gridbox>
+            </frame>
+          </vbox>
+        </tab>
       
     </panel>
       
