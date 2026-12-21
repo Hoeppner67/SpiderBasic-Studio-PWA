@@ -886,7 +886,7 @@ PWAEnabled            = PWA aktivieren
 PWAShortName          = Kurzname
 PWAManifestFilename   = Manifest-Dateiname
 PWAStartURL           = Start-URL
-PWADisplayMode        = Darstellungsmodus (0=browser, 1=standalone, 2=minimal-ui, 3=fullscreen)
+PWADisplayMode        = Darstellungsmodus
 PWADisplayModeHint    = Darstellungsmodus: 0=Browser, 1=Eigenständig, 2=minimale Benutzeroberfläche, 3=Vollbild.
 PWAThemeColor         = Theme-Farbe
 PWABackgroundColor    = Hintergrundfarbe
