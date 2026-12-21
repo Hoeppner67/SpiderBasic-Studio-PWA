@@ -1,0 +1,80 @@
+# Windows: PureBasic- und SpiderBasic-IDE getrennt bauen
+
+Dieser Buildweg verwendet den vorhandenen Windows-IDE-Quellcode in `Source/PureBasicIDE`. Die IDE selbst wird immer als native Windows-Anwendung mit **PureBasic 6.50 x64** kompiliert. Für die SpiderBasic-Variante wird die bereits im Quellcode vorhandene Compile-Time-Konfiguration aktiviert.
+
+Diese Anleitung beschreibt `PureBasicIDE/MakeWindows.cmd`. Sie ersetzt nicht den separaten, isolierten Build-/Patch-Ablauf in `BuildSpiderBasic.cmd` und ändert dessen bisherige x86-Abnahme nicht.
+
+## Voraussetzungen
+
+- PureBasic 6.50 x64 mit `Compilers\PBCompiler.exe`.
+- SpiderBasic 4.00 x64 mit `Compilers\sbcompiler.exe`.
+- Beide Installationen vollständig und lokal vorhanden.
+- Die SpiderBasic-Installation enthält `Themes\SilkTheme.zip`.
+- Das Repository ist auf Branch `develop`; die IDE-Quellen liegen unter `Source\PureBasicIDE`.
+
+## PureBasic-IDE (bisheriger Standard)
+
+Der bisherige Aufruf bleibt der Standard und baut weiterhin `PureBasic.exe`:
+
+```bat
+cd /d "C:\Pfad\zum\Repository\Source\PureBasicIDE"
+MakeWindows.cmd "C:\PureBasic"
+```
+
+Ohne `PB_JAVASCRIPT=1` werden PureBasic-Logo, PureBasic-Versionstext und PureBasic-Zielverzeichnis verwendet.
+
+## SpiderBasic-IDE
+
+In einer Eingabeaufforderung die beiden Installationspfade setzen und den SpiderBasic-Modus aktivieren:
+
+```bat
+set "PUREBASIC_HOME=C:\PureBasic"
+set "SPIDERBASIC_HOME=C:\SpiderBasic"
+set "PB_JAVASCRIPT=1"
+
+cd /d "C:\Pfad\zum\Repository\Source\PureBasicIDE"
+MakeWindows.cmd "%PUREBASIC_HOME%"
+```
+
+Ergebnis:
+
+```text
+C:\SpiderBasic\SpiderBasic.exe
+```
+
+Der native Compiler stammt weiterhin aus `PUREBASIC_HOME\Compilers\PBCompiler.exe`. Der SpiderBasic-Compiler wird vom Versionsressourcen-Generator aufgerufen, damit die EXE die SpiderBasic-Version erhält; er kompiliert nicht die native IDE.
+
+## Was der SpiderBasic-Modus auswählt
+
+| Bereich | SpiderBasic-Modus |
+|---|---|
+| Compile-Time-Konfiguration | `/CONSTANT SpiderBasic=1` |
+| Native IDE-Kompilierung | PureBasic-Compiler aus `PUREBASIC_HOME` |
+| Ziel | `SPIDERBASIC_HOME\SpiderBasic.exe` |
+| Programm- und Dateibeschreibung | SpiderBasic |
+| EXE- und Quellcode-Icon | `data\SpiderBasic\Logo.ico` |
+| Versionsressource | `makeversion.pb` liest `SPIDERBASIC_HOME\Compilers\sbcompiler.exe /VERSION` |
+| BuildInfo | weiterhin PureBasic 6.50 als nativer IDE-Compiler |
+| Themes | DefaultTheme aus den Quellressourcen; SilkTheme-Ziel in der SpiderBasic-Installation |
+| Build-Zwischenprodukte | architekturabhängig unter `Build\x64` |
+
+Die Compileroption `/CONSTANT name=value` ist in der offiziellen PureBasic-CLI-Dokumentation beschrieben. Das Präfix `#` wird beim Namen des Parameters nicht angegeben; der Compiler stellt die Konstante `#SpiderBasic` bereit.
+
+## Verhalten und Grenzen
+
+- Der Standardmodus bleibt PureBasic; die SpiderBasic-Variante wird ausdrücklich über `PB_JAVASCRIPT=1` ausgewählt.
+- Die bestehende SpiderBasic-Konfiguration in `CompilerFlags.pb`, die SpiderBasic-Ressourcen und die Auswahl im offiziellen Makefile werden genutzt; es werden keine parallelen Produktkonstanten erfunden.
+- Beide Builds verwenden dasselbe architekturabhängige Zwischenverzeichnis. Daher nicht gleichzeitig aus derselben Arbeitskopie bauen.
+- Der SpiderBasic-Modus benötigt eine vollständige SpiderBasic-Installation mit Compiler und SilkTheme-Datei. Bei fehlenden Pfaden/Dateien bricht das Skript vor dem Build ab.
+- Die vorhandene PureBasic-IDE wird nicht überschrieben, wenn `PUREBASIC_HOME` und `SPIDERBASIC_HOME` auf getrennte Installationen zeigen.
+- Die Ausführung des Skripts ist noch nicht mit einem lokalen Windows-Compiler verifiziert. Insbesondere tatsächliche PB-6.50-x64-Kompilierung, Ressourcen-Einbettung, Start der resultierenden IDE und SpiderBasic-Projektworkflow müssen praktisch geprüft werden.
+
+## Minimale Abnahme
+
+1. PureBasic-Modus bauen und bestätigen, dass weiterhin `PureBasic.exe` im PureBasic-Ziel entsteht.
+2. SpiderBasic-Modus bauen und bestätigen, dass `SpiderBasic.exe` im SpiderBasic-Ziel entsteht.
+3. Dateieigenschaften der SpiderBasic-EXE prüfen: Produktname, Produktversion, Dateibeschreibung und Originaldateiname müssen SpiderBasic ausweisen.
+4. SpiderBasic-IDE starten; About-Dialog und SpiderBasic-Projekt-/Dateierweiterungen kontrollieren.
+5. Ein kleines `.sb`-Projekt kompilieren und die lokale WebView-Vorschau einschließlich des integrierten lokalen Webservers testen.
+
+Keine dieser Laufzeitprüfungen gilt allein aufgrund erfolgreicher statischer Quelltextprüfung als bestanden.
