@@ -83,10 +83,11 @@ Die folgenden Ergebnisse wurden nach dem Build mit `MakeWindows.cmd` lokal best�
 | WebView-Vorschau und lokaler Webserver | PASS | Das Testprogramm wurde in der integrierten Vorschau unter `http://127.0.0.1:19080/SpiderBasic_Compilation0.html` angezeigt. |
 | EXE-Versionsressourcen | PASS | Windows zeigt Dateibeschreibung, Dateiversion 4.10.0.0, Produktname SpiderBasic, Produktversion „SpiderBasic 4.10 beta 1 (Windows - x86)“, Copyright und Originaldateiname korrekt an. |
 | PE-Architektur | PASS | Die erzeugte EXE wurde per PE-Header geprüft; Machine-Wert `0x8664` bestätigt AMD64/x64. |
+| PureBasic-Standardbuild | PASS | Der Build ohne `PB_JAVASCRIPT=1` erzeugte erfolgreich `C:\\Users\\Thors\\AppData\\Local\\Programs\\PureBasic\\PureBasic.exe`. |
 
 Noch nicht durch diese Ergebnisse abgedeckt sind:
 
-- Ein separater Regressionstest des unveränderten PureBasic-Standardbuilds.
+
 
 
 Der Status **PASS** gilt nur für die jeweils ausdrücklich bestätigte Prüfung. Die offenen Punkte bleiben bis zu ihrer praktischen Prüfung offen.
