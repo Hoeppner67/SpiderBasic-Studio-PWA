@@ -42,7 +42,7 @@ Ergebnis:
 C:\SpiderBasic\SpiderBasic.exe
 ```
 
-Der native Compiler stammt weiterhin aus `PUREBASIC_HOME\Compilers\PBCompiler.exe`. Der SpiderBasic-Compiler wird vom Versionsressourcen-Generator aufgerufen, damit die EXE die SpiderBasic-Version erhält; er kompiliert nicht die native IDE.
+Der native Compiler stammt weiterhin aus `PUREBASIC_HOME\Compilers\PBCompiler.exe`. Der SpiderBasic-Compiler wird vom Versionsressourcen-Generator nur zur Ermittlung der SpiderBasic-Version aufgerufen; er kompiliert nicht die native IDE und muss deshalb nicht selbst x64 sein. Die native IDE wird durch `PBCompiler.exe` als x64-Anwendung erzeugt.
 
 ## Was der SpiderBasic-Modus auswählt
 
@@ -65,7 +65,7 @@ Die Compileroption `/CONSTANT name=value` ist in der offiziellen PureBasic-CLI-D
 - Der Standardmodus bleibt PureBasic; die SpiderBasic-Variante wird ausdrücklich über `PB_JAVASCRIPT=1` ausgewählt.
 - Die bestehende SpiderBasic-Konfiguration in `CompilerFlags.pb`, die SpiderBasic-Ressourcen und die Auswahl im offiziellen Makefile werden genutzt; es werden keine parallelen Produktkonstanten erfunden.
 - Beide Builds verwenden dasselbe architekturabhängige Zwischenverzeichnis. Daher nicht gleichzeitig aus derselben Arbeitskopie bauen.
-- Der SpiderBasic-Modus benötigt eine vollständige SpiderBasic-Installation mit Compiler und SilkTheme-Datei. Bei fehlenden Pfaden/Dateien bricht das Skript vor dem Build ab.
+- Der SpiderBasic-Modus benötigt eine vollständige SpiderBasic-Installation mit Compiler und SilkTheme-Datei. `sbcompiler.exe` darf ein 32-Bit-Prozess sein; die x64-Anforderung gilt für den nativen PureBasic-Compiler und die erzeugte IDE. Bei fehlenden Pfaden/Dateien bricht das Skript vor dem Build ab.
 - Die vorhandene PureBasic-IDE wird nicht überschrieben, wenn `PUREBASIC_HOME` und `SPIDERBASIC_HOME` auf getrennte Installationen zeigen.
 - Die Ausführung des Skripts ist noch nicht mit einem lokalen Windows-Compiler verifiziert. Insbesondere tatsächliche PB-6.50-x64-Kompilierung, Ressourcen-Einbettung, Start der resultierenden IDE und SpiderBasic-Projektworkflow müssen praktisch geprüft werden.
 
