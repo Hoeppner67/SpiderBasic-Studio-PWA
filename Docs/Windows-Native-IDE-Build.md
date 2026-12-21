@@ -85,6 +85,7 @@ Die folgenden Ergebnisse wurden nach dem Build mit `MakeWindows.cmd` lokal best�
 | PE-Architektur | PASS | Die erzeugte EXE wurde per PE-Header gepr체ft; Machine-Wert `0x8664` best채tigt AMD64/x64. |
 | PureBasic-Standardbuild | PASS | Der Build ohne `PB_JAVASCRIPT=1` erzeugte erfolgreich `C:\\Users\\Thors\\AppData\\Local\\Programs\\PureBasic\\PureBasic.exe`. |
 | Portable-Testinstallation | PASS | Die durch `BuildSpiderBasic.cmd` erzeugte isolierte SpiderBasic-Testinstallation startete mit `/PORTABLE`; Compilererkennung und Testkompilierung funktionierten. Der Nutzer best채tigte die Funktionsf채higkeit der Testumgebung. |
+| Desktop-Portable-Distribution ohne Android | PASS | Eine separate Kopie ohne `Android`, Deinstallationsdateien und zuvor vorhandene Benutzereinstellungen startete nach einem Windows-Neustart mit `/PORTABLE`; WebApp-Kompilierung und WebView funktionierten. Der erste Startversuch scheiterte am bereits belegten lokalen Port `127.0.0.1:19080`; nach Neustart war der Webserver verf체gbar. |
 
 Noch nicht durch diese Ergebnisse abgedeckt sind:
 
