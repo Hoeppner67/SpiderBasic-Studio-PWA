@@ -1922,6 +1922,9 @@ Procedure Compiler_Run(*Target.CompileTarget, IsFirstRun)
   
   CompilerIf #SpiderBasic
     Static NewMap WebLaunchedServers.s()
+    CompilerIf #CompileWindows
+      Static NewMap NativeWebServers.i()
+    CompilerEndIf
     Static WebServerPortIndex = 0
     
     RootPath$ = GetPathPart(Executable$)
@@ -1933,7 +1936,6 @@ Procedure Compiler_Run(*Target.CompileTarget, IsFirstRun)
       If *Target\WebServerAddress$ = ""
         ; Local default preview uses the native in-process server.
         ; Custom addresses continue to use the original Mongoose path below.
-        Static NewMap NativeWebServers.i()
         NativeServerID = NativeWebServers(RootPath$)
         If NativeServerID = 0 Or Not sbWebServer::IsRunning(NativeServerID)
           NativeRuntimePath$ = PureBasicPath$ + "Libraries\JavaScript"
