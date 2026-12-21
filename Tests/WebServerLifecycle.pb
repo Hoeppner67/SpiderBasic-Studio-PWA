@@ -30,13 +30,13 @@ Check(Bool(sbWebServer::GetLastError(0) <> ""), "Start failure exposes its error
 Check(Bool(sbWebServer::Start(Root, 0, Root) = 0), "Invalid or overlapping runtime root rejected")
 
 Server1 = sbWebServer::Start(Root, 0)
-Check(Server1 > 0, "First instance starts")
+Check(Bool(Server1 > 0), "First instance starts")
 Port1 = sbWebServer::GetPort(Server1)
 URL1 = sbWebServer::GetURL(Server1)
 Check(Bool(Port1 >= 19080 And Port1 <= 19111 And URL1 = "http://127.0.0.1:" + Str(Port1) + "/"), "First instance reports its actual port and URL")
 
 Server2 = sbWebServer::Start(Root, 0)
-Check(Server2 > 0 And Server2 <> Server1, "Second instance starts with a distinct ID")
+Check(Bool(Server2 > 0 And Server2 <> Server1), "Second instance starts with a distinct ID")
 Port2 = sbWebServer::GetPort(Server2)
 URL2 = sbWebServer::GetURL(Server2)
 Check(Bool(Port2 >= 19080 And Port2 <= 19111 And Port2 <> Port1 And URL2 = "http://127.0.0.1:" + Str(Port2) + "/"), "Second instance has an independent port and URL")
@@ -50,7 +50,7 @@ Check(Bool(Not sbWebServer::IsRunning(Server1) And sbWebServer::GetPort(Server1)
 Check(Bool(sbWebServer::IsRunning(Server2) And sbWebServer::GetURL(Server2) = URL2), "Second instance remains available after first stop")
 
 Server3 = sbWebServer::Start(Root, Port1)
-Check(Server3 > 0 And Server3 <> Server1, "Stopped port can be reused by a new instance")
+Check(Bool(Server3 > 0 And Server3 <> Server1), "Stopped port can be reused by a new instance")
 Check(Bool(sbWebServer::IsRunning(Server2) And sbWebServer::IsRunning(Server3)), "Remaining and restarted instances coexist")
 
 sbWebServer::Stop(Server3)
