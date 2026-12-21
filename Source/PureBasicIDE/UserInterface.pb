@@ -2561,6 +2561,9 @@ EndProcedure
 ;
 Procedure EventLoopCallback()
   Protected Word$
+  CompilerIf #SpiderBasic And #CompileWindows
+    sbWebServer::Pump()
+  CompilerEndIf
   
   ; See the main ScintillaCallback with #SCN_DOUBLECLICK for the cause of this
   CompilerIf #CompileLinux = 0
