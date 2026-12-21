@@ -94,8 +94,10 @@ PBCompiler /VERSION | findstr /C:" - x64)" >nul && set "BUILD=Build\x64"
 PBCompiler /VERSION | findstr /C:" - arm64)" >nul && set "BUILD=Build\arm64"
 
 :: Reset generated files for this build.
-if exist "%BUILD%\" rmdir /Q /S "%BUILD%"
-if errorlevel 1 goto build_failed
+if exist "%BUILD%\" (
+  rmdir /Q /S "%BUILD%"
+  if errorlevel 1 goto build_failed
+)
 mkdir "%BUILD%"
 if errorlevel 1 goto build_failed
 type NUL > "%BUILD%\dummy"
