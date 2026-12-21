@@ -63,6 +63,9 @@ Procedure OpenCreateAppWindow(*Target.CompileTarget, IsProject)
       ; PWA remains disabled until the user explicitly enables it.
       If *CurrentAppTarget\PWAManifestFilename$ = ""
         *CurrentAppTarget\PWAManifestFilename$ = "manifest.webmanifest"
+        If *CurrentAppTarget\PWAStartURL$ = "" And *CurrentAppTarget\PWAShortName$ = ""
+          *CurrentAppTarget\PWADisplayMode = 1
+        EndIf
       EndIf
       If *CurrentAppTarget\PWAStartURL$ = ""
         *CurrentAppTarget\PWAStartURL$ = "./"
