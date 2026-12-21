@@ -60,29 +60,29 @@
           </vbox>
         </tab>
 
-        <tab lang="PWA:Tab">
+        <tab text="PWA">
           <vbox spacing="8" expand="item:3">
-            <frame lang="PWA:Settings" text=": ">
+            <frame text="PWA-Settings:">
               <gridbox colexpand="item:2" colspacing="10">
-                <checkbox id="#GADGET_PWA_Enabled" lang="PWA:Enabled" colspan="2" />
-                <text lang="PWA:ShortName" text=": " />
+                <checkbox id="#GADGET_PWA_Enabled" text="Enable PWA" colspan="2" />
+                <text text="Short name: " />
                 <string id="#GADGET_PWA_ShortName" />
-                <text lang="PWA:ManifestFilename" text=": " />
+                <text text="Manifest filename: " />
                 <string id="#GADGET_PWA_ManifestFilename" />
-                <text lang="PWA:StartURL" text=": " />
+                <text text="Start URL: " />
                 <string id="#GADGET_PWA_StartURL" />
-                <text lang="PWA:DisplayMode" text=": " />
+                <text text="Display mode (0=browser, 1=standalone, 2=minimal-ui, 3=fullscreen): " />
                 <string id="#GADGET_PWA_DisplayMode" />
-                <text lang="PWA:ThemeColor" text=": " />
+                <text text="Theme color: " />
                 <string id="#GADGET_PWA_ThemeColor" />
-                <text lang="PWA:BackgroundColor" text=": " />
+                <text text="Background color: " />
                 <string id="#GADGET_PWA_BackgroundColor" />
-                <text lang="PWA:Icon192" text=": " />
+                <text text="App icon 192 × 192: " />
                 <hbox expand="item:1">
                   <string id="#GADGET_PWA_Icon192" width="150" />
                   <button id="#GADGET_PWA_SelectIcon192" text="..." width="30" height="ignore" />
                 </hbox>
-                <text lang="PWA:Icon512" text=": " />
+                <text text="App icon 512 × 512: " />
                 <hbox expand="item:1">
                   <string id="#GADGET_PWA_Icon512" width="150" />
                   <button id="#GADGET_PWA_SelectIcon512" text="..." width="30" height="ignore" />
