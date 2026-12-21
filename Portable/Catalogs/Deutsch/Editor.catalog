@@ -880,6 +880,17 @@ Script                = Befehlszeile
 ScriptParameter       = Argumente
 SelectHtmlFile        = HTML-Hauptdatei auswählen
 ResourceDirectory     = Ressourcenverzeichnis
+PWATab                = PWA
+PWASettings           = PWA-Einstellungen
+PWAEnabled            = PWA aktivieren
+PWAShortName          = Kurzname
+PWAManifestFilename   = Manifest-Dateiname
+PWAStartURL           = Start-URL
+PWADisplayMode        = Darstellungsmodus (0=browser, 1=standalone, 2=minimal-ui, 3=fullscreen)
+PWAThemeColor         = Theme-Farbe
+PWABackgroundColor    = Hintergrundfarbe
+PWAIcon192            = App-Symbol 192 × 192
+PWAIcon512            = App-Symbol 512 × 512
 
  
 [AndroidApp]
