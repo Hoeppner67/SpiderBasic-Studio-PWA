@@ -1496,6 +1496,7 @@ DataSection
     Data$ "PWAManifestFilename",  "Manifest filename: "
     Data$ "PWAStartURL",          "Start URL: "
     Data$ "PWADisplayMode",       "Display mode (0=browser, 1=standalone, 2=minimal-ui, 3=fullscreen): "
+    Data$ "PWADisplayModeHint",   "Display mode: 0=browser, 1=standalone, 2=minimal-ui, 3=fullscreen."
     Data$ "PWAThemeColor",        "Theme color: "
     Data$ "PWABackgroundColor",   "Background color: "
     Data$ "PWAIcon192",           "App icon 192 × 192: "
