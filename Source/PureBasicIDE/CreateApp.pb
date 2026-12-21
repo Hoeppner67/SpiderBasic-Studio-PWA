@@ -204,6 +204,91 @@ EndProcedure
 
 
 
+Procedure.s PWAJsonString(Value$)
+  Value$ = ReplaceString(Value$, Chr(92), Chr(92) + Chr(92))
+  Value$ = ReplaceString(Value$, Chr(34), Chr(92) + Chr(34))
+  Value$ = ReplaceString(Value$, #CR$, Chr(92) + "r")
+  Value$ = ReplaceString(Value$, #LF$, Chr(92) + "n")
+  ProcedureReturn Chr(34) + Value$ + Chr(34)
+EndProcedure
+
+
+Procedure CreatePWAFiles()
+  Protected OutputHtml$, OutputDirectory$, ManifestName$, ManifestPath$
+  Protected IconDirectory$, Icon192Source$, Icon512Source$, Icon192Target$, Icon512Target$
+  Protected ShortName$, StartURL$, DisplayMode$, Manifest$, File
+  
+  OutputHtml$ = ResolveRelativePath(Options_CurrentBasePath$, *CurrentAppTarget\HtmlFilename$)
+  OutputDirectory$ = GetPathPart(OutputHtml$)
+  
+  ManifestName$ = Trim(*CurrentAppTarget\PWAManifestFilename$)
+  If ManifestName$ = ""
+    ManifestName$ = "manifest.webmanifest"
+  EndIf
+  ManifestPath$ = OutputDirectory$ + ManifestName$
+  
+  ShortName$ = *CurrentAppTarget\PWAShortName$
+  If Trim(ShortName$) = ""
+    ShortName$ = *CurrentAppTarget\WebAppName$
+  EndIf
+  StartURL$ = *CurrentAppTarget\PWAStartURL$
+  If Trim(StartURL$) = ""
+    StartURL$ = "./"
+  EndIf
+  
+  Select *CurrentAppTarget\PWADisplayMode
+    Case 0 : DisplayMode$ = "browser"
+    Case 1 : DisplayMode$ = "standalone"
+    Case 2 : DisplayMode$ = "minimal-ui"
+    Case 3 : DisplayMode$ = "fullscreen"
+    Default : DisplayMode$ = "standalone"
+  EndSelect
+  
+  Manifest$ = "{" + #CRLF$
+  Manifest$ + "  " + PWAJsonString("name") + ": " + PWAJsonString(*CurrentAppTarget\WebAppName$) + "," + #CRLF$
+  Manifest$ + "  " + PWAJsonString("short_name") + ": " + PWAJsonString(ShortName$) + "," + #CRLF$
+  Manifest$ + "  " + PWAJsonString("start_url") + ": " + PWAJsonString(StartURL$) + "," + #CRLF$
+  Manifest$ + "  " + PWAJsonString("display") + ": " + PWAJsonString(DisplayMode$)
+  If Trim(*CurrentAppTarget\PWAThemeColor$) <> ""
+    Manifest$ + "," + #CRLF$ + "  " + PWAJsonString("theme_color") + ": " + PWAJsonString(*CurrentAppTarget\PWAThemeColor$)
+  EndIf
+  If Trim(*CurrentAppTarget\PWABackgroundColor$) <> ""
+    Manifest$ + "," + #CRLF$ + "  " + PWAJsonString("background_color") + ": " + PWAJsonString(*CurrentAppTarget\PWABackgroundColor$)
+  EndIf
+  
+  IconDirectory$ = OutputDirectory$ + "icons" + #PS$
+  If FileSize(IconDirectory$) <> -2
+    CreateDirectory(IconDirectory$)
+  EndIf
+  Icon192Source$ = ResolveRelativePath(Options_CurrentBasePath$, *CurrentAppTarget\PWAIcon192$)
+  Icon512Source$ = ResolveRelativePath(Options_CurrentBasePath$, *CurrentAppTarget\PWAIcon512$)
+  Icon192Target$ = IconDirectory$ + "icon-192.png"
+  Icon512Target$ = IconDirectory$ + "icon-512.png"
+  
+  If *CurrentAppTarget\PWAIcon192$ <> "" And FileSize(Icon192Source$) >= 0 And CopyFile(Icon192Source$, Icon192Target$)
+    Manifest$ + "," + #CRLF$ + "  " + PWAJsonString("icons") + ": [" + #CRLF$
+    Manifest$ + "    {" + PWAJsonString("src") + ": " + PWAJsonString("icons/icon-192.png") + ", " + PWAJsonString("sizes") + ": " + PWAJsonString("192x192") + ", " + PWAJsonString("type") + ": " + PWAJsonString("image/png") + "}"
+    If *CurrentAppTarget\PWAIcon512$ <> "" And FileSize(Icon512Source$) >= 0 And CopyFile(Icon512Source$, Icon512Target$)
+      Manifest$ + "," + #CRLF$ + "    {" + PWAJsonString("src") + ": " + PWAJsonString("icons/icon-512.png") + ", " + PWAJsonString("sizes") + ": " + PWAJsonString("512x512") + ", " + PWAJsonString("type") + ": " + PWAJsonString("image/png") + "}"
+    EndIf
+    Manifest$ + #CRLF$ + "  ]"
+  ElseIf *CurrentAppTarget\PWAIcon512$ <> "" And FileSize(Icon512Source$) >= 0 And CopyFile(Icon512Source$, Icon512Target$)
+    Manifest$ + "," + #CRLF$ + "  " + PWAJsonString("icons") + ": [" + #CRLF$
+    Manifest$ + "    {" + PWAJsonString("src") + ": " + PWAJsonString("icons/icon-512.png") + ", " + PWAJsonString("sizes") + ": " + PWAJsonString("512x512") + ", " + PWAJsonString("type") + ": " + PWAJsonString("image/png") + "}" + #CRLF$ + "  ]"
+  EndIf
+  
+  Manifest$ + #CRLF$ + "}" + #CRLF$
+  File = CreateFile(#PB_Any, ManifestPath$)
+  If File
+    WriteString(File, Manifest$, #PB_UTF8)
+    CloseFile(File)
+    ProcedureReturn #True
+  EndIf
+  MessageRequester(#ProductName$, "The PWA manifest could not be created:" + #CRLF$ + ManifestPath$, #FLAG_Error)
+  ProcedureReturn #False
+EndProcedure
+
+
 Procedure LaunchAppBuild(OutputFilename$)
   
   If CurrentAppIsProject
@@ -283,6 +368,12 @@ Procedure CreateAppWindowEvents(EventID)
                 CloseCreateAppWindow()
                 
                 If LaunchAppBuild(*CurrentAppTarget\HtmlFilename$)
+                  If GetGadgetState(#GADGET_App_Panel) = 1
+                    If CreatePWAFiles() = #False
+                      ProcedureReturn
+                    EndIf
+                  EndIf
+                  
                   ; *ActiveSource = *InitialActiveSource ; Restore the active source only if the compilation has succeeded
                   
                   Debugger_AddLog_BySource(*ActiveSource, LanguagePattern("Compiler", "ExportSuccess", "%target%", *CurrentAppTarget\HtmlFileName$), Date())
