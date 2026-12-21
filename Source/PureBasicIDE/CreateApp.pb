@@ -214,7 +214,7 @@ EndProcedure
 
 
 Procedure UpdatePWAHtmlManifestLink(HtmlFilename$, ManifestHref$)
-  Protected InputFile, OutputFile, Html$, LowerHtml$, LinkStart, LinkEnd, HeadEnd, Position, Tag$, TempFilename$
+  Protected InputFile, OutputFile, Html$, LowerHtml$, LinkStart, LinkEnd, HeadEnd, Position, Tag$, TempFilename$, BackupFilename$
   
   InputFile = ReadFile(#PB_Any, HtmlFilename$)
   If InputFile = 0
@@ -252,6 +252,11 @@ Procedure UpdatePWAHtmlManifestLink(HtmlFilename$, ManifestHref$)
   Html$ = Left(Html$, HeadEnd - 1) + "  <link rel=" + Chr(34) + "manifest" + Chr(34) + " href=" + Chr(34) + ManifestHref$ + Chr(34) + ">" + #CRLF$ + Mid(Html$, HeadEnd)
   
   TempFilename$ = HtmlFilename$ + ".pwa.tmp"
+  BackupFilename$ = HtmlFilename$ + ".pwa.bak"
+  If FileSize(BackupFilename$) >= 0
+    ProcedureReturn #False
+  EndIf
+  
   OutputFile = CreateFile(#PB_Any, TempFilename$)
   If OutputFile = 0
     ProcedureReturn #False
@@ -260,16 +265,23 @@ Procedure UpdatePWAHtmlManifestLink(HtmlFilename$, ManifestHref$)
   CloseFile(OutputFile)
   
   If FileSize(TempFilename$) < 0
-    ProcedureReturn #False
-  EndIf
-  If DeleteFile(HtmlFilename$) = 0
     DeleteFile(TempFilename$)
     ProcedureReturn #False
   EndIf
-  If RenameFile(TempFilename$, HtmlFilename$) = 0
+  
+  ; Keep the original file recoverable until the replacement is in place.
+  If RenameFile(HtmlFilename$, BackupFilename$) = 0
+    DeleteFile(TempFilename$)
     ProcedureReturn #False
   EndIf
   
+  If RenameFile(TempFilename$, HtmlFilename$) = 0
+    RenameFile(BackupFilename$, HtmlFilename$)
+    DeleteFile(TempFilename$)
+    ProcedureReturn #False
+  EndIf
+  
+  DeleteFile(BackupFilename$)
   ProcedureReturn #True
 EndProcedure
 
@@ -288,6 +300,12 @@ Procedure CreatePWAFiles()
   EndIf
   ManifestPath$ = OutputDirectory$ + ManifestName$
   ManifestHref$ = ReplaceString(ManifestName$, Chr(92), "/")
+  If GetPathPart(ManifestPath$) <> "" And FileSize(GetPathPart(ManifestPath$)) <> -2
+    If CreateDirectory(GetPathPart(ManifestPath$)) = 0 And FileSize(GetPathPart(ManifestPath$)) <> -2
+      MessageRequester(#ProductName$, "The PWA manifest directory could not be created:" + #CRLF$ + GetPathPart(ManifestPath$), #FLAG_Error)
+      ProcedureReturn #False
+    EndIf
+  EndIf
   
   ShortName$ = *CurrentAppTarget\PWAShortName$
   If Trim(ShortName$) = ""
