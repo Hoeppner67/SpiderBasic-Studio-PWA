@@ -1,73 +1,127 @@
 @echo off
+setlocal
 
 :: ************************************************************************
-:: *             Windows Build Script without preconditions               *
+:: *       Windows IDE build (PureBasic or SpiderBasic configuration)     *
 :: ************************************************************************
 ::
-:: This script is an optional replacement to build the IDE/Debugger on
-:: Windows without the need to install any Unix tools such as make.
+:: PureBasic (unchanged default):
+::   MakeWindows.cmd <PureBasic installation directory>
 ::
-:: Run this script as follows:
+:: SpiderBasic:
+::   set "PUREBASIC_HOME=C:\PureBasic"
+::   set "SPIDERBASIC_HOME=C:\SpiderBasic"
+::   set "PB_JAVASCRIPT=1"
+::   MakeWindows.cmd "%PUREBASIC_HOME%"
 ::
-::    MakeWindows.cmd <TargetPureBasicDirectory>
-::
-:: No previous setup or use of "BuildEnv.cmd" is required in this case.
-:: For more information on the <TargetPureBasicDirectory> parameter, see 
-:: the description of "BuildEnv.cmd" in the main directory.
-::
-:: NOTE:
-:: The makefile is still the official way to build the IDE and debugger,
-:: even on Windows. This script is for convenience only. If you make
-:: any changes to this build script, the same changes must be made
-:: (and tested) in the makefile as well!
+:: The IDE itself is always compiled with the native PureBasic compiler.
+:: PB_JAVASCRIPT=1 selects the SpiderBasic IDE configuration, target files,
+:: resources and SpiderBasic compiler version metadata.
 ::
 :: ************************************************************************
 
-:: Check presence of the mandatory argument
-IF NOT [%1]==[] GOTO path_argument_ok
+if "%~1"=="" goto usage
 
-echo Invalid parameters: Missing argument for target PureBasic directory
-pause
-exit /b 1
+set "PUREBASIC_HOME=%~1"
+if not exist "%PUREBASIC_HOME%\Compilers\PBCompiler.exe" (
+  echo ERROR: PureBasic compiler not found: "%PUREBASIC_HOME%\Compilers\PBCompiler.exe"
+  exit /b 1
+)
 
-:path_argument_ok
+set "PATH=%PUREBASIC_HOME%\Compilers;%PUREBASIC_HOME%;%PATH%"
+cd /d "%~dp0"
+if errorlevel 1 exit /b 1
 
-:: Set PUREBASIC_HOME and ensure the compiler and IDE are in the path
-set PUREBASIC_HOME=%1
-set PATH=%PUREBASIC_HOME%\Compilers;%PUREBASIC_HOME%;%PATH%
+:: Default configuration remains PureBasic.
+if not "%PB_JAVASCRIPT%"=="1" goto purebasic_mode
 
+:spiderbasic_mode
+if "%SPIDERBASIC_HOME%"=="" (
+  echo ERROR: Set SPIDERBASIC_HOME to the SpiderBasic installation directory.
+  exit /b 1
+)
+if not exist "%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe" (
+  echo ERROR: SpiderBasic compiler not found: "%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe"
+  exit /b 1
+)
+if not exist "%SPIDERBASIC_HOME%\Themes\SilkTheme.zip" (
+  echo ERROR: SpiderBasic SilkTheme.zip not found in "%SPIDERBASIC_HOME%\Themes".
+  exit /b 1
+)
+if not exist "data\SpiderBasic\Logo.ico" (
+  echo ERROR: SpiderBasic IDE icon is missing: data\SpiderBasic\Logo.ico
+  exit /b 1
+)
+set "TARGET_HOME=%SPIDERBASIC_HOME%"
+set "TARGET_NAME=SpiderBasic"
+set "IDE_ICON=data\SpiderBasic\Logo.ico"
+set "SOURCE_ICON=data\SpiderBasic\Logo.ico"
+set "IDE_CONSTANTS=/CONSTANT SpiderBasic=1"
+goto configuration_ready
+
+:purebasic_mode
+set "PB_JAVASCRIPT=0"
+set "TARGET_HOME=%PUREBASIC_HOME%"
+set "TARGET_NAME=PureBasic"
+set "IDE_ICON=data\PBLogoBig.ico"
+set "SOURCE_ICON=data\PBSourceFile.ico"
+set "IDE_CONSTANTS="
+
+:configuration_ready
 @echo on
 
-:: ************** Build steps start here *********************************
+:: Match the processor-specific directory used by CompilerFlags.pb.
+set "BUILD=Build\x86"
+PBCompiler /VERSION | findstr /C:" - x64)" >nul && set "BUILD=Build\x64"
+PBCompiler /VERSION | findstr /C:" - arm64)" >nul && set "BUILD=Build\arm64"
 
-:: Set path of this script as current directory in case it was started from elsewhere
-cd /d %~dp0
+:: Reset generated files for this build.
+if exist "%BUILD%\" rmdir /Q /S "%BUILD%"
+if errorlevel 1 goto build_failed
+mkdir "%BUILD%"
+if errorlevel 1 goto build_failed
+type NUL > "%BUILD%\dummy"
 
-:: The generated files go to Build\<processor> of the compiler, as #BuildDirectory in CompilerFlags.pb
-:: (see the Makefile)
-SET BUILD=Build\x86
-PBCompiler /VERSION | findstr /C:" - x64)" 1>nul && SET BUILD=Build\x64
-PBCompiler /VERSION | findstr /C:" - arm64)" 1>nul && SET BUILD=Build\arm64
+:: Generate themes for the selected product installation.
+PBCompiler /QUIET /CONSOLE tools\maketheme.pb /EXE "%BUILD%\maketheme.exe"
+if errorlevel 1 goto build_failed
+"%BUILD%\maketheme.exe" "%BUILD%\DefaultTheme.zip" data\DefaultTheme
+if errorlevel 1 goto build_failed
+"%BUILD%\maketheme.exe" "%TARGET_HOME%\Themes\SilkTheme.zip" data\SilkTheme
+if errorlevel 1 goto build_failed
 
-:: Clean/Reset the Build directory
-IF EXIST %BUILD%\ rmdir /Q /S %BUILD%
-mkdir %BUILD%
+:: BuildInfo records the native PureBasic compiler used to build the IDE.
+PBCompiler /QUIET /CONSOLE tools\makebuildinfo.pb /EXE "%BUILD%\makebuildinfo.exe"
+if errorlevel 1 goto build_failed
+"%BUILD%\makebuildinfo.exe" "%BUILD%"
+if errorlevel 1 goto build_failed
 
-:: Create the "Build/<processor>/dummy" file for compatibility with using the real makefile
-type NUL > %BUILD%\dummy
+:: makeversion.pb selects SpiderBasic metadata when PB_JAVASCRIPT=1.
+PBCompiler /QUIET /CONSOLE tools\makeversion.pb /EXE "%BUILD%\makeversion.exe"
+if errorlevel 1 goto build_failed
+"%BUILD%\makeversion.exe" ide "%BUILD%\VersionInfo.rc" "%SOURCE_ICON%"
+if errorlevel 1 goto build_failed
 
-:: Generate themes
-PBCompiler /QUIET /CONSOLE tools\maketheme.pb /EXE %BUILD%\maketheme.exe
-%BUILD%\maketheme.exe %BUILD%\DefaultTheme.zip data\DefaultTheme
-%BUILD%\maketheme.exe %PUREBASIC_HOME%\Themes\SilkTheme.zip data\SilkTheme
+:: Compile the native IDE. SpiderBasic mode is selected at compile time only.
+PBCompiler /QUIET PureBasic.pb /EXE "%TARGET_HOME%\%TARGET_NAME%.exe" /THREAD /UNICODE /XP /USER /ICON "%IDE_ICON%" /DPIAWARE /RESOURCE "%BUILD%\VersionInfo.rc" %IDE_CONSTANTS%
+if errorlevel 1 goto build_failed
 
-:: Generate build info
-PBCompiler /QUIET /CONSOLE tools/makebuildinfo.pb /EXE %BUILD%\makebuildinfo.exe
-%BUILD%\makebuildinfo.exe %BUILD%
+@echo off
+echo.
+echo BUILD OK: %TARGET_NAME%.exe
+echo Output: "%TARGET_HOME%\%TARGET_NAME%.exe"
+exit /b 0
 
-:: Generate version info resource
-PBCompiler /QUIET /CONSOLE tools/makeversion.pb /EXE %BUILD%\makeversion.exe
-%BUILD%\makeversion.exe ide %BUILD%\VersionInfo.rc data/PBSourceFile.ico
+:usage
+echo Usage:
+echo   MakeWindows.cmd ^<PureBasic installation directory^>
+echo.
+echo PureBasic is the default build. For SpiderBasic, set PUREBASIC_HOME,
+echo SPIDERBASIC_HOME and PB_JAVASCRIPT=1 before running this script.
+exit /b 2
 
-:: Compile the IDE
-PBCompiler /QUIET PureBasic.pb /EXE %PUREBASIC_HOME%\PureBasic.exe /THREAD /UNICODE /XP /USER /ICON data/PBLogoBig.ico /DPIAWARE /RESOURCE %BUILD%\VersionInfo.rc
+:build_failed
+@echo off
+echo.
+echo BUILD FAILED. Review the first command that reported an error.
+exit /b 1
