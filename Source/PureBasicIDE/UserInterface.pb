@@ -227,16 +227,18 @@ Procedure CreateIDEMenu()
     ShortcutMenuItem(#MENU_CompilerOption  , Language("MenuItem","CompilerOptions"))
     ShortcutMenuItem(#MENU_CreateExecutable, Language("MenuItem","CreateExe")) ; Will be "Create App" in SpiderBasic
     
-    MenuBar()
-    OpenSubMenu(Language("MenuItem","SetDefaultTarget"))
-    AddProjectDefaultMenuEntries()
-    CloseSubMenu()
-    
-    OpenSubMenu(Language("MenuItem","BuildTarget"))
-    AddProjectBuildMenuEntries()
-    CloseSubMenu()
-    
-    ShortcutMenuItem(#MENU_BuildAllTargets, Language("MenuItem","BuildAllTargets"))
+    CompilerIf Not #SpiderBasic
+      MenuBar()
+      OpenSubMenu(Language("MenuItem","SetDefaultTarget"))
+      AddProjectDefaultMenuEntries()
+      CloseSubMenu()
+      
+      OpenSubMenu(Language("MenuItem","BuildTarget"))
+      AddProjectBuildMenuEntries()
+      CloseSubMenu()
+      
+      ShortcutMenuItem(#MENU_BuildAllTargets, Language("MenuItem","BuildAllTargets"))
+    CompilerEndIf
     
     
     MenuTitle(Language("MenuTitle","Debugger"))
