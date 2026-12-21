@@ -1933,139 +1933,26 @@ Procedure Compiler_Run(*Target.CompileTarget, IsFirstRun)
     EndIf
     
     CompilerIf #CompileWindows
-      If *Target\WebServerAddress$ = ""
-        ; Local default preview uses the native in-process server.
-        ; Custom addresses continue to use the original Mongoose path below.
-        NativeServerID = NativeWebServers(RootPath$)
-        If NativeServerID = 0 Or Not sbWebServer::IsRunning(NativeServerID)
-          NativeRuntimePath$ = PureBasicPath$ + "Libraries\JavaScript"
-          NativeServerID = sbWebServer::Start(RootPath$, OptionWebServerPort + WebServerPortIndex, NativeRuntimePath$)
-          If NativeServerID
-            NativeWebServers(RootPath$) = NativeServerID
-            WebServerPortIndex + 1
-          Else
-            MessageRequester("Error", "Can't start the local web server: " + sbWebServer::GetLastError(0), #FLAG_Error)
-            Error = #True
-          EndIf
-        EndIf
-        If Error = #False
-          WebServerAddress$ = RemoveString(sbWebServer::GetURL(NativeServerID), "http://")
-          If Right(WebServerAddress$, 1) = "/"
-            WebServerAddress$ = Left(WebServerAddress$, Len(WebServerAddress$) - 1)
-          EndIf
-          WebLaunchedServers(RootPath$) = WebServerAddress$
-        EndIf
-      Else
-        ; Preserve custom bind addresses through the existing Mongoose implementation.
-    If WebLaunchedServers(RootPath$) = "" Or (*Target\WebServerAddress$ And WebLaunchedServers(RootPath$) <> *Target\WebServerAddress$) ; Not yet launched or the server port has been changed in the target
-      
-      If *Target\WebServerAddress$
-        WebServerAddress$ = *Target\WebServerAddress$
-        MongooseAddress$ = WebServerAddress$
-        
-        ; We need to resolve the hostname, as sbmongoose only access real IP address, not hostname
-        ;
-        If FindString(WebServerAddress$, ":")
-          ServerName$ = StringField(WebServerAddress$, 1, ":")
-          
-          If Val(ServerName$) = 0 ; Checks if it start with a number <> 0. A name will returns 0
-            IP = GetIPByHost(ServerName$) ; works with IP as well
-            If IP
-              MongooseAddress$ = IPString(IP)
-              Port$ = StringField(WebServerAddress$, 2, ":")
-              If Port$
-                MongooseAddress$ + ":" + Port$
-              EndIf
-            EndIf
-          EndIf
+      ; The IDE preview is always local. Legacy custom WebServerAddress
+      ; settings are intentionally ignored by the native preview server.
+      NativeServerID = NativeWebServers(RootPath$)
+      If NativeServerID = 0 Or Not sbWebServer::IsRunning(NativeServerID)
+        NativeRuntimePath$ = PureBasicPath$ + "Libraries\JavaScript"
+        NativeServerID = sbWebServer::Start(RootPath$, OptionWebServerPort + WebServerPortIndex, NativeRuntimePath$)
+        If NativeServerID
+          NativeWebServers(RootPath$) = NativeServerID
+          WebServerPortIndex + 1
         Else
-          MessageRequester("Error", "Invalid server address ("+ WebServerAddress$ + "). It should be specified as 'address:port'", #FLAG_Error)
+          MessageRequester("Error", "Can't start the local web server: " + sbWebServer::GetLastError(0), #FLAG_Error)
           Error = #True
         EndIf
-        
-      Else
-        WebServerAddress$ = "127.0.0.1:" + Str(OptionWebServerPort + WebServerPortIndex)
-        MongooseAddress$ = WebServerAddress$
       EndIf
-      
-      ; Check than no server use this adress already (ie: 2 different sources  with the same *Target\WebServerAddress$
-      ForEach WebLaunchedServers()
-        If WebLaunchedServers() = WebServerAddress$
-          MessageRequester("Error", "Invalid server address ("+ WebServerAddress$ + "). This adress is already in use in another spiderbasic source.", #FLAG_Error)
-          Error = #True
-          Break
-        EndIf
-      Next
-      
       If Error = #False
-        CompilerIf #CompileWindows
-          MongooseExe$ = PureBasicPath$ + "compilers/sbmongoose.exe"
-          ; Note: sbmongoose supports Unicode paths on Windows, but needs them on the commandline as UTF-8.
-          ; Keep RootPath$ and the global PureBasicPath$ untouched!
-          MongooseRootPath$ = StringToUTF8String(RootPath$)
-          MongoosePBPath$   = StringToUTF8String(PureBasicPath$)
-        CompilerElse
-          MongooseExe$      = PureBasicPath$ + "compilers/sbmongoose"
-          MongooseRootPath$ = RootPath$
-          MongoosePBPath$   = PureBasicPath$
-        CompilerEndIf
-        
-        Debug "Mongoose exe: " + MongooseExe$
-        Debug "Mongoose address: " + MongooseAddress$
-        Debug "Mongoose document_root: " + MongooseRootPath$
-        Debug "Mongoose spiderbasic_root: " + MongoosePBPath$
-        
-        If FileSize(MongooseExe$) <= 0
-          MessageRequester("Error", "Can't find '" + MongooseExe$ + "'." + #LF$ + "sbmongoose is required to run SpiderBasic applications.", #FLAG_Error)
-          Error = #True
-        Else
-          ; sbmongoose quits by itself when this process doesn't exist anymore (IDE crashed or killed)
-          CompilerIf #CompileWindows
-            ProcessID = GetCurrentProcessId_()
-          CompilerElse
-            ProcessID = getpid_()
-          CompilerEndIf
-          
-          MongooseProgram = RunProgram(MongooseExe$, " -listening_ports " + MongooseAddress$ +
-                                                     " -document_root "+#DQUOTE$+MongooseRootPath$+#DQUOTE$ +
-                                                     " -spiderbasic_root "+#DQUOTE$+ReplaceString(MongoosePBPath$, "\", "/")+#DQUOTE$ +
-                                                     " -parent_pid " + Str(ProcessID), "", #PB_Program_Open | #PB_Program_Hide | #PB_Program_Read | #PB_Program_Ascii)
-          ; Ensures mongoose is properly started
-          MongooseStarted = #False
-          If MongooseProgram
-            If ProgramRunning(MongooseProgram)
-              Line$ = ReadProgramString(MongooseProgram) ; Blocking call
-              If Left(Line$, 33) = "Mongoose web server v.4.2 started"
-                MongooseStarted = #True
-              EndIf
-            EndIf
-          EndIf
-          
-          If MongooseStarted
-            AddElement(OpenedWebServers())
-            OpenedWebServers() = MongooseProgram
-            
-            ; Increase the port index for the next program
-            If *Target\WebServerAddress$ = ""
-              WebServerPortIndex + 1
-            EndIf
-            
-            WebLaunchedServers(RootPath$) = WebServerAddress$
-          Else
-            If MongooseProgram
-              If ProgramRunning(MongooseProgram)
-                KillProgram(MongooseProgram)
-              EndIf
-              CloseProgram(MongooseProgram)
-              MessageRequester("Error", "Can't start mongoose on address "+WebServerAddress$+" (may be the port is already in use).", #FLAG_Error)
-            Else
-              MessageRequester("Error", "Can't launch '" + MongooseExe$ + "' on address " + WebServerAddress$ + ".", #FLAG_Error)
-            EndIf
-            Error = #True
-          EndIf
+        WebServerAddress$ = RemoveString(sbWebServer::GetURL(NativeServerID), "http://")
+        If Right(WebServerAddress$, 1) = "/"
+          WebServerAddress$ = Left(WebServerAddress$, Len(WebServerAddress$) - 1)
         EndIf
-      EndIf
-    EndIf
+        WebLaunchedServers(RootPath$) = WebServerAddress$
       EndIf
     CompilerElse
     If WebLaunchedServers(RootPath$) = "" Or (*Target\WebServerAddress$ And WebLaunchedServers(RootPath$) <> *Target\WebServerAddress$) ; Not yet launched or the server port has been changed in the target
