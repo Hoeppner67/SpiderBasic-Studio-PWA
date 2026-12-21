@@ -1,0 +1,8 @@
+{
+  "name": "SB PWA Integration Test",
+  "short_name": "SB PWA Test",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#16783b",
+  "background_color": "#f6f7f9"
+}
