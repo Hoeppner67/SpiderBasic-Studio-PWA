@@ -1489,6 +1489,17 @@ DataSection
     Data$ "ScriptParameter",      "Arguments"
     Data$ "SelectHtmlFile",       "Main HTML filename"
     Data$ "ResourceDirectory",    "Resource directory"
+    Data$ "PWATab",               "PWA"
+    Data$ "PWASettings",          "PWA-Settings:"
+    Data$ "PWAEnabled",           "Enable PWA"
+    Data$ "PWAShortName",         "Short name: "
+    Data$ "PWAManifestFilename",  "Manifest filename: "
+    Data$ "PWAStartURL",          "Start URL: "
+    Data$ "PWADisplayMode",       "Display mode (0=browser, 1=standalone, 2=minimal-ui, 3=fullscreen): "
+    Data$ "PWAThemeColor",        "Theme color: "
+    Data$ "PWABackgroundColor",   "Background color: "
+    Data$ "PWAIcon192",           "App icon 192 × 192: "
+    Data$ "PWAIcon512",           "App icon 512 × 512: "
     
     ; ===================================================
     ;- Group - Resources
