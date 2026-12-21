@@ -1193,7 +1193,18 @@ Procedure LoadProject(Filename$)
                       ProjectTargets()\EnableResourceDirectory = Xml_Boolean   (GetXMLAttribute(*Entry, "enableresourcedirectory"))
                       ProjectTargets()\ResourceDirectory$     = Xml_SingleLine(GetXMLAttribute(*Entry, "resourcedirectory"))
                       ProjectTargets()\WebAppEnableDebugger   = Xml_Boolean   (GetXMLAttribute(*Entry, "webappenabledebugger"))
-                      
+
+                      ; PWA settings (optional for backward compatibility)
+                      ProjectTargets()\PWAEnabled             = Xml_Boolean   (GetXMLAttribute(*Entry, "pwaenabled"))
+                      ProjectTargets()\PWAShortName$          = Xml_SingleLine(GetXMLAttribute(*Entry, "pwashortname"))
+                      ProjectTargets()\PWAManifestFilename$   = Xml_SingleLine(GetXMLAttribute(*Entry, "pwamanifestfilename"))
+                      ProjectTargets()\PWAStartURL$           = Xml_SingleLine(GetXMLAttribute(*Entry, "pwastarturl"))
+                      ProjectTargets()\PWADisplayMode         = Val(Xml_SingleLine(GetXMLAttribute(*Entry, "pwadisplaymode")))
+                      ProjectTargets()\PWAThemeColor$         = Xml_SingleLine(GetXMLAttribute(*Entry, "pwathemecolor"))
+                      ProjectTargets()\PWABackgroundColor$    = Xml_SingleLine(GetXMLAttribute(*Entry, "pwabackgroundcolor"))
+                      ProjectTargets()\PWAIcon192$            = Xml_SingleLine(GetXMLAttribute(*Entry, "pwaicon192"))
+                      ProjectTargets()\PWAIcon512$            = Xml_SingleLine(GetXMLAttribute(*Entry, "pwaicon512"))
+
                       ProjectTargets()\iOSAppName$         = Xml_SingleLine(GetXMLAttribute(*Entry, "iosappname"))
                       ProjectTargets()\iOSAppIcon$         = Xml_SingleLine(GetXMLAttribute(*Entry, "iosappicon"))
                       ProjectTargets()\iOSAppVersion$      = Xml_SingleLine(GetXMLAttribute(*Entry, "iosappversion"))
@@ -1677,7 +1688,18 @@ Procedure SaveProject(ShowErrors)
         SetXMLAttribute(*Export, "enableresourcedirectory"  , Str(ProjectTargets()\EnableResourceDirectory))
         SetXMLAttribute(*Export, "resourcedirectory"  , ProjectTargets()\ResourceDirectory$)  ; Node won't be created if the value is empty
         SetXMLAttribute(*Export, "webappenabledebugger", Str(ProjectTargets()\WebAppEnableDebugger))
-        
+
+        ; PWA settings
+        SetXMLAttribute(*Export, "pwaenabled", Str(ProjectTargets()\PWAEnabled))
+        SetXMLAttribute(*Export, "pwashortname", ProjectTargets()\PWAShortName$)
+        SetXMLAttribute(*Export, "pwamanifestfilename", ProjectTargets()\PWAManifestFilename$)
+        SetXMLAttribute(*Export, "pwastarturl", ProjectTargets()\PWAStartURL$)
+        SetXMLAttribute(*Export, "pwadisplaymode", Str(ProjectTargets()\PWADisplayMode))
+        SetXMLAttribute(*Export, "pwathemecolor", ProjectTargets()\PWAThemeColor$)
+        SetXMLAttribute(*Export, "pwabackgroundcolor", ProjectTargets()\PWABackgroundColor$)
+        SetXMLAttribute(*Export, "pwaicon192", ProjectTargets()\PWAIcon192$)
+        SetXMLAttribute(*Export, "pwaicon512", ProjectTargets()\PWAIcon512$)
+
         SetXMLAttribute(*Export, "iosappname"         , ProjectTargets()\iOSAppName$)
         SetXMLAttribute(*Export, "iosappicon"         , ProjectTargets()\iOSAppIcon$)
         SetXMLAttribute(*Export, "iosappversion"      , ProjectTargets()\iOSAppVersion$)
