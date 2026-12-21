@@ -73,7 +73,7 @@
                 <string id="#GADGET_PWA_StartURL" />
                 <text lang="WebApp:PWADisplayMode" text="Display mode (0=browser, 1=standalone, 2=minimal-ui, 3=fullscreen): " />
                 <string id="#GADGET_PWA_DisplayMode" />
-                <text lang="WebApp: PWAThemeColor" text="Theme color: " />
+                <text lang="WebApp:PWAThemeColor" text="Theme color: " />
                 <string id="#GADGET_PWA_ThemeColor" />
                 <text lang="WebApp:PWABackgroundColor" text="Background color: " />
                 <string id="#GADGET_PWA_BackgroundColor" />
