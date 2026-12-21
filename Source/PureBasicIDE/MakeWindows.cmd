@@ -54,12 +54,12 @@ if errorlevel 1 (
   echo ERROR: The SpiderBasic IDE must be built with the PureBasic x64 compiler.
   exit /b 1
 )
-"%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe" /VERSION | findstr /C:"SpiderBasic 4.00" >nul
+"%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe" /VERSION | findstr /C:"SpiderBasic 4.10 beta 1" >nul
 if errorlevel 1 (
-  echo ERROR: SpiderBasic 4.00 compiler is required for this build.
+  echo ERROR: SpiderBasic 4.10 beta 1 compiler is required for this build.
   exit /b 1
 )
-:: SpiderBasic 4.00 sbcompiler.exe may be a 32-bit Windows process.
+:: SpiderBasic 4.10 beta 1 sbcompiler.exe may be a 32-bit Windows process.
 :: It is used for version metadata; the native IDE is built as x64 by PBCompiler.
 if not exist "data\SpiderBasic\Logo.ico" (
   echo ERROR: SpiderBasic IDE icon is missing: data\SpiderBasic\Logo.ico
