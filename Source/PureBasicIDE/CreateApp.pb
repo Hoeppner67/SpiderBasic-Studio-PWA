@@ -269,7 +269,12 @@ Procedure CreateAppWindowEvents(EventID)
           UpdateCreateAppSettings()
           
           Select GetGadgetState(#GADGET_App_Panel)
-            Case 0 ; Web App
+            Case 0, 1 ; Web App or PWA (PWA uses the existing WebApp build as its base)
+              
+              If GetGadgetState(#GADGET_App_Panel) = 1 And *CurrentAppTarget\PWAEnabled = #False
+                MessageRequester(#ProductName$, "Please enable PWA before creating a PWA.", #FLAG_Info)
+                ProcedureReturn
+              EndIf
               
               *CurrentAppTarget\AppFormat = #AppFormatWeb
               
