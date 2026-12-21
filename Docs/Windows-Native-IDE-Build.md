@@ -87,7 +87,7 @@ Die folgenden Ergebnisse wurden nach dem Build mit `MakeWindows.cmd` lokal best�
 Noch nicht durch diese Ergebnisse abgedeckt sind:
 
 - Ein separater Regressionstest des unver채nderten PureBasic-Standardbuilds.
-- Die PE-Architektur der aktuell erzeugten EXE wurde in diesem Abnahmelauf noch nicht separat erneut ausgelesen. Der Build verwendet den PureBasic-6.50-x64-Compiler und das Zielverzeichnis `Build\\x64`.
+
 
 Der Status **PASS** gilt nur f체r die jeweils ausdr체cklich best채tigte Pr체fung. Die offenen Punkte bleiben bis zu ihrer praktischen Pr체fung offen.
 
