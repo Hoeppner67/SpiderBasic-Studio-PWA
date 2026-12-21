@@ -79,7 +79,7 @@ set "STEP=Configure isolated environment"
 set "PB=%PUREBASIC_HOME%\Compilers\pbcompiler.exe"
 set "SB=%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe"
 set "PB_WINDOWS=1"
-set "PB_PROCESSOR=X86"
+set "PB_PROCESSOR=X64"
 set "PB_JAVASCRIPT=1"
 set "PB_SUBSYSTEM=purelibraries/"
 set "PATH=%PUREBASIC_HOME%\Compilers;%PUREBASIC_HOME%;%SPIDERBASIC_HOME%\Compilers;%SPIDERBASIC_HOME%;%PATH%"
@@ -91,7 +91,7 @@ set "GIT_CEILING_DIRECTORIES=%SBSTUDIO_RUN%"
 pushd "%IDE%"
 if errorlevel 1 goto fail
 set "ENTERED=1"
-set "BUILD=Build\x86"
+set "BUILD=Build\x64"
 mkdir "%BUILD%"
 if errorlevel 1 goto fail
 type nul > "%BUILD%\dummy"
@@ -103,7 +103,7 @@ type "%BUILD%\PureBasic-version.txt"
 "%SB%" /VERSION > "%BUILD%\SpiderBasic-version.txt" 2>&1
 type "%BUILD%\SpiderBasic-version.txt"
 rem The SB /VERSION exit code may be nonzero even on valid output.
-"%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $pb=Get-Content -LiteralPath 'Build\x86\PureBasic-version.txt' -Raw; $sb=Get-Content -LiteralPath 'Build\x86\SpiderBasic-version.txt' -Raw; if($pb -notmatch '(?im)^PureBasic\s+6[.]5(?:0)?\s+\(Windows\s+-\s+x86\)'){throw 'Expected PureBasic 6.50 x86.'}; if($sb -notmatch '(?im)^SpiderBasic\s+4[.]00\s+\(Windows\s+-\s+x86\)'){throw 'Expected SpiderBasic 4.00 x86.'}; Write-Host 'Compiler version output OK'"
+"%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $pb=Get-Content -LiteralPath 'Build\x64\PureBasic-version.txt' -Raw; $sb=Get-Content -LiteralPath 'Build\x64\SpiderBasic-version.txt' -Raw; if($pb -notmatch '(?im)^PureBasic\s+6[.]5(?:0)?\s+\(Windows\s+-\s+x64\)'){throw 'Expected PureBasic 6.50 x64.'}; if($sb -notmatch '(?im)^SpiderBasic\s+4[.]00\s+\(Windows\s+-\s+x64\)'){throw 'Expected SpiderBasic 4.00 x64.'}; Write-Host 'Compiler version output OK'"
 if errorlevel 1 goto fail
 
 set "STEP=Compile upstream theme generator"
@@ -133,14 +133,14 @@ set "STEP=Generate VersionInfo.rc (SpiderBasic)"
 if errorlevel 1 goto fail
 
 set "STEP=Verify generated build inputs"
-"%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $b='Build\x86'; foreach($n in 'BuildInfo.pb','VersionInfo.rc','DefaultTheme.zip','SilkTheme.zip'){if((Get-Item -LiteralPath (Join-Path $b $n)).Length -le 0){throw ('Empty generated file: '+$n)}}; $bi=Get-Content -LiteralPath (Join-Path $b 'BuildInfo.pb') -Raw; foreach($k in 'Branch','Revision','Compiler','Version','User'){if($bi -notmatch ('(?m)^#BUILDINFO_'+$k+'\s*=')){throw ('Missing build-info key: '+$k)}}; if($bi -notmatch 'PureBasic\s+6[.]5(?:0)?\s+\(Windows\s+-\s+x86\)'){throw 'BuildInfo compiler/version not recognized.'}; $rc=Get-Content -LiteralPath (Join-Path $b 'VersionInfo.rc') -Raw; $quote=[char]34; if($rc -notmatch '(?im)^\s*PRODUCTVERSION\s+4\s*,\s*0{1,2}\s*,\s*0\s*,\s*0\s*$' -or $rc -notmatch '(?im)^\s*FILEVERSION\s+4\s*,\s*0{1,2}\s*,\s*0\s*,\s*0\s*$' -or $rc -notmatch ('(?im)^\s*VALUE\s+'+$quote+'ProductName'+$quote+'\s*,\s*'+$quote+'SpiderBasic\\0'+$quote+'\s*$')){throw 'Version resource is not for SpiderBasic 4.00.'}; Add-Type -AssemblyName System.IO.Compression.FileSystem; foreach($n in 'DefaultTheme.zip','SilkTheme.zip'){$z=[IO.Compression.ZipFile]::OpenRead((Join-Path (Get-Location).Path (Join-Path $b $n))); try{if($z.Entries.Count -eq 0){throw ('Empty theme: '+$n)}}finally{$z.Dispose()}}"
+"%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $b='Build\x64'; foreach($n in 'BuildInfo.pb','VersionInfo.rc','DefaultTheme.zip','SilkTheme.zip'){if((Get-Item -LiteralPath (Join-Path $b $n)).Length -le 0){throw ('Empty generated file: '+$n)}}; $bi=Get-Content -LiteralPath (Join-Path $b 'BuildInfo.pb') -Raw; foreach($k in 'Branch','Revision','Compiler','Version','User'){if($bi -notmatch ('(?m)^#BUILDINFO_'+$k+'\s*=')){throw ('Missing build-info key: '+$k)}}; if($bi -notmatch 'PureBasic\s+6[.]5(?:0)?\s+\(Windows\s+-\s+x64\)'){throw 'BuildInfo compiler/version not recognized.'}; $rc=Get-Content -LiteralPath (Join-Path $b 'VersionInfo.rc') -Raw; $quote=[char]34; if($rc -notmatch '(?im)^\s*PRODUCTVERSION\s+4\s*,\s*0{1,2}\s*,\s*0\s*,\s*0\s*$' -or $rc -notmatch '(?im)^\s*FILEVERSION\s+4\s*,\s*0{1,2}\s*,\s*0\s*,\s*0\s*$' -or $rc -notmatch ('(?im)^\s*VALUE\s+'+$quote+'ProductName'+$quote+'\s*,\s*'+$quote+'SpiderBasic\\0'+$quote+'\s*$')){throw 'Version resource is not for SpiderBasic 4.00.'}; Add-Type -AssemblyName System.IO.Compression.FileSystem; foreach($n in 'DefaultTheme.zip','SilkTheme.zip'){$z=[IO.Compression.ZipFile]::OpenRead((Join-Path (Get-Location).Path (Join-Path $b $n))); try{if($z.Entries.Count -eq 0){throw ('Empty theme: '+$n)}}finally{$z.Dispose()}}"
 if errorlevel 1 goto fail
 
-set "STEP=Compile baseline SpiderBasic IDE (x86) with verified RunOnce fix"
+set "STEP=Compile baseline SpiderBasic IDE (x64) with verified RunOnce fix"
 "%PB%" /QUIET "PureBasic.pb" /EXE "%BUILD%\SpiderBasic.exe" /THREAD /UNICODE /XP /USER /ICON "data\SpiderBasic\Logo.ico" /DPIAWARE /OPTIMIZER /RESOURCE "%BUILD%\VersionInfo.rc" /CONSTANT SpiderBasic=1
 if errorlevel 1 goto fail
 set "STEP=Check output PE and version resource"
-"%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $f=Get-Item -LiteralPath 'Build\x86\SpiderBasic.exe'; $r=[IO.BinaryReader]::new([IO.File]::OpenRead($f.FullName)); try{if($r.ReadUInt16() -ne 0x5a4d){throw 'Not an MZ executable.'}; $r.BaseStream.Position=0x3c; $r.BaseStream.Position=$r.ReadInt32(); if($r.ReadUInt32() -ne 0x4550 -or $r.ReadUInt16() -ne 0x014c){throw 'Not a Windows x86 PE (I386).'}; $r.BaseStream.Position+=18; if($r.ReadUInt16() -ne 0x10b){throw 'Not a PE32 optional header.'}}finally{$r.Dispose()}; $v=$f.VersionInfo; foreach($prefix in 'Product','File'){foreach($part in 'Major','Minor','Build','Private'){$expected=0; if($part -eq 'Major'){$expected=4}; $key=$prefix+$part+'Part'; if($v.$key -ne $expected){throw ('Unexpected '+$key+': '+$v.$key+' (expected '+$expected+')')}}}; $versionPattern='^(?:SpiderBasic\s+)?4\.0{1,2}(?:\.0){0,2}(?:\s+\(Windows\s+-\s+x86\))?$'; $rules=@{ProductName='^SpiderBasic$'; ProductVersion=$versionPattern; FileVersion=$versionPattern; OriginalFilename='^SpiderBasic\.exe$'}; foreach($key in 'ProductName','ProductVersion','FileVersion','OriginalFilename'){$value=[string]$v.$key; if([string]::IsNullOrWhiteSpace($value)){Write-Warning ('Missing version text: '+$key+' (also reported for original SB 4.00).')} elseif($value.Trim() -notmatch $rules[$key]){throw ('Contradictory '+$key+': '+$value)}}; Write-Host 'Built x86 SpiderBasic executable verified (file only)'"
+"%PS%" -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; $f=Get-Item -LiteralPath 'Build\x64\SpiderBasic.exe'; $r=[IO.BinaryReader]::new([IO.File]::OpenRead($f.FullName)); try{if($r.ReadUInt16() -ne 0x5a4d){throw 'Not an MZ executable.'}; $r.BaseStream.Position=0x3c; $r.BaseStream.Position=$r.ReadInt32(); if($r.ReadUInt32() -ne 0x4550 -or $r.ReadUInt16() -ne 0x014c){throw 'Not a Windows x64 PE (I386).'}; $r.BaseStream.Position+=18; if($r.ReadUInt16() -ne 0x10b){throw 'Not a PE32 optional header.'}}finally{$r.Dispose()}; $v=$f.VersionInfo; foreach($prefix in 'Product','File'){foreach($part in 'Major','Minor','Build','Private'){$expected=0; if($part -eq 'Major'){$expected=4}; $key=$prefix+$part+'Part'; if($v.$key -ne $expected){throw ('Unexpected '+$key+': '+$v.$key+' (expected '+$expected+')')}}}; $versionPattern='^(?:SpiderBasic\s+)?4\.0{1,2}(?:\.0){0,2}(?:\s+\(Windows\s+-\s+x64\))?$'; $rules=@{ProductName='^SpiderBasic$'; ProductVersion=$versionPattern; FileVersion=$versionPattern; OriginalFilename='^SpiderBasic\.exe$'}; foreach($key in 'ProductName','ProductVersion','FileVersion','OriginalFilename'){$value=[string]$v.$key; if([string]::IsNullOrWhiteSpace($value)){Write-Warning ('Missing version text: '+$key+' (also reported for original SB 4.00).')} elseif($value.Trim() -notmatch $rules[$key]){throw ('Contradictory '+$key+': '+$value)}}; Write-Host 'Built x64 SpiderBasic executable verified (file only)'"
 if errorlevel 1 goto fail
 
 set "STEP=Deploy resources to new SpiderBasic test copy"
