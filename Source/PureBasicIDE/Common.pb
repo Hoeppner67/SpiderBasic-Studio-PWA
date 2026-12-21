@@ -2124,7 +2124,18 @@ Structure CompileTarget
     EnableResourceDirectory.l
     ResourceDirectory$
     WebAppEnableDebugger.l
-    
+
+    ; PWA
+    PWAEnabled.l
+    PWAShortName$
+    PWAManifestFilename$
+    PWAStartURL$
+    PWADisplayMode.l
+    PWAThemeColor$
+    PWABackgroundColor$
+    PWAIcon192$
+    PWAIcon512$
+
     ; iOS
     iOSAppName$
     iOSAppIcon$
