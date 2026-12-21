@@ -516,7 +516,7 @@ EndProcedure
 
 
 Procedure CreateAppWindowEvents(EventID)
-  Protected GadgetID, Color
+  Protected GadgetID, Color, IsPWA
   
   If EventID = #PB_Event_Menu     ; Little wrapper to map the shortcut events (identified as menu)
     EventID  = #PB_Event_Gadget   ; to normal gadget events...
@@ -579,10 +579,13 @@ Procedure CreateAppWindowEvents(EventID)
               
               If *CurrentAppTarget\HtmlFileName$
                 
+                ; Capture the selected tab before closing the dialog. The gadget
+                ; state is no longer available after CloseCreateAppWindow().
+                IsPWA = Bool(GetGadgetState(#GADGET_App_Panel) = 1)
                 CloseCreateAppWindow()
                 
                 If LaunchAppBuild(*CurrentAppTarget\HtmlFilename$)
-                  If GetGadgetState(#GADGET_App_Panel) = 1
+                  If IsPWA
                     If CreatePWAFiles() = #False
                       ProcedureReturn
                     EndIf
