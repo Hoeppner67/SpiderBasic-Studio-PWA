@@ -60,7 +60,7 @@
           </vbox>
         </tab>
       
-        <tab lang="App:iOS" expand="horizontal">
+        <tab lang="App:iOS" expand="horizontal" disabled="yes">
           
           <vbox spacing="10">
 
@@ -130,7 +130,7 @@
 
         </tab>
       
-        <tab lang="App:Android" expand="horizontal">
+        <tab lang="App:Android" expand="horizontal" disabled="yes">
           
           <vbox spacing="10">
 
