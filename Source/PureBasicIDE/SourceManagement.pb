@@ -1376,7 +1376,7 @@ Procedure AnalyzeSettings_Common(*Source.SourceFile, NbLines)  ; analyze the Con
         Case "WEBAPPENABLEDEBUGGER" : *Source\WebAppEnableDebugger = 1
           
         ; PWA settings
-        Case "PWAENABLED"           : *Source\PWAEnabled = Val(Value$)
+        Case "PWAENABLED"           : *Source\PWAEnabled = 1
         Case "PWASHORTNAME"         : *Source\PWAShortName$ = Value$
         Case "PWAMANIFESTFILENAME"  : *Source\PWAManifestFilename$ = Value$
         Case "PWASTARTURL"          : *Source\PWAStartURL$ = Value$
