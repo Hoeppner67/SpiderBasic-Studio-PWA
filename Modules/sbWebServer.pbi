@@ -186,8 +186,14 @@ Module sbWebServer
   Procedure StopAll()
     Protected ServerID.i
     While MapSize(Servers()) > 0
-      FirstMapElement(Servers())
-      ServerID = Val(MapKey(Servers()))
+      ServerID = 0
+      ForEach Servers()
+        ServerID = Val(MapKey(Servers()))
+        Break
+      Next
+      If ServerID = 0
+        Break
+      EndIf
       Stop(ServerID)
     Wend
   EndProcedure
