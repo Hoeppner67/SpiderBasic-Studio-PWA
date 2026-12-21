@@ -894,6 +894,19 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
     #GADGET_WebApp_ExportCommandLine
     #GADGET_WebApp_ExportArguments
     
+    ; PWA
+    #GADGET_PWA_Enabled
+    #GADGET_PWA_ShortName
+    #GADGET_PWA_ManifestFilename
+    #GADGET_PWA_StartURL
+    #GADGET_PWA_DisplayMode
+    #GADGET_PWA_ThemeColor
+    #GADGET_PWA_BackgroundColor
+    #GADGET_PWA_Icon192
+    #GADGET_PWA_SelectIcon192
+    #GADGET_PWA_Icon512
+    #GADGET_PWA_SelectIcon512
+    
     #GADGET_AndroidApp_Name
     #GADGET_AndroidApp_Icon
     #GADGET_AndroidApp_SelectIcon
