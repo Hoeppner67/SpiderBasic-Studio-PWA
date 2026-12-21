@@ -1936,7 +1936,7 @@ Procedure Compiler_Run(*Target.CompileTarget, IsFirstRun)
         Static NewMap NativeWebServers.i()
         NativeServerID = NativeWebServers(RootPath$)
         If NativeServerID = 0 Or Not sbWebServer::IsRunning(NativeServerID)
-          NativeRuntimePath$ = PureBasicPath$ + "Libraries\\JavaScript"
+          NativeRuntimePath$ = PureBasicPath$ + "Libraries\JavaScript"
           NativeServerID = sbWebServer::Start(RootPath$, OptionWebServerPort + WebServerPortIndex, NativeRuntimePath$)
           If NativeServerID
             NativeWebServers(RootPath$) = NativeServerID
