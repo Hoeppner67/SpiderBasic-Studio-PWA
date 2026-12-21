@@ -378,11 +378,20 @@ Procedure CreatePWAServiceWorker(OutputDirectory$, CacheName$)
   Worker$ + "    const cache = await caches.open(CACHE_NAME);" + #CRLF$
   Worker$ + "    try {" + #CRLF$
   Worker$ + "      const response = await fetch(request);" + #CRLF$
-  Worker$ + "      if (response && response.ok) await cache.put(request, response.clone());" + #CRLF$
+  Worker$ + "      if (response && response.ok) {" + #CRLF$
+  Worker$ + "        await cache.put(request, response.clone());" + #CRLF$
+  Worker$ + "        if (request.mode === 'navigate') {" + #CRLF$
+  Worker$ + "          await cache.put(new URL('./', self.registration.scope), response.clone());" + #CRLF$
+  Worker$ + "        }" + #CRLF$
+  Worker$ + "      }" + #CRLF$
   Worker$ + "      return response;" + #CRLF$
   Worker$ + "    } catch (error) {" + #CRLF$
   Worker$ + "      const cached = await cache.match(request);" + #CRLF$
   Worker$ + "      if (cached) return cached;" + #CRLF$
+  Worker$ + "      if (request.mode === 'navigate') {" + #CRLF$
+  Worker$ + "        const fallback = await cache.match(new URL('./', self.registration.scope));" + #CRLF$
+  Worker$ + "        if (fallback) return fallback;" + #CRLF$
+  Worker$ + "      }" + #CRLF$
   Worker$ + "      throw error;" + #CRLF$
   Worker$ + "    }" + #CRLF$
   Worker$ + "  })());" + #CRLF$
