@@ -60,29 +60,29 @@
           </vbox>
         </tab>
 
-        <tab lang="WebApp:PWATab" text="PWA">
+        <tab lang="WebApp:PWATab">
           <vbox spacing="8" expand="item:3">
-            <frame lang="WebApp:PWASettings" text="PWA-Settings:">
+            <frame lang="WebApp:PWASettings">
               <gridbox colexpand="item:2" colspacing="10">
-                <checkbox id="#GADGET_PWA_Enabled" lang="WebApp:PWAEnabled" text="Enable PWA" colspan="2" />
-                <text lang="WebApp:PWAShortName" text="Short name: " />
+                <checkbox id="#GADGET_PWA_Enabled" lang="WebApp:PWAEnabled" colspan="2" />
+                <text lang="WebApp:PWAShortName" />
                 <string id="#GADGET_PWA_ShortName" />
-                <text lang="WebApp:PWAManifestFilename" text="Manifest filename: " />
+                <text lang="WebApp:PWAManifestFilename" />
                 <string id="#GADGET_PWA_ManifestFilename" />
-                <text lang="WebApp:PWAStartURL" text="Start URL: " />
+                <text lang="WebApp:PWAStartURL" />
                 <string id="#GADGET_PWA_StartURL" />
-                <text lang="WebApp:PWADisplayMode" text="Display mode (0=browser, 1=standalone, 2=minimal-ui, 3=fullscreen): " />
+                <text lang="WebApp:PWADisplayMode" />
                 <string id="#GADGET_PWA_DisplayMode" />
-                <text lang="WebApp:PWAThemeColor" text="Theme color: " />
+                <text lang="WebApp:PWAThemeColor" />
                 <string id="#GADGET_PWA_ThemeColor" />
-                <text lang="WebApp:PWABackgroundColor" text="Background color: " />
+                <text lang="WebApp:PWABackgroundColor" />
                 <string id="#GADGET_PWA_BackgroundColor" />
-                <text lang="WebApp:PWAIcon192" text="App icon 192 × 192: " />
+                <text lang="WebApp:PWAIcon192" />
                 <hbox expand="item:1">
                   <string id="#GADGET_PWA_Icon192" width="150" />
                   <button id="#GADGET_PWA_SelectIcon192" text="..." width="30" height="ignore" />
                 </hbox>
-                <text lang="WebApp:PWAIcon512" text="App icon 512 × 512: " />
+                <text lang="WebApp:PWAIcon512" />
                 <hbox expand="item:1">
                   <string id="#GADGET_PWA_Icon512" width="150" />
                   <button id="#GADGET_PWA_SelectIcon512" text="..." width="30" height="ignore" />
