@@ -7,7 +7,7 @@ Diese Anleitung beschreibt `PureBasicIDE/MakeWindows.cmd`. Sie ersetzt nicht den
 ## Voraussetzungen
 
 - PureBasic 6.50 x64 mit `Compilers\PBCompiler.exe`.
-- SpiderBasic 4.00 mit `Compilers\sbcompiler.exe` (x86 ist zulässig).
+- SpiderBasic 4.10 Beta 1 mit `Compilers\sbcompiler.exe` (x86 ist zulässig).
 - Beide Installationen vollständig und lokal vorhanden.
 - Die SpiderBasic-Installation enthält den Compiler; Theme-Dateien werden aus den Repository-Quellressourcen lokal erzeugt.
 - Das Repository ist auf Branch `develop`; die IDE-Quellen liegen unter `Source\PureBasicIDE`.
@@ -65,7 +65,7 @@ Die Compileroption `/CONSTANT name=value` ist in der offiziellen PureBasic-CLI-D
 - Der Standardmodus bleibt PureBasic; die SpiderBasic-Variante wird ausdrücklich über `PB_JAVASCRIPT=1` ausgewählt.
 - Die bestehende SpiderBasic-Konfiguration in `CompilerFlags.pb`, die SpiderBasic-Ressourcen und die Auswahl im offiziellen Makefile werden genutzt; es werden keine parallelen Produktkonstanten erfunden.
 - Beide Builds verwenden dasselbe architekturabhängige Zwischenverzeichnis. Daher nicht gleichzeitig aus derselben Arbeitskopie bauen.
-- Der SpiderBasic-Modus benötigt eine vollständige SpiderBasic-Installation mit Compiler und SilkTheme-Datei. `sbcompiler.exe` darf ein 32-Bit-Prozess sein; die x64-Anforderung gilt für den nativen PureBasic-Compiler und die erzeugte IDE. Bei fehlenden Pfaden/Dateien bricht das Skript vor dem Build ab.
+- Der SpiderBasic-Modus benötigt eine vollständige SpiderBasic-4.10-Beta-1-Installation mit Compiler und SilkTheme-Datei. Die Build-Prüfung verlangt diese Compiler-Version ausdrücklich. `sbcompiler.exe` darf ein 32-Bit-Prozess sein; die x64-Anforderung gilt für den nativen PureBasic-Compiler und die erzeugte IDE. Bei fehlenden Pfaden/Dateien bricht das Skript vor dem Build ab.
 - Der SpiderBasic-Build schreibt keine Dateien in die SpiderBasic-Installation. `SpiderBasic.exe`, `DefaultTheme.zip` und `SilkTheme.zip` bleiben lokal unter `Source\PureBasicIDE\Build\x64`. Die vorhandene PureBasic-IDE wird nicht überschrieben.
 - Der Build und erste Laufzeitprüfungen wurden am 21.12.2026 auf einem Windows-System praktisch durchgeführt. Der bestätigte Umfang und die noch offenen Prüfungen sind im Abschnitt **Lokaler Abnahmestand** dokumentiert.
 
