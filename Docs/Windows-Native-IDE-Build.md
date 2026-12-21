@@ -67,7 +67,27 @@ Die Compileroption `/CONSTANT name=value` ist in der offiziellen PureBasic-CLI-D
 - Beide Builds verwenden dasselbe architekturabhängige Zwischenverzeichnis. Daher nicht gleichzeitig aus derselben Arbeitskopie bauen.
 - Der SpiderBasic-Modus benötigt eine vollständige SpiderBasic-Installation mit Compiler und SilkTheme-Datei. `sbcompiler.exe` darf ein 32-Bit-Prozess sein; die x64-Anforderung gilt für den nativen PureBasic-Compiler und die erzeugte IDE. Bei fehlenden Pfaden/Dateien bricht das Skript vor dem Build ab.
 - Der SpiderBasic-Build schreibt keine Dateien in die SpiderBasic-Installation. `SpiderBasic.exe`, `DefaultTheme.zip` und `SilkTheme.zip` bleiben lokal unter `Source\PureBasicIDE\Build\x64`. Die vorhandene PureBasic-IDE wird nicht überschrieben.
-- Die Ausführung des Skripts ist noch nicht mit einem lokalen Windows-Compiler verifiziert. Insbesondere tatsächliche PB-6.50-x64-Kompilierung, Ressourcen-Einbettung, Start der resultierenden IDE und SpiderBasic-Projektworkflow müssen praktisch geprüft werden.
+- Der Build und erste Laufzeitprüfungen wurden am 21.12.2026 auf einem Windows-System praktisch durchgeführt. Der bestätigte Umfang und die noch offenen Prüfungen sind im Abschnitt **Lokaler Abnahmestand** dokumentiert.
+
+## Lokaler Abnahmestand (21.12.2026)
+
+Die folgenden Ergebnisse wurden nach dem Build mit `MakeWindows.cmd` lokal bestätigt:
+
+| Prüfung | Ergebnis | Umfang |
+|---|---|---|
+| Native SpiderBasic-IDE bauen | PASS | `Build\\x64\\SpiderBasic.exe` wurde erfolgreich erzeugt. |
+| IDE starten | PASS | Die erzeugte native IDE ließ sich starten. |
+| SpiderBasic-Compilerintegration | PASS | Der installierte SpiderBasic-Compiler wurde von der IDE erkannt. |
+| SpiderBasic-Test | PASS | Der vom Nutzer durchgeführte Compiler-Test war erfolgreich. |
+| Themewechsel | PASS | Der Wechsel zwischen den verfügbaren Themes funktionierte. |
+
+Noch nicht durch diese Ergebnisse abgedeckt sind:
+
+- Dateieigenschaften und Versionsressourcen der EXE im Detail.
+- Der vollständige WebView-Vorschauworkflow einschließlich integriertem lokalem Webserver.
+- Ein separater Regressionstest des unveränderten PureBasic-Standardbuilds.
+
+Der Status **PASS** gilt nur für die jeweils ausdrücklich bestätigte Prüfung. Die offenen Punkte bleiben bis zu ihrer praktischen Prüfung offen.
 
 ## Minimale Abnahme
 
