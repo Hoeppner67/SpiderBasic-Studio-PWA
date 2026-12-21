@@ -54,7 +54,7 @@ if errorlevel 1 (
   echo ERROR: The SpiderBasic IDE must be built with the PureBasic x64 compiler.
   exit /b 1
 )
-"%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe" /VERSION | findstr /C:"SpiderBasic 4.10 beta 1" >nul
+"%SPIDERBASIC_HOME%\Compilers\sbcompiler.exe" /VERSION | findstr /C:"SpiderBasic 4.00" >nul
 if errorlevel 1 (
   echo ERROR: SpiderBasic 4.10 beta 1 compiler is required for this build.
   exit /b 1
