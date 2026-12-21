@@ -847,6 +847,82 @@ TargetNotFound      = Ziel zum Erstellen nicht gefunden
 NoTargets           = Es gibt keine Ziele zu kompilieren.
 TargetBuildError    = Fehler beim Erstellen von '%target%'
 
+[App]
+CreateAppTitle = App erstellen
+OK             = OK
+Create         = App erstellen
+Cancel         = Abbrechen
+Web            = Web
+Android        = Android
+iOS            = iOS
+Creating       = App wird erstellt
+DownloadingTemplate = Neue Vorlage wird heruntergeladen (~50 MB)
+Deploying      = App wird bereitgestellt...
+NoAppOutput    = Es muss ein Ausgabedateiname angegeben werden.
+iOSMacOnly     = iOS-Apps können nur unter macOS erstellt werden.
+AndroidWindowsOnly = Android-Apps können nur unter Windows erstellt werden.
+SelectIcon     = Symbol auswählen
+SelectResourceDirectory = Ressourcenverzeichnis auswählen
+SelectStartupImage = Startbild auswählen
+EnableDebugger = Debugger aktivieren
+KeepAppDirectory = App-Verzeichnis beibehalten
+
+[WebApp]
+Name                  = App-Name
+Icon                  = Symbol
+Settings              = Einstellungen
+HtmlFilename          = HTML-Dateiname
+JavaScriptFilename    = JavaScript-Dateiname
+JavaScriptPath        = Pfad zu den SpiderBasic-Bibliotheken
+CopyJavaScriptLibrary = SpiderBasic-Bibliotheken kopieren
+PostProcessing        = Nachbearbeitung
+Script                = Befehlszeile
+ScriptParameter       = Argumente
+SelectHtmlFile        = HTML-Hauptdatei auswählen
+ResourceDirectory     = Ressourcenverzeichnis
+
+[AndroidApp]
+Settings              = Einstellungen
+NoJDK                 = Zum Erstellen einer Android-App muss unter Allgemein/Compiler der Pfad zum JDK 17 angegeben werden.
+InvalidJDK            = Das angegebene JDK-Verzeichnis ist ungültig (es muss ein vollständiges JDK und keine JRE sein).
+InvalidPackageID      = Die Paket-ID ist ungültig. Erwartetes Format: domain.unternehmen.appname. Nur Kleinbuchstaben und Ziffern sind erlaubt; jedes Feld muss mit einem Kleinbuchstaben beginnen.
+Name                  = App-Name
+Icon                  = Symbol
+Version               = Version
+Code                  = Code
+IAPKey                = IAP-Schlüssel
+PackageID             = Paket-ID
+StartupImage          = Startbild
+StartupColor          = Hintergrund
+Orientation           = Ausrichtung
+FullScreen            = Vollbild
+Output                = Ausgabedateiname
+AutoUpload            = Automatisch auf ein per USB verbundenes Gerät übertragen (Debugger muss aktiviert sein)
+ResourceDirectory     = Ressourcenverzeichnis
+WrongOutputExtension  = Die Android-App-Datei muss die Erweiterung '.apk' besitzen.
+InsecureFileMode      = Unsichere HTTP-Unterstützung aktivieren (nicht empfohlen)
+EnableDebugger        = Debugger aktivieren (es wird kein zusätzliches '.aab'-Paket erstellt)
+CheckInstall          = Cordova-Installation prüfen
+DoCheckInstall        = Soll die Cordova-Prüfung gestartet werden?
+
+[iOSApp]
+Settings              = Einstellungen
+NoAppleTeamID         = Zum Erstellen einer iOS-App muss unter Allgemein/Compiler eine AppleTeamID angegeben werden.
+NoCordova             = Cordova ist offenbar nicht installiert. Soll das SpiderBasic-Setup-Skript gestartet werden, um die benötigten Komponenten zu installieren?
+Name                  = App-Name
+Icon                  = Symbol
+Version               = Version
+PackageID             = Paket-ID
+StartupImage          = Startbild
+Orientation           = Ausrichtung
+FullScreen            = Vollbild
+Output                = Ausgabedateiname
+AutoUpload            = Automatisch auf ein verbundenes Gerät übertragen
+ResourceDirectory     = Ressourcenverzeichnis
+WrongOutputExtension  = Die iOS-App-Datei muss die Erweiterung '.ipa' besitzen.
+CheckInstall          = XCode- und Cordova-Installation prüfen
+DoCheckInstall        = Soll die XCode- und Cordova-Prüfung gestartet werden?
+
 [Resources]
 CompilerOptions = Compiler-Optionen
 CompileRun      = Kompilieren/Starten
