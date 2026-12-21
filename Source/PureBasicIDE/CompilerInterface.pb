@@ -65,6 +65,10 @@ CompilerIf #SpiderBasic
   Global NewList OpenedWebServers()
 CompilerEndIf
 
+CompilerIf #SpiderBasic And #CompileWindows
+  XIncludeFile "../../Modules/sbWebServer.pbi"
+CompilerEndIf
+
 CompilerIf #CompileWindows
   #COMPILER_VERSION    = " /VERSION"
   #COMPILER_STANDBY    = " /STANDBY"
@@ -545,6 +549,9 @@ Procedure CompilerCleanup()
   CompilerEndIf
   
   CompilerIf #SpiderBasic
+    CompilerIf #CompileWindows
+      sbWebServer::StopAll()
+    CompilerEndIf
     ; Be sure to kill all started servers
     ForEach OpenedWebServers()
       If IsProgram(OpenedWebServers())
@@ -1826,6 +1833,9 @@ Procedure Compiler_Run(*Target.CompileTarget, IsFirstRun)
   Protected Executable$, Directory$, NewPath$, PreviousPath$, RootPath$, WebServerAddress$
   Protected MongooseAddress$, MongooseExe$, MongooseRootPath$, MongoosePBPath$, ServerName$, IP, Port$, Error, MongooseProgram, MongooseStarted, Line$
   Protected Url$, LocalDebuggerMode, DebuggerExe$, DebuggerParams$, ProcessID
+  CompilerIf #SpiderBasic And #CompileWindows
+    Protected NativeServerID.i, NativeRuntimePath$
+  CompilerEndIf
   
   CompilerIf #CompileLinux
     Shared DetectedGUITerminal$, GUITerminalParameters$ ; for the debugger (shared from LinuxMisc.pb)
@@ -1912,6 +1922,9 @@ Procedure Compiler_Run(*Target.CompileTarget, IsFirstRun)
   
   CompilerIf #SpiderBasic
     Static NewMap WebLaunchedServers.s()
+    CompilerIf #CompileWindows
+      Static NewMap NativeWebServers.i()
+    CompilerEndIf
     Static WebServerPortIndex = 0
     
     RootPath$ = GetPathPart(Executable$)
@@ -1919,6 +1932,29 @@ Procedure Compiler_Run(*Target.CompileTarget, IsFirstRun)
       RootPath$ = Left(RootPath$, Len(RootPath$)-1)
     EndIf
     
+    CompilerIf #CompileWindows
+      ; The IDE preview is always local. Legacy custom WebServerAddress
+      ; settings are intentionally ignored by the native preview server.
+      NativeServerID = NativeWebServers(RootPath$)
+      If NativeServerID = 0 Or Not sbWebServer::IsRunning(NativeServerID)
+        NativeRuntimePath$ = PureBasicPath$ + "Libraries\JavaScript"
+        NativeServerID = sbWebServer::Start(RootPath$, OptionWebServerPort + WebServerPortIndex, NativeRuntimePath$)
+        If NativeServerID
+          NativeWebServers(RootPath$) = NativeServerID
+          WebServerPortIndex + 1
+        Else
+          MessageRequester("Error", "Can't start the local web server: " + sbWebServer::GetLastError(0), #FLAG_Error)
+          Error = #True
+        EndIf
+      EndIf
+      If Error = #False
+        WebServerAddress$ = RemoveString(sbWebServer::GetURL(NativeServerID), "http://")
+        If Right(WebServerAddress$, 1) = "/"
+          WebServerAddress$ = Left(WebServerAddress$, Len(WebServerAddress$) - 1)
+        EndIf
+        WebLaunchedServers(RootPath$) = WebServerAddress$
+      EndIf
+    CompilerElse
     If WebLaunchedServers(RootPath$) = "" Or (*Target\WebServerAddress$ And WebLaunchedServers(RootPath$) <> *Target\WebServerAddress$) ; Not yet launched or the server port has been changed in the target
       
       If *Target\WebServerAddress$
@@ -2028,6 +2064,7 @@ Procedure Compiler_Run(*Target.CompileTarget, IsFirstRun)
         EndIf
       EndIf
     EndIf
+    CompilerEndIf
     
     
     If Error = #False

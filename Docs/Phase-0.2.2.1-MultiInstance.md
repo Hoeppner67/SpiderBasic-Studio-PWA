@@ -1,6 +1,6 @@
 # Phase 0.2.2.1 – Multi-Instance-Unterstützung
 
-Stand: 20.12.2026 · **Implementierung auf `develop` erfolgt; Kompilierung und Windows-Laufzeitabnahme noch OFFEN.**
+Stand: 21.12.2026 · **x64-Kompilierung und Windows-Laufzeitabnahme bestanden; x86 noch OFFEN.**
 
 ## Ziel
 
@@ -60,7 +60,16 @@ Der Lifecycle-Test prüft:
 7. Wiederverwendung des freigegebenen Ports durch eine neue ID,
 8. wiederholten Stop und StopAll.
 
-Zusätzlich müssen die vorhandenen HTTP-/Sicherheitsprüfungen in `Tests/Test-WebServer.ps1` weiter ausgeführt werden. Für die Abnahme sind PureBasic 6.50 x64 und danach x86 getrennt zu kompilieren und auszuführen. Die Windows-Laufzeittests wurden von ChatGPT nicht ausgeführt; bis zur Rückmeldung bleiben sie OFFEN.
+## Abnahmeergebnis – Windows x64 (Nutzerrückmeldung, 21.12.2026)
+
+- `Tests/WebServerLifecycle.pb`: nach Korrektur der PureBasic-Vergleichsausdrücke unter PureBasic 6.50 x64 erfolgreich kompiliert. Der Nutzer bestätigte die Ausführung der aktuellen Version; Prozess-Exitcode **0**. Da jeder fehlgeschlagene `Check()` mit Exitcode 1 beendet, sind damit alle 18 Prüfschritte regulär durchlaufen. Konsolenausgabe war in der verwendeten Startkonfiguration nicht sichtbar; der Exitcode wurde separat mit `Start-Process -Wait -PassThru` ermittelt.
+- `Tests/Test-WebServer.ps1`: **29/29 PASS** auf Windows x64 nach dem Multi-Instance-Umbau. Enthalten sind Loopback-Bindung, HTTP-Verarbeitung, MIME-/Binärdateien, Pfad-/Datei-Isolation, Runtime-Alias und Ablehnung eines belegten Ports bei weiterlaufendem Originalserver.
+- Ergebnis gilt für den vom Nutzer getesteten Windows-x64-Aufbau. ChatGPT hat die Windows-Laufzeittests nicht selbst ausgeführt.
+- PureBasic 6.50 x86 Kompilierung und Laufzeitprüfung bleiben OFFEN.
+
+## Abnahmeentscheidung
+
+**Phase 0.2.2.1 ist für PureBasic 6.50 x64 funktional abgenommen.** Die x86-Kompatibilität ist nicht abgenommen. Vor der IDE-Integration folgt Phase 0.2.2.2; dabei sind insbesondere die Integration der Server-IDs, der Pump-Aufruf im Eventloop und der bestehende Compiler-/Server-Lebenszyklus zu prüfen.
 
 ## Abgrenzung
 
