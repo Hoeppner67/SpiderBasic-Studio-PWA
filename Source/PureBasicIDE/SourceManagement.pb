@@ -868,6 +868,18 @@ Procedure SaveProjectSettings(*Target.CompileTarget, IsCodeFile, IsTempFile, Rep
     AddFlagConfigLine("CopyJavaScriptLibrary", *Target\CopyJavaScriptLibrary)
     AddFlagConfigLine("WebAppEnableDebugger" , *Target\WebAppEnableDebugger)
     
+    ; PWA
+    ;
+    AddFlagConfigLine("PWAEnabled", *Target\PWAEnabled)
+    AddStringConfigLine("PWAShortName", *Target\PWAShortName$)
+    AddStringConfigLine("PWAManifestFilename", *Target\PWAManifestFilename$)
+    AddStringConfigLine("PWAStartURL", *Target\PWAStartURL$)
+    AddStringConfigLine("PWADisplayMode", Str(*Target\PWADisplayMode))
+    AddStringConfigLine("PWAThemeColor", *Target\PWAThemeColor$)
+    AddStringConfigLine("PWABackgroundColor", *Target\PWABackgroundColor$)
+    AddStringConfigLine("PWAIcon192", *Target\PWAIcon192$)
+    AddStringConfigLine("PWAIcon512", *Target\PWAIcon512$)
+    
     ; iOSApp
     ;
     AddStringConfigLine("iOSAppName"        , *Target\iOSAppName$)
@@ -1362,6 +1374,17 @@ Procedure AnalyzeSettings_Common(*Source.SourceFile, NbLines)  ; analyze the Con
         Case "RESOURCEDIRECTORY"    : *Source\ResourceDirectory$ = Value$
         Case "ENABLERESOURCEDIRECTORY": *Source\EnableResourceDirectory = 1
         Case "WEBAPPENABLEDEBUGGER" : *Source\WebAppEnableDebugger = 1
+          
+        ; PWA settings
+        Case "PWAENABLED"           : *Source\PWAEnabled = 1
+        Case "PWASHORTNAME"         : *Source\PWAShortName$ = Value$
+        Case "PWAMANIFESTFILENAME"  : *Source\PWAManifestFilename$ = Value$
+        Case "PWASTARTURL"          : *Source\PWAStartURL$ = Value$
+        Case "PWADISPLAYMODE"       : *Source\PWADisplayMode = Val(Value$)
+        Case "PWATHEMECOLOR"        : *Source\PWAThemeColor$ = Value$
+        Case "PWABACKGROUNDCOLOR"   : *Source\PWABackgroundColor$ = Value$
+        Case "PWAICON192"          : *Source\PWAIcon192$ = Value$
+        Case "PWAICON512"           : *Source\PWAIcon512$ = Value$
           
         Case "IOSAPPNAME"         : *Source\iOSAppName$ = Value$
         Case "IOSAPPICON"         : *Source\iOSAppIcon$ = Value$
