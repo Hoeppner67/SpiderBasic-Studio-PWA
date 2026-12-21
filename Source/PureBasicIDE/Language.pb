@@ -639,6 +639,7 @@ DataSection
   CompilerElse
     Data$ "Pattern",          "PureBasic Files (*.pb, *.pbi, *.pbp, *.pbf)|*.pb;*.pbi;*.pbp;*.pbf|PureBasic Sourcecodes (*.pb)|*.pb|PureBasic Includefiles (*.pbi)|*.pbi|PureBasic Projects (*.pbp)|*.pbp|Purebasic Forms (*.pbf)|*.pbf|All Files (*.*)|*.*"
   CompilerEndIf
+  Data$ "SpiderBasicPattern", "SpiderBasic Files (*.sb, *.sbi, *.sbp, *.sbf)|*.sb;*.sbi;*.sbp;*.sbf|SpiderBasic Sourcecodes (*.sb)|*.sb|SpiderBasic Includefiles (*.sbi)|*.sbi|SpiderBasic Projects (*.sbp)|*.sbp|SpiderBasic Forms (*.sbf)|*.sbf|All Files (*.*)|*.*"
   
   Data$ "StatusLoading",    "Loading source code..."
   Data$ "StatusLoaded",     "Source code loaded."
