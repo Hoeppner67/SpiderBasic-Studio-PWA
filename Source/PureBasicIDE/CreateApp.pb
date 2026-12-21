@@ -254,10 +254,10 @@ Procedure CreateAppWindowEvents(EventID)
           UpdateCreateAppWindow()
 
         Case #GADGET_PWA_SelectIcon192
-          RelativeFilenameRequester(#GADGET_PWA_Icon192, Language("PWA", "SelectIcon192"), "PNG images|*.png")
+          RelativeFilenameRequester(#GADGET_PWA_Icon192, "Select PWA icon 192 x 192", "PNG images|*.png")
 
         Case #GADGET_PWA_SelectIcon512
-          RelativeFilenameRequester(#GADGET_PWA_Icon512, Language("PWA", "SelectIcon512"), "PNG images|*.png")
+          RelativeFilenameRequester(#GADGET_PWA_Icon512, "Select PWA icon 512 x 512", "PNG images|*.png")
           
 
         Case #GADGET_App_OK
