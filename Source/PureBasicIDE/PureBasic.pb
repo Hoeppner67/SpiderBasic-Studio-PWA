@@ -389,6 +389,9 @@ QuitIDE = 0
 Repeat
   DispatchEvent(WaitWindowEvent())
   EventLoopCallback()
+  CompilerIf #SpiderBasic And #CompileWindows
+    sbWebServer::Pump()
+  CompilerEndIf
   
   ; On Linux x64 and Cocoa, opening the files from the RunOnce message filter causes the IDE to lock up
   ; So check for new files in this list (a ListSize() is a really fast check, so this is ok)
