@@ -571,7 +571,6 @@ DataSection
   Data$ "PwaTestServerStopped", "Server: gestoppt"
   Data$ "PwaTestServerRunning", "Server: aktiv"
   Data$ "PwaTestServerError", "Server: Start fehlgeschlagen"
-  Data$ "WebViewSelectFolder", "PWA-Ausgabeordner auswählen"
   
   Data$ "ColorPicker",      "Color Picker"
   Data$ "Mode_RGB",         "RGB"
