@@ -8,7 +8,8 @@ Module sbWebViewDiagnostics
   Global DiagWindow = 0
   Global DiagUrlGadget = 0
   Global DiagOpenButton = 0
-  Global DiagStatusBar = 0
+  #DiagStatusBar = 10000
+  Global DiagStatusCreated = #False
 
   Declare UpdateStatusBar(ServerText$)
   Global DiagWebViewGadget = 0
@@ -44,8 +45,8 @@ Module sbWebViewDiagnostics
   EndProcedure
 
   Procedure UpdateStatusBar(ServerText$)
-    If DiagStatusBar
-      StatusBarText(DiagStatusBar, 0, ServerText$)
+    If DiagStatusCreated
+      StatusBarText(#DiagStatusBar, 0, ServerText$)
       StatusBarText(DiagStatusBar, 1, "Online: nicht geprüft")
       StatusBarText(DiagStatusBar, 2, "Service Worker: nicht geprüft")
       StatusBarText(DiagStatusBar, 3, "Cache: nicht geprüft")
@@ -75,8 +76,8 @@ Module sbWebViewDiagnostics
 
     DiagUrlGadget = StringGadget(#PB_Any, 4, 4, 1088, 25, "", #PB_String_ReadOnly)
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, "HTML-Datei öffnen")
-    If CreateStatusBar(#PB_Any, WindowID(DiagWindow))
-      DiagStatusBar = StatusBarID()
+    If CreateStatusBar(#DiagStatusBar, WindowID(DiagWindow))
+      DiagStatusCreated = #True
       AddStatusBarField(125)
       AddStatusBarField(145)
       AddStatusBarField(190)
@@ -102,7 +103,7 @@ Module sbWebViewDiagnostics
     DiagWindow = 0
     DiagUrlGadget = 0
     DiagOpenButton = 0
-    DiagStatusBar = 0
+    DiagStatusCreated = #False
     DiagWebViewGadget = 0
   EndProcedure
 
