@@ -571,6 +571,11 @@ DataSection
   Data$ "PwaTestServerStopped", "Server: gestoppt"
   Data$ "PwaTestServerRunning", "Server: aktiv"
   Data$ "PwaTestServerError", "Server: Start fehlgeschlagen"
+  Data$ "PwaTestDiagnose", "Diagnose aktualisieren"
+  Data$ "PwaTestOnline", "Online-Status: unbekannt"
+  Data$ "PwaTestWorker", "Service Worker: unbekannt"
+  Data$ "PwaTestCache", "Cache Storage: unbekannt"
+  Data$ "PwaTestManifest", "Manifest: unbekannt"
   
   Data$ "ColorPicker",      "Color Picker"
   Data$ "Mode_RGB",         "RGB"
