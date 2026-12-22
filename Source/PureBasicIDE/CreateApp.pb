@@ -579,6 +579,7 @@ Procedure CreateAppWindowEvents(EventID)
           
         Case #GADGET_WebApp_SelectHtmlFilename
           RelativeFilenameRequester(#GADGET_WebApp_HtmlFilename, Language("WebApp", "SelectHtmlFile"), "HTML files|*.html")
+          UpdatePWAStartURLFromHtmlFilename()
           
         Case #GADGET_WebApp_SelectResourceDirectory
           RelativePathRequester(#GADGET_WebApp_ResourceDirectory, Language("App", "SelectResourceDirectory"))
