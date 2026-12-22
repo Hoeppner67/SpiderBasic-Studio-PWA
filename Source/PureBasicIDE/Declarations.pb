@@ -519,6 +519,7 @@ CompilerIf #SpiderBasic And #CompileWindows
     Declare Open()
     Declare Close()
     Declare Toggle()
+    Declare SetRuntimePath(Path$)
     Declare IsOpen()
     Declare HandleEvent(EventID)
   EndDeclareModule
