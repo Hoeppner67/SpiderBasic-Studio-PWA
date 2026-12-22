@@ -520,6 +520,7 @@ CompilerIf #SpiderBasic And #CompileWindows
     Declare Close()
     Declare Toggle()
     Declare SetRuntimePath(Path$)
+    Declare SetBrowserImage(Image)
     Declare IsOpen()
     Declare HandleEvent(EventID)
   EndDeclareModule
