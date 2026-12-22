@@ -1,4 +1,4 @@
-; --------------------------------------------------------------------------------------------
+﻿; --------------------------------------------------------------------------------------------
 ;  Copyright (c) Fantaisie Software. All rights reserved.
 ;  Dual licensed under the GPL and Fantaisie Software licenses.
 ;  See LICENSE and LICENSE-FANTAISIE in the project root for license information.
@@ -564,9 +564,9 @@ DataSection
   Data$ "HelpToolShort",    "Help"
   Data$ "HelpToolLong",     "Help Tool"
   
-  Data$ "WebViewShort", "PWA-HTML oeffnen"
-  Data$ "WebViewLong",  "PWA-HTML oeffnen"
-  Data$ "WebViewTestStart", "PWA-HTML oeffnen"
+  Data$ "WebViewShort", "PWA-HTML öffnen"
+  Data$ "WebViewLong",  "PWA-HTML öffnen"
+  Data$ "WebViewTestStart", "PWA-HTML öffnen"
   Data$ "WebViewTestStop", "Test beenden"
   Data$ "WebViewSelectFolder", "PWA-Ausgabeordner auswählen"
   
