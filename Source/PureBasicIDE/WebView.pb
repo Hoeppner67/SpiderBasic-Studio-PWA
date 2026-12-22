@@ -361,7 +361,7 @@ Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
           WebView_TestServerID = 0
         EndIf
         ; Map the generated SpiderBasic runtime to its reserved URL namespace.
-        RuntimePath$ = RootPath$ + "spiderbasic\libraries\javascript\"
+        RuntimePath$ = RootPath$ + "spiderbasic\"
         If FileSize(RuntimePath$) <> -2
           RuntimePath$ = ""
         EndIf
