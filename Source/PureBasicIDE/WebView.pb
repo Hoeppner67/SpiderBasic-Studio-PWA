@@ -274,12 +274,13 @@ Procedure WebView_CreateFunction(*Entry.ToolsPanelEntry)
   StringGadget(#GADGET_WebView_Url, 4, 4, 0, 25, "", #PB_String_ReadOnly)
   ButtonImageGadget(#GADGET_WebView_OpenBrowser, 0, 4, 25, 25, ImageID(#IMAGE_WebView_OpenBrowser))
   CompilerIf #SpiderBasic And #CompileWindows
-    ButtonGadget(#GADGET_WebView_TestStart, 4, 33, 150, 25, Language("ToolsPanel", "WebViewTestStart"))
-    ButtonGadget(#GADGET_WebView_TestStop, 160, 33, 110, 25, Language("ToolsPanel", "WebViewTestStop"))
+    ButtonGadget(#GADGET_WebView_TestStart, 4, 33, 150, 25, Language("ToolsPanel", "PwaTestOpen"))
+    ButtonGadget(#GADGET_WebView_TestStop, 160, 33, 110, 25, Language("ToolsPanel", "PwaTestStop"))
     DisableGadget(#GADGET_WebView_TestStop, #True)
   CompilerEndIf
   
-  If WebViewGadget(#GADGET_WebView_WebView, 0, 64, 0, 0, #PB_WebView_Debug)
+  TextGadget(#GADGET_WebView_Status, 4, 64, 400, 20, Language("ToolsPanel", "PwaTestServerStopped"))
+  If WebViewGadget(#GADGET_WebView_WebView, 0, 88, 0, 0, #PB_WebView_Debug)
     BindWebViewCallback(#GADGET_WebView_WebView, "spiderDebug", @WebView_Callback())
     WebViewOpen = #True
   EndIf
@@ -322,6 +323,7 @@ Procedure WebView_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   CompilerEndIf
   If IsGadget(#GADGET_WebView_WebView)
     If PanelWidth < 0 : PanelWidth = 0 : EndIf
+    ResizeGadget(#GADGET_WebView_Status, 4, 64, PanelWidth - 8, 20)
     WebViewHeight = PanelHeight - GadgetY(#GADGET_WebView_WebView)
     If WebViewHeight < 0 : WebViewHeight = 0 : EndIf
     ResizeGadget(#GADGET_WebView_WebView, #PB_Ignore, #PB_Ignore, PanelWidth, WebViewHeight)
@@ -370,9 +372,11 @@ Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
           WebView_TestServerID = ServerID
           WebView_TestRoot$ = RootPath$
           SetWebViewUrl(sbWebServer::GetURL(ServerID) + GetFilePart(SelectedFile$))
+          SetGadgetText(#GADGET_WebView_Status, Language("ToolsPanel", "PwaTestServerRunning"))
           DisableGadget(#GADGET_WebView_TestStart, #True)
           DisableGadget(#GADGET_WebView_TestStop, #False)
         Else
+          SetGadgetText(#GADGET_WebView_Status, Language("ToolsPanel", "PwaTestServerError"))
           MessageRequester(Language("Misc", "Error"), sbWebServer::GetLastError(0), #FLAG_Error)
         EndIf
       EndIf
@@ -383,6 +387,7 @@ Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
         WebView_TestRoot$ = ""
       EndIf
       SetWebViewUrl("")
+      SetGadgetText(#GADGET_WebView_Status, Language("ToolsPanel", "PwaTestServerStopped"))
       DisableGadget(#GADGET_WebView_TestStart, #False)
       DisableGadget(#GADGET_WebView_TestStop, #True)
     CompilerEndIf
@@ -416,7 +421,7 @@ EndProcedure
 
 Procedure SetWebViewUrl(Url$)
   If Url$ <> ""
-    ActivateTool("WebView")
+    ActivateTool("PWATest")
   ElseIf WebViewOpen = #False
     ProcedureReturn
   EndIf
@@ -491,8 +496,8 @@ AvailablePanelTools()\NeedConfiguration    = 0
 AvailablePanelTools()\PreferencesWidth     = 320
 AvailablePanelTools()\PreferencesHeight    = 80
 AvailablePanelTools()\NeedDestroyFunction  = 1
-AvailablePanelTools()\ToolID$              = "WebView"
-AvailablePanelTools()\PanelTitle$          = "WebViewShort"
-AvailablePanelTools()\ToolName$            = "WebViewLong"
-AvailablePanelTools()\PanelTabOrder        = 5
+AvailablePanelTools()\ToolID$              = "PWATest"
+AvailablePanelTools()\PanelTitle$          = "PwaTestShort"
+AvailablePanelTools()\ToolName$            = "PwaTestLong"
+AvailablePanelTools()\PanelTabOrder        = 0 ; standalone PWA test window, not a ToolsPanel tab
 
