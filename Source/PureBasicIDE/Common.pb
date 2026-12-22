@@ -1449,6 +1449,7 @@ Enumeration 1 ; 0 is reserved for uninitialized #PB_Any objects
   #IMAGE_FormIcons_Web
   
   #IMAGE_WebView_OpenBrowser
+  #IMAGE_WebView_Diagnostics
   
   ; Form images
   #Img_Up
