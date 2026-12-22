@@ -133,6 +133,7 @@ Procedure LoadPreferences()
   Protected IndentKeyword$, PreviousIndentKeyword$, IssueCount, MenuTitle$, MenuItem$
   Protected DefaultShortcut, j, ToolsPanelFontStyle$, ActiveToolsCount, FormPresent, Name$
   Protected PanelTool.ToolsPanelInterface, Count, CompilerExecutable$, Found, OldOptions, ItemName$
+  Protected *WebViewToolData.ToolsPanelEntry
   Protected OpenFilesCount, DebugOutFontStyle$, PanelWidth
   
   InitColorSchemes()
@@ -796,7 +797,8 @@ Procedure LoadPreferences()
   CompilerIf #SpiderBasic And #CompileWindows
     Define WebViewToolPresent = #False
     ForEach UsedPanelTools()
-      If UsedPanelTools()\ToolID$ = "WebView"
+      *WebViewToolData = UsedPanelTools()
+      If *WebViewToolData\ToolID$ = "WebView"
         WebViewToolPresent = #True
         Break
       EndIf
