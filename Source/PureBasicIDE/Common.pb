@@ -1129,7 +1129,7 @@ Enumeration 0
   #MENU_LastShortcutItem = #MENU_LastShortcutItemDummy-1
 
   CompilerIf #SpiderBasic And #CompileWindows
-    #MENU_WebViewDiagnostics
+    #MENU_PWADiagnostics
   CompilerEndIf
   
   #MENU_Form_AddItem
