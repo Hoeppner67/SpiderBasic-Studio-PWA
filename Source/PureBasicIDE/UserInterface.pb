@@ -1644,8 +1644,8 @@ Procedure MainMenuEvent(MenuItemID)
       
     CompilerIf #SpiderBasic And #CompileWindows
       Case #MENU_PWADiagnostics
-        sbWebViewDiagnostics::SetRuntimePath(PureBasicPath$ + "Libraries\JavaScript")
-        sbWebViewDiagnostics::Toggle()
+        PWA_Diagnostics_SetRuntimePath(PureBasicPath$ + "Libraries\JavaScript")
+        PWA_Diagnostics_Toggle()
         
     CompilerEndIf
     Case #MENU_ProcedureBrowser
@@ -2662,7 +2662,7 @@ Procedure DispatchEvent(EventID)
   ;   EndIf
   
   CompilerIf #SpiderBasic And #CompileWindows
-    If sbWebViewDiagnostics::HandleEvent(EventID)
+    If PWA_Diagnostics_HandleEvent(EventID)
       ProcedureReturn 0
     EndIf
   CompilerEndIf
