@@ -92,13 +92,23 @@ set "BUILD=%BUILD_ROOT%\x86"
 PBCompiler /VERSION | findstr /C:" - x64)" >nul && set "BUILD=%BUILD_ROOT%\x64"
 PBCompiler /VERSION | findstr /C:" - arm64)" >nul && set "BUILD=%BUILD_ROOT%\arm64"
 
-:: Reset generated files for this build.
-if exist "%BUILD%\" (
-  rmdir /Q /S "%BUILD%"
-  if errorlevel 1 goto build_failed
-)
+:: Reset generated files for this build. Windows may briefly keep handles
+:: open after a previous compiler/tool process exits, so verify deletion
+:: by checking the directory itself and retry instead of trusting ERRORLEVEL.
+set "CLEANUP_ATTEMPT=0"
+:cleanup_build_dir
+if not exist "%BUILD%\" goto build_dir_clean
+set /A CLEANUP_ATTEMPT+=1
+rmdir /Q /S "%BUILD%"
+if not exist "%BUILD%\" goto build_dir_clean
+if %CLEANUP_ATTEMPT% GEQ 5 goto build_cleanup_failed
+timeout /T 1 /NOBREAK >nul
+goto cleanup_build_dir
+
+:build_dir_clean
 mkdir "%BUILD%"
 if errorlevel 1 goto build_failed
+if not exist "%BUILD%\" goto build_failed
 type NUL > "%BUILD%\dummy"
 
 :: Generate all build artifacts locally. Do not write into the installed product.
@@ -144,6 +154,13 @@ echo.
 echo PureBasic is the default build. For SpiderBasic, set PUREBASIC_HOME,
 echo SPIDERBASIC_HOME and PB_JAVASCRIPT=1 before running this script.
 exit /b 2
+
+:build_cleanup_failed
+@echo off
+echo.
+echo ERROR: Build directory could not be removed after 5 attempts: "%BUILD%"
+echo Close processes using files in this directory and retry.
+exit /b 1
 
 :build_failed
 @echo off
