@@ -17,9 +17,9 @@
 <body>
 <main>
   <h1>PWA-Funktionstest</h1>
-  <p>Nur für die separate Test-Origin <code>http://127.0.0.1:19118</code>. Keine echten Anwendungsdaten.</p>
+  <p>Für die lokale Vorschau in SpiderBasic Studio. Der automatisch gewählte Loopback-Port wird übernommen. Keine echten Anwendungsdaten.</p>
   <button id="run">Online-Test starten</button>
-  <button id="offline" disabled>Offline-Test starten</button>
+  <button id="offline" disabled>Cache-Test starten</button>
   <button id="cleanup" disabled>Testdaten entfernen</button>
   <button id="diagnose">Diagnose aktualisieren</button>
   <p id="status" role="status">Bereit.</p>
@@ -30,7 +30,7 @@
 </main>
 <script>
 "use strict";
-const origin = "http://127.0.0.1:19118";
+const origin = location.origin;
 const cacheName = "sbstudio-pwa-acceptance-021-v1";
 const workerURL = new URL("./sw.js", location.href).href;
 const scopeURL = new URL("./", location.href).href;
@@ -67,7 +67,7 @@ async function timed(promise, message, ms = 10000) {
   } finally { clearTimeout(timer); }
 }
 async function ensureScope() {
-  check(location.origin === origin && scopeURL === origin + "/", "Falsche Test-Origin oder falscher Startpfad.");
+  check(location.protocol === "http:" && (location.hostname === "127.0.0.1" || location.hostname === "localhost") && location.pathname === new URL("./index.html", location.href).pathname, "Der Test muss über die lokale SpiderBasic-Studio-WebView mit index.html gestartet werden.");
   check(window.isSecureContext && "serviceWorker" in navigator && "caches" in window, "Secure Context oder Browser-API fehlt.");
   const registrations = await navigator.serviceWorker.getRegistrations();
   for (const reg of registrations) {
@@ -188,27 +188,18 @@ run.addEventListener("click", async () => {
     });
     ready = manifestOK && wasmOK && swOK;
   } finally {
-    status.textContent = ready ? "Online-Test bestanden. Für Offline: im externen Browser den Testserver beenden, Seite offen lassen und Offline-Test starten." : "Online-Test nicht vollständig bestanden.";
+    status.textContent = ready ? "Online-Test bestanden. Der Cache-Test kann jetzt ausgeführt werden." : "Online-Test nicht vollständig bestanden.";
     setButtons(false);
   }
 });
 offline.addEventListener("click", async () => {
   setButtons(true);
-  status.textContent = "Offline-Test läuft …";
+  status.textContent = "Cache-Test läuft …";
   try {
-    const ok = await step("Server nicht erreichbar, Cache-Antwort weiterhin verfügbar", async () => {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
-      let reachable = false;
-      try {
-        await fetch("./manifest.webmanifest?online=" + Date.now(), {cache: "no-store", signal: controller.signal});
-        reachable = true;
-      } catch (_) { /* uncached network request failed */ }
-      finally { clearTimeout(timer); }
-      check(!reachable, "Server noch erreichbar. Testserver beenden oder DevTools Offline aktivieren.");
+    const ok = await step("Service-Worker-Cache liefert die gespeicherte Testantwort", async () => {
       await cachedProbe();
     });
-    status.textContent = ok ? "Offline-Cache-Test bestanden." : "Offline-Test nicht bestanden.";
+    status.textContent = ok ? "Cache-Test bestanden. Ein echter Netzwerkausfall ist in der integrierten Vorschau nicht simulierbar, solange sie den Server selbst benötigt." : "Cache-Test nicht bestanden.";
   } finally { setButtons(false); }
 });
 cleanup.addEventListener("click", async () => {
