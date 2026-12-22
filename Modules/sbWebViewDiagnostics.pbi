@@ -14,13 +14,23 @@ Module sbWebViewDiagnostics
   Global DiagDotRed = 0
   Global DiagDotYellow = 0
   Global DiagDotGray = 0
+  Global DiagServerDot = 0
+  Global DiagHtmlDot = 0
+  Global DiagWorkerDot = 0
+  Global DiagCacheDot = 0
+  Global DiagManifestDot = 0
+  Global DiagServerLabel = 0
+  Global DiagHtmlLabel = 0
+  Global DiagWorkerLabel = 0
+  Global DiagCacheLabel = 0
+  Global DiagManifestLabel = 0
   Global DiagWorkerStatus$ = "nicht geprüft"
   Global DiagCacheStatus$ = "nicht geprüft"
   Global DiagManifestStatus$ = "nicht geprüft"
-  #DiagStatusBar = 10000
-  Global DiagStatusCreated = #False
+  Global DiagServerStatus$ = "Server: gestoppt"
+  Global DiagHtmlStatus$ = "HTML: nicht geladen"
 
-  Declare UpdateStatusBar(ServerText$, HtmlLoaded = #False)
+  Declare UpdateStatusDisplay()
   Declare DiagnosticsCallback(JsonParameters$)
   Global DiagWebViewGadget = 0
   Global DiagServerID = 0
@@ -39,7 +49,9 @@ Module sbWebViewDiagnostics
     If DiagWebViewGadget And IsGadget(DiagWebViewGadget)
       SetGadgetText(DiagWebViewGadget, "")
     EndIf
-    UpdateStatusBar("Server: gestoppt")
+    DiagServerStatus$ = "Server: gestoppt"
+    DiagHtmlStatus$ = "HTML: nicht geladen"
+    UpdateStatusDisplay()
   EndProcedure
 
   Procedure Resize()
@@ -54,28 +66,47 @@ Module sbWebViewDiagnostics
     ResizeGadget(DiagOpenButton, 4, 35, 145, 26)
     ResizeGadget(DiagRunButton, Width - 174, 35, 170, 26)
     ResizeGadget(DiagWebViewGadget, 4, 68, Width - 8, Height - 104)
+    ResizeGadget(DiagServerDot, 8, Height - 28, 14, 20)
+    ResizeGadget(DiagServerLabel, 24, Height - 28, 175, 20)
+    ResizeGadget(DiagHtmlDot, 208, Height - 28, 14, 20)
+    ResizeGadget(DiagHtmlLabel, 224, Height - 28, 145, 20)
+    ResizeGadget(DiagWorkerDot, 378, Height - 28, 14, 20)
+    ResizeGadget(DiagWorkerLabel, 394, Height - 28, 160, 20)
+    ResizeGadget(DiagCacheDot, 566, Height - 28, 14, 20)
+    ResizeGadget(DiagCacheLabel, 582, Height - 28, 135, 20)
+    ResizeGadget(DiagManifestDot, 730, Height - 28, 14, 20)
+    ResizeGadget(DiagManifestLabel, 746, Height - 28, Width - 754, 20)
   EndProcedure
 
-  Procedure.s StatusDot(Status$)
+  Procedure SetDotColor(Gadget, Status$)
+    Protected Color
     Select Status$
-      Case "OK" : ProcedureReturn "●"
-      Case "Fehler" : ProcedureReturn "●"
-      Case "nicht verfügbar" : ProcedureReturn "●"
-      Default : ProcedureReturn "●"
+      Case "OK", "aktiv", "geladen"
+        Color = RGB(40, 160, 65)
+      Case "Fehler", "gestoppt", "Start fehlgeschlagen"
+        Color = RGB(210, 45, 45)
+      Case "läuft", "nicht verfügbar"
+        Color = RGB(225, 160, 20)
+      Default
+        Color = RGB(135, 135, 135)
     EndSelect
+    If Gadget And IsGadget(Gadget)
+      SetGadgetColor(Gadget, #PB_Gadget_FrontColor, Color)
+    EndIf
   EndProcedure
 
-  Procedure UpdateStatusBar(ServerText$, HtmlLoaded = #False)
-    If DiagStatusCreated
-      StatusBarText(#DiagStatusBar, 0, " " + ServerText$)
-      If HtmlLoaded
-        StatusBarText(#DiagStatusBar, 1, " HTML: geladen")
-      Else
-        StatusBarText(#DiagStatusBar, 1, " HTML: nicht geladen")
-      EndIf
-      StatusBarText(#DiagStatusBar, 2, " Worker: " + DiagWorkerStatus$)
-      StatusBarText(#DiagStatusBar, 3, " Cache: " + DiagCacheStatus$)
-      StatusBarText(#DiagStatusBar, 4, " Manifest: " + DiagManifestStatus$)
+  Procedure UpdateStatusDisplay()
+    If DiagServerLabel
+      SetGadgetText(DiagServerLabel, DiagServerStatus$)
+      SetDotColor(DiagServerDot, DiagServerStatus$)
+      SetGadgetText(DiagHtmlLabel, DiagHtmlStatus$)
+      SetDotColor(DiagHtmlDot, DiagHtmlStatus$)
+      SetGadgetText(DiagWorkerLabel, "Worker: " + DiagWorkerStatus$)
+      SetDotColor(DiagWorkerDot, DiagWorkerStatus$)
+      SetGadgetText(DiagCacheLabel, "Cache: " + DiagCacheStatus$)
+      SetDotColor(DiagCacheDot, DiagCacheStatus$)
+      SetGadgetText(DiagManifestLabel, "Manifest: " + DiagManifestStatus$)
+      SetDotColor(DiagManifestDot, DiagManifestStatus$)
     EndIf
   EndProcedure
 
@@ -103,19 +134,21 @@ Module sbWebViewDiagnostics
     DiagBrowserButton = ButtonGadget(#PB_Any, 1058, 4, 34, 25, "↗")
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, "HTML-Datei öffnen")
     DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, "Weitere Diagnosen")
-    If CreateStatusBar(#DiagStatusBar, WindowID(DiagWindow))
-      DiagStatusCreated = #True
-      AddStatusBarField(125)
-      AddStatusBarField(145)
-      AddStatusBarField(190)
-      AddStatusBarField(110)
-      AddStatusBarField(-1)
-    EndIf
+    DiagServerDot = TextGadget(#PB_Any, 8, 0, 14, 20, "●")
+    DiagServerLabel = TextGadget(#PB_Any, 24, 0, 175, 20, "Server: gestoppt")
+    DiagHtmlDot = TextGadget(#PB_Any, 208, 0, 14, 20, "●")
+    DiagHtmlLabel = TextGadget(#PB_Any, 224, 0, 145, 20, "HTML: nicht geladen")
+    DiagWorkerDot = TextGadget(#PB_Any, 378, 0, 14, 20, "●")
+    DiagWorkerLabel = TextGadget(#PB_Any, 394, 0, 160, 20, "Worker: nicht geprüft")
+    DiagCacheDot = TextGadget(#PB_Any, 566, 0, 14, 20, "●")
+    DiagCacheLabel = TextGadget(#PB_Any, 582, 0, 135, 20, "Cache: nicht geprüft")
+    DiagManifestDot = TextGadget(#PB_Any, 730, 0, 14, 20, "●")
+    DiagManifestLabel = TextGadget(#PB_Any, 746, 0, 190, 20, "Manifest: nicht geprüft")
     DiagWebViewGadget = WebViewGadget(#PB_Any, 4, 68, 1092, 660, #PB_WebView_Debug)
     If DiagWebViewGadget
       BindWebViewCallback(DiagWebViewGadget, "sbDiagnosticsResult", @DiagnosticsCallback())
     EndIf
-    UpdateStatusBar("Server: gestoppt")
+    UpdateStatusDisplay()
     If DiagWebViewGadget = 0
       MessageRequester("Fehler", "Das Diagnose-WebView konnte nicht erstellt werden.")
       CloseWindow(DiagWindow)
@@ -138,7 +171,6 @@ Module sbWebViewDiagnostics
     DiagOpenButton = 0
     DiagRunButton = 0
     DiagBrowserButton = 0
-    DiagStatusCreated = #False
     DiagWebViewGadget = 0
   EndProcedure
 
@@ -156,7 +188,7 @@ Module sbWebViewDiagnostics
 
   Procedure DiagnosticsCallback(JsonParameters$)
     Protected Json, Root, Values
-    If DiagStatusCreated = 0
+    If DiagServerLabel = 0
       ProcedureReturn UTF8("")
     EndIf
     Json = ParseJSON(#PB_Any, JsonParameters$)
@@ -166,7 +198,9 @@ Module sbWebViewDiagnostics
         DiagWorkerStatus$ = GetJSONString(GetJSONElement(Root, 0))
         DiagCacheStatus$ = GetJSONString(GetJSONElement(Root, 1))
         DiagManifestStatus$ = GetJSONString(GetJSONElement(Root, 2))
-        UpdateStatusBar("Server: aktiv", #True)
+        DiagServerStatus$ = "Server: aktiv"
+        DiagHtmlStatus$ = "HTML: geladen"
+        UpdateStatusDisplay()
       EndIf
       FreeJSON(Json)
     EndIf
@@ -182,7 +216,7 @@ Module sbWebViewDiagnostics
     DiagWorkerStatus$ = "läuft"
     DiagCacheStatus$ = "läuft"
     DiagManifestStatus$ = "läuft"
-    UpdateStatusBar("Server: aktiv", #True)
+    UpdateStatusDisplay()
     Script$ = "(async()=>{const out=[];" +
       "try{if(!('serviceWorker' in navigator)){out.push('nicht verfügbar');}" +
       "else{const regs=await navigator.serviceWorker.getRegistrations();out.push(regs.length?'OK':'Fehler');}}" +
@@ -212,6 +246,9 @@ Module sbWebViewDiagnostics
     DiagWorkerStatus$ = "nicht geprüft"
     DiagCacheStatus$ = "nicht geprüft"
     DiagManifestStatus$ = "nicht geprüft"
+    DiagServerStatus$ = "Server: wird gestartet"
+    DiagHtmlStatus$ = "HTML: wird geladen"
+    UpdateStatusDisplay()
     RootPath$ = GetPathPart(SelectedFile$)
     ; Prefer the runtime copied into a complete generated PWA folder.
     ; Its HTML references /spiderbasic/platform.js, /spiderbasic/init.js,
@@ -237,9 +274,13 @@ Module sbWebViewDiagnostics
       DiagRootPath$ = RootPath$
       SetGadgetText(DiagUrlGadget, sbWebServer::GetURL(ServerID) + GetFilePart(SelectedFile$))
       SetGadgetText(DiagWebViewGadget, GetGadgetText(DiagUrlGadget))
-      UpdateStatusBar("Server: aktiv", #True)
+      DiagServerStatus$ = "Server: aktiv"
+      DiagHtmlStatus$ = "HTML: geladen"
+      UpdateStatusDisplay()
     Else
-      UpdateStatusBar("Server: Start fehlgeschlagen")
+      DiagServerStatus$ = "Server: Start fehlgeschlagen"
+      DiagHtmlStatus$ = "HTML: nicht geladen"
+      UpdateStatusDisplay()
       MessageRequester("Fehler", sbWebServer::GetLastError(0))
     EndIf
   EndProcedure
