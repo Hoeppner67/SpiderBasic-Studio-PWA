@@ -266,12 +266,10 @@ EndProcedure
 
 Procedure WebView_CreateFunction(*Entry.ToolsPanelEntry)
   
-  ; The integrated WebView is intentionally kept minimal. File selection and
-  ; test-server controls belong to sbWebViewDiagnostics.
   StringGadget(#GADGET_WebView_Url, 4, 4, 0, 25, "", #PB_String_ReadOnly)
   ButtonImageGadget(#GADGET_WebView_OpenBrowser, 0, 4, 25, 25, ImageID(#IMAGE_WebView_OpenBrowser))
   
-  If WebViewGadget(#GADGET_WebView_WebView, 0, 35, 1090, 690, #PB_WebView_Debug)
+  If WebViewGadget(#GADGET_WebView_WebView, 0, 33, 0, 0, #PB_WebView_Debug)
     BindWebViewCallback(#GADGET_WebView_WebView, "spiderDebug", @WebView_Callback())
     WebViewOpen = #True
   Else
