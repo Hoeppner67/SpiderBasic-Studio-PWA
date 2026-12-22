@@ -97,7 +97,7 @@ Module sbWebViewDiagnostics
       Case "nicht verfügbar" : ImageID = DiagDotYellow
     EndSelect
     If ImageID
-      StatusBarImage(#DiagStatusBar, Field, ImageID)
+      StatusBarImage(#DiagStatusBar, Field, ImageID(ImageID))
     EndIf
   EndProcedure
 
@@ -160,6 +160,7 @@ Module sbWebViewDiagnostics
     If DiagWebViewGadget
       BindWebViewCallback(DiagWebViewGadget, "sbDiagnosticsResult", @DiagnosticsCallback())
     EndIf
+    CreateStatusDots()
     UpdateStatusBar("Server: gestoppt")
     If DiagWebViewGadget = 0
       MessageRequester("Fehler", "Das Diagnose-WebView konnte nicht erstellt werden.")
