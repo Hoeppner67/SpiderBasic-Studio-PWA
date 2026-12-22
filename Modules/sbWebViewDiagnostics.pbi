@@ -116,9 +116,9 @@ Module sbWebViewDiagnostics
 
     StopServer()
     RootPath$ = GetPathPart(SelectedFile$)
-    RuntimePath$ = RootPath$ + "spiderbasic\\libraries\\javascript\\"
+    RuntimePath$ = RootPath$ + "spiderbasic\libraries\javascript\"
     If FileSize(RuntimePath$) <> -2
-      RuntimePath$ = PureBasicPath$ + "Libraries\\JavaScript\\"
+      RuntimePath$ = PureBasicPath$ + "Libraries\JavaScript\"
     EndIf
     If FileSize(RuntimePath$) <> -2
       RuntimePath$ = ""
