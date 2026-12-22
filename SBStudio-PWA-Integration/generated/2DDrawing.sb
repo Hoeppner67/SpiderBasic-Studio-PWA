@@ -50,7 +50,7 @@ EndIf
 ; HtmlFilename = index.html
 ; PWAEnabled
 ; PWAShortName = SB Test
-; PWAManifestFilename = manifest.webmanifest
+; PWAManifestFilename = config/manifest.webmanifest
 ; PWAStartURL = ./index.html
 ; PWADisplayMode = 1
 ; PWAThemeColor = #16783b
