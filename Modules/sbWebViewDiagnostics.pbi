@@ -62,6 +62,7 @@ Module sbWebViewDiagnostics
     If DiagWindow = 0
       ProcedureReturn
     EndIf
+    WindowBounds(DiagWindow, 640, 480, #PB_Ignore, #PB_Ignore)
 
     DiagUrlGadget = StringGadget(#PB_Any, 4, 4, 1088, 25, "", #PB_String_ReadOnly)
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, "HTML-Datei öffnen")
