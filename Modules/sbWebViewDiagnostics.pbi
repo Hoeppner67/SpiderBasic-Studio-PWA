@@ -8,8 +8,11 @@ Module sbWebViewDiagnostics
   Global DiagWindow = 0
   Global DiagUrlGadget = 0
   Global DiagOpenButton = 0
-  Global DiagStopButton = 0
   Global DiagStatusGadget = 0
+  Global DiagOnlineGadget = 0
+  Global DiagWorkerGadget = 0
+  Global DiagCacheGadget = 0
+  Global DiagManifestGadget = 0
   Global DiagWebViewGadget = 0
   Global DiagServerID = 0
   Global DiagRootPath$ = ""
@@ -27,12 +30,7 @@ Module sbWebViewDiagnostics
     If DiagWebViewGadget And IsGadget(DiagWebViewGadget)
       SetGadgetText(DiagWebViewGadget, "")
     EndIf
-    If DiagStatusGadget And IsGadget(DiagStatusGadget)
-      SetGadgetText(DiagStatusGadget, "Server: gestoppt")
-    EndIf
-    If DiagStopButton And IsGadget(DiagStopButton)
-      DisableGadget(DiagStopButton, #True)
-    EndIf
+    UpdateStatusBar("Server: gestoppt")
   EndProcedure
 
   Procedure Resize()
@@ -44,9 +42,16 @@ Module sbWebViewDiagnostics
     Height = WindowHeight(DiagWindow)
     ResizeGadget(DiagUrlGadget, 4, 4, Width - 12, 25)
     ResizeGadget(DiagOpenButton, 4, 35, 145, 26)
-    ResizeGadget(DiagStopButton, 155, 35, 110, 26)
-    ResizeGadget(DiagStatusGadget, 275, 38, Width - 285, 22)
-    ResizeGadget(DiagWebViewGadget, 4, 68, Width - 8, Height - 72)
+    ResizeGadget(DiagWebViewGadget, 4, 68, Width - 8, Height - 100)
+    ResizeGadget(DiagStatusGadget, 4, Height - 27, Width - 8, 22)
+  EndProcedure
+
+  Procedure UpdateStatusBar(ServerText$)
+    Protected StatusText$
+    StatusText$ = ServerText$ + "  |  Online: nicht geprüft  |  Service Worker: nicht geprüft  |  Cache: nicht geprüft  |  Manifest: nicht geprüft"
+    If DiagStatusGadget And IsGadget(DiagStatusGadget)
+      SetGadgetText(DiagStatusGadget, StatusText$)
+    EndIf
   EndProcedure
 
   Procedure SetRuntimePath(Path$)
@@ -71,11 +76,9 @@ Module sbWebViewDiagnostics
 
     DiagUrlGadget = StringGadget(#PB_Any, 4, 4, 1088, 25, "", #PB_String_ReadOnly)
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, "HTML-Datei öffnen")
-    DiagStopButton = ButtonGadget(#PB_Any, 155, 35, 110, 26, "Test beenden")
-    DiagStatusGadget = TextGadget(#PB_Any, 275, 38, 800, 22, "Server: gestoppt")
-    DiagWebViewGadget = WebViewGadget(#PB_Any, 4, 68, 1092, 688, #PB_WebView_Debug)
-
-    DisableGadget(DiagStopButton, #True)
+    DiagStatusGadget = TextGadget(#PB_Any, 4, 733, 1092, 22, "")
+    DiagWebViewGadget = WebViewGadget(#PB_Any, 4, 68, 1092, 660, #PB_WebView_Debug)
+    UpdateStatusBar("Server: gestoppt")
     If DiagWebViewGadget = 0
       MessageRequester("Fehler", "Das Diagnose-WebView konnte nicht erstellt werden.")
       CloseWindow(DiagWindow)
@@ -93,7 +96,6 @@ Module sbWebViewDiagnostics
     DiagWindow = 0
     DiagUrlGadget = 0
     DiagOpenButton = 0
-    DiagStopButton = 0
     DiagStatusGadget = 0
     DiagWebViewGadget = 0
   EndProcedure
@@ -135,10 +137,9 @@ Module sbWebViewDiagnostics
       DiagRootPath$ = RootPath$
       SetGadgetText(DiagUrlGadget, sbWebServer::GetURL(ServerID) + GetFilePart(SelectedFile$))
       SetGadgetText(DiagWebViewGadget, GetGadgetText(DiagUrlGadget))
-      SetGadgetText(DiagStatusGadget, "Server: aktiv")
-      DisableGadget(DiagStopButton, #False)
+      UpdateStatusBar("Server: aktiv")
     Else
-      SetGadgetText(DiagStatusGadget, "Server: Start fehlgeschlagen")
+      UpdateStatusBar("Server: Start fehlgeschlagen")
       MessageRequester("Fehler", sbWebServer::GetLastError(0))
     EndIf
   EndProcedure
@@ -161,8 +162,6 @@ Module sbWebViewDiagnostics
         Select EventGadget()
           Case DiagOpenButton
             OpenHtmlFile()
-          Case DiagStopButton
-            StopServer()
         EndSelect
         ProcedureReturn #True
     EndSelect
