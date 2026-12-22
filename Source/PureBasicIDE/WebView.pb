@@ -330,7 +330,9 @@ Procedure WebView_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
 EndProcedure
 
 Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
-  
+  CompilerIf #SpiderBasic And #CompileWindows
+    Protected RootPath$, ServerID
+  CompilerEndIf
   Select EventGadgetID
     Case #GADGET_WebView_OpenBrowser
       If IsGadget(#GADGET_WebView_Url)
@@ -338,7 +340,6 @@ Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
       EndIf
     CompilerIf #SpiderBasic And #CompileWindows
     Case #GADGET_WebView_TestStart
-      Protected RootPath$, ServerID
       RootPath$ = SelectDirectory(#PB_Any, Language("ToolsPanel", "WebViewSelectFolder"), "")
       If RootPath$ <> ""
         If WebView_TestServerID
