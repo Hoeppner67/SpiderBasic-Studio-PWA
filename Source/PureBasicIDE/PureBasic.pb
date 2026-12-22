@@ -441,6 +441,9 @@ End
 Procedure ShutdownIDE()
   Protected *PanelToolData.ToolsPanelEntry, PanelTool.ToolsPanelInterface, Tool.ToolsPanelInterface
   Protected Window
+  CompilerIf #SpiderBasic And #CompileWindows
+    sbWebViewDiagnostics::Close()
+  CompilerEndIf
   ; This is now packed in a procedure, so the #WM_ENDSESSION message
   ; can call it as well for an orderly shutdown.
   ; (maybe this can be implemented for #SIGTERM on unix as well)
