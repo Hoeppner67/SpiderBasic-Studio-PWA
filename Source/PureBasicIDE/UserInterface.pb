@@ -308,9 +308,8 @@ Procedure CreateIDEMenu()
     MenuTitle(Language("MenuTitle","Tools"))
     
     CompilerIf #SpiderBasic
-      ShortcutMenuItem(#MENU_WebView, Language("MenuItem","WebView"))
       CompilerIf #CompileWindows
-        MenuItem(#MENU_WebViewDiagnostics, "WebView-Diagnosefenster")
+        MenuItem(#MENU_PWADiagnostics, "PWA-Diagnose", OptionalImageID(#IMAGE_WebView_OpenBrowser))
       CompilerEndIf
     CompilerElse
       ShortcutMenuItem(#MENU_VisualDesigner , Language("MenuItem","VisualDesigner"))
@@ -1644,7 +1643,7 @@ Procedure MainMenuEvent(MenuItemID)
       ActivateTool("WebView")
       
     CompilerIf #SpiderBasic And #CompileWindows
-      Case #MENU_WebViewDiagnostics
+      Case #MENU_PWADiagnostics
         sbWebViewDiagnostics::Toggle()
         
     CompilerEndIf
