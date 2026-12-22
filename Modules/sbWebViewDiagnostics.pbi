@@ -9,10 +9,6 @@ Module sbWebViewDiagnostics
   Global DiagUrlGadget = 0
   Global DiagOpenButton = 0
   Global DiagStatusGadget = 0
-  Global DiagOnlineGadget = 0
-  Global DiagWorkerGadget = 0
-  Global DiagCacheGadget = 0
-  Global DiagManifestGadget = 0
   Global DiagWebViewGadget = 0
   Global DiagServerID = 0
   Global DiagRootPath$ = ""
