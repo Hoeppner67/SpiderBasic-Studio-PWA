@@ -500,4 +500,8 @@ AvailablePanelTools()\ToolID$              = "PWATest"
 AvailablePanelTools()\PanelTitle$          = "PwaTestShort"
 AvailablePanelTools()\ToolName$            = "PwaTestLong"
 AvailablePanelTools()\PanelTabOrder        = 0 ; standalone PWA test window, not a ToolsPanel tab
+AvailablePanelTools()\ToolWindowWidth      = 1100
+AvailablePanelTools()\ToolWindowHeight     = 760
+AvailablePanelTools()\ToolMinWindowWidth   = 640
+AvailablePanelTools()\ToolMinWindowHeight  = 480
 
