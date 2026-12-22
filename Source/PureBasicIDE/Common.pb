@@ -208,7 +208,12 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
     #GADGET_WebView_OpenBrowser
     #GADGET_WebView_TestStart
     #GADGET_WebView_TestStop
+    #GADGET_WebView_Diagnose
     #GADGET_WebView_Status
+    #GADGET_WebView_DiagOnline
+    #GADGET_WebView_DiagWorker
+    #GADGET_WebView_DiagCache
+    #GADGET_WebView_DiagManifest
     #GADGET_WebView_WebView
   CompilerEndIf
   
