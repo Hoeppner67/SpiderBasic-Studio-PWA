@@ -331,7 +331,7 @@ EndProcedure
 
 Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
   CompilerIf #SpiderBasic And #CompileWindows
-    Protected RootPath$, InitialPath$, SelectedFile$, ServerID
+    Protected RootPath$, InitialPath$, SelectedFile$, RuntimePath$, ServerID
   CompilerEndIf
   Select EventGadgetID
     Case #GADGET_WebView_OpenBrowser
@@ -360,7 +360,12 @@ Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
           sbWebServer::Stop(WebView_TestServerID)
           WebView_TestServerID = 0
         EndIf
-        ServerID = sbWebServer::Start(RootPath$, 0)
+        ; Map the generated SpiderBasic runtime to its reserved URL namespace.
+        RuntimePath$ = RootPath$ + "spiderbasic\libraries\javascript\"
+        If FileSize(RuntimePath$) <> -2
+          RuntimePath$ = ""
+        EndIf
+        ServerID = sbWebServer::Start(RootPath$, 0, RuntimePath$)
         If ServerID
           WebView_TestServerID = ServerID
           WebView_TestRoot$ = RootPath$
