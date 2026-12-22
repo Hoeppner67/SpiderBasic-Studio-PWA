@@ -50,6 +50,7 @@ EndProcedure
 
 
 Procedure OpenCreateAppWindow(*Target.CompileTarget, IsProject)
+  Protected DefaultsChanged
   
   If IsWindow(#WINDOW_CreateApp) = 0
     
@@ -79,21 +80,34 @@ Procedure OpenCreateAppWindow(*Target.CompileTarget, IsProject)
       ; PWA remains disabled until the user explicitly enables it.
       If *CurrentAppTarget\PWAManifestFilename$ = ""
         *CurrentAppTarget\PWAManifestFilename$ = "manifest.webmanifest"
+        DefaultsChanged = #True
         If *CurrentAppTarget\PWAStartURL$ = "" And *CurrentAppTarget\PWAShortName$ = ""
           *CurrentAppTarget\PWADisplayMode = 1
+          DefaultsChanged = #True
         EndIf
       EndIf
       If *CurrentAppTarget\PWAStartURL$ = ""
         *CurrentAppTarget\PWAStartURL$ = "./"
+        DefaultsChanged = #True
       EndIf
       If *CurrentAppTarget\PWADisplayMode < 0 Or *CurrentAppTarget\PWADisplayMode > 3
         *CurrentAppTarget\PWADisplayMode = 1
+        DefaultsChanged = #True
       EndIf
       If *CurrentAppTarget\PWAThemeColor$ = ""
         *CurrentAppTarget\PWAThemeColor$ = "#ffffff"
+        DefaultsChanged = #True
       EndIf
       If *CurrentAppTarget\PWABackgroundColor$ = ""
         *CurrentAppTarget\PWABackgroundColor$ = "#ffffff"
+        DefaultsChanged = #True
+      EndIf
+      
+      ; Defaults are written directly to the target above. Mark the source as
+      ; modified so SaveProjectSettings() persists them even when the user
+      ; accepts the dialog without changing any gadget.
+      If DefaultsChanged And IsProject = #False And *ActiveSource <> *ProjectInfo
+        UpdateSourceStatus(1)
       EndIf
       
       SetGadgetText(#GADGET_WebApp_Name                   , *Target\WebAppName$)
