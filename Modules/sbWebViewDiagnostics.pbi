@@ -10,6 +10,7 @@ Module sbWebViewDiagnostics
   Global DiagOpenButton = 0
   Global DiagRunButton = 0
   Global DiagBrowserButton = 0
+  Global DiagBrowserImage = 0
   Global DiagDotGreen = 0
   Global DiagDotRed = 0
   Global DiagDotYellow = 0
@@ -80,15 +81,16 @@ Module sbWebViewDiagnostics
 
   Procedure SetDotColor(Gadget, Status$)
     Protected Color
-    If FindString(Status$, "aktiv") Or FindString(Status$, "geladen") Or Status$ = "OK"
-      Color = RGB(40, 160, 65)
-    ElseIf FindString(Status$, "Fehler") Or FindString(Status$, "gestoppt")
-      Color = RGB(210, 45, 45)
-    ElseIf Status$ = "läuft" Or Status$ = "nicht verfügbar" Or FindString(Status$, "wird ")
-      Color = RGB(225, 160, 20)
-    Else
-      Color = RGB(135, 135, 135)
-    EndIf
+    Select Status$
+      Case "OK", "aktiv", "geladen", "Server: aktiv", "HTML: geladen"
+        Color = RGB(40, 160, 65)
+      Case "Fehler", "gestoppt", "Start fehlgeschlagen", "Server: gestoppt", "Server: Start fehlgeschlagen", "HTML: nicht geladen"
+        Color = RGB(210, 45, 45)
+      Case "läuft", "wird gestartet", "wird geladen"
+        Color = RGB(225, 160, 20)
+      Default
+        Color = RGB(135, 135, 135)
+    EndSelect
     If Gadget And IsGadget(Gadget)
       SetGadgetColor(Gadget, #PB_Gadget_FrontColor, Color)
     EndIf
@@ -113,6 +115,10 @@ Module sbWebViewDiagnostics
     DiagRuntimePath$ = Path$
   EndProcedure
 
+  Procedure SetBrowserImage(Image)
+    DiagBrowserImage = Image
+  EndProcedure
+
   Procedure Open()
     If DiagWindow And IsWindow(DiagWindow)
       SetActiveWindow(DiagWindow)
@@ -127,10 +133,15 @@ Module sbWebViewDiagnostics
     If DiagWindow = 0
       ProcedureReturn
     EndIf
-    WindowBounds(DiagWindow, 640, 480, #PB_Ignore, #PB_Ignore)
+    ; Keep all five diagnostic indicators and both right-aligned controls visible.
+    WindowBounds(DiagWindow, 980, 480, #PB_Ignore, #PB_Ignore)
 
     DiagUrlGadget = StringGadget(#PB_Any, 4, 4, 1048, 25, "", #PB_String_ReadOnly)
-    DiagBrowserButton = ButtonGadget(#PB_Any, 1058, 4, 34, 25, "↗")
+    If DiagBrowserImage
+      DiagBrowserButton = ButtonImageGadget(#PB_Any, 1058, 4, 34, 25, DiagBrowserImage)
+    Else
+      DiagBrowserButton = ButtonGadget(#PB_Any, 1058, 4, 34, 25, "↗")
+    EndIf
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, "HTML-Datei öffnen")
     DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, "Weitere Diagnosen")
     DiagServerDot = TextGadget(#PB_Any, 8, 0, 14, 20, "●")
