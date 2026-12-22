@@ -4,8 +4,7 @@
 ; --------------------------------------------------------------------------------------------
 
 DeclareModule sbWebViewDiagnostics
-  Declare SetRuntimePath(Path$)
-  Declare SetBrowserImage(Image)
+  Declare SetRuntimePath(Path$, Image)
   Declare Toggle()
   Declare HandleEvent(EventID)
 EndDeclareModule
@@ -119,11 +118,8 @@ Module sbWebViewDiagnostics
     EndIf
   EndProcedure
 
-  Procedure SetRuntimePath(Path$)
+  Procedure SetRuntimePath(Path$, Image)
     DiagRuntimePath$ = Path$
-  EndProcedure
-
-  Procedure SetBrowserImage(Image)
     DiagBrowserImage = Image
   EndProcedure
 
