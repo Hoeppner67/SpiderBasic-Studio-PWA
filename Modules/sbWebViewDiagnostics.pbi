@@ -86,7 +86,7 @@ Module sbWebViewDiagnostics
         Color = RGB(40, 160, 65)
       Case "Fehler", "gestoppt", "Start fehlgeschlagen", "Server: gestoppt", "Server: Start fehlgeschlagen", "HTML: nicht geladen"
         Color = RGB(210, 45, 45)
-      Case "läuft", "wird gestartet", "wird geladen"
+      Case "läuft", "wird gestartet", "wird geladen", "Server: wird gestartet", "HTML: wird geladen"
         Color = RGB(225, 160, 20)
       Default
         Color = RGB(135, 135, 135)
