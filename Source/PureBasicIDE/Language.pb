@@ -566,6 +566,9 @@ DataSection
   
   Data$ "WebViewShort", "WebView"
   Data$ "WebViewLong",  "WebView"
+  Data$ "WebViewTestStart", "PWA-Ordner öffnen"
+  Data$ "WebViewTestStop", "Test beenden"
+  Data$ "WebViewSelectFolder", "PWA-Ausgabeordner auswählen"
   
   Data$ "ColorPicker",      "Color Picker"
   Data$ "Mode_RGB",         "RGB"
