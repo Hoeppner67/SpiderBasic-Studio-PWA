@@ -1,6 +1,6 @@
 # Phase 0.2.2.2 – IDE-Integration
 
-Stand: 21.12.2026 · **Erste Integration auf `develop`; Kompilierung und Laufzeitprüfung noch OFFEN.**
+Stand: 22.12.2026 · **Wiederherstellungsstand auf `develop`; Windows-Kompilierung und Laufzeitprüfung noch OFFEN.**
 
 ## Ziel
 
@@ -36,3 +36,27 @@ Die Kompilierung und Windows-Laufzeitprüfung wurden noch nicht bestätigt. Best
 ## Abgrenzung
 
 Dies ist die erste Integrationsstufe. Es wird keine Unterstützung für externe Bind-Adressen durch den nativen Server eingeführt. Mongoose bleibt für Nicht-Windows-Builds erhalten; die Windows-Vorschau verwendet den nativen Server.
+
+
+## Wiederherstellung vor der PWA-Diagnose – 22.12.2026
+
+Die PWA-Diagnoseoberfläche und der JavaScript-Diagnosecallback wurden aus `WebView.pb` entfernt. Der WebView-Grundpfad und die Schaltfläche zum Auswählen und Laden einer HTML-Startdatei bleiben erhalten. Das Gadget wird mit einer gültigen Anfangsgröße erzeugt; die Diagnose wird erst nach abgeschlossener Funktionsabnahme wieder ergänzt.
+
+Bei der Quellcodeprüfung wurde außerdem eine Inkonsistenz in der Runtime-Zuordnung gefunden:
+
+- Die IDE und die Testprogramme übergeben `Libraries\JavaScript` als Runtime-Root.
+- Der HTTP-Handler entfernte bisher nur `/spiderbasic/` aus der URL. Dadurch wurde `libraries\javascript\...` nochmals an den bereits auf `Libraries\JavaScript` zeigenden Root angehängt.
+- Die Runtime-Validierung akzeptierte bisher nur `<WebApp>\spiderbasic` und wies den explizit übergebenen Installationspfad zurück.
+
+Der reservierte URL-Alias lautet nun vollständig `/spiderbasic/libraries/javascript/`. Er wird auf genau den übergebenen Runtime-Ordner abgebildet. Zulässig sind der entsprechende Runtime-Unterordner im Export oder der separate `Libraries\JavaScript`-Ordner der passenden SpiderBasic-Installation. Die vorhandene Prüfung der vier Runtime-Marker bleibt bestehen.
+
+### Vierstufige Funktionsabnahme
+
+| Prüfung | Quellcode vorhanden | Windows-Laufzeitnachweis |
+|---|---|---|
+| WebView-Fenster/Gadget wird erstellt | Ja; Gadget mit nicht-null Anfangsgröße | OFFEN |
+| `sbWebServer` wird eingebunden und gestartet | Ja; IDE-Integration und HTML-Teststart | OFFEN |
+| `Pump()` verarbeitet Anfragen | Ja; Aufruf in `EventLoopCallback()` | OFFEN |
+| Ausgewählte HTML-Datei wird angezeigt | Ja; URL wird nach erfolgreichem Serverstart gesetzt | OFFEN |
+
+**Abnahmegrenze:** Diese Quellcodekorrekturen sind noch kein Funktionsnachweis. Vor jeder erneuten PWA-Diagnose müssen alle vier Prüfungen unter Windows mit PureBasic 6.50 x64 und SpiderBasic 4.00 erfolgreich ausgeführt und dokumentiert werden.
