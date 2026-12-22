@@ -387,7 +387,7 @@ AddGadgetItem(#GADGET_ErrorLog, -1, Language("Misc", "Welcome"))
 
 QuitIDE = 0
 Repeat
-  DispatchEvent(WaitWindowEvent())
+  DispatchEvent(WaitWindowEvent(50))
   EventLoopCallback()
   CompilerIf #SpiderBasic And #CompileWindows
     sbWebServer::Pump()
