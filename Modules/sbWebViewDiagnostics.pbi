@@ -3,6 +3,13 @@
 ;  Kept separate from the IDE's integrated WebView to reduce IDE update coupling.
 ; --------------------------------------------------------------------------------------------
 
+DeclareModule sbWebViewDiagnostics
+  Declare SetRuntimePath(Path$)
+  Declare SetBrowserImage(Image)
+  Declare Toggle()
+  Declare HandleEvent(EventID)
+EndDeclareModule
+
 Module sbWebViewDiagnostics
 
   Global DiagWindow = 0
