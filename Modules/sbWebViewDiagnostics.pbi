@@ -11,7 +11,7 @@ Module sbWebViewDiagnostics
   #DiagStatusBar = 10000
   Global DiagStatusCreated = #False
 
-  Declare UpdateStatusBar(ServerText$)
+  Declare UpdateStatusBar(ServerText$, HtmlLoaded = #False)
   Global DiagWebViewGadget = 0
   Global DiagServerID = 0
   Global DiagRootPath$ = ""
@@ -44,10 +44,14 @@ Module sbWebViewDiagnostics
     ResizeGadget(DiagWebViewGadget, 4, 68, Width - 8, Height - 100)
   EndProcedure
 
-  Procedure UpdateStatusBar(ServerText$)
+  Procedure UpdateStatusBar(ServerText$, HtmlLoaded = #False)
     If DiagStatusCreated
       StatusBarText(#DiagStatusBar, 0, ServerText$)
-      StatusBarText(#DiagStatusBar, 1, "Online: nicht geprüft")
+      If HtmlLoaded
+        StatusBarText(#DiagStatusBar, 1, "HTML: geladen")
+      Else
+        StatusBarText(#DiagStatusBar, 1, "HTML: nicht geladen")
+      EndIf
       StatusBarText(#DiagStatusBar, 2, "Service Worker: nicht geprüft")
       StatusBarText(#DiagStatusBar, 3, "Cache: nicht geprüft")
       StatusBarText(#DiagStatusBar, 4, "Manifest: nicht geprüft")
@@ -144,7 +148,7 @@ Module sbWebViewDiagnostics
       DiagRootPath$ = RootPath$
       SetGadgetText(DiagUrlGadget, sbWebServer::GetURL(ServerID) + GetFilePart(SelectedFile$))
       SetGadgetText(DiagWebViewGadget, GetGadgetText(DiagUrlGadget))
-      UpdateStatusBar("Server: aktiv")
+      UpdateStatusBar("Server: aktiv", #True)
     Else
       UpdateStatusBar("Server: Start fehlgeschlagen")
       MessageRequester("Fehler", sbWebServer::GetLastError(0))
