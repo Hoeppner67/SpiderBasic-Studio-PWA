@@ -264,40 +264,23 @@ EndProcedure
 
 
 
-CompilerIf #SpiderBasic And #CompileWindows
-Global WebView_TestServerID
-Global WebView_TestRoot$
-CompilerEndIf
-
 Procedure WebView_CreateFunction(*Entry.ToolsPanelEntry)
   
+  ; The integrated WebView is intentionally kept minimal. File selection and
+  ; test-server controls belong to sbWebViewDiagnostics.
   StringGadget(#GADGET_WebView_Url, 4, 4, 0, 25, "", #PB_String_ReadOnly)
   ButtonImageGadget(#GADGET_WebView_OpenBrowser, 0, 4, 25, 25, ImageID(#IMAGE_WebView_OpenBrowser))
-  CompilerIf #SpiderBasic And #CompileWindows
-    ButtonGadget(#GADGET_WebView_TestStart, 4, 33, 150, 25, Language("ToolsPanel", "PwaTestOpen"))
-  CompilerEndIf
-  TextGadget(#GADGET_WebView_Status, 4, 64, 400, 20, Language("ToolsPanel", "PwaTestServerStopped"))
   
-  ; Create the WebView at a non-zero initial size before the resize handler runs.
-  If WebViewGadget(#GADGET_WebView_WebView, 0, 90, 1090, 638, #PB_WebView_Debug)
+  If WebViewGadget(#GADGET_WebView_WebView, 0, 35, 1090, 690, #PB_WebView_Debug)
     BindWebViewCallback(#GADGET_WebView_WebView, "spiderDebug", @WebView_Callback())
     WebViewOpen = #True
   Else
     WebViewOpen = #False
-    SetGadgetText(#GADGET_WebView_Status, "WebView konnte nicht initialisiert werden.")
     MessageRequester(Language("Misc", "Error"), "WebView-Gadget konnte nicht erstellt werden.", #FLAG_Error)
   EndIf
 EndProcedure
 
 Procedure WebView_DestroyFunction(*Entry.ToolsPanelEntry)
-  
-  CompilerIf #SpiderBasic And #CompileWindows
-    If WebView_TestServerID
-      sbWebServer::Stop(WebView_TestServerID)
-      WebView_TestServerID = 0
-      WebView_TestRoot$ = ""
-    EndIf
-  CompilerEndIf
   If IsGadget(#GADGET_WebView_WebView)
     UnbindWebViewCallback(#GADGET_WebView_WebView, "spiderDebug")
   EndIf
@@ -318,76 +301,21 @@ Procedure WebView_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
     ResizeGadget(#GADGET_WebView_OpenBrowser, PanelWidth - 27, #PB_Ignore, #PB_Ignore, #PB_Ignore)
   EndIf
   
-  CompilerIf #SpiderBasic And #CompileWindows
-    If IsGadget(#GADGET_WebView_TestStart)
-      ResizeGadget(#GADGET_WebView_TestStart, 4, 33, 150, #PB_Ignore)
-    EndIf
-  CompilerEndIf
   If IsGadget(#GADGET_WebView_WebView)
     If PanelWidth < 0 : PanelWidth = 0 : EndIf
-    ResizeGadget(#GADGET_WebView_Status, 4, 64, PanelWidth - 8, 20)
     WebViewHeight = PanelHeight - GadgetY(#GADGET_WebView_WebView)
     If WebViewHeight < 0 : WebViewHeight = 0 : EndIf
-    ResizeGadget(#GADGET_WebView_WebView, #PB_Ignore, #PB_Ignore, PanelWidth, WebViewHeight)
+    ResizeGadget(#GADGET_WebView_WebView, 0, 35, PanelWidth, WebViewHeight)
   EndIf
-  
 EndProcedure
 
 Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
-  CompilerIf #SpiderBasic And #CompileWindows
-    Protected RootPath$, InitialPath$, SelectedFile$, RuntimePath$, ServerID
-  CompilerEndIf
   Select EventGadgetID
     Case #GADGET_WebView_OpenBrowser
       If IsGadget(#GADGET_WebView_Url)
         OpenSpiderWebBrowser(GetGadgetText(#GADGET_WebView_Url))
       EndIf
-    CompilerIf #SpiderBasic And #CompileWindows
-    Case #GADGET_WebView_TestStart
-      ; Prefer the directory of the currently loaded source file.
-      If *ActiveSource And *ActiveSource\FileName$ <> ""
-        InitialPath$ = GetPathPart(*ActiveSource\FileName$)
-      ElseIf IsProject And ProjectFile$ <> ""
-        InitialPath$ = GetPathPart(ProjectFile$)
-      Else
-        InitialPath$ = SourcePath$
-      EndIf
-      If InitialPath$ = "" Or FileSize(InitialPath$) <> -2
-        InitialPath$ = GetCurrentDirectory()
-      EndIf
-      ; Select the actual HTML entry point. Keep the dialog title ASCII-only to
-      ; avoid code-page conversion issues in the native Windows requester.
-      SelectedFile$ = OpenFileRequester("Select PWA start page", InitialPath$ + "*.html", "HTML files (*.html;*.htm)|*.html;*.htm|All files (*.*)|*.*", 0)
-      If SelectedFile$ <> ""
-        RootPath$ = GetPathPart(SelectedFile$)
-        If WebView_TestServerID
-          sbWebServer::Stop(WebView_TestServerID)
-          WebView_TestServerID = 0
-        EndIf
-        ; Map the generated SpiderBasic runtime to its reserved URL namespace.
-        RuntimePath$ = RootPath$ + "spiderbasic\libraries\javascript\"
-        If FileSize(RuntimePath$) <> -2
-          RuntimePath$ = PureBasicPath$ + "Libraries\JavaScript\"
-        EndIf
-        If FileSize(RuntimePath$) <> -2
-          RuntimePath$ = ""
-        EndIf
-        ServerID = sbWebServer::Start(RootPath$, 0, RuntimePath$)
-        If ServerID
-          WebView_TestServerID = ServerID
-          WebView_TestRoot$ = RootPath$
-          SetWebViewUrl(sbWebServer::GetURL(ServerID) + GetFilePart(SelectedFile$))
-          SetGadgetText(#GADGET_WebView_Status, Language("ToolsPanel", "PwaTestServerRunning"))
-          DisableGadget(#GADGET_WebView_TestStart, #True)
-        Else
-          SetGadgetText(#GADGET_WebView_Status, Language("ToolsPanel", "PwaTestServerError"))
-          MessageRequester(Language("Misc", "Error"), sbWebServer::GetLastError(0), #FLAG_Error)
-        EndIf
-      EndIf
-
-    CompilerEndIf
   EndSelect
-
 EndProcedure
 
 
