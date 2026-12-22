@@ -334,12 +334,18 @@ Procedure WebView_CreateFunction(*Entry.ToolsPanelEntry)
     TextGadget(#GADGET_WebView_DiagCache, 490, 86, 220, 18, Language("ToolsPanel", "PwaTestCache"))
     TextGadget(#GADGET_WebView_DiagManifest, 720, 86, 240, 18, Language("ToolsPanel", "PwaTestManifest"))
   CompilerEndIf
-  If WebViewGadget(#GADGET_WebView_WebView, 0, 108, 0, 0, #PB_WebView_Debug)
+  ; Create the WebView with a valid initial size. A zero-sized WebView can fail
+  ; during native control creation before the resize handler gets a chance to run.
+  If WebViewGadget(#GADGET_WebView_WebView, 0, 108, 1090, 620, #PB_WebView_Debug)
     BindWebViewCallback(#GADGET_WebView_WebView, "spiderDebug", @WebView_Callback())
     CompilerIf #SpiderBasic And #CompileWindows
       BindWebViewCallback(#GADGET_WebView_WebView, "pwaDiagnostics", @WebView_DiagnosticsCallback())
     CompilerEndIf
     WebViewOpen = #True
+  Else
+    WebViewOpen = #False
+    SetGadgetText(#GADGET_WebView_Status, "WebView konnte nicht initialisiert werden.")
+    MessageRequester(Language("Misc", "Error"), "Das WebView-Gadget konnte nicht erstellt werden. Bitte WebView2-Runtime und IDE-Build pruefen.", #FLAG_Error)
   EndIf
 EndProcedure
 
