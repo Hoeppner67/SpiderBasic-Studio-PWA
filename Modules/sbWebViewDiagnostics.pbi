@@ -67,15 +67,15 @@ Module sbWebViewDiagnostics
 
   Procedure UpdateStatusBar(ServerText$, HtmlLoaded = #False)
     If DiagStatusCreated
-      StatusBarText(#DiagStatusBar, 0, ServerText$)
+      StatusBarText(#DiagStatusBar, 0, " " + ServerText$)
       If HtmlLoaded
-        StatusBarText(#DiagStatusBar, 1, "HTML: geladen")
+        StatusBarText(#DiagStatusBar, 1, " HTML: geladen")
       Else
-        StatusBarText(#DiagStatusBar, 1, "HTML: nicht geladen")
+        StatusBarText(#DiagStatusBar, 1, " HTML: nicht geladen")
       EndIf
-      StatusBarText(#DiagStatusBar, 2, "Worker: " + DiagWorkerStatus$)
-      StatusBarText(#DiagStatusBar, 3, "Cache: " + DiagCacheStatus$)
-      StatusBarText(#DiagStatusBar, 4, "Manifest: " + DiagManifestStatus$)
+      StatusBarText(#DiagStatusBar, 2, " Worker: " + DiagWorkerStatus$)
+      StatusBarText(#DiagStatusBar, 3, " Cache: " + DiagCacheStatus$)
+      StatusBarText(#DiagStatusBar, 4, " Manifest: " + DiagManifestStatus$)
     EndIf
   EndProcedure
 
@@ -182,7 +182,7 @@ Module sbWebViewDiagnostics
     DiagWorkerStatus$ = "läuft"
     DiagCacheStatus$ = "läuft"
     DiagManifestStatus$ = "läuft"
-    UpdateStatusBar("Diagnosen: laufen", #True)
+    UpdateStatusBar("Server: aktiv", #True)
     Script$ = "(async()=>{const out=[];" +
       "try{if(!('serviceWorker' in navigator)){out.push('nicht verfügbar');}" +
       "else{const regs=await navigator.serviceWorker.getRegistrations();out.push(regs.length?'OK':'Fehler');}}" +
