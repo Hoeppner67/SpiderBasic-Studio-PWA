@@ -205,12 +205,22 @@ Module sbWebViewDiagnostics
     DiagCacheStatus$ = "nicht geprüft"
     DiagManifestStatus$ = "nicht geprüft"
     RootPath$ = GetPathPart(SelectedFile$)
-    RuntimePath$ = RootPath$ + "spiderbasic\libraries\javascript\"
-    If FileSize(RuntimePath$) <> -2
-      RuntimePath$ = DiagRuntimePath$
-    EndIf
-    If FileSize(RuntimePath$) <> -2
-      RuntimePath$ = ""
+    ; Prefer the runtime copied into a complete generated PWA folder.
+    ; Its HTML references /spiderbasic/platform.js, /spiderbasic/init.js,
+    ; /spiderbasic/dojo/dojo.js and /spiderbasic/main.js directly.
+    RuntimePath$ = ""
+    If FileSize(RootPath$ + "spiderbasic\\platform.js") = -1 Or
+       FileSize(RootPath$ + "spiderbasic\\init.js") = -1 Or
+       FileSize(RootPath$ + "spiderbasic\\main.js") = -1 Or
+       FileSize(RootPath$ + "spiderbasic\\dojo\\dojo.js") = -1
+      ; Compatibility for older HTML files using /spiderbasic/libraries/javascript/.
+      RuntimePath$ = RootPath$ + "spiderbasic\\libraries\\javascript\\"
+      If FileSize(RuntimePath$ + "platform.js") = -1
+        RuntimePath$ = DiagRuntimePath$
+      EndIf
+      If FileSize(RuntimePath$) <> -2
+        RuntimePath$ = ""
+      EndIf
     EndIf
 
     ServerID = sbWebServer::Start(RootPath$, 0, RuntimePath$)
