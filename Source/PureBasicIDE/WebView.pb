@@ -269,19 +269,76 @@ Global WebView_TestServerID
 Global WebView_TestRoot$
 CompilerEndIf
 
+CompilerIf #SpiderBasic And #CompileWindows
+Procedure WebView_DiagnosticsCallback(JsonParameters$)
+  Protected Json, Root, Online, Worker, CacheOK, ManifestOK, CacheCount
+  Json = ParseJSON(#PB_Any, JsonParameters$)
+  If Json
+    Root = JSONValue(Json)
+    If JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) > 0
+      Root = GetJSONElement(Root, 0)
+      Online = GetJSONBoolean(GetJSONMember(Root, "online"))
+      Worker = GetJSONBoolean(GetJSONMember(Root, "worker"))
+      CacheOK = GetJSONBoolean(GetJSONMember(Root, "cache"))
+      ManifestOK = GetJSONBoolean(GetJSONMember(Root, "manifest"))
+      CacheCount = GetJSONInteger(GetJSONMember(Root, "cacheCount"))
+      If Online
+        SetGadgetText(#GADGET_WebView_DiagOnline, "● Online")
+        SetGadgetColor(#GADGET_WebView_DiagOnline, #PB_Gadget_FrontColor, RGB(0, 128, 0))
+      Else
+        SetGadgetText(#GADGET_WebView_DiagOnline, "● Offline")
+        SetGadgetColor(#GADGET_WebView_DiagOnline, #PB_Gadget_FrontColor, RGB(190, 0, 0))
+      EndIf
+      If Worker
+        SetGadgetText(#GADGET_WebView_DiagWorker, "● Service Worker: aktiv")
+        SetGadgetColor(#GADGET_WebView_DiagWorker, #PB_Gadget_FrontColor, RGB(0, 128, 0))
+      Else
+        SetGadgetText(#GADGET_WebView_DiagWorker, "● Service Worker: nicht aktiv")
+        SetGadgetColor(#GADGET_WebView_DiagWorker, #PB_Gadget_FrontColor, RGB(190, 0, 0))
+      EndIf
+      If CacheOK
+        SetGadgetText(#GADGET_WebView_DiagCache, "● Cache Storage: " + Str(CacheCount) + " Einträge")
+        SetGadgetColor(#GADGET_WebView_DiagCache, #PB_Gadget_FrontColor, RGB(0, 128, 0))
+      Else
+        SetGadgetText(#GADGET_WebView_DiagCache, "● Cache Storage: nicht verfügbar")
+        SetGadgetColor(#GADGET_WebView_DiagCache, #PB_Gadget_FrontColor, RGB(190, 0, 0))
+      EndIf
+      If ManifestOK
+        SetGadgetText(#GADGET_WebView_DiagManifest, "● Manifest: gefunden und lesbar")
+        SetGadgetColor(#GADGET_WebView_DiagManifest, #PB_Gadget_FrontColor, RGB(0, 128, 0))
+      Else
+        SetGadgetText(#GADGET_WebView_DiagManifest, "● Manifest: fehlt oder fehlerhaft")
+        SetGadgetColor(#GADGET_WebView_DiagManifest, #PB_Gadget_FrontColor, RGB(190, 0, 0))
+      EndIf
+    EndIf
+    FreeJSON(Json)
+  EndIf
+  ProcedureReturn UTF8("")
+EndProcedure
+CompilerEndIf
+
+
 Procedure WebView_CreateFunction(*Entry.ToolsPanelEntry)
   
   StringGadget(#GADGET_WebView_Url, 4, 4, 0, 25, "", #PB_String_ReadOnly)
   ButtonImageGadget(#GADGET_WebView_OpenBrowser, 0, 4, 25, 25, ImageID(#IMAGE_WebView_OpenBrowser))
   CompilerIf #SpiderBasic And #CompileWindows
     ButtonGadget(#GADGET_WebView_TestStart, 4, 33, 150, 25, Language("ToolsPanel", "PwaTestOpen"))
-    ButtonGadget(#GADGET_WebView_TestStop, 160, 33, 110, 25, Language("ToolsPanel", "PwaTestStop"))
-    DisableGadget(#GADGET_WebView_TestStop, #True)
+    ButtonGadget(#GADGET_WebView_Diagnose, 160, 33, 180, 25, Language("ToolsPanel", "PwaTestDiagnose"))
   CompilerEndIf
   
   TextGadget(#GADGET_WebView_Status, 4, 64, 400, 20, Language("ToolsPanel", "PwaTestServerStopped"))
-  If WebViewGadget(#GADGET_WebView_WebView, 0, 88, 0, 0, #PB_WebView_Debug)
+  CompilerIf #SpiderBasic And #CompileWindows
+    TextGadget(#GADGET_WebView_DiagOnline, 4, 86, 220, 18, Language("ToolsPanel", "PwaTestOnline"))
+    TextGadget(#GADGET_WebView_DiagWorker, 230, 86, 250, 18, Language("ToolsPanel", "PwaTestWorker"))
+    TextGadget(#GADGET_WebView_DiagCache, 490, 86, 220, 18, Language("ToolsPanel", "PwaTestCache"))
+    TextGadget(#GADGET_WebView_DiagManifest, 720, 86, 240, 18, Language("ToolsPanel", "PwaTestManifest"))
+  CompilerEndIf
+  If WebViewGadget(#GADGET_WebView_WebView, 0, 108, 0, 0, #PB_WebView_Debug)
     BindWebViewCallback(#GADGET_WebView_WebView, "spiderDebug", @WebView_Callback())
+    CompilerIf #SpiderBasic And #CompileWindows
+      BindWebViewCallback(#GADGET_WebView_WebView, "pwaDiagnostics", @WebView_DiagnosticsCallback())
+    CompilerEndIf
     WebViewOpen = #True
   EndIf
 EndProcedure
@@ -297,6 +354,9 @@ Procedure WebView_DestroyFunction(*Entry.ToolsPanelEntry)
   CompilerEndIf
   If IsGadget(#GADGET_WebView_WebView)
     UnbindWebViewCallback(#GADGET_WebView_WebView, "spiderDebug")
+    CompilerIf #SpiderBasic And #CompileWindows
+      UnbindWebViewCallback(#GADGET_WebView_WebView, "pwaDiagnostics")
+    CompilerEndIf
   EndIf
   WebViewOpen = #False
 EndProcedure
@@ -318,7 +378,11 @@ Procedure WebView_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   CompilerIf #SpiderBasic And #CompileWindows
     If IsGadget(#GADGET_WebView_TestStart)
       ResizeGadget(#GADGET_WebView_TestStart, 4, 33, 150, #PB_Ignore)
-      ResizeGadget(#GADGET_WebView_TestStop, 160, 33, 110, #PB_Ignore)
+      ResizeGadget(#GADGET_WebView_Diagnose, 160, 33, 180, #PB_Ignore)
+      ResizeGadget(#GADGET_WebView_DiagOnline, 4, 86, PanelWidth / 4 - 8, #PB_Ignore)
+      ResizeGadget(#GADGET_WebView_DiagWorker, PanelWidth / 4, 86, PanelWidth / 4 - 8, #PB_Ignore)
+      ResizeGadget(#GADGET_WebView_DiagCache, PanelWidth / 2, 86, PanelWidth / 4 - 8, #PB_Ignore)
+      ResizeGadget(#GADGET_WebView_DiagManifest, PanelWidth * 3 / 4, 86, PanelWidth / 4 - 8, #PB_Ignore)
     EndIf
   CompilerEndIf
   If IsGadget(#GADGET_WebView_WebView)
@@ -374,22 +438,19 @@ Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
           SetWebViewUrl(sbWebServer::GetURL(ServerID) + GetFilePart(SelectedFile$))
           SetGadgetText(#GADGET_WebView_Status, Language("ToolsPanel", "PwaTestServerRunning"))
           DisableGadget(#GADGET_WebView_TestStart, #True)
-          DisableGadget(#GADGET_WebView_TestStop, #False)
+          SetGadgetText(#GADGET_WebView_DiagOnline, "● Diagnose: ausstehend")
+          SetGadgetText(#GADGET_WebView_DiagWorker, "● Service Worker: ausstehend")
+          SetGadgetText(#GADGET_WebView_DiagCache, "● Cache Storage: ausstehend")
+          SetGadgetText(#GADGET_WebView_DiagManifest, "● Manifest: ausstehend")
         Else
           SetGadgetText(#GADGET_WebView_Status, Language("ToolsPanel", "PwaTestServerError"))
           MessageRequester(Language("Misc", "Error"), sbWebServer::GetLastError(0), #FLAG_Error)
         EndIf
       EndIf
-    Case #GADGET_WebView_TestStop
-      If WebView_TestServerID
-        sbWebServer::Stop(WebView_TestServerID)
-        WebView_TestServerID = 0
-        WebView_TestRoot$ = ""
+    Case #GADGET_WebView_Diagnose
+      If IsGadget(#GADGET_WebView_WebView) And WebView_TestServerID
+        WebViewExecuteScript(#GADGET_WebView_WebView, ~"(async()=>{const out={online:navigator.onLine,worker:false,cache:false,cacheCount:0,manifest:false};try{if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();out.worker=!!navigator.serviceWorker.controller||regs.some(r=>!!r.active);}}catch(e){}try{if('caches' in window){const keys=await caches.keys();out.cache=true;for(const k of keys){const c=await caches.open(k);out.cacheCount+=(await c.keys()).length;}}}catch(e){out.cache=false;}try{const link=document.querySelector('link[rel=manifest]');if(link){const response=await fetch(link.href,{cache:'no-store'});if(response.ok){const m=await response.json();out.manifest=!!(m.name||m.short_name)&&!!m.start_url&&!!m.display;}}}catch(e){}window.pwaDiagnostics(out);})();")
       EndIf
-      SetWebViewUrl("")
-      SetGadgetText(#GADGET_WebView_Status, Language("ToolsPanel", "PwaTestServerStopped"))
-      DisableGadget(#GADGET_WebView_TestStart, #False)
-      DisableGadget(#GADGET_WebView_TestStop, #True)
     CompilerEndIf
   EndSelect
 
