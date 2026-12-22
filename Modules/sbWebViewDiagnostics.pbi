@@ -80,16 +80,15 @@ Module sbWebViewDiagnostics
 
   Procedure SetDotColor(Gadget, Status$)
     Protected Color
-    Select Status$
-      Case "OK", "aktiv", "geladen"
-        Color = RGB(40, 160, 65)
-      Case "Fehler", "gestoppt", "Start fehlgeschlagen"
-        Color = RGB(210, 45, 45)
-      Case "läuft", "nicht verfügbar"
-        Color = RGB(225, 160, 20)
-      Default
-        Color = RGB(135, 135, 135)
-    EndSelect
+    If FindString(Status$, "aktiv") Or FindString(Status$, "geladen") Or Status$ = "OK"
+      Color = RGB(40, 160, 65)
+    ElseIf FindString(Status$, "Fehler") Or FindString(Status$, "gestoppt")
+      Color = RGB(210, 45, 45)
+    ElseIf Status$ = "läuft" Or Status$ = "nicht verfügbar" Or FindString(Status$, "wird ")
+      Color = RGB(225, 160, 20)
+    Else
+      Color = RGB(135, 135, 135)
+    EndIf
     If Gadget And IsGadget(Gadget)
       SetGadgetColor(Gadget, #PB_Gadget_FrontColor, Color)
     EndIf
