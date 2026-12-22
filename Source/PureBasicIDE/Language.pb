@@ -566,7 +566,7 @@ DataSection
   
   Data$ "WebViewShort", "WebView"
   Data$ "WebViewLong",  "WebView"
-  Data$ "WebViewTestStart", "PWA-Ordner öffnen"
+  Data$ "WebViewTestStart", "PWA-Ordner starten"
   Data$ "WebViewTestStop", "Test beenden"
   Data$ "WebViewSelectFolder", "PWA-Ausgabeordner auswählen"
   
