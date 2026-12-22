@@ -308,7 +308,7 @@ Procedure CreateIDEMenu()
     MenuTitle(Language("MenuTitle","Tools"))
     
     CompilerIf #SpiderBasic
-      ShortcutMenuItem(#MENU_PWATest, Language("MenuItem","PWATest"))
+      ShortcutMenuItem(#MENU_WebView, Language("MenuItem","WebView"))
     CompilerElse
       ShortcutMenuItem(#MENU_VisualDesigner , Language("MenuItem","VisualDesigner"))
     CompilerEndIf
@@ -1637,8 +1637,8 @@ Procedure MainMenuEvent(MenuItemID)
     Case #MENU_Explorer
       ActivateTool("Explorer")
       
-    Case #MENU_PWATest
-      ActivateTool("PWATest")
+    Case #MENU_WebView
+      ActivateTool("WebView")
       
     Case #MENU_ProcedureBrowser
       ActivateTool("ProcedureBrowser")
@@ -2777,7 +2777,7 @@ Procedure DispatchEvent(EventID)
                   EndIf
                 EndIf
 
-                If AvailablePanelTools()\ToolID$ = "PWATest" ; SpiderBasic
+                If AvailablePanelTools()\ToolID$ = "WebView" ; SpiderBasic
                   ; Really closed, as it stops the program running in it
                   If AvailablePanelTools()\NeedDestroyFunction
                     Tool.ToolsPanelInterface = @AvailablePanelTools()
