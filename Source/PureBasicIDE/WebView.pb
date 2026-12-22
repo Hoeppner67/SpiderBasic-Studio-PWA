@@ -331,7 +331,7 @@ EndProcedure
 
 Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
   CompilerIf #SpiderBasic And #CompileWindows
-    Protected RootPath$, InitialPath$, ServerID
+    Protected RootPath$, InitialPath$, SelectedFile$, ServerID
   CompilerEndIf
   Select EventGadgetID
     Case #GADGET_WebView_OpenBrowser
@@ -351,8 +351,11 @@ Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
       If InitialPath$ = "" Or FileSize(InitialPath$) <> -2
         InitialPath$ = GetCurrentDirectory()
       EndIf
-      RootPath$ = PathRequester(Language("ToolsPanel", "WebViewSelectFolder"), InitialPath$)
-      If RootPath$ <> ""
+      ; Select the actual HTML entry point. Keep the dialog title ASCII-only to
+      ; avoid code-page conversion issues in the native Windows requester.
+      SelectedFile$ = OpenFileRequester("Select PWA start page", InitialPath$ + "*.html", "HTML files (*.html;*.htm)|*.html;*.htm|All files (*.*)|*.*", 0)
+      If SelectedFile$ <> ""
+        RootPath$ = GetPathPart(SelectedFile$)
         If WebView_TestServerID
           sbWebServer::Stop(WebView_TestServerID)
           WebView_TestServerID = 0
@@ -361,7 +364,7 @@ Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
         If ServerID
           WebView_TestServerID = ServerID
           WebView_TestRoot$ = RootPath$
-          SetWebViewUrl(sbWebServer::GetURL(ServerID))
+          SetWebViewUrl(sbWebServer::GetURL(ServerID) + GetFilePart(SelectedFile$))
           DisableGadget(#GADGET_WebView_TestStart, #True)
           DisableGadget(#GADGET_WebView_TestStop, #False)
         Else
