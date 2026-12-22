@@ -264,12 +264,22 @@ EndProcedure
 
 
 
+CompilerIf #SpiderBasic And #CompileWindows
+Global WebView_TestServerID
+Global WebView_TestRoot$
+CompilerEndIf
+
 Procedure WebView_CreateFunction(*Entry.ToolsPanelEntry)
   
   StringGadget(#GADGET_WebView_Url, 4, 4, 0, 25, "", #PB_String_ReadOnly)
   ButtonImageGadget(#GADGET_WebView_OpenBrowser, 0, 4, 25, 25, ImageID(#IMAGE_WebView_OpenBrowser))
+  CompilerIf #SpiderBasic And #CompileWindows
+    ButtonGadget(#GADGET_WebView_TestStart, 4, 33, 150, 25, Language("ToolsPanel", "WebViewTestStart"))
+    ButtonGadget(#GADGET_WebView_TestStop, 160, 33, 110, 25, Language("ToolsPanel", "WebViewTestStop"))
+    DisableGadget(#GADGET_WebView_TestStop, #True)
+  CompilerEndIf
   
-  If WebViewGadget(#GADGET_WebView_WebView, 0, 33, 0, 0, #PB_WebView_Debug)
+  If WebViewGadget(#GADGET_WebView_WebView, 0, 64, 0, 0, #PB_WebView_Debug)
     BindWebViewCallback(#GADGET_WebView_WebView, "spiderDebug", @WebView_Callback())
     WebViewOpen = #True
   EndIf
@@ -277,6 +287,13 @@ EndProcedure
 
 Procedure WebView_DestroyFunction(*Entry.ToolsPanelEntry)
   
+  CompilerIf #SpiderBasic And #CompileWindows
+    If WebView_TestServerID
+      sbWebServer::Stop(WebView_TestServerID)
+      WebView_TestServerID = 0
+      WebView_TestRoot$ = ""
+    EndIf
+  CompilerEndIf
   If IsGadget(#GADGET_WebView_WebView)
     UnbindWebViewCallback(#GADGET_WebView_WebView, "spiderDebug")
   EndIf
@@ -297,6 +314,12 @@ Procedure WebView_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
     ResizeGadget(#GADGET_WebView_OpenBrowser, PanelWidth - 27, #PB_Ignore, #PB_Ignore, #PB_Ignore)
   EndIf
   
+  CompilerIf #SpiderBasic And #CompileWindows
+    If IsGadget(#GADGET_WebView_TestStart)
+      ResizeGadget(#GADGET_WebView_TestStart, 4, 33, 150, #PB_Ignore)
+      ResizeGadget(#GADGET_WebView_TestStop, 160, 33, 110, #PB_Ignore)
+    EndIf
+  CompilerEndIf
   If IsGadget(#GADGET_WebView_WebView)
     If PanelWidth < 0 : PanelWidth = 0 : EndIf
     WebViewHeight = PanelHeight - GadgetY(#GADGET_WebView_WebView)
@@ -313,6 +336,36 @@ Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
       If IsGadget(#GADGET_WebView_Url)
         OpenSpiderWebBrowser(GetGadgetText(#GADGET_WebView_Url))
       EndIf
+    CompilerIf #SpiderBasic And #CompileWindows
+    Case #GADGET_WebView_TestStart
+      Protected RootPath$, ServerID
+      RootPath$ = SelectDirectory(#PB_Any, Language("ToolsPanel", "WebViewSelectFolder"), "")
+      If RootPath$ <> ""
+        If WebView_TestServerID
+          sbWebServer::Stop(WebView_TestServerID)
+          WebView_TestServerID = 0
+        EndIf
+        ServerID = sbWebServer::Start(RootPath$, 0)
+        If ServerID
+          WebView_TestServerID = ServerID
+          WebView_TestRoot$ = RootPath$
+          SetWebViewUrl(sbWebServer::GetURL(ServerID))
+          DisableGadget(#GADGET_WebView_TestStart, #True)
+          DisableGadget(#GADGET_WebView_TestStop, #False)
+        Else
+          MessageRequester(Language("Misc", "Error"), sbWebServer::GetLastError(0), #FLAG_Error)
+        EndIf
+      EndIf
+    Case #GADGET_WebView_TestStop
+      If WebView_TestServerID
+        sbWebServer::Stop(WebView_TestServerID)
+        WebView_TestServerID = 0
+        WebView_TestRoot$ = ""
+      EndIf
+      SetWebViewUrl("")
+      DisableGadget(#GADGET_WebView_TestStart, #False)
+      DisableGadget(#GADGET_WebView_TestStop, #True)
+    CompilerEndIf
   EndSelect
 
 EndProcedure
