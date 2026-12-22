@@ -462,6 +462,7 @@ Procedure LoadTheme()
       Theme_LoadImage(#IMAGE_FileViewer_Right,   "FileViewer:Right")
       
       Theme_LoadImage(#IMAGE_WebView_OpenBrowser, "WebView:OpenBrowser")
+      Theme_LoadImage(#IMAGE_WebView_Diagnostics, "Theme:WebView")
       
       Theme_LoadImage(#IMAGE_Help_Back,           "Help:Back")
       Theme_LoadImage(#IMAGE_Help_Forward,        "Help:Forward")
@@ -596,9 +597,6 @@ Procedure LoadTheme()
   
   Theme_LoadImage(#IMAGE_WebView_OpenBrowser, "WebView:OpenBrowser")
   Theme_LoadImage(#IMAGE_WebView_Diagnostics, "Theme:WebView")
-  CompilerIf #SpiderBasic And #CompileWindows
-    sbWebViewDiagnostics::SetBrowserImage(#IMAGE_WebView_OpenBrowser)
-  CompilerEndIf
   
   Theme_LoadImage(#IMAGE_Help_Back,           "Help:Back")
   Theme_LoadImage(#IMAGE_Help_Forward,        "Help:Forward")
