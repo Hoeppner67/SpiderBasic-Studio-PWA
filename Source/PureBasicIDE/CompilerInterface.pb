@@ -2078,6 +2078,11 @@ Procedure Compiler_Run(*Target.CompileTarget, IsFirstRun)
       Next FileList()
       ChangeCurrentElement(FileList(), *ActiveSource)
     
+      ; Activate/create the separate internal WebView window before checking
+      ; WebViewOpen. Otherwise the first Run always falls through to the
+      ; external browser because the WebView gadget has not been created yet.
+      ActivateTool("WebView")
+      
       If WebViewOpen
         
         ; Setup the debugger. We can only have one in SpiderBasic
@@ -2086,12 +2091,12 @@ Procedure Compiler_Run(*Target.CompileTarget, IsFirstRun)
           *WebViewDebugger = @RunningDebuggers()
         EndIf
         
-        ; Run the app in the built-in webview
-        ;
+        ; Run the app in the built-in WebView gadget hosted by its own window.
         SetWebViewUrl(Url$)
         
       Else
         
+        ; Only use the external browser if creation of the internal WebView failed.
         OpenSpiderWebBrowser(Url$)
         
       EndIf
