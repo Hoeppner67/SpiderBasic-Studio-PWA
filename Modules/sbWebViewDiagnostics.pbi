@@ -33,6 +33,7 @@ Module sbWebViewDiagnostics
 
   Declare UpdateStatusDisplay()
   Declare DiagnosticsCallback(JsonParameters$)
+  Declare SetBrowserImage(Image)
   Global DiagWebViewGadget = 0
   Global DiagServerID = 0
   Global DiagRootPath$ = ""
