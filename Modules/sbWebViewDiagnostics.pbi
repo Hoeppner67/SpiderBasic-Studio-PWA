@@ -39,7 +39,6 @@ Module sbWebViewDiagnostics
     If DiagWebViewGadget And IsGadget(DiagWebViewGadget)
       SetGadgetText(DiagWebViewGadget, "")
     EndIf
-    CreateStatusDots()
     UpdateStatusBar("Server: gestoppt")
   EndProcedure
 
