@@ -308,7 +308,7 @@ Procedure CreateIDEMenu()
     MenuTitle(Language("MenuTitle","Tools"))
     
     CompilerIf #SpiderBasic
-      ShortcutMenuItem(#MENU_WebView, "PWA-Diagnose")
+      ShortcutMenuItem(#MENU_PWADiagnostics, "PWA-Diagnose")
     CompilerElse
       ShortcutMenuItem(#MENU_VisualDesigner , Language("MenuItem","VisualDesigner"))
     CompilerEndIf
