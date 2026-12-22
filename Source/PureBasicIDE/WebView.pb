@@ -488,7 +488,7 @@ EndProcedure
 
 Procedure SetWebViewUrl(Url$)
   If Url$ <> ""
-    ActivateTool("PWATest")
+    ActivateTool("WebView")
   ElseIf WebViewOpen = #False
     ProcedureReturn
   EndIf
@@ -563,9 +563,9 @@ AvailablePanelTools()\NeedConfiguration    = 0
 AvailablePanelTools()\PreferencesWidth     = 320
 AvailablePanelTools()\PreferencesHeight    = 80
 AvailablePanelTools()\NeedDestroyFunction  = 1
-AvailablePanelTools()\ToolID$              = "PWATest"
-AvailablePanelTools()\PanelTitle$          = "PwaTestShort"
-AvailablePanelTools()\ToolName$            = "PwaTestLong"
+AvailablePanelTools()\ToolID$              = "WebView"
+AvailablePanelTools()\PanelTitle$          = "WebViewShort"
+AvailablePanelTools()\ToolName$            = "WebViewLong"
 AvailablePanelTools()\PanelTabOrder        = 0 ; standalone PWA test window, not a ToolsPanel tab
 AvailablePanelTools()\ToolWindowWidth      = 1100
 AvailablePanelTools()\ToolWindowHeight     = 760
