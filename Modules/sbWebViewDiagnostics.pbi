@@ -1,4 +1,4 @@
-; --------------------------------------------------------------------------------------------
+﻿; --------------------------------------------------------------------------------------------
 ;  SpiderBasic WebView diagnostics window
 ;  Kept separate from the IDE's integrated WebView to reduce IDE update coupling.
 ; --------------------------------------------------------------------------------------------
@@ -13,6 +13,7 @@ Module sbWebViewDiagnostics
   Global DiagWebViewGadget = 0
   Global DiagServerID = 0
   Global DiagRootPath$ = ""
+  Global DiagRuntimePath$ = ""
 
   Procedure StopServer()
     If DiagServerID
@@ -46,6 +47,10 @@ Module sbWebViewDiagnostics
     ResizeGadget(DiagStopButton, 155, 35, 110, 26)
     ResizeGadget(DiagStatusGadget, 275, 38, Width - 285, 22)
     ResizeGadget(DiagWebViewGadget, 4, 68, Width - 8, Height - 72)
+  EndProcedure
+
+  Procedure SetRuntimePath(Path$)
+    DiagRuntimePath$ = Path$
   EndProcedure
 
   Procedure Open()
@@ -118,7 +123,7 @@ Module sbWebViewDiagnostics
     RootPath$ = GetPathPart(SelectedFile$)
     RuntimePath$ = RootPath$ + "spiderbasic\libraries\javascript\"
     If FileSize(RuntimePath$) <> -2
-      RuntimePath$ = PureBasicPath$ + "Libraries\JavaScript\"
+      RuntimePath$ = DiagRuntimePath$
     EndIf
     If FileSize(RuntimePath$) <> -2
       RuntimePath$ = ""
