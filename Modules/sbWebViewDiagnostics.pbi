@@ -3,11 +3,7 @@
 ;  Kept separate from the IDE's integrated WebView to reduce IDE update coupling.
 ; --------------------------------------------------------------------------------------------
 
-DeclareModule sbWebViewDiagnostics
-  Declare SetRuntimePath(Path$)
-  Declare Toggle()
-  Declare HandleEvent(EventID)
-EndDeclareModule
+; The public module interface is declared centrally in Declarations.pb.
 
 Module sbWebViewDiagnostics
 
