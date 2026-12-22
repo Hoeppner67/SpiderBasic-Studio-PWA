@@ -3,8 +3,6 @@
 ;  Kept separate from the IDE's integrated WebView to reduce IDE update coupling.
 ; --------------------------------------------------------------------------------------------
 
-; The public module interface is declared centrally in Declarations.pb.
-
 
   Global DiagWindow = 0
   Global DiagUrlGadget = 0
