@@ -206,6 +206,8 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
   CompilerIf #SpiderBasic
     #GADGET_WebView_Url
     #GADGET_WebView_OpenBrowser
+    #GADGET_WebView_TestStart
+    #GADGET_WebView_TestStop
     #GADGET_WebView_WebView
   CompilerEndIf
   
