@@ -100,7 +100,7 @@ Module sbWebViewDiagnostics
     WindowBounds(DiagWindow, 640, 480, #PB_Ignore, #PB_Ignore)
 
     DiagUrlGadget = StringGadget(#PB_Any, 4, 4, 1048, 25, "", #PB_String_ReadOnly)
-    DiagBrowserButton = ButtonImageGadget(#PB_Any, 1058, 4, 34, 25, ImageID(#IMAGE_WebView_Diagnostics))
+    DiagBrowserButton = ButtonGadget(#PB_Any, 1058, 4, 34, 25, "↗")
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, "HTML-Datei öffnen")
     DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, "Weitere Diagnosen")
     If CreateStatusBar(#DiagStatusBar, WindowID(DiagWindow))
