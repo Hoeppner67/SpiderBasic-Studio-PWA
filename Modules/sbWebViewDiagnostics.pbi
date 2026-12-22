@@ -309,7 +309,12 @@ Module sbWebViewDiagnostics
             OpenHtmlFile()
           Case DiagBrowserButton
             If GetGadgetText(DiagUrlGadget) <> ""
-              OpenURL(GetGadgetText(DiagUrlGadget))
+              ; The IDE runs as a native Windows process. Use the Windows
+              ; URL protocol handler instead of OpenURL(), which is not
+              ; available in the PureBasic/SpiderBasic IDE build.
+              RunProgram("rundll32.exe",
+                         "url.dll,FileProtocolHandler " + Chr(34) + GetGadgetText(DiagUrlGadget) + Chr(34),
+                         "", #PB_Program_Hide)
             EndIf
           Case DiagRunButton
             RunAdditionalDiagnostics()
