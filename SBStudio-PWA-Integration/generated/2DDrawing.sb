@@ -55,6 +55,8 @@ EndIf
 ; PWADisplayMode = 1
 ; PWAThemeColor = #16783b
 ; PWABackgroundColor = #f6f7f9
+; PWAIcon192 = ..\icon-192.png
+; PWAIcon512 = ..\icon-512.png
 ; iOSAppOrientation = 0
 ; AndroidAppCode = 0
 ; AndroidAppOrientation = 0
