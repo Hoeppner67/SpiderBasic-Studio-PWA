@@ -137,6 +137,9 @@ XIncludeFile "Issues.pb"
 CompilerIf #SpiderBasic
   XIncludeFile "WebView.pb"
 CompilerEndIf
+CompilerIf #SpiderBasic And #CompileWindows
+  XIncludeFile "../../Modules/sbWebViewDiagnostics.pbi"
+CompilerEndIf
 
 ; windows specific
 XIncludeFile "WindowsMisc.pb"
