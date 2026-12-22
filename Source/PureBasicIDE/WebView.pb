@@ -340,7 +340,7 @@ Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
       EndIf
     CompilerIf #SpiderBasic And #CompileWindows
     Case #GADGET_WebView_TestStart
-      RootPath$ = SelectDirectory(#PB_Any, Language("ToolsPanel", "WebViewSelectFolder"), "")
+      RootPath$ = PathRequester(Language("ToolsPanel", "WebViewSelectFolder"), "")
       If RootPath$ <> ""
         If WebView_TestServerID
           sbWebServer::Stop(WebView_TestServerID)
