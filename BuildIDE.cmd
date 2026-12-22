@@ -45,7 +45,7 @@ if not exist "%PORTABLE_DIR%\" (
 
 REM Stage the new executable first. The existing Portable EXE remains intact
 REM if staging fails or Windows cannot replace a running executable.
-set "STAGED_EXE=%PORTABLE_DIR%\SpiderBasic.exe.new"
+set "STAGED_EXE=%PORTABLE_DIR%\\SpiderBasic.exe.new"
 if exist "%STAGED_EXE%" del /Q "%STAGED_EXE%"
 copy /Y "%BUILD_EXE%" "%STAGED_EXE%" >nul
 if errorlevel 1 (
@@ -54,21 +54,25 @@ if errorlevel 1 (
   goto build_finished
 )
 
+REM Verify the staged file byte-for-byte before replacing the current EXE.
+fc /B "%BUILD_EXE%" "%STAGED_EXE%" >nul
+if errorlevel 1 (
+  echo ERROR: Staged executable verification failed. Portable was not modified.
+  del /Q "%STAGED_EXE%" >nul 2>&1
+  set "BUILD_RESULT=1"
+  goto build_finished
+)
+
 move /Y "%STAGED_EXE%" "%PORTABLE_EXE%" >nul
 if errorlevel 1 (
-  echo ERROR: Could not replace Portable\SpiderBasic.exe. Close the IDE and retry.
+  echo ERROR: Could not replace Portable\\SpiderBasic.exe. Close the IDE and retry.
   if exist "%STAGED_EXE%" del /Q "%STAGED_EXE%"
   set "BUILD_RESULT=1"
   goto build_finished
 )
 
 echo.
-echo Portable executable updated: "%PORTABLE_EXE%"
-goto build_finished
-)
-
-echo.
-echo Portable executable updated: "%PORTABLE_EXE%"
+echo Portable executable updated and verified: "%PORTABLE_EXE%"
 goto build_finished
 
 :build_failed
