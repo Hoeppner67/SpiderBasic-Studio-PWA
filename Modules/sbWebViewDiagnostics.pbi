@@ -47,10 +47,10 @@ Module sbWebViewDiagnostics
   Procedure UpdateStatusBar(ServerText$)
     If DiagStatusCreated
       StatusBarText(#DiagStatusBar, 0, ServerText$)
-      StatusBarText(DiagStatusBar, 1, "Online: nicht geprüft")
-      StatusBarText(DiagStatusBar, 2, "Service Worker: nicht geprüft")
-      StatusBarText(DiagStatusBar, 3, "Cache: nicht geprüft")
-      StatusBarText(DiagStatusBar, 4, "Manifest: nicht geprüft")
+      StatusBarText(#DiagStatusBar, 1, "Online: nicht geprüft")
+      StatusBarText(#DiagStatusBar, 2, "Service Worker: nicht geprüft")
+      StatusBarText(#DiagStatusBar, 3, "Cache: nicht geprüft")
+      StatusBarText(#DiagStatusBar, 4, "Manifest: nicht geprüft")
     EndIf
   EndProcedure
 
