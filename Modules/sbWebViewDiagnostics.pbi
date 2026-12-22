@@ -61,15 +61,15 @@ Module sbWebViewDiagnostics
 
   Procedure UpdateStatusBar(ServerText$, HtmlLoaded = #False)
     If DiagStatusCreated
-      StatusBarText(#DiagStatusBar, 0, ServerText$)
+      StatusBarText(#DiagStatusBar, 0, StatusDot("OK") + " " + ServerText$)
       If HtmlLoaded
-        StatusBarText(#DiagStatusBar, 1, "HTML: geladen")
+        StatusBarText(#DiagStatusBar, 1, StatusDot("OK") + " HTML: geladen")
       Else
-        StatusBarText(#DiagStatusBar, 1, "HTML: nicht geladen")
+        StatusBarText(#DiagStatusBar, 1, StatusDot("Fehler") + " HTML: nicht geladen")
       EndIf
-      StatusBarText(#DiagStatusBar, 2, "Service Worker: nicht geprüft")
-      StatusBarText(#DiagStatusBar, 3, "Cache: nicht geprüft")
-      StatusBarText(#DiagStatusBar, 4, "Manifest: nicht geprüft")
+      StatusBarText(#DiagStatusBar, 2, StatusDot(DiagWorkerStatus$) + " Worker: " + DiagWorkerStatus$)
+      StatusBarText(#DiagStatusBar, 3, StatusDot(DiagCacheStatus$) + " Cache: " + DiagCacheStatus$)
+      StatusBarText(#DiagStatusBar, 4, StatusDot(DiagManifestStatus$) + " Manifest: " + DiagManifestStatus$)
     EndIf
   EndProcedure
 
