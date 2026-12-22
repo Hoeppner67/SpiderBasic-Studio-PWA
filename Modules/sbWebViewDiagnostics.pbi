@@ -82,7 +82,7 @@ Module sbWebViewDiagnostics
       AddStatusBarField(145)
       AddStatusBarField(190)
       AddStatusBarField(110)
-      AddStatusBarField(#PB_StatusBar_Relative)
+      AddStatusBarField(-1)
     EndIf
     DiagWebViewGadget = WebViewGadget(#PB_Any, 4, 68, 1092, 660, #PB_WebView_Debug)
     UpdateStatusBar("Server: gestoppt")
