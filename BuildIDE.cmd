@@ -43,11 +43,28 @@ if not exist "%PORTABLE_DIR%\" (
   goto build_finished
 )
 
-copy /Y "%BUILD_EXE%" "%PORTABLE_EXE%" >nul
+REM Stage the new executable first. The existing Portable EXE remains intact
+REM if staging fails or Windows cannot replace a running executable.
+set "STAGED_EXE=%PORTABLE_DIR%\SpiderBasic.exe.new"
+if exist "%STAGED_EXE%" del /Q "%STAGED_EXE%"
+copy /Y "%BUILD_EXE%" "%STAGED_EXE%" >nul
 if errorlevel 1 (
-  echo ERROR: Could not update Portable\SpiderBasic.exe. Is the IDE still running?
+  echo ERROR: Could not stage the new Portable executable.
   set "BUILD_RESULT=1"
   goto build_finished
+)
+
+move /Y "%STAGED_EXE%" "%PORTABLE_EXE%" >nul
+if errorlevel 1 (
+  echo ERROR: Could not replace Portable\SpiderBasic.exe. Close the IDE and retry.
+  if exist "%STAGED_EXE%" del /Q "%STAGED_EXE%"
+  set "BUILD_RESULT=1"
+  goto build_finished
+)
+
+echo.
+echo Portable executable updated: "%PORTABLE_EXE%"
+goto build_finished
 )
 
 echo.
