@@ -1078,6 +1078,7 @@ Enumeration 0
   #MENU_Templates
   #MENU_Diff
   #MENU_PWATest
+  #MENU_WebView = #MENU_PWATest ; compatibility alias for existing WebView references
   #MENU_AddTools
   
   #MENU_Help
