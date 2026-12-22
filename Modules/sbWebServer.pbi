@@ -27,7 +27,7 @@ Module sbWebServer
   #AutoFirstPort = 19080
   #AutoLastPort = 19111
   #RuntimeNamespace = "spiderbasic\"
-  #RuntimeAlias = "spiderbasic\"
+  #RuntimeAlias = "spiderbasic\libraries\javascript\"
   ; Win32 FILE_FLAG_OPEN_REPARSE_POINT (explicit for PB WinAPI constant compatibility).
   #OpenReparsePointFlag = $00200000
 
@@ -119,13 +119,28 @@ Module sbWebServer
     Protected AppPrefixLower.s = LCase(*Instance\DocumentRoot\Prefix)
     Protected RuntimePrefixLower.s = LCase(*Instance\JavaScriptRoot\Prefix)
     Protected Marker.s, Attributes.l, Index.i
-    ; The generated Web/PWA output stores the runtime below the document root
-    ; in the "spiderbasic" directory. It must be exactly that child directory.
-    If Left(RuntimePrefixLower, Len(AppPrefixLower)) <> AppPrefixLower Or
-       Mid(RuntimePrefixLower, Len(AppPrefixLower) + 1) <> "spiderbasic\"
-      LastError = "Runtime root must be the document root spiderbasic directory."
+    Protected IsAppRuntime.i, IsInstalledRuntime.i
+
+    ; The public URL alias is /spiderbasic/libraries/javascript/.
+    ; Accept either that directory inside the export or the explicit
+    ; Libraries\JavaScript directory of the matching SpiderBasic installation.
+    If Left(RuntimePrefixLower, Len(AppPrefixLower)) = AppPrefixLower
+      If Mid(RuntimePrefixLower, Len(AppPrefixLower) + 1) = "spiderbasic\libraries\javascript\"
+        IsAppRuntime = #True
+      EndIf
+    Else
+      ; The installation runtime must be a separate, non-ancestor directory.
+      If Right(RuntimePrefixLower, Len("\libraries\javascript\")) = "\libraries\javascript\" And
+         Left(AppPrefixLower, Len(RuntimePrefixLower)) <> RuntimePrefixLower
+        IsInstalledRuntime = #True
+      EndIf
+    EndIf
+
+    If Not (IsAppRuntime Or IsInstalledRuntime)
+      LastError = "Runtime root must be the app spiderbasic\libraries\javascript directory or an installed Libraries\JavaScript directory."
       ProcedureReturn #False
     EndIf
+
     For Index = 1 To 4
       Marker = StringField("platform.js|init.js|main.js|dojo\dojo.js", Index, "|")
       Attributes = GetFileAttributes_(*Instance\JavaScriptRoot\Prefix + Marker)
