@@ -453,11 +453,13 @@ Module sbWebServer
       ErrorReply("403 Forbidden")
       ProcedureReturn
     EndIf
-    ; Route only the reserved runtime subtree, after one shared path
-    ; validation. Never fall back to the app root for /spiderbasic/.
+    ; A complete SpiderBasic export already contains its runtime below
+    ; the app root (for example /spiderbasic/platform.js). Serve that tree
+    ; directly. Use the explicit runtime alias only for legacy HTML exports
+    ; whose /spiderbasic/libraries/javascript/ assets come from the IDE install.
     Prefix = Servers()\DocumentRoot\Prefix
-    If LCase(Left(Relative, Len(#RuntimeNamespace))) = #RuntimeNamespace
-      If Left(Relative, Len(#RuntimeAlias)) <> #RuntimeAlias Or Servers()\JavaScriptRoot\Prefix = ""
+    If LCase(Left(Relative, Len(#RuntimeNamespace))) = #RuntimeNamespace And Servers()\JavaScriptRoot\Prefix <> ""
+      If LCase(Left(Relative, Len(#RuntimeAlias))) <> #RuntimeAlias
         ErrorReply("404 Not Found")
         ProcedureReturn
       EndIf
