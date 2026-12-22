@@ -416,12 +416,20 @@ Procedure CreatePWAServiceWorker(OutputDirectory$, CacheName$)
   Protected Worker$, WorkerFile, WorkerPath$
   
   WorkerPath$ = OutputDirectory$ + "service-worker.js"
-  Worker$ = "const CACHE_NAME = " + PWAJsonString(CacheName$) + ";" + #CRLF$
+  ; Scope-specific prefix prevents this PWA from touching caches owned by
+  ; another application on the same origin. The build token makes each
+  ; generated worker use a fresh cache version.
+  Worker$ = "const CACHE_PREFIX = 'sb-pwa-' + encodeURIComponent(self.registration.scope) + '-';" + #CRLF$
+  Worker$ + "const CACHE_NAME = CACHE_PREFIX + " + PWAJsonString(CacheName$) + ";" + #CRLF$
   Worker$ + "self.addEventListener('install', event => {" + #CRLF$
   Worker$ + "  self.skipWaiting();" + #CRLF$
   Worker$ + "});" + #CRLF$
   Worker$ + "self.addEventListener('activate', event => {" + #CRLF$
-  Worker$ + "  event.waitUntil(self.clients.claim());" + #CRLF$
+  Worker$ + "  event.waitUntil((async () => {" + #CRLF$
+  Worker$ + "    await self.clients.claim();" + #CRLF$
+  Worker$ + "    const keys = await caches.keys();" + #CRLF$
+  Worker$ + "    await Promise.all(keys.filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME).map(name => caches.delete(name)));" + #CRLF$
+  Worker$ + "  })());" + #CRLF$
   Worker$ + "});" + #CRLF$
   Worker$ + "self.addEventListener('fetch', event => {" + #CRLF$
   Worker$ + "  const request = event.request;" + #CRLF$
@@ -547,7 +555,9 @@ Procedure CreatePWAFiles()
       MessageRequester(#ProductName$, "The PWA manifest link could not be added to the HTML file:" + #CRLF$ + OutputHtml$, #FLAG_Error)
       ProcedureReturn #False
     EndIf
-    CacheName$ = "sb-pwa-" + ReplaceString(LCase(GetFilePart(OutputHtml$)), ".", "-")
+    ; A fresh token on every generation triggers controlled cache replacement
+    ; when the new service worker activates.
+    CacheName$ = "v" + Str(Date()) + "-" + Str(ElapsedMilliseconds())
     If CreatePWAServiceWorker(OutputDirectory$, CacheName$) = #False
       MessageRequester(#ProductName$, "The PWA service worker could not be created:" + #CRLF$ + OutputDirectory$ + "service-worker.js", #FLAG_Error)
       ProcedureReturn #False
