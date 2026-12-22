@@ -790,6 +790,29 @@ Procedure LoadPreferences()
     
   EndIf
   
+  ; SpiderBasic on Windows always provides the internal WebView as an IDE tab.
+  ; Older preference files may contain an explicit ActiveTools list created
+  ; before the WebView was integrated, so add it if it is not present yet.
+  CompilerIf #SpiderBasic And #CompileWindows
+    Define WebViewToolPresent = #False
+    ForEach UsedPanelTools()
+      If UsedPanelTools()\ToolID$ = "WebView"
+        WebViewToolPresent = #True
+        Break
+      EndIf
+    Next UsedPanelTools()
+
+    If WebViewToolPresent = #False
+      ForEach AvailablePanelTools()
+        If AvailablePanelTools()\ToolID$ = "WebView"
+          AddElement(UsedPanelTools())
+          UsedPanelTools() = @AvailablePanelTools()
+          Break
+        EndIf
+      Next AvailablePanelTools()
+    EndIf
+  CompilerEndIf
+
   ;- - ToolsPanelMetrics
   PreferenceGroup("ToolsPanelMetrics")
   ; Now Read the window settings for all available tools
