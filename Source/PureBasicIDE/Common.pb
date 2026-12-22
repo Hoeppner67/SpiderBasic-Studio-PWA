@@ -208,6 +208,7 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
     #GADGET_WebView_OpenBrowser
     #GADGET_WebView_TestStart
     #GADGET_WebView_TestStop
+    #GADGET_WebView_Status
     #GADGET_WebView_WebView
   CompilerEndIf
   
@@ -1076,7 +1077,7 @@ Enumeration 0
   #MENU_ProjectPanel
   #MENU_Templates
   #MENU_Diff
-  #MENU_WebView
+  #MENU_PWATest
   #MENU_AddTools
   
   #MENU_Help
