@@ -27,7 +27,7 @@ Module sbWebServer
   #AutoFirstPort = 19080
   #AutoLastPort = 19111
   #RuntimeNamespace = "spiderbasic\"
-  #RuntimeAlias = "spiderbasic\libraries\javascript\"
+  #RuntimeAlias = "spiderbasic\"
   ; Win32 FILE_FLAG_OPEN_REPARSE_POINT (explicit for PB WinAPI constant compatibility).
   #OpenReparsePointFlag = $00200000
 
@@ -119,12 +119,11 @@ Module sbWebServer
     Protected AppPrefixLower.s = LCase(*Instance\DocumentRoot\Prefix)
     Protected RuntimePrefixLower.s = LCase(*Instance\JavaScriptRoot\Prefix)
     Protected Marker.s, Attributes.l, Index.i
-    If Right(RuntimePrefixLower, Len("\libraries\javascript\")) <> "\libraries\javascript\"
-      LastError = "Runtime root must be the SpiderBasic Libraries\JavaScript directory."
-      ProcedureReturn #False
-    EndIf
-    If Left(AppPrefixLower, Len(RuntimePrefixLower)) = RuntimePrefixLower Or Left(RuntimePrefixLower, Len(AppPrefixLower)) = AppPrefixLower
-      LastError = "Document and runtime roots must be disjoint."
+    ; The generated Web/PWA output stores the runtime below the document root
+    ; in the "spiderbasic" directory. It must be exactly that child directory.
+    If Left(RuntimePrefixLower, Len(AppPrefixLower)) <> AppPrefixLower Or
+       Mid(RuntimePrefixLower, Len(AppPrefixLower) + 1) <> "spiderbasic\"
+      LastError = "Runtime root must be the document root spiderbasic directory."
       ProcedureReturn #False
     EndIf
     For Index = 1 To 4
