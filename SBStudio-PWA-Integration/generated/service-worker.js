@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'sb-pwa-' + encodeURIComponent(self.registration.scope) + '-';
-const CACHE_NAME = CACHE_PREFIX + "v1797945088-81598";
+const CACHE_NAME = CACHE_PREFIX + "v1797959363-74582";
 self.addEventListener('install', event => {
   self.skipWaiting();
 });
