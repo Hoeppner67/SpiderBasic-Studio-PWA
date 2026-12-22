@@ -509,9 +509,14 @@ Procedure CreatePWAFiles()
     Manifest$ + "," + #CRLF$ + "  " + PWAJsonString("background_color") + ": " + PWAJsonString(*CurrentAppTarget\PWABackgroundColor$)
   EndIf
   
-  IconDirectory$ = OutputDirectory$ + "icons" + #PS$
+  ; Icons are stored beside the manifest because manifest icon URLs are
+  ; resolved relative to the manifest file, not relative to the HTML file.
+  IconDirectory$ = GetPathPart(ManifestPath$) + "icons" + #PS$
   If FileSize(IconDirectory$) <> -2
-    CreateDirectory(IconDirectory$)
+    If CreateDirectory(IconDirectory$) = 0 And FileSize(IconDirectory$) <> -2
+      MessageRequester(#ProductName$, "The PWA icon directory could not be created:" + #CRLF$ + IconDirectory$, #FLAG_Error)
+      ProcedureReturn #False
+    EndIf
   EndIf
   Icon192Source$ = ResolveRelativePath(Options_CurrentBasePath$, *CurrentAppTarget\PWAIcon192$)
   Icon512Source$ = ResolveRelativePath(Options_CurrentBasePath$, *CurrentAppTarget\PWAIcon512$)
