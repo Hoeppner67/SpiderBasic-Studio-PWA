@@ -72,7 +72,7 @@ Module sbWebViewDiagnostics
 
     DisableGadget(DiagStopButton, #True)
     If DiagWebViewGadget = 0
-      MessageRequester("Fehler", "Das Diagnose-WebView konnte nicht erstellt werden.", #FLAG_Error)
+      MessageRequester("Fehler", "Das Diagnose-WebView konnte nicht erstellt werden.")
       CloseWindow(DiagWindow)
       DiagWindow = 0
       ProcedureReturn
@@ -134,7 +134,7 @@ Module sbWebViewDiagnostics
       DisableGadget(DiagStopButton, #False)
     Else
       SetGadgetText(DiagStatusGadget, "Server: Start fehlgeschlagen")
-      MessageRequester("Fehler", sbWebServer::GetLastError(0), #FLAG_Error)
+      MessageRequester("Fehler", sbWebServer::GetLastError(0))
     EndIf
   EndProcedure
 
