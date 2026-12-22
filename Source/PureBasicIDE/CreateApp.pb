@@ -471,8 +471,11 @@ Procedure CreatePWAFiles()
   If ManifestName$ = ""
     ManifestName$ = "manifest.webmanifest"
   EndIf
+  ; Normalize user-entered separators before filesystem path operations.
+  ManifestName$ = ReplaceString(ManifestName$, "/", #PS$)
+  ManifestName$ = ReplaceString(ManifestName$, Chr(92), #PS$)
   ManifestPath$ = OutputDirectory$ + ManifestName$
-  ManifestHref$ = ReplaceString(ManifestName$, Chr(92), "/")
+  ManifestHref$ = ReplaceString(ManifestName$, #PS$, "/")
   If GetPathPart(ManifestPath$) <> "" And FileSize(GetPathPart(ManifestPath$)) <> -2
     If CreateDirectory(GetPathPart(ManifestPath$)) = 0 And FileSize(GetPathPart(ManifestPath$)) <> -2
       MessageRequester(#ProductName$, "The PWA manifest directory could not be created:" + #CRLF$ + GetPathPart(ManifestPath$), #FLAG_Error)
