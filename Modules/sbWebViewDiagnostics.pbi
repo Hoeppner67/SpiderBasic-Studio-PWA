@@ -117,6 +117,10 @@ Module sbWebViewDiagnostics
     DiagRuntimePath$ = Path$
   EndProcedure
 
+  Procedure SetBrowserImage(Image)
+    DiagBrowserImage = Image
+  EndProcedure
+
   Procedure Open()
     If DiagWindow And IsWindow(DiagWindow)
       SetActiveWindow(DiagWindow)
@@ -135,8 +139,7 @@ Module sbWebViewDiagnostics
     WindowBounds(DiagWindow, 980, 480, #PB_Ignore, #PB_Ignore)
 
     DiagUrlGadget = StringGadget(#PB_Any, 4, 4, 1048, 25, "", #PB_String_ReadOnly)
-    ; Reuse the browser icon loaded by the IDE theme manager.
-    DiagBrowserImage = #IMAGE_WebView_OpenBrowser
+    ; The browser icon is supplied by the IDE theme manager.
     If DiagBrowserImage
       DiagBrowserButton = ButtonImageGadget(#PB_Any, 1058, 4, 34, 25, DiagBrowserImage)
     Else
