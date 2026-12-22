@@ -564,9 +564,9 @@ DataSection
   Data$ "HelpToolShort",    "Help"
   Data$ "HelpToolLong",     "Help Tool"
   
-  Data$ "WebViewShort", "WebView"
-  Data$ "WebViewLong",  "WebView"
-  Data$ "WebViewTestStart", "PWA-Ordner starten"
+  Data$ "WebViewShort", "PWA-HTML öffnen"
+  Data$ "WebViewLong",  "PWA-HTML öffnen"
+  Data$ "WebViewTestStart", "PWA-HTML öffnen"
   Data$ "WebViewTestStop", "Test beenden"
   Data$ "WebViewSelectFolder", "PWA-Ausgabeordner auswählen"
   
