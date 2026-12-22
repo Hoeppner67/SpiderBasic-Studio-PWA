@@ -8,6 +8,22 @@
 Global *CurrentAppTarget.CompileTarget, CurrentAppTab, CurrentAppIsProject
 
 
+Procedure UpdatePWAStartURLFromHtmlFilename()
+  Protected StartURL$
+
+  StartURL$ = ReplaceString(Trim(GetGadgetText(#GADGET_WebApp_HtmlFilename)), Chr(92), "/")
+  If StartURL$ <> ""
+    If Left(StartURL$, 1) <> "/" And Left(StartURL$, 2) <> "./" And Left(StartURL$, 3) <> "../"
+      StartURL$ = "./" + StartURL$
+    EndIf
+  Else
+    StartURL$ = "./"
+  EndIf
+
+  SetGadgetText(#GADGET_PWA_StartURL, StartURL$)
+EndProcedure
+
+
 Procedure UpdateCreateAppWindow()
   Protected IsDisabled, IsDebugger
   
@@ -18,7 +34,7 @@ Procedure UpdateCreateAppWindow()
   IsDisabled = Bool(Not GetGadgetState(#GADGET_PWA_Enabled))
   DisableGadget(#GADGET_PWA_ShortName, IsDisabled)
   DisableGadget(#GADGET_PWA_ManifestFilename, IsDisabled)
-  DisableGadget(#GADGET_PWA_StartURL, IsDisabled)
+  DisableGadget(#GADGET_PWA_StartURL, #True) ; Derived from the Web tab HTML filename
   DisableGadget(#GADGET_PWA_DisplayMode, IsDisabled)
   DisableGadget(#GADGET_PWA_ThemeColor, IsDisabled)
   DisableGadget(#GADGET_PWA_BackgroundColor, IsDisabled)
@@ -94,7 +110,7 @@ Procedure OpenCreateAppWindow(*Target.CompileTarget, IsProject)
       SetGadgetState(#GADGET_PWA_Enabled                  , *Target\PWAEnabled)
       SetGadgetText(#GADGET_PWA_ShortName                   , *Target\PWAShortName$)
       SetGadgetText(#GADGET_PWA_ManifestFilename            , *Target\PWAManifestFilename$)
-      SetGadgetText(#GADGET_PWA_StartURL                    , *Target\PWAStartURL$)
+      UpdatePWAStartURLFromHtmlFilename()
       SetGadgetText(#GADGET_PWA_DisplayMode                 , Str(*Target\PWADisplayMode))
       SetGadgetText(#GADGET_PWA_ThemeColor                  , *Target\PWAThemeColor$)
       SetGadgetText(#GADGET_PWA_BackgroundColor             , *Target\PWABackgroundColor$)
@@ -198,6 +214,7 @@ Procedure UpdateCreateAppSettings()
   *CurrentAppTarget\PWAEnabled             = GetGadgetState(#GADGET_PWA_Enabled)
   *CurrentAppTarget\PWAShortName$          = GetGadgetText(#GADGET_PWA_ShortName)
   *CurrentAppTarget\PWAManifestFilename$   = GetGadgetText(#GADGET_PWA_ManifestFilename)
+  UpdatePWAStartURLFromHtmlFilename()
   *CurrentAppTarget\PWAStartURL$           = GetGadgetText(#GADGET_PWA_StartURL)
   *CurrentAppTarget\PWADisplayMode         = Val(GetGadgetText(#GADGET_PWA_DisplayMode))
   *CurrentAppTarget\PWAThemeColor$         = GetGadgetText(#GADGET_PWA_ThemeColor)
@@ -566,6 +583,9 @@ Procedure CreateAppWindowEvents(EventID)
         Case #GADGET_WebApp_SelectResourceDirectory
           RelativePathRequester(#GADGET_WebApp_ResourceDirectory, Language("App", "SelectResourceDirectory"))
           
+
+        Case #GADGET_WebApp_HtmlFilename
+          UpdatePWAStartURLFromHtmlFilename()
 
         Case #GADGET_WebApp_EnableResourceDirectory
           UpdateCreateAppWindow()
