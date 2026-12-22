@@ -135,10 +135,8 @@ Module sbWebViewDiagnostics
     WindowBounds(DiagWindow, 980, 480, #PB_Ignore, #PB_Ignore)
 
     DiagUrlGadget = StringGadget(#PB_Any, 4, 4, 1048, 25, "", #PB_String_ReadOnly)
-    ; Load the icon from the active IDE theme directly. No external icon setter needed.
-    If IsImage(DiagBrowserImage) = 0
-      DiagBrowserImage = Theme_LoadImage(#PB_Any, "WebView:OpenBrowser")
-    EndIf
+    ; Reuse the browser icon loaded by the IDE theme manager.
+    DiagBrowserImage = #IMAGE_WebView_OpenBrowser
     If DiagBrowserImage
       DiagBrowserButton = ButtonImageGadget(#PB_Any, 1058, 4, 34, 25, DiagBrowserImage)
     Else
