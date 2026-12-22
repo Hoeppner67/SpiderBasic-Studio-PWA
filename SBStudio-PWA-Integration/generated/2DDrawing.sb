@@ -48,6 +48,13 @@ EndIf
 ; IDE Options = SpiderBasic 4.00 (Windows - x86)
 ; WebAppName = SB PWA Integration Test
 ; HtmlFilename = index.html
+; PWAEnabled
+; PWAShortName = SB Test
+; PWAManifestFilename = manifest.webmanifest
+; PWAStartURL = ./index.html
+; PWADisplayMode = 1
+; PWAThemeColor = #16783b
+; PWABackgroundColor = #f6f7f9
 ; iOSAppOrientation = 0
 ; AndroidAppCode = 0
 ; AndroidAppOrientation = 0
