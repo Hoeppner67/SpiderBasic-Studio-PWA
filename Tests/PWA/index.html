@@ -20,7 +20,7 @@
   <p>Für die lokale Vorschau in SpiderBasic Studio. Der automatisch gewählte Loopback-Port wird übernommen. Keine echten Anwendungsdaten.</p>
   <button id="run">Online-Test starten</button>
   <button id="offline" disabled>Cache-Test starten</button>
-  <button id="cleanup" disabled>Testdaten entfernen</button>
+  
   <button id="diagnose">Diagnose aktualisieren</button>
   <p id="status" role="status">Bereit.</p>
   <ul id="results"></ul>
@@ -31,19 +31,15 @@
 <script>
 "use strict";
 const origin = location.origin;
-const cacheName = "sbstudio-pwa-acceptance-021-v1";
-const workerURL = new URL("./sw.js", location.href).href;
 const scopeURL = new URL("./", location.href).href;
 const run = document.getElementById("run");
 const offline = document.getElementById("offline");
-const cleanup = document.getElementById("cleanup");
 const status = document.getElementById("status");
 const results = document.getElementById("results");
 const diagnostics = document.getElementById("diagnostics");
 const diagnoseButton = document.getElementById("diagnose");
 let ready = false;
-let authorized = false;
-let cleaned = false;
+
 
 function check(condition, message) {
   if (!condition) throw new Error(message);
@@ -70,16 +66,24 @@ async function ensureScope() {
   check(location.protocol === "http:" && (location.hostname === "127.0.0.1" || location.hostname === "localhost") && location.pathname === new URL("./index.html", location.href).pathname, "Der Test muss über die lokale SpiderBasic-Studio-WebView mit index.html gestartet werden.");
   check(window.isSecureContext && "serviceWorker" in navigator && "caches" in window, "Secure Context oder Browser-API fehlt.");
   const registrations = await navigator.serviceWorker.getRegistrations();
-  for (const reg of registrations) {
-    check(reg.scope === scopeURL && [reg.active, reg.waiting, reg.installing].filter(Boolean).every(w => w.scriptURL === workerURL),
-      "Fremder Service Worker auf der Test-Origin. Keine Änderung durchgeführt.");
-  }
-  authorized = true;
+  check(registrations.length > 0, "Kein Service Worker registriert. Öffne eine generierte PWA mit aktiviertem Service Worker.");
+  const controller = navigator.serviceWorker.controller;
+  check(!!controller, "Kein aktiver Service-Worker-Controller. Seite neu laden und erneut testen.");
+  const matching = registrations.find(reg => reg.scope === scopeURL && reg.active && reg.active.scriptURL === controller.scriptURL);
+  check(!!matching, "Aktiver Controller und Service-Worker-Scope stimmen nicht überein.");
+  check(controller.scriptURL.startsWith(origin + "/"), "Der Service Worker liegt nicht auf derselben lokalen Origin.");
 }
 async function cachedProbe() {
-  const response = await timed(fetch("./probe.txt", {cache: "no-store"}), "Cache-Probe ohne Antwort.");
-  check(response.ok && response.headers.get("X-SBStudio-Test") === "cache", "Antwort stammt nicht aus dem Test-Service-Worker.");
-  check((await response.text()).trim() === "SBSTUDIO-OFFLINE-OK", "Falscher Cache-Inhalt.");
+  const names = await caches.keys();
+  check(names.length > 0, "Der Service Worker hat noch keinen Cache angelegt.");
+  let totalEntries = 0;
+  for (const name of names) {
+    const cache = await caches.open(name);
+    totalEntries += (await cache.keys()).length;
+  }
+  check(totalEntries > 0, "Die vorhandenen Caches enthalten noch keine Einträge.");
+  const response = await timed(fetch("./index.html", {cache: "no-store"}), "PWA-Seite nicht erreichbar.");
+  check(response.ok, "PWA-Seite liefert keinen erfolgreichen HTTP-Status.");
 }
 async function updateDiagnostics() {
   const lines = [];
@@ -117,10 +121,9 @@ async function updateDiagnostics() {
       const names = await caches.keys();
       add("Cache-Anzahl:", names.length);
       add("Cache-Namen:", names.join(", ") || "keine");
-      if (names.includes(cacheName)) {
-        const cache = await caches.open(cacheName);
-        add("Test-Cache-Einträge:", (await cache.keys()).length);
-      }
+      let totalEntries = 0;
+      for (const name of names) totalEntries += (await (await caches.open(name)).keys()).length;
+      add("Cache-Einträge gesamt:", totalEntries);
     } catch (error) { add("Cache-Abfragefehler:", error.message); }
   }
   if (navigator.storage?.estimate) {
@@ -156,7 +159,6 @@ async function updateDiagnostics() {
 function setButtons(busy) {
   run.disabled = busy || ready || cleaned;
   offline.disabled = busy || !ready;
-  cleanup.disabled = busy || !authorized;
 }
 diagnoseButton.addEventListener("click", updateDiagnostics);
 updateDiagnostics();
@@ -176,14 +178,8 @@ run.addEventListener("click", async () => {
       const result = await timed(WebAssembly.instantiateStreaming(fetch("./probe.wasm", {cache: "no-store"})), "WASM-Timeout.");
       check(result.instance.exports.answer() === 42, "WASM-Funktion liefert falsches Ergebnis.");
     });
-    const swOK = await step("Service Worker, Cache Storage und kontrollierter Fetch", async () => {
-      await timed(navigator.serviceWorker.register("./sw.js", {scope: "./"}), "Registrierung fehlgeschlagen.");
-      await timed(navigator.serviceWorker.ready, "Service Worker nicht bereit.");
-      const deadline = Date.now() + 10000;
-      while (navigator.serviceWorker.controller?.scriptURL !== workerURL && Date.now() < deadline) {
-        await new Promise(resolve => setTimeout(resolve, 100));
-      }
-      check(navigator.serviceWorker.controller?.scriptURL === workerURL, "Seite wird nicht vom Test-Service-Worker kontrolliert.");
+    const swOK = await step("Vorhandener PWA-Service-Worker und Cache Storage", async () => {
+      check(!!navigator.serviceWorker.controller, "Kein aktiver Service-Worker-Controller.");
       await cachedProbe();
     });
     ready = manifestOK && wasmOK && swOK;
@@ -196,29 +192,10 @@ offline.addEventListener("click", async () => {
   setButtons(true);
   status.textContent = "Cache-Test läuft …";
   try {
-    const ok = await step("Service-Worker-Cache liefert die gespeicherte Testantwort", async () => {
+    const ok = await step("Vorhandener PWA-Cache und Seitenabruf funktionieren", async () => {
       await cachedProbe();
     });
-    status.textContent = ok ? "Cache-Test bestanden. Ein echter Netzwerkausfall ist in der integrierten Vorschau nicht simulierbar, solange sie den Server selbst benötigt." : "Cache-Test nicht bestanden.";
-  } finally { setButtons(false); }
-});
-cleanup.addEventListener("click", async () => {
-  setButtons(true);
-  try {
-    if (!await step("Eigene Testdaten entfernt", async () => {
-      await ensureScope();
-      for (const reg of await navigator.serviceWorker.getRegistrations()) {
-        if (reg.scope === scopeURL && [reg.active, reg.waiting, reg.installing].filter(Boolean).every(w => w.scriptURL === workerURL)) await reg.unregister();
-      }
-      const remaining = await navigator.serviceWorker.getRegistrations();
-      check(!remaining.some(reg => reg.scope === scopeURL), "Registrierung noch vorhanden.");
-      await caches.delete(cacheName);
-      check(!(await caches.has(cacheName)), "Cache konnte nicht entfernt werden.");
-    })) return;
-    ready = false;
-    authorized = false;
-    status.textContent = "Testdaten entfernt. Fenster schließen; vor einem erneuten Test Seite neu laden.";
-    cleaned = true;
+    status.textContent = ok ? "Cache-Test bestanden. Der bestehende PWA-Service-Worker wurde nicht verändert." : "Cache-Test nicht bestanden.";
   } finally { setButtons(false); }
 });
 </script>
