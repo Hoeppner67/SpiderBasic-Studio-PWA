@@ -533,7 +533,7 @@ DataSection
   Data$ "AsciiTable",       "&Character Table"
   Data$ "Explorer",         "&Explorer"
   Data$ "ProcedureBrowser", "&Procedure Browser"
-  Data$ "PWATest",          "&PWA-Test"
+  Data$ "WebView",          "&WebView"
   Data$ "Issues",           "&Issue Browser"
   Data$ "Templates",        "&Templates"
   Data$ "ProjectPanel",     "P&roject Panel"
@@ -564,7 +564,8 @@ DataSection
   Data$ "HelpToolShort",    "Help"
   Data$ "HelpToolLong",     "Help Tool"
   
-  Data$ "PwaTestShort", "PWA-Test"
+  Data$ "WebViewShort", "WebView"
+  Data$ "WebViewLong",  "WebView / PWA-Test"
   Data$ "PwaTestLong",  "PWA-Test"
   Data$ "PwaTestOpen", "PWA-Datei öffnen"
   Data$ "PwaTestStop", "Test beenden"
