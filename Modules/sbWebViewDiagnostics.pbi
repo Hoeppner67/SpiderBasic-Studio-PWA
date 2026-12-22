@@ -9,6 +9,11 @@ Module sbWebViewDiagnostics
   Global DiagUrlGadget = 0
   Global DiagOpenButton = 0
   Global DiagRunButton = 0
+  Global DiagBrowserButton = 0
+  Global DiagDotGreen = 0
+  Global DiagDotRed = 0
+  Global DiagDotYellow = 0
+  Global DiagDotGray = 0
   Global DiagWorkerStatus$ = "nicht geprüft"
   Global DiagCacheStatus$ = "nicht geprüft"
   Global DiagManifestStatus$ = "nicht geprüft"
@@ -34,6 +39,7 @@ Module sbWebViewDiagnostics
     If DiagWebViewGadget And IsGadget(DiagWebViewGadget)
       SetGadgetText(DiagWebViewGadget, "")
     EndIf
+    CreateStatusDots()
     UpdateStatusBar("Server: gestoppt")
   EndProcedure
 
@@ -46,30 +52,75 @@ Module sbWebViewDiagnostics
     Height = WindowHeight(DiagWindow)
     ResizeGadget(DiagUrlGadget, 4, 4, Width - 12, 25)
     ResizeGadget(DiagOpenButton, 4, 35, 145, 26)
+    ResizeGadget(DiagBrowserButton, 155, 35, 150, 26)
     ResizeGadget(DiagRunButton, Width - 174, 35, 170, 26)
     ResizeGadget(DiagWebViewGadget, 4, 68, Width - 8, Height - 100)
   EndProcedure
 
-  Procedure.s StatusDot(Status$)
+  Procedure CreateStatusDots()
+    Protected ImageID
+    If DiagDotGreen = 0
+      DiagDotGreen = CreateImage(#PB_Any, 12, 12, 32, #PB_Image_Transparent)
+      If DiagDotGreen And StartDrawing(ImageOutput(DiagDotGreen))
+        Circle(6, 6, 5, RGB(40, 170, 65))
+        StopDrawing()
+      EndIf
+    EndIf
+    If DiagDotRed = 0
+      DiagDotRed = CreateImage(#PB_Any, 12, 12, 32, #PB_Image_Transparent)
+      If DiagDotRed And StartDrawing(ImageOutput(DiagDotRed))
+        Circle(6, 6, 5, RGB(210, 45, 45))
+        StopDrawing()
+      EndIf
+    EndIf
+    If DiagDotYellow = 0
+      DiagDotYellow = CreateImage(#PB_Any, 12, 12, 32, #PB_Image_Transparent)
+      If DiagDotYellow And StartDrawing(ImageOutput(DiagDotYellow))
+        Circle(6, 6, 5, RGB(230, 170, 20))
+        StopDrawing()
+      EndIf
+    EndIf
+    If DiagDotGray = 0
+      DiagDotGray = CreateImage(#PB_Any, 12, 12, 32, #PB_Image_Transparent)
+      If DiagDotGray And StartDrawing(ImageOutput(DiagDotGray))
+        Circle(6, 6, 5, RGB(130, 130, 130))
+        StopDrawing()
+      EndIf
+    EndIf
+  EndProcedure
+
+  Procedure UpdateStatusDot(Field, Status$)
+    Protected ImageID = DiagDotGray
     Select Status$
-      Case "OK" : ProcedureReturn "🟢"
-      Case "Fehler" : ProcedureReturn "🔴"
-      Case "nicht verfügbar" : ProcedureReturn "🟡"
-      Default : ProcedureReturn "⚪"
+      Case "OK" : ImageID = DiagDotGreen
+      Case "Fehler" : ImageID = DiagDotRed
+      Case "nicht verfügbar" : ImageID = DiagDotYellow
     EndSelect
+    If ImageID
+      StatusBarImage(#DiagStatusBar, Field, ImageID)
+    EndIf
   EndProcedure
 
   Procedure UpdateStatusBar(ServerText$, HtmlLoaded = #False)
     If DiagStatusCreated
-      StatusBarText(#DiagStatusBar, 0, StatusDot("OK") + " " + ServerText$)
+      StatusBarText(#DiagStatusBar, 0, ServerText$)
       If HtmlLoaded
-        StatusBarText(#DiagStatusBar, 1, StatusDot("OK") + " HTML: geladen")
+        StatusBarText(#DiagStatusBar, 1, "HTML: geladen")
       Else
-        StatusBarText(#DiagStatusBar, 1, StatusDot("Fehler") + " HTML: nicht geladen")
+        StatusBarText(#DiagStatusBar, 1, "HTML: nicht geladen")
       EndIf
-      StatusBarText(#DiagStatusBar, 2, StatusDot(DiagWorkerStatus$) + " Worker: " + DiagWorkerStatus$)
-      StatusBarText(#DiagStatusBar, 3, StatusDot(DiagCacheStatus$) + " Cache: " + DiagCacheStatus$)
-      StatusBarText(#DiagStatusBar, 4, StatusDot(DiagManifestStatus$) + " Manifest: " + DiagManifestStatus$)
+      StatusBarText(#DiagStatusBar, 2, "Worker: " + DiagWorkerStatus$)
+      StatusBarText(#DiagStatusBar, 3, "Cache: " + DiagCacheStatus$)
+      StatusBarText(#DiagStatusBar, 4, "Manifest: " + DiagManifestStatus$)
+      UpdateStatusDot(0, "OK")
+      If HtmlLoaded
+        UpdateStatusDot(1, "OK")
+      Else
+        UpdateStatusDot(1, "Fehler")
+      EndIf
+      UpdateStatusDot(2, DiagWorkerStatus$)
+      UpdateStatusDot(3, DiagCacheStatus$)
+      UpdateStatusDot(4, DiagManifestStatus$)
     EndIf
   EndProcedure
 
@@ -95,6 +146,7 @@ Module sbWebViewDiagnostics
 
     DiagUrlGadget = StringGadget(#PB_Any, 4, 4, 1088, 25, "", #PB_String_ReadOnly)
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, "HTML-Datei öffnen")
+    DiagBrowserButton = ButtonGadget(#PB_Any, 155, 35, 150, 26, "Im Browser öffnen")
     DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, "Weitere Diagnosen")
     If CreateStatusBar(#DiagStatusBar, WindowID(DiagWindow))
       DiagStatusCreated = #True
@@ -130,6 +182,7 @@ Module sbWebViewDiagnostics
     DiagUrlGadget = 0
     DiagOpenButton = 0
     DiagRunButton = 0
+    DiagBrowserButton = 0
     DiagStatusCreated = #False
     DiagWebViewGadget = 0
   EndProcedure
@@ -254,6 +307,10 @@ Module sbWebViewDiagnostics
         Select EventGadget()
           Case DiagOpenButton
             OpenHtmlFile()
+          Case DiagBrowserButton
+            If GetGadgetText(DiagUrlGadget) <> ""
+              OpenURL(GetGadgetText(DiagUrlGadget))
+            EndIf
           Case DiagRunButton
             RunAdditionalDiagnostics()
         EndSelect
