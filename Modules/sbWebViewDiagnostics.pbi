@@ -50,7 +50,7 @@ Module sbWebViewDiagnostics
 
   Procedure Open()
     If DiagWindow And IsWindow(DiagWindow)
-      SetWindowForeground(DiagWindow)
+      SetForegroundWindow_(WindowID(DiagWindow))
       ProcedureReturn
     EndIf
 
@@ -99,7 +99,7 @@ Module sbWebViewDiagnostics
 
   Procedure Toggle()
     If IsOpen()
-      SetWindowForeground(DiagWindow)
+      SetForegroundWindow_(WindowID(DiagWindow))
     Else
       Open()
     EndIf
