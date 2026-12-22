@@ -1645,6 +1645,7 @@ Procedure MainMenuEvent(MenuItemID)
     CompilerIf #SpiderBasic And #CompileWindows
       Case #MENU_PWADiagnostics
         sbWebViewDiagnostics::SetRuntimePath(PureBasicPath$ + "Libraries\JavaScript")
+        sbWebViewDiagnostics::SetBrowserImage(ImageID(#IMAGE_WebView_OpenBrowser))
         sbWebViewDiagnostics::Toggle()
         
     CompilerEndIf
