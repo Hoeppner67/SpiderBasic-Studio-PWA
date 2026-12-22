@@ -309,6 +309,9 @@ Procedure CreateIDEMenu()
     
     CompilerIf #SpiderBasic
       ShortcutMenuItem(#MENU_WebView, Language("MenuItem","WebView"))
+      CompilerIf #CompileWindows
+        MenuItem(#MENU_WebViewDiagnostics, "WebView-Diagnosefenster")
+      CompilerEndIf
     CompilerElse
       ShortcutMenuItem(#MENU_VisualDesigner , Language("MenuItem","VisualDesigner"))
     CompilerEndIf
@@ -1640,6 +1643,11 @@ Procedure MainMenuEvent(MenuItemID)
     Case #MENU_WebView
       ActivateTool("WebView")
       
+    CompilerIf #SpiderBasic And #CompileWindows
+      Case #MENU_WebViewDiagnostics
+        sbWebViewDiagnostics::Toggle()
+        
+    CompilerEndIf
     Case #MENU_ProcedureBrowser
       ActivateTool("ProcedureBrowser")
       
@@ -2652,6 +2660,12 @@ Procedure DispatchEvent(EventID)
   ;   If EventID <> 4 And EventID <> -1
   ;   ;  Debug "Event: "+Str(EventID)+"   Window: " + Str(EventWindow())
   ;   EndIf
+  
+  CompilerIf #SpiderBasic And #CompileWindows
+    If sbWebViewDiagnostics::HandleEvent(EventID)
+      ProcedureReturn 0
+    EndIf
+  CompilerEndIf
   
   ; Form events - this is not in the main window event procedure as it handles the grid events as well
   ; it also handles the specific menu events related to form popups
