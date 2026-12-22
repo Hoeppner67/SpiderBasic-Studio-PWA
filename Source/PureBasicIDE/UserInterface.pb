@@ -1638,7 +1638,12 @@ Procedure MainMenuEvent(MenuItemID)
       ActivateTool("Explorer")
       
     Case #MENU_WebView
-      ActivateTool("WebView")
+      CompilerIf #SpiderBasic And #CompileWindows
+        PWA_Diagnostics_SetRuntimePath(PureBasicPath$ + "Libraries\\JavaScript")
+        PWA_Diagnostics_Toggle()
+      CompilerElse
+        ActivateTool("WebView")
+      CompilerEndIf
       
     CompilerIf #SpiderBasic And #CompileWindows
       Case #MENU_PWADiagnostics
