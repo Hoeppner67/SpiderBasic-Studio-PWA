@@ -514,6 +514,13 @@ Declare JumpToProcedure()     ; jump to procedure under cursor (for double-click
 Declare SetWebViewUrl(Url$)
 Declare OpenSpiderWebBrowser(Url$)
 
+CompilerIf #SpiderBasic And #CompileWindows
+  Declare PWA_Diagnostics_SetRuntimePath(Path$)
+  Declare PWA_Diagnostics_Toggle()
+  Declare PWA_Diagnostics_Close()
+  Declare PWA_Diagnostics_HandleEvent(EventID)
+CompilerEndIf
+
 ;- ProjectManagement.pb
 ;
 Declare AddProjectDefaultMenuEntries()
