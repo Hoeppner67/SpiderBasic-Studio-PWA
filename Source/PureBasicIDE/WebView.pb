@@ -331,7 +331,7 @@ EndProcedure
 
 Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
   CompilerIf #SpiderBasic And #CompileWindows
-    Protected RootPath$, ServerID
+    Protected RootPath$, InitialPath$, ServerID
   CompilerEndIf
   Select EventGadgetID
     Case #GADGET_WebView_OpenBrowser
@@ -340,7 +340,18 @@ Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
       EndIf
     CompilerIf #SpiderBasic And #CompileWindows
     Case #GADGET_WebView_TestStart
-      RootPath$ = PathRequester(Language("ToolsPanel", "WebViewSelectFolder"), "")
+      ; Prefer the directory of the currently loaded source file.
+      If *ActiveSource And *ActiveSource\FileName$ <> ""
+        InitialPath$ = GetPathPart(*ActiveSource\FileName$)
+      ElseIf IsProject And ProjectFile$ <> ""
+        InitialPath$ = GetPathPart(ProjectFile$)
+      Else
+        InitialPath$ = SourcePath$
+      EndIf
+      If InitialPath$ = "" Or FileSize(InitialPath$) <> -2
+        InitialPath$ = GetCurrentDirectory()
+      EndIf
+      RootPath$ = PathRequester(Language("ToolsPanel", "WebViewSelectFolder"), InitialPath$)
       If RootPath$ <> ""
         If WebView_TestServerID
           sbWebServer::Stop(WebView_TestServerID)
