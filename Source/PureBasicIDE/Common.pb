@@ -1127,6 +1127,10 @@ Enumeration 0
   
   #MENU_LastShortcutItemDummy ; to avoid changing #MENU_LastShortcutItem every time
   #MENU_LastShortcutItem = #MENU_LastShortcutItemDummy-1
+
+  CompilerIf #SpiderBasic And #CompileWindows
+    #MENU_WebViewDiagnostics
+  CompilerEndIf
   
   #MENU_Form_AddItem
   #MENU_Form_EditItems
