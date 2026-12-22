@@ -309,7 +309,7 @@ Procedure CreateIDEMenu()
     
     CompilerIf #SpiderBasic
       CompilerIf #CompileWindows
-        MenuItem(#MENU_PWADiagnostics, "PWA-Diagnose", OptionalImageID(#IMAGE_WebView_OpenBrowser))
+        MenuItem(#MENU_PWADiagnostics, "PWA-Diagnose", OptionalImageID(#IMAGE_FormIcons_Web))
       CompilerEndIf
     CompilerElse
       ShortcutMenuItem(#MENU_VisualDesigner , Language("MenuItem","VisualDesigner"))
