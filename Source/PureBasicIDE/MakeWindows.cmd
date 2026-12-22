@@ -84,9 +84,13 @@ set "IDE_CONSTANTS="
 @echo on
 
 :: Match the processor-specific directory used by CompilerFlags.pb.
-set "BUILD=Build\x86"
-PBCompiler /VERSION | findstr /C:" - x64)" >nul && set "BUILD=Build\x64"
-PBCompiler /VERSION | findstr /C:" - arm64)" >nul && set "BUILD=Build\arm64"
+:: Optional second argument selects the build root. Without it, keep the
+:: historical Source/PureBasicIDE\Build location.
+set "BUILD_ROOT=%~2"
+if "%BUILD_ROOT%"=="" set "BUILD_ROOT=Build"
+set "BUILD=%BUILD_ROOT%\x86"
+PBCompiler /VERSION | findstr /C:" - x64)" >nul && set "BUILD=%BUILD_ROOT%\x64"
+PBCompiler /VERSION | findstr /C:" - arm64)" >nul && set "BUILD=%BUILD_ROOT%\arm64"
 
 :: Reset generated files for this build.
 if exist "%BUILD%\" (
