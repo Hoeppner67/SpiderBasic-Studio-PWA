@@ -5,7 +5,6 @@
 
 ; The public module interface is declared centrally in Declarations.pb.
 
-Module sbWebViewDiagnostics
 
   Global DiagWindow = 0
   Global DiagUrlGadget = 0
@@ -33,14 +32,14 @@ Module sbWebViewDiagnostics
   Global DiagServerStatus$ = "Server: gestoppt"
   Global DiagHtmlStatus$ = "HTML: nicht geladen"
 
-  Declare UpdateStatusDisplay()
-  Declare DiagnosticsCallback(JsonParameters$)
+  Declare PWA_Diagnostics_UpdateStatusDisplay()
+  Declare PWA_Diagnostics_DiagnosticsCallback(JsonParameters$)
   Global DiagWebViewGadget = 0
   Global DiagServerID = 0
   Global DiagRootPath$ = ""
   Global DiagRuntimePath$ = ""
 
-  Procedure StopServer()
+  Procedure PWA_Diagnostics_StopServer()
     If DiagServerID
       sbWebServer::Stop(DiagServerID)
       DiagServerID = 0
@@ -54,10 +53,10 @@ Module sbWebViewDiagnostics
     EndIf
     DiagServerStatus$ = "Server: gestoppt"
     DiagHtmlStatus$ = "HTML: nicht geladen"
-    UpdateStatusDisplay()
+    PWA_Diagnostics_UpdateStatusDisplay()
   EndProcedure
 
-  Procedure Resize()
+  Procedure PWA_Diagnostics_Resize()
     Protected Width, Height
     If DiagWindow = 0 Or IsWindow(DiagWindow) = 0
       ProcedureReturn
@@ -81,7 +80,7 @@ Module sbWebViewDiagnostics
     ResizeGadget(DiagManifestLabel, 746, Height - 28, Width - 754, 20)
   EndProcedure
 
-  Procedure SetDotColor(Gadget, Status$)
+  Procedure PWA_Diagnostics_SetDotColor(Gadget, Status$)
     Protected Color
     Select Status$
       Case "OK", "aktiv", "geladen", "Server: aktiv", "HTML: geladen"
@@ -98,30 +97,26 @@ Module sbWebViewDiagnostics
     EndIf
   EndProcedure
 
-  Procedure UpdateStatusDisplay()
+  Procedure PWA_Diagnostics_UpdateStatusDisplay()
     If DiagServerLabel
       SetGadgetText(DiagServerLabel, DiagServerStatus$)
-      SetDotColor(DiagServerDot, DiagServerStatus$)
+      PWA_Diagnostics_SetDotColor(DiagServerDot, DiagServerStatus$)
       SetGadgetText(DiagHtmlLabel, DiagHtmlStatus$)
-      SetDotColor(DiagHtmlDot, DiagHtmlStatus$)
+      PWA_Diagnostics_SetDotColor(DiagHtmlDot, DiagHtmlStatus$)
       SetGadgetText(DiagWorkerLabel, "Worker: " + DiagWorkerStatus$)
-      SetDotColor(DiagWorkerDot, DiagWorkerStatus$)
+      PWA_Diagnostics_SetDotColor(DiagWorkerDot, DiagWorkerStatus$)
       SetGadgetText(DiagCacheLabel, "Cache: " + DiagCacheStatus$)
-      SetDotColor(DiagCacheDot, DiagCacheStatus$)
+      PWA_Diagnostics_SetDotColor(DiagCacheDot, DiagCacheStatus$)
       SetGadgetText(DiagManifestLabel, "Manifest: " + DiagManifestStatus$)
-      SetDotColor(DiagManifestDot, DiagManifestStatus$)
+      PWA_Diagnostics_SetDotColor(DiagManifestDot, DiagManifestStatus$)
     EndIf
   EndProcedure
 
-  Procedure SetRuntimePath(Path$)
+  Procedure PWA_Diagnostics_SetRuntimePath(Path$)
     DiagRuntimePath$ = Path$
   EndProcedure
 
-  Procedure SetBrowserImage(Image)
-    DiagBrowserImage = Image
-  EndProcedure
-
-  Procedure Open()
+  Procedure PWA_Diagnostics_Open()
     If DiagWindow And IsWindow(DiagWindow)
       SetActiveWindow(DiagWindow)
       ProcedureReturn
@@ -139,7 +134,8 @@ Module sbWebViewDiagnostics
     WindowBounds(DiagWindow, 980, 480, #PB_Ignore, #PB_Ignore)
 
     DiagUrlGadget = StringGadget(#PB_Any, 4, 4, 1048, 25, "", #PB_String_ReadOnly)
-    ; The browser icon is supplied by the IDE theme manager.
+    ; Use the image handle loaded by the IDE theme manager.
+    DiagBrowserImage = ImageID(#IMAGE_WebView_OpenBrowser)
     If DiagBrowserImage
       DiagBrowserButton = ButtonImageGadget(#PB_Any, 1058, 4, 34, 25, DiagBrowserImage)
     Else
@@ -159,21 +155,21 @@ Module sbWebViewDiagnostics
     DiagManifestLabel = TextGadget(#PB_Any, 746, 0, 190, 20, "Manifest: nicht geprüft")
     DiagWebViewGadget = WebViewGadget(#PB_Any, 4, 68, 1092, 660, #PB_WebView_Debug)
     If DiagWebViewGadget
-      BindWebViewCallback(DiagWebViewGadget, "sbDiagnosticsResult", @DiagnosticsCallback())
+      BindWebViewCallback(DiagWebViewGadget, "sbDiagnosticsResult", @PWA_Diagnostics_DiagnosticsCallback())
     EndIf
-    UpdateStatusDisplay()
+    PWA_Diagnostics_UpdateStatusDisplay()
     If DiagWebViewGadget = 0
       MessageRequester("Fehler", "Das Diagnose-WebView konnte nicht erstellt werden.")
       CloseWindow(DiagWindow)
       DiagWindow = 0
       ProcedureReturn
     EndIf
-    Resize()
+    PWA_Diagnostics_Resize()
   EndProcedure
 
-  Procedure Close()
+  Procedure PWA_Diagnostics_Close()
     If DiagWindow And IsWindow(DiagWindow)
-      StopServer()
+      PWA_Diagnostics_StopServer()
       If DiagWebViewGadget And IsGadget(DiagWebViewGadget)
         UnbindWebViewCallback(DiagWebViewGadget, "sbDiagnosticsResult")
       EndIf
@@ -187,19 +183,19 @@ Module sbWebViewDiagnostics
     DiagWebViewGadget = 0
   EndProcedure
 
-  Procedure IsOpen()
+  Procedure PWA_Diagnostics_IsOpen()
     ProcedureReturn Bool(DiagWindow <> 0 And IsWindow(DiagWindow))
   EndProcedure
 
-  Procedure Toggle()
-    If IsOpen()
+  Procedure PWA_Diagnostics_Toggle()
+    If PWA_Diagnostics_IsOpen()
       SetActiveWindow(DiagWindow)
     Else
-      Open()
+      PWA_Diagnostics_Open()
     EndIf
   EndProcedure
 
-  Procedure DiagnosticsCallback(JsonParameters$)
+  Procedure PWA_Diagnostics_DiagnosticsCallback(JsonParameters$)
     Protected Json, Root, Values
     If DiagServerLabel = 0
       ProcedureReturn UTF8("")
@@ -213,14 +209,14 @@ Module sbWebViewDiagnostics
         DiagManifestStatus$ = GetJSONString(GetJSONElement(Root, 2))
         DiagServerStatus$ = "Server: aktiv"
         DiagHtmlStatus$ = "HTML: geladen"
-        UpdateStatusDisplay()
+        PWA_Diagnostics_UpdateStatusDisplay()
       EndIf
       FreeJSON(Json)
     EndIf
     ProcedureReturn UTF8("")
   EndProcedure
 
-  Procedure RunAdditionalDiagnostics()
+  Procedure PWA_Diagnostics_RunAdditionalDiagnostics()
     Protected Script$
     If DiagServerID = 0 Or DiagWebViewGadget = 0
       MessageRequester("Hinweis", "Bitte zuerst eine HTML-Datei laden.")
@@ -229,7 +225,7 @@ Module sbWebViewDiagnostics
     DiagWorkerStatus$ = "läuft"
     DiagCacheStatus$ = "läuft"
     DiagManifestStatus$ = "läuft"
-    UpdateStatusDisplay()
+    PWA_Diagnostics_UpdateStatusDisplay()
     Script$ = "(async()=>{const out=[];" +
       "try{if(!('serviceWorker' in navigator)){out.push('nicht verfügbar');}" +
       "else{const regs=await navigator.serviceWorker.getRegistrations();out.push(regs.length?'OK':'Fehler');}}" +
@@ -246,7 +242,7 @@ Module sbWebViewDiagnostics
     WebViewExecuteScript(DiagWebViewGadget, Script$)
   EndProcedure
 
-  Procedure OpenHtmlFile()
+  Procedure PWA_Diagnostics_OpenHtmlFile()
     Protected SelectedFile$, RootPath$, RuntimePath$, ServerID
 
     SelectedFile$ = OpenFileRequester("HTML-Startseite auswählen", GetCurrentDirectory() + "*.html",
@@ -255,13 +251,13 @@ Module sbWebViewDiagnostics
       ProcedureReturn
     EndIf
 
-    StopServer()
+    PWA_Diagnostics_StopServer()
     DiagWorkerStatus$ = "nicht geprüft"
     DiagCacheStatus$ = "nicht geprüft"
     DiagManifestStatus$ = "nicht geprüft"
     DiagServerStatus$ = "Server: wird gestartet"
     DiagHtmlStatus$ = "HTML: wird geladen"
-    UpdateStatusDisplay()
+    PWA_Diagnostics_UpdateStatusDisplay()
     RootPath$ = GetPathPart(SelectedFile$)
     ; Prefer the runtime copied into a complete generated PWA folder.
     ; Its HTML references /spiderbasic/platform.js, /spiderbasic/init.js,
@@ -289,33 +285,33 @@ Module sbWebViewDiagnostics
       SetGadgetText(DiagWebViewGadget, GetGadgetText(DiagUrlGadget))
       DiagServerStatus$ = "Server: aktiv"
       DiagHtmlStatus$ = "HTML: geladen"
-      UpdateStatusDisplay()
+      PWA_Diagnostics_UpdateStatusDisplay()
     Else
       DiagServerStatus$ = "Server: Start fehlgeschlagen"
       DiagHtmlStatus$ = "HTML: nicht geladen"
-      UpdateStatusDisplay()
+      PWA_Diagnostics_UpdateStatusDisplay()
       MessageRequester("Fehler", sbWebServer::GetLastError(0))
     EndIf
   EndProcedure
 
-  Procedure HandleEvent(EventID)
-    If IsOpen() = 0 Or EventWindow() <> DiagWindow
+  Procedure PWA_Diagnostics_HandleEvent(EventID)
+    If PWA_Diagnostics_IsOpen() = 0 Or EventWindow() <> DiagWindow
       ProcedureReturn #False
     EndIf
 
     Select EventID
       Case #PB_Event_CloseWindow
-        Close()
+        PWA_Diagnostics_Close()
         ProcedureReturn #True
 
       Case #PB_Event_SizeWindow
-        Resize()
+        PWA_Diagnostics_Resize()
         ProcedureReturn #True
 
       Case #PB_Event_Gadget
         Select EventGadget()
           Case DiagOpenButton
-            OpenHtmlFile()
+            PWA_Diagnostics_OpenHtmlFile()
           Case DiagBrowserButton
             If GetGadgetText(DiagUrlGadget) <> ""
               ; The IDE runs as a native Windows process. Use the Windows
@@ -326,7 +322,7 @@ Module sbWebViewDiagnostics
                          "", #PB_Program_Hide)
             EndIf
           Case DiagRunButton
-            RunAdditionalDiagnostics()
+            PWA_Diagnostics_RunAdditionalDiagnostics()
         EndSelect
         ProcedureReturn #True
     EndSelect
@@ -334,4 +330,3 @@ Module sbWebViewDiagnostics
     ProcedureReturn #False
   EndProcedure
 
-EndModule
