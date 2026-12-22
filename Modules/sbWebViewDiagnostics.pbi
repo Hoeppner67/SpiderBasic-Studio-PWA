@@ -8,10 +8,15 @@ Module sbWebViewDiagnostics
   Global DiagWindow = 0
   Global DiagUrlGadget = 0
   Global DiagOpenButton = 0
+  Global DiagRunButton = 0
+  Global DiagWorkerStatus$ = "nicht geprüft"
+  Global DiagCacheStatus$ = "nicht geprüft"
+  Global DiagManifestStatus$ = "nicht geprüft"
   #DiagStatusBar = 10000
   Global DiagStatusCreated = #False
 
   Declare UpdateStatusBar(ServerText$, HtmlLoaded = #False)
+  Declare DiagnosticsCallback(JsonParameters$)
   Global DiagWebViewGadget = 0
   Global DiagServerID = 0
   Global DiagRootPath$ = ""
@@ -41,7 +46,17 @@ Module sbWebViewDiagnostics
     Height = WindowHeight(DiagWindow)
     ResizeGadget(DiagUrlGadget, 4, 4, Width - 12, 25)
     ResizeGadget(DiagOpenButton, 4, 35, 145, 26)
+    ResizeGadget(DiagRunButton, Width - 174, 35, 170, 26)
     ResizeGadget(DiagWebViewGadget, 4, 68, Width - 8, Height - 100)
+  EndProcedure
+
+  Procedure.s StatusDot(Status$)
+    Select Status$
+      Case "OK" : ProcedureReturn "🟢"
+      Case "Fehler" : ProcedureReturn "🔴"
+      Case "nicht verfügbar" : ProcedureReturn "🟡"
+      Default : ProcedureReturn "⚪"
+    EndSelect
   EndProcedure
 
   Procedure UpdateStatusBar(ServerText$, HtmlLoaded = #False)
@@ -80,6 +95,7 @@ Module sbWebViewDiagnostics
 
     DiagUrlGadget = StringGadget(#PB_Any, 4, 4, 1088, 25, "", #PB_String_ReadOnly)
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, "HTML-Datei öffnen")
+    DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, "Weitere Diagnosen")
     If CreateStatusBar(#DiagStatusBar, WindowID(DiagWindow))
       DiagStatusCreated = #True
       AddStatusBarField(125)
@@ -89,6 +105,9 @@ Module sbWebViewDiagnostics
       AddStatusBarField(-1)
     EndIf
     DiagWebViewGadget = WebViewGadget(#PB_Any, 4, 68, 1092, 660, #PB_WebView_Debug)
+    If DiagWebViewGadget
+      BindWebViewCallback(DiagWebViewGadget, "sbDiagnosticsResult", @DiagnosticsCallback())
+    EndIf
     UpdateStatusBar("Server: gestoppt")
     If DiagWebViewGadget = 0
       MessageRequester("Fehler", "Das Diagnose-WebView konnte nicht erstellt werden.")
@@ -102,11 +121,15 @@ Module sbWebViewDiagnostics
   Procedure Close()
     If DiagWindow And IsWindow(DiagWindow)
       StopServer()
+      If DiagWebViewGadget And IsGadget(DiagWebViewGadget)
+        UnbindWebViewCallback(DiagWebViewGadget, "sbDiagnosticsResult")
+      EndIf
       CloseWindow(DiagWindow)
     EndIf
     DiagWindow = 0
     DiagUrlGadget = 0
     DiagOpenButton = 0
+    DiagRunButton = 0
     DiagStatusCreated = #False
     DiagWebViewGadget = 0
   EndProcedure
@@ -123,6 +146,51 @@ Module sbWebViewDiagnostics
     EndIf
   EndProcedure
 
+  Procedure DiagnosticsCallback(JsonParameters$)
+    Protected Json, Root, Values
+    If DiagStatusCreated = 0
+      ProcedureReturn UTF8("")
+    EndIf
+    Json = ParseJSON(#PB_Any, JsonParameters$)
+    If Json
+      Root = JSONValue(Json)
+      If JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) >= 3
+        DiagWorkerStatus$ = GetJSONString(GetJSONElement(Root, 0))
+        DiagCacheStatus$ = GetJSONString(GetJSONElement(Root, 1))
+        DiagManifestStatus$ = GetJSONString(GetJSONElement(Root, 2))
+        UpdateStatusBar("Server: aktiv", #True)
+      EndIf
+      FreeJSON(Json)
+    EndIf
+    ProcedureReturn UTF8("")
+  EndProcedure
+
+  Procedure RunAdditionalDiagnostics()
+    Protected Script$
+    If DiagServerID = 0 Or DiagWebViewGadget = 0
+      MessageRequester("Hinweis", "Bitte zuerst eine HTML-Datei laden.")
+      ProcedureReturn
+    EndIf
+    DiagWorkerStatus$ = "läuft"
+    DiagCacheStatus$ = "läuft"
+    DiagManifestStatus$ = "läuft"
+    UpdateStatusBar("Diagnosen: laufen", #True)
+    Script$ = "(async()=>{const out=[];" +
+      "try{if(!('serviceWorker' in navigator)){out.push('nicht verfügbar');}" +
+      "else{const regs=await navigator.serviceWorker.getRegistrations();out.push(regs.length?'OK':'Fehler');}}" +
+      "catch(e){out.push('Fehler');}" +
+      "try{if(!('caches' in window)){out.push('nicht verfügbar');}" +
+      "else{const names=await caches.keys();out.push(names.length?'OK':'Fehler');}}" +
+      "catch(e){out.push('Fehler');}" +
+      "try{const link=document.querySelector('link[rel=manifest]');" +
+      "if(!link){out.push('nicht verfügbar');}else{const response=await fetch(link.href,{cache:'no-store'});" +
+      "if(response.ok){const data=await response.json();out.push(data.name||data.short_name?'OK':'Fehler');}else{out.push('Fehler');}}}" +
+      "catch(e){out.push('Fehler');}" +
+      "if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult(out);}" +
+      "})();"
+    WebViewExecuteScript(DiagWebViewGadget, Script$)
+  EndProcedure
+
   Procedure OpenHtmlFile()
     Protected SelectedFile$, RootPath$, RuntimePath$, ServerID
 
@@ -133,6 +201,9 @@ Module sbWebViewDiagnostics
     EndIf
 
     StopServer()
+    DiagWorkerStatus$ = "nicht geprüft"
+    DiagCacheStatus$ = "nicht geprüft"
+    DiagManifestStatus$ = "nicht geprüft"
     RootPath$ = GetPathPart(SelectedFile$)
     RuntimePath$ = RootPath$ + "spiderbasic\libraries\javascript\"
     If FileSize(RuntimePath$) <> -2
@@ -173,6 +244,8 @@ Module sbWebViewDiagnostics
         Select EventGadget()
           Case DiagOpenButton
             OpenHtmlFile()
+          Case DiagRunButton
+            RunAdditionalDiagnostics()
         EndSelect
         ProcedureReturn #True
     EndSelect
