@@ -50,19 +50,19 @@
     Protected Line$
     Line$ = FormatDate("%hh:%ii:%ss", Date()) + "  " + Message$
     If DiagLogWindow = 0 Or IsWindow(DiagLogWindow) = 0
-      DiagLogWindow = OpenWindow(#PB_Any, 0, 0, 560, 360, "Diagnose - LOG", #PB_Window_SystemMenu | #PB_Window_ScreenCentered, WindowID(DiagWindow))
+      DiagLogWindow = OpenWindow(#PB_Any, 0, 0, 560, 370, "PWA-Diagnose", #PB_Window_SystemMenu | #PB_Window_ScreenCentered, WindowID(DiagWindow))
       If DiagLogWindow
-        DiagLogEditor = EditorGadget(#PB_Any, 4, 4, 552, 276, #PB_Editor_ReadOnly)
-        DiagLogResultLabel = TextGadget(#PB_Any, 8, 286, 544, 24, "")
-        DiagLogCopyButton = ButtonGadget(#PB_Any, 4, 324, 96, 28, "Kopieren")
-        DiagLogCloseButton = ButtonGadget(#PB_Any, 460, 324, 96, 28, "Schließen")
+        DiagLogEditor = EditorGadget(#PB_Any, 4, 4, 552, 286, #PB_Editor_ReadOnly)
+        DiagLogResultLabel = TextGadget(#PB_Any, 8, 296, 544, 24, "")
+        DiagLogCopyButton = ButtonGadget(#PB_Any, 4, 334, 96, 28, "Kopieren")
+        DiagLogCloseButton = ButtonGadget(#PB_Any, 460, 334, 96, 28, "Schließen")
       EndIf
     EndIf
     If DiagLogWindow And IsWindow(DiagLogWindow)
       If Left(Message$, 13) = "Offline-Test:"
-        SetWindowTitle(DiagLogWindow, "Offline-Test - LOG")
+        SetWindowTitle(DiagLogWindow, "Offline-Test")
       ElseIf Left(Message$, 17) = "PWA-Konfiguration"
-        SetWindowTitle(DiagLogWindow, "PWA-Diagnose - LOG")
+        SetWindowTitle(DiagLogWindow, "PWA-Diagnose")
       EndIf
     EndIf
     If DiagLogEditor And IsGadget(DiagLogEditor)
@@ -486,7 +486,7 @@
       "if(!('caches' in window)){log('Cache API: nicht verfügbar.');}" +
       "else{const names=await caches.keys();const pwa=names.filter(n=>n.startsWith('sb-pwa-'));const versioned=pwa.filter(n=>/-v[0-9]+(?:-[0-9]+)?$/.test(n));" +
       "cache=versioned.length===1?'OK':'Fehler';log('Cache-Speicher gesamt: '+names.length+'; SB-PWA-Caches: '+pwa.length+'; versionierte Caches: '+versioned.length+'.');" +
-      "pwa.forEach(n=>log('Cache: '+n));if(pwa.length>1)log('WARNUNG: Mehrere SB-PWA-Caches vorhanden; alte Cache-Versionen prüfen.');}" +
+      "pwa.forEach(n=>log('Cache: '+n));if(versioned.length>1)log('WARNUNG: Mehrere versionierte SB-PWA-Caches vorhanden; alte Cache-Versionen prüfen.');}" +
       "}catch(e){log('Cache-Prüfung fehlgeschlagen: '+e.message);}" +
       "try{" +
       "const link=document.querySelector('link[rel=manifest]');if(!link){log('Manifest-Link fehlt im HTML.');}" +
