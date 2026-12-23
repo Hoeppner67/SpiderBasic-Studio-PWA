@@ -24,11 +24,11 @@
   Global DiagWorkerLabel = 0
   Global DiagCacheLabel = 0
   Global DiagManifestLabel = 0
-  Global DiagWorkerStatus$ = "nicht geprüft"
-  Global DiagCacheStatus$ = "nicht geprüft"
-  Global DiagManifestStatus$ = "nicht geprüft"
-  Global DiagServerStatus$ = "Server: gestoppt"
-  Global DiagHtmlStatus$ = "HTML: nicht geladen"
+  Global DiagWorkerStatus$ = Language("PWADiagnostics", "NotChecked")
+  Global DiagCacheStatus$ = Language("PWADiagnostics", "NotChecked")
+  Global DiagManifestStatus$ = Language("PWADiagnostics", "NotChecked")
+  Global DiagServerStatus$ = Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Stopped")
+  Global DiagHtmlStatus$ = Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "NotLoaded")
 
   Declare PWA_Diagnostics_UpdateStatusDisplay()
   Declare PWA_Diagnostics_DiagnosticsCallback(JsonParameters$)
@@ -49,8 +49,8 @@
     If DiagWebViewGadget And IsGadget(DiagWebViewGadget)
       SetGadgetText(DiagWebViewGadget, "")
     EndIf
-    DiagServerStatus$ = "Server: gestoppt"
-    DiagHtmlStatus$ = "HTML: nicht geladen"
+    DiagServerStatus$ = Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Stopped")
+    DiagHtmlStatus$ = Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "NotLoaded")
     PWA_Diagnostics_UpdateStatusDisplay()
   EndProcedure
 
@@ -81,11 +81,11 @@
   Procedure PWA_Diagnostics_SetDotColor(Gadget, Status$)
     Protected Color
     Select Status$
-      Case "OK", "aktiv", "geladen", "Server: aktiv", "HTML: geladen"
+      Case "OK", Language("PWADiagnostics", "Active"), Language("PWADiagnostics", "Loaded"), Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Active"), Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "Loaded")
         Color = RGB(40, 160, 65)
-      Case "Fehler", "gestoppt", "Start fehlgeschlagen", "Server: gestoppt", "Server: Start fehlgeschlagen", "HTML: nicht geladen"
+      Case Language("PWADiagnostics", "Error"), Language("PWADiagnostics", "Stopped"), Language("PWADiagnostics", "StartFailed"), Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Stopped"), Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "StartFailed"), Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "NotLoaded")
         Color = RGB(210, 45, 45)
-      Case "läuft", "wird gestartet", "wird geladen", "Server: wird gestartet", "HTML: wird geladen"
+      Case Language("PWADiagnostics", "Running"), Language("PWADiagnostics", "Starting"), Language("PWADiagnostics", "Loading"), Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Starting"), Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "Loading")
         Color = RGB(225, 160, 20)
       Default
         Color = RGB(135, 135, 135)
@@ -101,11 +101,11 @@
       PWA_Diagnostics_SetDotColor(DiagServerDot, DiagServerStatus$)
       SetGadgetText(DiagHtmlLabel, DiagHtmlStatus$)
       PWA_Diagnostics_SetDotColor(DiagHtmlDot, DiagHtmlStatus$)
-      SetGadgetText(DiagWorkerLabel, "Worker: " + DiagWorkerStatus$)
+      SetGadgetText(DiagWorkerLabel, Language("PWADiagnostics", "Worker") + ": " + DiagWorkerStatus$)
       PWA_Diagnostics_SetDotColor(DiagWorkerDot, DiagWorkerStatus$)
-      SetGadgetText(DiagCacheLabel, "Cache: " + DiagCacheStatus$)
+      SetGadgetText(DiagCacheLabel, Language("PWADiagnostics", "Cache") + ": " + DiagCacheStatus$)
       PWA_Diagnostics_SetDotColor(DiagCacheDot, DiagCacheStatus$)
-      SetGadgetText(DiagManifestLabel, "Manifest: " + DiagManifestStatus$)
+      SetGadgetText(DiagManifestLabel, Language("PWADiagnostics", "Manifest") + ": " + DiagManifestStatus$)
       PWA_Diagnostics_SetDotColor(DiagManifestDot, DiagManifestStatus$)
     EndIf
   EndProcedure
@@ -121,7 +121,7 @@
     EndIf
 
     DiagWindow = OpenWindow(#PB_Any, 0, 0, 1100, 760,
-                            "SpiderBasic WebView-Diagnosefenster",
+                            Language("PWADiagnostics", "WindowTitle"),
                             #PB_Window_SystemMenu | #PB_Window_SizeGadget |
                             #PB_Window_MinimizeGadget | #PB_Window_MaximizeGadget |
                             #PB_Window_ScreenCentered)
@@ -139,12 +139,12 @@
     Else
       DiagBrowserButton = ButtonGadget(#PB_Any, 1058, 4, 34, 25, "↗")
     EndIf
-    DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, "HTML-Datei öffnen")
-    DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, "Weitere Diagnosen")
+    DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, Language("PWADiagnostics", "OpenHtml"))
+    DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, Language("PWADiagnostics", "MoreDiagnostics"))
     DiagServerDot = TextGadget(#PB_Any, 8, 0, 14, 20, "●")
-    DiagServerLabel = TextGadget(#PB_Any, 24, 0, 175, 20, "Server: gestoppt")
+    DiagServerLabel = TextGadget(#PB_Any, 24, 0, 175, 20, Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Stopped"))
     DiagHtmlDot = TextGadget(#PB_Any, 208, 0, 14, 20, "●")
-    DiagHtmlLabel = TextGadget(#PB_Any, 224, 0, 145, 20, "HTML: nicht geladen")
+    DiagHtmlLabel = TextGadget(#PB_Any, 224, 0, 145, 20, Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "NotLoaded"))
     DiagWorkerDot = TextGadget(#PB_Any, 378, 0, 14, 20, "●")
     DiagWorkerLabel = TextGadget(#PB_Any, 394, 0, 160, 20, "Worker: nicht geprüft")
     DiagCacheDot = TextGadget(#PB_Any, 566, 0, 14, 20, "●")
@@ -157,7 +157,7 @@
     EndIf
     PWA_Diagnostics_UpdateStatusDisplay()
     If DiagWebViewGadget = 0
-      MessageRequester("Fehler", "Das Diagnose-WebView konnte nicht erstellt werden.")
+      MessageRequester(Language("PWADiagnostics", "Error"), Language("PWADiagnostics", "WebViewCreateFailed"))
       CloseWindow(DiagWindow)
       DiagWindow = 0
       ProcedureReturn
@@ -193,6 +193,17 @@
     EndIf
   EndProcedure
 
+  Procedure.s PWA_Diagnostics_LocalizeResult(Result$)
+    Select Result$
+      Case "OK"
+        ProcedureReturn Language("PWADiagnostics", "OK")
+      Case "ERROR"
+        ProcedureReturn Language("PWADiagnostics", "Error")
+      Default
+        ProcedureReturn Language("PWADiagnostics", "Unavailable")
+    EndSelect
+  EndProcedure
+
   Procedure PWA_Diagnostics_DiagnosticsCallback(JsonParameters$)
     Protected Json, Root, Values
     If DiagServerLabel = 0
@@ -202,11 +213,11 @@
     If Json
       Root = JSONValue(Json)
       If JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) >= 3
-        DiagWorkerStatus$ = GetJSONString(GetJSONElement(Root, 0))
-        DiagCacheStatus$ = GetJSONString(GetJSONElement(Root, 1))
-        DiagManifestStatus$ = GetJSONString(GetJSONElement(Root, 2))
-        DiagServerStatus$ = "Server: aktiv"
-        DiagHtmlStatus$ = "HTML: geladen"
+        DiagWorkerStatus$ = PWA_Diagnostics_LocalizeResult(GetJSONString(GetJSONElement(Root, 0)))
+        DiagCacheStatus$ = PWA_Diagnostics_LocalizeResult(GetJSONString(GetJSONElement(Root, 1)))
+        DiagManifestStatus$ = PWA_Diagnostics_LocalizeResult(GetJSONString(GetJSONElement(Root, 2)))
+        DiagServerStatus$ = Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Active")
+        DiagHtmlStatus$ = Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "Loaded")
         PWA_Diagnostics_UpdateStatusDisplay()
       EndIf
       FreeJSON(Json)
@@ -217,22 +228,22 @@
   Procedure PWA_Diagnostics_RunAdditionalDiagnostics()
     Protected Script$
     If DiagServerID = 0 Or DiagWebViewGadget = 0
-      MessageRequester("Hinweis", "Bitte zuerst eine HTML-Datei laden.")
+      MessageRequester(Language("PWADiagnostics", "Notice"), Language("PWADiagnostics", "LoadHtmlFirst"))
       ProcedureReturn
     EndIf
-    DiagWorkerStatus$ = "läuft"
-    DiagCacheStatus$ = "läuft"
-    DiagManifestStatus$ = "läuft"
+    DiagWorkerStatus$ = Language("PWADiagnostics", "Running")
+    DiagCacheStatus$ = Language("PWADiagnostics", "Running")
+    DiagManifestStatus$ = Language("PWADiagnostics", "Running")
     PWA_Diagnostics_UpdateStatusDisplay()
     Script$ = "(async()=>{const out=[];" +
-      "try{if(!('serviceWorker' in navigator)){out.push('nicht verfügbar');}" +
+      "try{if(!('serviceWorker' in navigator)){out.push('UNAVAILABLE');}" +
       "else{const regs=await navigator.serviceWorker.getRegistrations();out.push(regs.length?'OK':'Fehler');}}" +
       "catch(e){out.push('Fehler');}" +
-      "try{if(!('caches' in window)){out.push('nicht verfügbar');}" +
+      "try{if(!('caches' in window)){out.push('unavailable');}" +
       "else{const names=await caches.keys();out.push(names.length?'OK':'Fehler');}}" +
       "catch(e){out.push('Fehler');}" +
       "try{const link=document.querySelector('link[rel=manifest]');" +
-      "if(!link){out.push('nicht verfügbar');}else{const response=await fetch(link.href,{cache:'no-store'});" +
+      "if(!link){out.push('unavailable');}else{const response=await fetch(link.href,{cache:'no-store'});" +
       "if(response.ok){const data=await response.json();out.push(data.name||data.short_name?'OK':'Fehler');}else{out.push('Fehler');}}}" +
       "catch(e){out.push('Fehler');}" +
       "if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult(out);}" +
@@ -243,18 +254,18 @@
   Procedure PWA_Diagnostics_OpenHtmlFile()
     Protected SelectedFile$, RootPath$, RuntimePath$, ServerID
 
-    SelectedFile$ = OpenFileRequester("HTML-Startseite auswählen", GetCurrentDirectory() + "*.html",
-                                      "HTML-Dateien (*.html;*.htm)|*.html;*.htm|Alle Dateien (*.*)|*.*", 0)
+    SelectedFile$ = OpenFileRequester(Language("PWADiagnostics", "SelectHtml"), GetCurrentDirectory() + "*.html",
+                                      Language("PWADiagnostics", "HtmlFilePattern"), 0)
     If SelectedFile$ = ""
       ProcedureReturn
     EndIf
 
     PWA_Diagnostics_StopServer()
-    DiagWorkerStatus$ = "nicht geprüft"
-    DiagCacheStatus$ = "nicht geprüft"
-    DiagManifestStatus$ = "nicht geprüft"
-    DiagServerStatus$ = "Server: wird gestartet"
-    DiagHtmlStatus$ = "HTML: wird geladen"
+    DiagWorkerStatus$ = Language("PWADiagnostics", "NotChecked")
+    DiagCacheStatus$ = Language("PWADiagnostics", "NotChecked")
+    DiagManifestStatus$ = Language("PWADiagnostics", "NotChecked")
+    DiagServerStatus$ = Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Starting")
+    DiagHtmlStatus$ = Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "Loading")
     PWA_Diagnostics_UpdateStatusDisplay()
     RootPath$ = GetPathPart(SelectedFile$)
     ; Prefer the runtime copied into a complete generated PWA folder.
@@ -281,14 +292,14 @@
       DiagRootPath$ = RootPath$
       SetGadgetText(DiagUrlGadget, sbWebServer::GetURL(ServerID) + GetFilePart(SelectedFile$))
       SetGadgetText(DiagWebViewGadget, GetGadgetText(DiagUrlGadget))
-      DiagServerStatus$ = "Server: aktiv"
-      DiagHtmlStatus$ = "HTML: geladen"
+      DiagServerStatus$ = Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Active")
+      DiagHtmlStatus$ = Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "Loaded")
       PWA_Diagnostics_UpdateStatusDisplay()
     Else
-      DiagServerStatus$ = "Server: Start fehlgeschlagen"
-      DiagHtmlStatus$ = "HTML: nicht geladen"
+      DiagServerStatus$ = Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "StartFailed")
+      DiagHtmlStatus$ = Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "NotLoaded")
       PWA_Diagnostics_UpdateStatusDisplay()
-      MessageRequester("Fehler", sbWebServer::GetLastError(0))
+      MessageRequester(Language("PWADiagnostics", "Error"), sbWebServer::GetLastError(0))
     EndIf
   EndProcedure
 
