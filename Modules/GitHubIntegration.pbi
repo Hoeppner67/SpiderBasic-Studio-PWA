@@ -590,8 +590,8 @@ Procedure GitHub_OpenManagerFolder()
     SetGadgetText(GitHub_RootGadget, Selected$)
 
     Result = GitHub_RunGit("rev-parse --show-toplevel", Selected$, @Output)
-    If Result = 0 And Trim(Output\\s) <> ""
-      GitHub_RepoRoot$ = Trim(Output\\s)
+    If Result = 0 And Trim(Output\s) <> ""
+      GitHub_RepoRoot$ = Trim(Output\s)
       SetGadgetText(GitHub_RootGadget, GitHub_RepoRoot$)
 
       If GitHub_CurrentBranch() <> ""
@@ -601,7 +601,7 @@ Procedure GitHub_OpenManagerFolder()
 
       If Trim(GetGadgetText(GitHub_RemoteGadget)) = ""
         If GitHub_RunGit("remote get-url origin", GitHub_RepoRoot$, @Output) = 0
-          GitHub_Remote$ = Trim(Output\\s)
+          GitHub_Remote$ = Trim(Output\s)
           SetGadgetText(GitHub_RemoteGadget, GitHub_Remote$)
         EndIf
       EndIf
