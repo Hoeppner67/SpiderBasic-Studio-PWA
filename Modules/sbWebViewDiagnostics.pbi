@@ -61,7 +61,7 @@
     If DiagLogWindow And IsWindow(DiagLogWindow)
       If Left(Message$, 13) = "Offline-Test:"
         SetWindowTitle(DiagLogWindow, "Offline-Test - LOG")
-      ElseIf Left(Message$, 15) = "PWA-Konfiguration"
+      ElseIf Left(Message$, 17) = "PWA-Konfiguration"
         SetWindowTitle(DiagLogWindow, "PWA-Diagnose - LOG")
       EndIf
     EndIf
@@ -294,7 +294,7 @@
         If Left(GetJSONString(GetJSONElement(Root, 0)), 10) = "config-log"
           PWA_Diagnostics_SetProgress(Mid(GetJSONString(GetJSONElement(Root, 0)), 12))
         ElseIf Left(GetJSONString(GetJSONElement(Root, 0)), 14) = "config-result:"
-          Values = ParseJSON(#PB_Any, "[" + ReplaceString(Mid(GetJSONString(GetJSONElement(Root, 0)), 15), "|", "","") + "]")
+          Values = ParseJSON(#PB_Any, "[" + Chr(34) + ReplaceString(Mid(GetJSONString(GetJSONElement(Root, 0)), 15), "|", Chr(34) + "," + Chr(34)) + Chr(34) + "]")
           If Values
             Root = JSONValue(Values)
             DiagWorkerStatus$ = GetJSONString(GetJSONElement(Root, 0))
