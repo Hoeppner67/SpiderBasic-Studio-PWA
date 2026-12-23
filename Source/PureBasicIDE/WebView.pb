@@ -274,7 +274,7 @@ Procedure WebView_CreateFunction(*Entry.ToolsPanelEntry)
     WebViewOpen = #True
   Else
     WebViewOpen = #False
-    MessageRequester(Language("Misc", "Error"), "WebView-Gadget konnte nicht erstellt werden.", #FLAG_Error)
+    MessageRequester(Language("Misc", "Error"), Language("Misc", "WebViewCreateFailed"), #FLAG_Error)
   EndIf
 EndProcedure
 
