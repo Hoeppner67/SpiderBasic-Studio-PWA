@@ -99,6 +99,9 @@
     If Status$ = "nicht geprüft"
       ProcedureReturn Language("PWADiagnostics", "NotChecked")
     EndIf
+    If Status$ = "läuft"
+      ProcedureReturn Language("PWADiagnostics", "Running")
+    EndIf
     ProcedureReturn Status$
   EndProcedure
 
