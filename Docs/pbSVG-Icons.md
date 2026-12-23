@@ -1,4 +1,4 @@
-# pbSVG-Icons 0.4.1
+# pbSVG-Icons 0.4.2
 
 Eigener SVG-Pfadparser mit stabilisierter Ellipsenbogen-Darstellung für PureBasic VectorDrawing.
 
@@ -24,7 +24,7 @@ Ziel: PureBasic 6.50 x64 unter Windows.
 Hinweis: Dieser Stand ist ein Testkandidat und muss lokal kompiliert werden. Noch kein vollständiger SVG/XML-Importer.
 
 
-## IconButton (neu in 0.4.1)
+## IconButton (neu in 0.4.2)
 
 `SVG::IconButton(...)` erzeugt ein natives CanvasGadget als Icon-Button. Das Gadget verwaltet Normal-, Hover-, gedrückten und Disabled-Zustand selbst. Der Tooltip wird über `GadgetToolTip()` gesetzt.
 
@@ -37,7 +37,7 @@ SVG::SetIconButtonEnabled(Button, #False)
 
 Parameter von IconButton:
 - Position und Größe: X, Y, Width, Height
-- Icon: Path$, IconSize, IconColor. IconSize=0 aktiviert automatische Anpassung (78 % der kleineren Buttonseite).
+- Icon: Path$, IconSize, IconColor. IconSize=0 aktiviert automatische Anpassung (100 % der kleineren Buttonseite).
 - Hintergrund: BackColor, HoverBackColor, PressedBackColor
 - DisabledIconColor und optional Tooltip$
 
