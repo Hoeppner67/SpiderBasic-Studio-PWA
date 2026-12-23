@@ -174,10 +174,10 @@ CompilerIf #CompileWindows
     ; SpiderBasic uses its original CHM documentation instead of the PureBasic HelpTool archive.
     CompilerIf Defined(SpiderBasic, #PB_Constant)
       CompilerIf #SpiderBasic
-        If FileSize(PureBasicPath$+"Help\SpiderBasic.chm") > 0
-          OpenHelp(PureBasicPath$+"Help\SpiderBasic.chm", CurrentWord$)
+        If FileSize(PureBasicPath$+"SpiderBasic.chm") > 0
+          OpenHelp(PureBasicPath$+"SpiderBasic.chm", CurrentWord$)
         Else
-          MessageRequester("SpiderBasic Help", "Help file not found: "+PureBasicPath$+"Help\SpiderBasic.chm")
+          MessageRequester("SpiderBasic Help", "Help file not found: "+PureBasicPath$+"SpiderBasic.chm")
         EndIf
       CompilerElse
     If *ActiveSource\EnableASM And IsASMKeyword(CurrentWord$) And Asc(UCase(CurrentWord$)) = 'F' And FileSize(PureBasicPath$+"Help\ASMFPU.hlp") > 0
