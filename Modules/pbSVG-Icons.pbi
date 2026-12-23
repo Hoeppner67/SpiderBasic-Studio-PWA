@@ -1,10 +1,10 @@
-; pbSVG-Icons 0.4.0 - centered rendering, paint styles and icon button
+; pbSVG-Icons 0.4.2 - automatic icon button sizing
 ; PureBasic 6.50 x64 / Windows
 ; Supported: M/m L/l H/h V/v C/c S/s Q/q T/t A/a Z/z
 ; Icon-oriented path data only. No XML/CSS/filter/transform support.
 
 DeclareModule SVG
-  #Version$ = "0.4.1"
+  #Version$ = "0.4.2"
   Declare.i DrawCanvasPath(Gadget.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   Declare.i DrawImagePath(Image.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   ; Extended API: independently enable fill and stroke. Color arguments are used as currentColor.
