@@ -237,7 +237,7 @@ Procedure.i GitHub_CheckRepository()
 EndProcedure
 
 Procedure GitHub_ProjectLoad(*Main, Filename$)
-  Protected *Section, *Repository, Output.String, Result
+  Protected *Section, *Repository, Output.String, Result, HasSavedBranch
 
   GitHub_ProjectFile$ = Filename$
   GitHub_ProjectDir$ = GetPathPart(Filename$)
@@ -252,6 +252,9 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
     If *Repository
       GitHub_Remote$ = GetXMLAttribute(*Repository, "remote")
       GitHub_Branch$ = GetXMLAttribute(*Repository, "branch")
+      If GitHub_Branch$ <> ""
+        HasSavedBranch = #True
+      EndIf
       GitHub_RepoRelative$ = GetXMLAttribute(*Repository, "localroot")
       If GitHub_Branch$ = ""
         GitHub_Branch$ = "main"
@@ -280,7 +283,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
         EndIf
       EndIf
 
-      If GitHub_Branch$ = "" Or GitHub_Branch$ = "main"
+      If HasSavedBranch = #False
         If GitHub_CurrentBranch() <> ""
           GitHub_Branch$ = GitHub_CurrentBranch()
         EndIf
