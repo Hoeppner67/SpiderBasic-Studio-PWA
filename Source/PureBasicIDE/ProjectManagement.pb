@@ -1025,6 +1025,9 @@ Procedure LoadProject(Filename$)
       ResetList(ProjectFiles())
       
       BasePath$         = GetPathPart(FileName$)
+      CompilerIf #SpiderBasic
+        GitHub_ProjectLoad(*Main, FileName$)
+      CompilerEndIf
       
       ; User-changable configuration
       ;
@@ -1858,6 +1861,10 @@ Procedure SaveProject(ShowErrors)
       EndIf
     Next ProjectTargets()
     
+    CompilerIf #SpiderBasic
+      GitHub_ProjectSave(*Main)
+    CompilerEndIf
+    
     ; Format the project to a more readable format
     ;
     FormatXML(#XML_SaveProject, #PB_XML_ReFormat, 2)
@@ -2041,6 +2048,9 @@ Procedure CloseProject(IsIDEShutdown = #False)
       RemoveProjectInfo()
       
       IsProject = 0
+      CompilerIf #SpiderBasic
+        GitHub_ProjectClosed()
+      CompilerEndIf
       UpdateProjectPanel()
       UpdateMenuStates()
       UpdateMainWindowTitle() ; remove the project name from the title
