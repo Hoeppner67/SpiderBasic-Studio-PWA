@@ -12,6 +12,8 @@
   Global DiagProgressLabel = 0
   Global DiagLogWindow = 0
   Global DiagLogEditor = 0
+  Global DiagLogCloseButton = 0
+  Global DiagLogResultLabel = 0
   Global DiagBrowserButton = 0
   Global DiagBrowserImage = 0
   Global DiagDotGreen = 0
@@ -47,9 +49,11 @@
     Protected Line$
     Line$ = FormatDate("%hh:%ii:%ss", Date()) + "  " + Message$
     If DiagLogWindow = 0 Or IsWindow(DiagLogWindow) = 0
-      DiagLogWindow = OpenWindow(#PB_Any, 0, 0, 560, 220, "Offline-Test - LOG", #PB_Window_SizeGadget | #PB_Window_ScreenCentered)
+      DiagLogWindow = OpenWindow(#PB_Any, 0, 0, 560, 260, "Offline-Test - LOG", #PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_ScreenCentered, WindowID(DiagWindow))
       If DiagLogWindow
-        DiagLogEditor = EditorGadget(#PB_Any, 4, 4, 552, 212, #PB_Editor_ReadOnly)
+        DiagLogEditor = EditorGadget(#PB_Any, 4, 4, 552, 184, #PB_Editor_ReadOnly)
+        DiagLogResultLabel = TextGadget(#PB_Any, 8, 194, 544, 24, "")
+        DiagLogCloseButton = ButtonGadget(#PB_Any, 456, 224, 96, 28, "Schließen")
       EndIf
     EndIf
     If DiagLogEditor And IsGadget(DiagLogEditor)
@@ -60,6 +64,14 @@
 
   Procedure PWA_Diagnostics_SetProgress(Message$)
     PWA_Diagnostics_Log(Message$)
+  EndProcedure
+
+  Procedure PWA_Diagnostics_SetResult(Message$, Color)
+    PWA_Diagnostics_Log(Message$)
+    If DiagLogResultLabel And IsGadget(DiagLogResultLabel)
+      SetGadgetText(DiagLogResultLabel, Message$)
+      SetGadgetColor(DiagLogResultLabel, #PB_Gadget_FrontColor, Color)
+    EndIf
   EndProcedure
 
   Procedure PWA_Diagnostics_StopServer()
@@ -225,6 +237,13 @@
   EndProcedure
 
   Procedure PWA_Diagnostics_Close()
+    If DiagLogWindow And IsWindow(DiagLogWindow)
+      CloseWindow(DiagLogWindow)
+    EndIf
+    DiagLogWindow = 0
+    DiagLogEditor = 0
+    DiagLogCloseButton = 0
+    DiagLogResultLabel = 0
     If DiagWindow And IsWindow(DiagWindow)
       PWA_Diagnostics_StopServer()
       If DiagWebViewGadget And IsGadget(DiagWebViewGadget)
@@ -293,11 +312,9 @@
             SetGadgetText(DiagOfflineButton, "Offline-Test")
             DisableGadget(DiagOfflineButton, #False)
             If GetJSONString(GetJSONElement(Root, 0)) = "offline-ok" And DiagServerID
-              PWA_Diagnostics_SetProgress("PASS: Offline-Cache antwortet; WebServer wieder aktiv.")
-              MessageRequester("Offline-Test", "PASS: Die Seite wurde bei gestopptem WebServer aus dem Service-Worker-Cache geladen. Der WebServer wurde wieder gestartet.")
+              PWA_Diagnostics_SetResult("PASS: Offline-Cache antwortet; WebServer wieder aktiv.", RGB(0, 150, 0))
             Else
-              PWA_Diagnostics_SetProgress("FAIL: Offline-Cache oder WebServer-Wiederherstellung fehlgeschlagen.")
-              MessageRequester("Offline-Test", "FAIL: Die Seite konnte nicht aus dem Service-Worker-Cache geladen werden. Der WebServer wurde anschließend wieder gestartet.")
+              PWA_Diagnostics_SetResult("FAIL: Offline-Cache oder WebServer-Wiederherstellung fehlgeschlagen.", RGB(200, 0, 0))
             EndIf
         EndSelect
       ElseIf JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) >= 3
@@ -420,10 +437,21 @@
 
   Procedure PWA_Diagnostics_HandleEvent(EventID)
     If DiagLogWindow And EventWindow() = DiagLogWindow
-      If EventID = #PB_Event_CloseWindow
-        DiagLogWindow = 0
-        DiagLogEditor = 0
-      EndIf
+      Select EventID
+        Case #PB_Event_CloseWindow
+          DiagLogWindow = 0
+          DiagLogEditor = 0
+          DiagLogCloseButton = 0
+          DiagLogResultLabel = 0
+        Case #PB_Event_Gadget
+          If EventGadget() = DiagLogCloseButton
+            CloseWindow(DiagLogWindow)
+            DiagLogWindow = 0
+            DiagLogEditor = 0
+            DiagLogCloseButton = 0
+            DiagLogResultLabel = 0
+          EndIf
+      EndSelect
       ProcedureReturn #True
     EndIf
     If PWA_Diagnostics_IsOpen() = 0 Or EventWindow() <> DiagWindow
