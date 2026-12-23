@@ -251,8 +251,8 @@
       "catch(e){out.push('ERROR');}" +
       "try{const link=document.querySelector('link[rel=manifest]');" +
       "if(!link){out.push('unavailable');}else{const response=await fetch(link.href,{cache:'no-store'});" +
-      "if(response.ok){const data=await response.json();out.push(data.name||data.short_name?'OK':'ERROR');}else{out.push('Fehler');}}}" +
-      "catch(e){out.push('Fehler');}" +
+      "if(response.ok){const data=await response.json();out.push(data.name||data.short_name?'OK':'ERROR');}else{out.push('ERROR');}}}" +
+      "catch(e){out.push('ERROR');}" +
       "if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult(out);}" +
       "})();"
     WebViewExecuteScript(DiagWebViewGadget, Script$)
