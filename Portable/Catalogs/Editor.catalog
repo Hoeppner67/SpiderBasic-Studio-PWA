@@ -1280,6 +1280,7 @@ Enabled           = Enabled
 Disabled          = Disabled
 Status            = Status
 Error             = Error
+WebViewCreateFailed = The WebView gadget could not be created.
 Start             = Start
 Stop              = Stop
 Yes               = Yes
