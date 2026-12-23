@@ -463,11 +463,11 @@
       "else{const response=await fetch(link.href,{cache:'no-store'});if(!response.ok){log('Manifest konnte nicht geladen werden: HTTP '+response.status+'.');}" +
       "else{const data=await response.json();let valid=true;log('Manifest geladen: '+link.href);" +
       "if(!(data.name||data.short_name)){valid=false;log('Manifest: name und short_name fehlen.');}else log('Name: '+(data.name||data.short_name));" +
-      "if(!data.start_url){valid=false;log('Manifest: start_url fehlt.');}else{const start=new URL(data.start_url,link.href);log('Start-URL: '+start.href);if(start.origin!==location.origin){valid=false;log('FEHLER: Start-URL liegt auf einer anderen Origin.');}else{const sr=await fetch(start.href,{method:'HEAD',cache:'no-store'});log('Start-URL HTTP-Status: '+sr.status+'.');if(!sr.ok)valid=false;}}" +
+      "if(!data.start_url){valid=false;log('Manifest: start_url fehlt.');}else{const start=new URL(data.start_url,link.href);log('Start-URL: '+start.href);if(start.origin!==location.origin){valid=false;log('FEHLER: Start-URL liegt auf einer anderen Origin.');}else{const sr=await fetch(start.href,{cache:'no-store'});log('Start-URL HTTP-Status: '+sr.status+'.');if(!sr.ok)valid=false;}}" +
       "if(!['standalone','fullscreen','minimal-ui','browser'].includes(data.display||'browser')){valid=false;log('Manifest: ungültiger display-Wert.');}else log('Display-Modus: '+(data.display||'browser'));" +
       "const icons=Array.isArray(data.icons)?data.icons:[];let has192=false,has512=false,iconsOk=icons.length>0;" +
       "for(const icon of icons){const sizes=String(icon.sizes||'');if(sizes.split(/\\s+/).includes('192x192'))has192=true;if(sizes.split(/\\s+/).includes('512x512'))has512=true;" +
-      "try{const ir=await fetch(new URL(icon.src,link.href),{method:'HEAD',cache:'no-store'});if(!ir.ok){iconsOk=false;log('Icon nicht erreichbar: '+icon.src);}else log('Icon erreichbar: '+icon.src+' ('+sizes+').');}catch(e){iconsOk=false;log('Icon-Prüfung fehlgeschlagen: '+icon.src);}}" +
+      "try{const ir=await fetch(new URL(icon.src,link.href),{cache:'no-store'});if(!ir.ok){iconsOk=false;log('Icon nicht erreichbar: '+icon.src);}else log('Icon erreichbar: '+icon.src+' ('+sizes+').');}catch(e){iconsOk=false;log('Icon-Prüfung fehlgeschlagen: '+icon.src);}}" +
       "if(!has192){valid=false;log('WARNUNG: Icon mit 192x192 fehlt.');}if(!has512){valid=false;log('WARNUNG: Icon mit 512x512 fehlt.');}if(!iconsOk){valid=false;log('Mindestens ein Manifest-Icon ist nicht erreichbar.');}" +
       "manifest=valid?'OK':'Fehler';}}" +
       "}catch(e){log('Manifest-Prüfung fehlgeschlagen: '+e.message);manifest='Fehler';}" +
