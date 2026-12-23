@@ -8,7 +8,7 @@ set "PB_JAVASCRIPT=1"
 REM Determine the directory containing this CMD file.
 set "SCRIPT_DIR=%~dp0"
 set "PROJECT_DIR=%SCRIPT_DIR%Source\PureBasicIDE"
-set "BUILD_ROOT=%SCRIPT_DIR%Build"
+set "BUILD_ROOT=%PROJECT_DIR%\Build"
 
 REM Create the build root beside this CMD file.
 if not exist "%BUILD_ROOT%\" mkdir "%BUILD_ROOT%"
@@ -22,8 +22,8 @@ if not exist "%PROJECT_DIR%\MakeWindows.cmd" (
   exit /b 1
 )
 
-REM The second argument redirects architecture-specific output to Build\x64.
-call "%PROJECT_DIR%\MakeWindows.cmd" "%PUREBASIC_HOME%" "%BUILD_ROOT%"
+REM Keep generated artifacts beside PureBasic.pb, matching #BuildDirectory in CompilerFlags.pb.
+call "%PROJECT_DIR%\MakeWindows.cmd" "%PUREBASIC_HOME%"
 set "BUILD_RESULT=%ERRORLEVEL%"
 if not "%BUILD_RESULT%"=="0" goto build_failed
 
