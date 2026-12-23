@@ -217,7 +217,7 @@
   Procedure PWA_Diagnostics_RunAdditionalDiagnostics()
     Protected Script$
     If DiagServerID = 0 Or DiagWebViewGadget = 0
-      MessageRequester("Hinweis", "Bitte zuerst eine HTML-Datei laden.")
+      MessageRequester(Language("PWADiagnostics", "Notice"), Language("PWADiagnostics", "LoadHtmlFirst"))
       ProcedureReturn
     EndIf
     DiagWorkerStatus$ = "läuft"
