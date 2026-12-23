@@ -52,7 +52,7 @@ Module SVG
   Procedure.i Arc(x1.d,y1.d,rx0.d,ry0.d,rot.d,large.i,sweep.i,x2.d,y2.d)
     Protected rx.d=Abs(rx0),ry.d=Abs(ry0),phi.d,cp.d,sp.d,dx.d,dy.d,xp.d,yp.d
     Protected lam.d,numr.d,den.d,k.d,cxp.d,cyp.d,ox.d,oy.d
-    Protected ux.d,uy.d,vx.d,vy.d,a0.d,da.d,step.d,alpha.d,t.d
+    Protected ux.d,uy.d,vx.d,vy.d,a0.d,da.d,ArcStep.d,alpha.d,t.d
     Protected qx.d,qy.d,q2x.d,q2y.d,b1x.d,b1y.d,b2x.d,b2y.d,i.i,count.i
     If x1=x2 And y1=y2 : ProcedureReturn #True : EndIf
     If rx=0 Or ry=0 : AddPathLine(x2,y2) : ProcedureReturn #True : EndIf
@@ -73,13 +73,13 @@ Module SVG
     a0=ATan2(uy,ux) : da=ATan2(ux*vy-uy*vx,ux*vx+uy*vy)
     If sweep=0 And da>0 : da-2*#PI : ElseIf sweep And da<0 : da+2*#PI : EndIf
     count=Round(Abs(da)/(#PI/2),#PB_Round_Up) : If count<1 : count=1 : EndIf
-    step=da/count
+    ArcStep=da/count
     For i=0 To count-1
-      t=a0+i*step : alpha=4.0/3.0*Tan(step/4.0)
+      t=a0+i*ArcStep : alpha=4.0/3.0*Tan(ArcStep/4.0)
       qx=rx*Cos(t) : qy=ry*Sin(t)
-      q2x=rx*Cos(t+step) : q2y=ry*Sin(t+step)
+      q2x=rx*Cos(t+ArcStep) : q2y=ry*Sin(t+ArcStep)
       b1x=qx-alpha*rx*Sin(t) : b1y=qy+alpha*ry*Cos(t)
-      b2x=q2x+alpha*rx*Sin(t+step) : b2y=q2y-alpha*ry*Cos(t+step)
+      b2x=q2x+alpha*rx*Sin(t+ArcStep) : b2y=q2y-alpha*ry*Cos(t+ArcStep)
       AddPathCurve(ox+cp*b1x-sp*b1y,oy+sp*b1x+cp*b1y,ox+cp*b2x-sp*b2y,oy+sp*b2x+cp*b2y,ox+cp*q2x-sp*q2y,oy+sp*q2x+cp*q2y)
     Next
     ProcedureReturn #True
