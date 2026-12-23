@@ -175,10 +175,17 @@ Module SVG
     ProcedureReturn ok
   EndProcedure
 
-  Procedure.i DrawCanvasPath(Gadget.i,Path.s,Size.d,Color.i,StrokeWidth.d)
+  Procedure.i DrawCanvasPath(Gadget.i,Path.s,Size.d,Color.i,StrokeWidth.d = 2.0)
     ProcedureReturn Render(Gadget,#True,Path,Size,Color,StrokeWidth)
   EndProcedure
-  Procedure.i DrawImagePath(Image.i,Path.s,Size.d,Color.i,StrokeWidth.d)
+  Procedure.i DrawImagePath(Image.i,Path.s,Size.d,Color.i,StrokeWidth.d = 2.0)
     ProcedureReturn Render(Image,#False,Path,Size,Color,StrokeWidth)
   EndProcedure
 EndModule
+
+; IDE Options = PureBasic 6.50 (Windows - x86)
+; CursorPosition = 180
+; FirstLine = 144
+; Folding = --
+; EnableXP
+; DPIAware
