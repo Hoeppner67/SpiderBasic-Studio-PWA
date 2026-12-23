@@ -1,10 +1,10 @@
-; pbSVG-Icons 0.2.1 - SVG icon path parser
+; pbSVG-Icons 0.2.2 - SVG icon path parser
 ; PureBasic 6.50 x64 / Windows
 ; Supported: M/m L/l H/h V/v C/c S/s Q/q T/t A/a Z/z
 ; Icon-oriented path data only. No XML/CSS/filter/transform support.
 
 DeclareModule SVG
-  #Version$ = "0.2.1"
+  #Version$ = "0.2.2"
   Declare.i DrawCanvasPath(Gadget.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   Declare.i DrawImagePath(Image.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
 EndDeclareModule
@@ -49,38 +49,74 @@ Module SVG
     *ok=#True : ProcedureReturn ValD(t)
   EndProcedure
 
+  Procedure.d Angle2(y.d,x.d)
+    If x>0
+      ProcedureReturn ATan(y/x)
+    ElseIf x<0 And y>=0
+      ProcedureReturn ATan(y/x)+#PI
+    ElseIf x<0 And y<0
+      ProcedureReturn ATan(y/x)-#PI
+    ElseIf y>0
+      ProcedureReturn #PI/2
+    ElseIf y<0
+      ProcedureReturn -#PI/2
+    EndIf
+    ProcedureReturn 0
+  EndProcedure
+
   Procedure.i Arc(x1.d,y1.d,rx0.d,ry0.d,rot.d,large.i,sweep.i,x2.d,y2.d)
+    ; SVG endpoint arc conversion. Sample the ellipse into short native line segments.
+    ; This avoids backend-dependent cubic-curve behavior for very small/rotated arcs.
     Protected rx.d=Abs(rx0),ry.d=Abs(ry0),phi.d,cp.d,sp.d,dx.d,dy.d,xp.d,yp.d
     Protected lam.d,numr.d,den.d,k.d,cxp.d,cyp.d,ox.d,oy.d
-    Protected ux.d,uy.d,vx.d,vy.d,a0.d,da.d,ArcStep.d,alpha.d,t.d
-    Protected qx.d,qy.d,q2x.d,q2y.d,b1x.d,b1y.d,b2x.d,b2y.d,i.i,count.i
+    Protected ux.d,uy.d,vx.d,vy.d,a0.d,da.d,ArcStep.d,ang.d
+    Protected px.d,py.d,i.i,count.i
     If x1=x2 And y1=y2 : ProcedureReturn #True : EndIf
     If rx=0 Or ry=0 : AddPathLine(x2,y2) : ProcedureReturn #True : EndIf
+
     phi=rot*#PI/180 : cp=Cos(phi) : sp=Sin(phi)
     dx=(x1-x2)/2 : dy=(y1-y2)/2
     xp=cp*dx+sp*dy : yp=-sp*dx+cp*dy
+
     lam=xp*xp/(rx*rx)+yp*yp/(ry*ry)
-    If lam>1 : rx*Sqr(lam) : ry*Sqr(lam) : EndIf
+    If lam>1
+      rx=rx*Sqr(lam)
+      ry=ry*Sqr(lam)
+    EndIf
+
     numr=rx*rx*ry*ry-rx*rx*yp*yp-ry*ry*xp*xp
     den=rx*rx*yp*yp+ry*ry*xp*xp
     If den=0 : AddPathLine(x2,y2) : ProcedureReturn #True : EndIf
+
     k=Sqr(Abs(numr/den))
     If large=sweep : k=-k : EndIf
-    cxp=k*rx*yp/ry : cyp=-k*ry*xp/rx
-    ox=cp*cxp-sp*cyp+(x1+x2)/2 : oy=sp*cxp+cp*cyp+(y1+y2)/2
+    cxp=k*rx*yp/ry
+    cyp=-k*ry*xp/rx
+    ox=cp*cxp-sp*cyp+(x1+x2)/2
+    oy=sp*cxp+cp*cyp+(y1+y2)/2
+
     ux=(xp-cxp)/rx : uy=(yp-cyp)/ry
     vx=(-xp-cxp)/rx : vy=(-yp-cyp)/ry
-    a0=ATan2(uy,ux) : da=ATan2(ux*vy-uy*vx,ux*vx+uy*vy)
-    If sweep=0 And da>0 : da-2*#PI : ElseIf sweep And da<0 : da+2*#PI : EndIf
-    count=Round(Abs(da)/(#PI/2),#PB_Round_Up) : If count<1 : count=1 : EndIf
+    a0=Angle2(uy,ux)
+    da=Angle2(ux*vy-uy*vx,ux*vx+uy*vy)
+
+    If sweep=0 And da>0
+      da-2*#PI
+    ElseIf sweep<>0 And da<0
+      da+2*#PI
+    EndIf
+
+    ; Maximum angular increment of 10 degrees keeps the outline smooth at icon size.
+    count=Round(Abs(da)/(#PI/18),#PB_Round_Up)
+    If count<1 : count=1 : EndIf
     ArcStep=da/count
-    For i=0 To count-1
-      t=a0+i*ArcStep : alpha=4.0/3.0*Tan(ArcStep/4.0)
-      qx=rx*Cos(t) : qy=ry*Sin(t)
-      q2x=rx*Cos(t+ArcStep) : q2y=ry*Sin(t+ArcStep)
-      b1x=qx-alpha*rx*Sin(t) : b1y=qy+alpha*ry*Cos(t)
-      b2x=q2x+alpha*rx*Sin(t+ArcStep) : b2y=q2y-alpha*ry*Cos(t+ArcStep)
-      AddPathCurve(ox+cp*b1x-sp*b1y,oy+sp*b1x+cp*b1y,ox+cp*b2x-sp*b2y,oy+sp*b2x+cp*b2y,ox+cp*q2x-sp*q2y,oy+sp*q2x+cp*q2y)
+
+    For i=1 To count
+      ang=a0+i*ArcStep
+      px=ox+cp*rx*Cos(ang)-sp*ry*Sin(ang)
+      py=oy+sp*rx*Cos(ang)+cp*ry*Sin(ang)
+      If i=count : px=x2 : py=y2 : EndIf
+      AddPathLine(px,py)
     Next
     ProcedureReturn #True
   EndProcedure
