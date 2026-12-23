@@ -4,7 +4,7 @@
 ; Icon-oriented path data only. No XML/CSS/filter/transform support.
 
 DeclareModule SVG
-  #Version$ = "0.4.0"
+  #Version$ = "0.4.1"
   Declare.i DrawCanvasPath(Gadget.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   Declare.i DrawImagePath(Image.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   ; Extended API: independently enable fill and stroke. Color arguments are used as currentColor.
@@ -259,7 +259,7 @@ Module SVG
     ProcedureReturn ok
   EndProcedure
   Procedure DrawIconButton(Gadget.i)
-    Protected key.s,back.i,icon.i
+    Protected key.s,back.i,icon.i,drawSize.d
     key=Str(Gadget)
     If FindMapElement(IconButtons(),key)=0 : ProcedureReturn : EndIf
 
@@ -281,7 +281,12 @@ Module SVG
       Box(0,0,OutputWidth(),OutputHeight(),back)
       StopDrawing()
     EndIf
-    DrawCanvasPath(Gadget,IconButtons(key)\Path,IconButtons(key)\IconSize,icon)
+    drawSize=IconButtons(key)\IconSize
+    If drawSize<=0
+      drawSize=GadgetWidth(Gadget)*0.78
+      If GadgetHeight(Gadget)*0.78<drawSize : drawSize=GadgetHeight(Gadget)*0.78 : EndIf
+    EndIf
+    DrawCanvasPath(Gadget,IconButtons(key)\Path,drawSize,icon,2.2)
   EndProcedure
 
   Procedure IconButtonEvent()
@@ -309,7 +314,7 @@ Module SVG
 
   Procedure.i IconButton(X.i,Y.i,Width.i,Height.i,Path.s,IconSize.d,IconColor.i,BackColor.i,HoverBackColor.i,PressedBackColor.i,DisabledIconColor.i,Tooltip.s="")
     Protected gadget.i,key.s
-    If Width<=0 Or Height<=0 Or IconSize<=0 Or Path="" : ProcedureReturn -1 : EndIf
+    If Width<=0 Or Height<=0 Or IconSize<0 Or Path="" : ProcedureReturn -1 : EndIf
     gadget=CanvasGadget(#PB_Any,X,Y,Width,Height)
     If gadget<0 : ProcedureReturn -1 : EndIf
     key=Str(gadget)
