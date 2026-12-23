@@ -394,6 +394,8 @@
               PWA_Diagnostics_SetResult("FAIL: Offline-Ressourcen oder WebServer-Wiederherstellung fehlgeschlagen.", RGB(200, 0, 0))
             EndIf
         EndSelect
+      ElseIf JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) = 2 And GetJSONString(GetJSONElement(Root, 0)) = "config-log"
+        PWA_Diagnostics_SetProgress(GetJSONString(GetJSONElement(Root, 1)))
       ElseIf JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) >= 3
         DiagWorkerStatus$ = GetJSONString(GetJSONElement(Root, 0))
         DiagCacheStatus$ = GetJSONString(GetJSONElement(Root, 1))
@@ -441,18 +443,35 @@
     DiagCacheStatus$ = "läuft"
     DiagManifestStatus$ = "läuft"
     PWA_Diagnostics_UpdateStatusDisplay()
-    Script$ = "(async()=>{const out=[];" +
-      "try{if(!('serviceWorker' in navigator)){out.push('nicht verfügbar');}" +
-      "else{const regs=await navigator.serviceWorker.getRegistrations();out.push(regs.length?'OK':'Fehler');}}" +
-      "catch(e){out.push('Fehler');}" +
-      "try{if(!('caches' in window)){out.push('nicht verfügbar');}" +
-      "else{const names=await caches.keys();out.push(names.length?'OK':'Fehler');}}" +
-      "catch(e){out.push('Fehler');}" +
-      "try{const link=document.querySelector('link[rel=manifest]');" +
-      "if(!link){out.push('nicht verfügbar');}else{const response=await fetch(link.href,{cache:'no-store'});" +
-      "if(response.ok){const data=await response.json();out.push(data.name||data.short_name?'OK':'Fehler');}else{out.push('Fehler');}}}" +
-      "catch(e){out.push('Fehler');}" +
-      "if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult(out);}" +
+    PWA_Diagnostics_SetProgress("PWA-Konfiguration wird geprüft ...")
+    Script$ = "(async()=>{const out=[];const log=(s)=>{if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult(['config-log',s]);};" +
+      "let worker='Fehler',cache='Fehler',manifest='Fehler';" +
+      "try{" +
+      "if(!('serviceWorker' in navigator)){log('Service Worker API: nicht verfügbar.');}" +
+      "else{const regs=await navigator.serviceWorker.getRegistrations();const active=regs.filter(r=>r.active);worker=active.length?'OK':'Fehler';" +
+      "log('Service-Worker-Registrierungen: '+regs.length+'; aktive Worker: '+active.length+'.');" +
+      "if(regs.length){const reg=regs[0];log('Service-Worker-Scope: '+reg.scope);if(reg.active)log('Aktives Worker-Script: '+reg.active.scriptURL);}}" +
+      "}catch(e){log('Service-Worker-Prüfung fehlgeschlagen: '+e.message);}" +
+      "try{" +
+      "if(!('caches' in window)){log('Cache API: nicht verfügbar.');}" +
+      "else{const names=await caches.keys();const pwa=names.filter(n=>n.startsWith('sb-pwa-'));const versioned=pwa.filter(n=>/-v[0-9]+(?:-[0-9]+)?$/.test(n));" +
+      "cache=versioned.length===1?'OK':'Fehler';log('Cache-Speicher gesamt: '+names.length+'; SB-PWA-Caches: '+pwa.length+'; versionierte Caches: '+versioned.length+'.');" +
+      "pwa.forEach(n=>log('Cache: '+n));if(pwa.length>1)log('WARNUNG: Mehrere SB-PWA-Caches vorhanden; alte Cache-Versionen prüfen.');}" +
+      "}catch(e){log('Cache-Prüfung fehlgeschlagen: '+e.message);}" +
+      "try{" +
+      "const link=document.querySelector('link[rel=manifest]');if(!link){log('Manifest-Link fehlt im HTML.');}" +
+      "else{const response=await fetch(link.href,{cache:'no-store'});if(!response.ok){log('Manifest konnte nicht geladen werden: HTTP '+response.status+'.');}" +
+      "else{const data=await response.json();let valid=true;log('Manifest geladen: '+link.href);" +
+      "if(!(data.name||data.short_name)){valid=false;log('Manifest: name und short_name fehlen.');}else log('Name: '+(data.name||data.short_name));" +
+      "if(!data.start_url){valid=false;log('Manifest: start_url fehlt.');}else{const start=new URL(data.start_url,link.href);log('Start-URL: '+start.href);if(start.origin!==location.origin){valid=false;log('FEHLER: Start-URL liegt auf einer anderen Origin.');}else{const sr=await fetch(start.href,{method:'HEAD',cache:'no-store'});log('Start-URL HTTP-Status: '+sr.status+'.');if(!sr.ok)valid=false;}}" +
+      "if(!['standalone','fullscreen','minimal-ui','browser'].includes(data.display||'browser')){valid=false;log('Manifest: ungültiger display-Wert.');}else log('Display-Modus: '+(data.display||'browser'));" +
+      "const icons=Array.isArray(data.icons)?data.icons:[];let has192=false,has512=false,iconsOk=icons.length>0;" +
+      "for(const icon of icons){const sizes=String(icon.sizes||'');if(sizes.split(/\\s+/).includes('192x192'))has192=true;if(sizes.split(/\\s+/).includes('512x512'))has512=true;" +
+      "try{const ir=await fetch(new URL(icon.src,link.href),{method:'HEAD',cache:'no-store'});if(!ir.ok){iconsOk=false;log('Icon nicht erreichbar: '+icon.src);}else log('Icon erreichbar: '+icon.src+' ('+sizes+').');}catch(e){iconsOk=false;log('Icon-Prüfung fehlgeschlagen: '+icon.src);}}" +
+      "if(!has192){valid=false;log('WARNUNG: Icon mit 192x192 fehlt.');}if(!has512){valid=false;log('WARNUNG: Icon mit 512x512 fehlt.');}if(!iconsOk){valid=false;log('Mindestens ein Manifest-Icon ist nicht erreichbar.');}" +
+      "manifest=valid?'OK':'Fehler';}}" +
+      "}catch(e){log('Manifest-Prüfung fehlgeschlagen: '+e.message);manifest='Fehler';}" +
+      "out.push(worker,cache,manifest);if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult(out);" +
       "})();"
     WebViewExecuteScript(DiagWebViewGadget, Script$)
   EndProcedure
