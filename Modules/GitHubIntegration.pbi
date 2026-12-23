@@ -583,10 +583,33 @@ Procedure GitHub_Synchronize()
 EndProcedure
 
 Procedure GitHub_OpenManagerFolder()
-  Protected Selected$
+  Protected Selected$, Output.String, Result
+
   Selected$ = PathRequester("Lokales Git-Arbeitsverzeichnis auswählen", GetGadgetText(GitHub_RootGadget))
   If Selected$ <> ""
     SetGadgetText(GitHub_RootGadget, Selected$)
+
+    Result = GitHub_RunGit("rev-parse --show-toplevel", Selected$, @Output)
+    If Result = 0 And Trim(Output\\s) <> ""
+      GitHub_RepoRoot$ = Trim(Output\\s)
+      SetGadgetText(GitHub_RootGadget, GitHub_RepoRoot$)
+
+      If GitHub_CurrentBranch() <> ""
+        GitHub_Branch$ = GitHub_CurrentBranch()
+        SetGadgetText(GitHub_BranchGadget, GitHub_Branch$)
+      EndIf
+
+      If Trim(GetGadgetText(GitHub_RemoteGadget)) = ""
+        If GitHub_RunGit("remote get-url origin", GitHub_RepoRoot$, @Output) = 0
+          GitHub_Remote$ = Trim(Output\\s)
+          SetGadgetText(GitHub_RemoteGadget, GitHub_Remote$)
+        EndIf
+      EndIf
+
+      GitHub_ManagerStatus("Lokales Repository erkannt; Branch und Remote wurden übernommen.")
+    Else
+      GitHub_ManagerStatus("Der ausgewählte Ordner ist kein Git-Repository.", #True)
+    EndIf
   EndIf
 EndProcedure
 
