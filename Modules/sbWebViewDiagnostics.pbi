@@ -69,8 +69,8 @@
     ResizeGadget(DiagUrlGadget, 4, 4, Width - 48, 25)
     ResizeGadget(DiagBrowserButton, Width - 38, 4, 34, 25)
     ResizeGadget(DiagOpenButton, 4, 35, 145, 26)
-    ResizeGadget(DiagOfflineButton, 158, 35, 130, 26)
-    ResizeGadget(DiagRunButton, Width - 174, 35, 170, 26)
+    ResizeGadget(DiagRunButton, Width - 310, 35, 170, 26)
+    ResizeGadget(DiagOfflineButton, Width - 136, 35, 132, 26)
     ResizeGadget(DiagWebViewGadget, 4, 68, Width - 8, Height - 104)
     ResizeGadget(DiagServerDot, 8, Height - 28, 14, 20)
     ResizeGadget(DiagServerLabel, 24, Height - 28, 175, 20)
@@ -176,8 +176,8 @@
       DiagBrowserButton = ButtonGadget(#PB_Any, 1058, 4, 34, 25, "↗")
     EndIf
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, Language("PWADiagnostics", "OpenHtml"))
-    DiagOfflineButton = ButtonGadget(#PB_Any, 158, 35, 130, 26, "Offline-Test")
-    DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, Language("PWADiagnostics", "MoreDiagnostics"))
+    DiagRunButton = ButtonGadget(#PB_Any, 786, 35, 170, 26, Language("PWADiagnostics", "MoreDiagnostics"))
+    DiagOfflineButton = ButtonGadget(#PB_Any, 964, 35, 132, 26, "Offline-Test")
     DiagServerDot = TextGadget(#PB_Any, 8, 0, 14, 20, "●")
     DiagServerLabel = TextGadget(#PB_Any, 24, 0, 175, 20, "")
     DiagHtmlDot = TextGadget(#PB_Any, 208, 0, 14, 20, "●")
@@ -261,6 +261,8 @@
               DiagServerStatus$ = "Server: Start fehlgeschlagen"
               PWA_Diagnostics_UpdateStatusDisplay()
             EndIf
+            SetGadgetText(DiagOfflineButton, "Offline-Test")
+            DisableGadget(DiagOfflineButton, #False)
             If GetJSONString(GetJSONElement(Root, 0)) = "offline-ok" And DiagServerID
               MessageRequester("Offline-Test", "PASS: Die Seite wurde bei gestopptem WebServer aus dem Service-Worker-Cache geladen. Der WebServer wurde wieder gestartet.")
             Else
@@ -286,13 +288,17 @@
       MessageRequester(Language("PWADiagnostics", "Notice"), Language("PWADiagnostics", "LoadHtmlFirst"))
       ProcedureReturn
     EndIf
+    SetGadgetText(DiagOfflineButton, "Offline-Test läuft...")
+    DisableGadget(DiagOfflineButton, #True)
     Script$ = "(async()=>{" +
-      "if(!navigator.serviceWorker||!navigator.serviceWorker.controller){" +
+      "try{" +
+      "if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller){" +
       "window.sbDiagnosticsResult(['offline-failed']);return;}" +
       "window.sbDiagnosticsResult(['offline-stop']);" +
-      "setTimeout(async()=>{try{const r=await fetch(location.href,{cache:'reload'});" +
-      "window.sbDiagnosticsResult([r.ok?'offline-ok':'offline-failed']);}" +
-      "catch(e){window.sbDiagnosticsResult(['offline-failed']);}},150);" +
+      "await new Promise(resolve=>setTimeout(resolve,700));" +
+      "const response=await fetch(location.href,{cache:'no-store'});" +
+      "window.sbDiagnosticsResult([response.ok?'offline-ok':'offline-failed']);" +
+      "}catch(error){window.sbDiagnosticsResult(['offline-failed']);}" +
       "})();"
     WebViewExecuteScript(DiagWebViewGadget, Script$)
   EndProcedure
