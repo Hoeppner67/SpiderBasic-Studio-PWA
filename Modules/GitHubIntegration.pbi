@@ -366,6 +366,11 @@ Procedure GitHub_OpenManager()
     ProcedureReturn
   EndIf
 
+  If GitHub_ProjectFile$ <> ProjectFile$ Or GitHub_ProjectDir$ = ""
+    GitHub_ProjectFile$ = ProjectFile$
+    GitHub_ProjectDir$ = GetPathPart(ProjectFile$)
+  EndIf
+  
   If GitHub_RepoRoot$ = ""
     GitHub_RepoRoot$ = GitHub_ProjectDir$
   EndIf
