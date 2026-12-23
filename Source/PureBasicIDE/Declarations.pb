@@ -514,6 +514,18 @@ Declare JumpToProcedure()     ; jump to procedure under cursor (for double-click
 Declare SetWebViewUrl(Url$)
 Declare OpenSpiderWebBrowser(Url$)
 
+CompilerIf #SpiderBasic
+  Declare GitHub_Initialize()
+  Declare GitHub_AddToolbarButtons()
+  Declare GitHub_UpdateToolbarState()
+  Declare GitHub_OpenManager()
+  Declare GitHub_Synchronize()
+  Declare GitHub_HandleEvent(EventID)
+  Declare GitHub_ProjectLoad(*Main, Filename$)
+  Declare GitHub_ProjectSave(*Main)
+  Declare GitHub_ProjectClosed()
+CompilerEndIf
+
 CompilerIf #SpiderBasic And #CompileWindows
   Declare PWA_Diagnostics_SetRuntimePath(Path$)
   Declare PWA_Diagnostics_Toggle()
