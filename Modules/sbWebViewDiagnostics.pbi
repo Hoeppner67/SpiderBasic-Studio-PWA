@@ -97,9 +97,9 @@
 
   Procedure PWA_Diagnostics_UpdateStatusDisplay()
     If DiagServerLabel
-      SetGadgetText(DiagServerLabel, DiagServerStatus$)
+      SetGadgetText(DiagServerLabel, Language("PWADiagnostics", "Server") + Mid(DiagServerStatus$, 7))
       PWA_Diagnostics_SetDotColor(DiagServerDot, DiagServerStatus$)
-      SetGadgetText(DiagHtmlLabel, DiagHtmlStatus$)
+      SetGadgetText(DiagHtmlLabel, Language("PWADiagnostics", "HTML") + Mid(DiagHtmlStatus$, 5))
       PWA_Diagnostics_SetDotColor(DiagHtmlDot, DiagHtmlStatus$)
       SetGadgetText(DiagWorkerLabel, Language("PWADiagnostics", "Worker") + ": " + DiagWorkerStatus$)
       PWA_Diagnostics_SetDotColor(DiagWorkerDot, DiagWorkerStatus$)
@@ -142,9 +142,9 @@
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, Language("PWADiagnostics", "OpenHtml"))
     DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, Language("PWADiagnostics", "MoreDiagnostics"))
     DiagServerDot = TextGadget(#PB_Any, 8, 0, 14, 20, "●")
-    DiagServerLabel = TextGadget(#PB_Any, 24, 0, 175, 20, "Server: gestoppt")
+    DiagServerLabel = TextGadget(#PB_Any, 24, 0, 175, 20, "")
     DiagHtmlDot = TextGadget(#PB_Any, 208, 0, 14, 20, "●")
-    DiagHtmlLabel = TextGadget(#PB_Any, 224, 0, 145, 20, "HTML: nicht geladen")
+    DiagHtmlLabel = TextGadget(#PB_Any, 224, 0, 145, 20, "")
     DiagWorkerDot = TextGadget(#PB_Any, 378, 0, 14, 20, "●")
     DiagWorkerLabel = TextGadget(#PB_Any, 394, 0, 160, 20, Language("PWADiagnostics", "Worker") + ": nicht geprüft")
     DiagCacheDot = TextGadget(#PB_Any, 566, 0, 14, 20, "●")
