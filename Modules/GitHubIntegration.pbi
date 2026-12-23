@@ -332,12 +332,8 @@ Procedure GitHub_UpdateToolbarState()
 EndProcedure
 
 Procedure GitHub_AddToolbarButtons()
-  If GitHub_ManagerImage = 0
-    GitHub_ManagerImage = CatchImage(#PB_Any, ?GitHubManagerIcon)
-  EndIf
-  If GitHub_SyncImage = 0
-    GitHub_SyncImage = CatchImage(#PB_Any, ?GitHubSyncIcon)
-  EndIf
+  ; Use the IDE's built-in fallback icon. This module must not depend on
+  ; theme assets being present relative to the Modules directory.
 
   ToolBarSeparator()
   If GitHub_ManagerImage
@@ -651,12 +647,5 @@ Procedure.i GitHub_HandleEvent(EventID)
 
   ProcedureReturn #False
 EndProcedure
-
-DataSection
-  GitHubManagerIcon:
-    IncludeBinary "data/SilkTheme/world.png"
-  GitHubSyncIcon:
-    IncludeBinary "data/SilkTheme/page_refresh.png"
-EndDataSection
 
 CompilerEndIf
