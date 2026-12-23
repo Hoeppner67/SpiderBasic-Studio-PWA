@@ -121,7 +121,7 @@
     EndIf
 
     DiagWindow = OpenWindow(#PB_Any, 0, 0, 1100, 760,
-                            "SpiderBasic WebView-Diagnosefenster",
+                            Language("PWADiagnostics", "WindowTitle"),
                             #PB_Window_SystemMenu | #PB_Window_SizeGadget |
                             #PB_Window_MinimizeGadget | #PB_Window_MaximizeGadget |
                             #PB_Window_ScreenCentered)
@@ -139,8 +139,8 @@
     Else
       DiagBrowserButton = ButtonGadget(#PB_Any, 1058, 4, 34, 25, "↗")
     EndIf
-    DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, "HTML-Datei öffnen")
-    DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, "Weitere Diagnosen")
+    DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, Language("PWADiagnostics", "OpenHtml"))
+    DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, Language("PWADiagnostics", "MoreDiagnostics"))
     DiagServerDot = TextGadget(#PB_Any, 8, 0, 14, 20, "●")
     DiagServerLabel = TextGadget(#PB_Any, 24, 0, 175, 20, "Server: gestoppt")
     DiagHtmlDot = TextGadget(#PB_Any, 208, 0, 14, 20, "●")
@@ -157,7 +157,7 @@
     EndIf
     PWA_Diagnostics_UpdateStatusDisplay()
     If DiagWebViewGadget = 0
-      MessageRequester("Fehler", "Das Diagnose-WebView konnte nicht erstellt werden.")
+      MessageRequester(Language("PWADiagnostics", "Error"), Language("PWADiagnostics", "WebViewCreateFailed"))
       CloseWindow(DiagWindow)
       DiagWindow = 0
       ProcedureReturn
@@ -243,8 +243,8 @@
   Procedure PWA_Diagnostics_OpenHtmlFile()
     Protected SelectedFile$, RootPath$, RuntimePath$, ServerID
 
-    SelectedFile$ = OpenFileRequester("HTML-Startseite auswählen", GetCurrentDirectory() + "*.html",
-                                      "HTML-Dateien (*.html;*.htm)|*.html;*.htm|Alle Dateien (*.*)|*.*", 0)
+    SelectedFile$ = OpenFileRequester(Language("PWADiagnostics", "SelectHtml"), GetCurrentDirectory() + "*.html",
+                                      Language("PWADiagnostics", "HtmlFilePattern"), 0)
     If SelectedFile$ = ""
       ProcedureReturn
     EndIf
