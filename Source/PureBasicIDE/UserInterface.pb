@@ -1133,6 +1133,14 @@ Procedure MainMenuEvent(MenuItemID)
   
   Select MenuItemID
       
+    CompilerIf #SpiderBasic
+      Case #MENU_GitHubManager
+        GitHub_OpenManager()
+        
+      Case #MENU_GitHubSync
+        GitHub_Synchronize()
+    CompilerEndIf
+    
     Case #MENU_New
       NewSource("", #True)
       HistoryEvent(*ActiveSource, #HISTORY_Create)
@@ -2663,6 +2671,12 @@ Procedure DispatchEvent(EventID)
   ;   If EventID <> 4 And EventID <> -1
   ;   ;  Debug "Event: "+Str(EventID)+"   Window: " + Str(EventWindow())
   ;   EndIf
+  
+  CompilerIf #SpiderBasic
+    If GitHub_HandleEvent(EventID)
+      ProcedureReturn 0
+    EndIf
+  CompilerEndIf
   
   CompilerIf #SpiderBasic And #CompileWindows
     If PWA_Diagnostics_HandleEvent(EventID)
