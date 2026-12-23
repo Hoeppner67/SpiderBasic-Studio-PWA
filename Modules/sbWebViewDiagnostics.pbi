@@ -441,6 +441,9 @@
     EndIf
     SetGadgetText(DiagOfflineButton, "Offline-Test läuft...")
     DisableGadget(DiagOfflineButton, #True)
+    If DiagLogWindow And IsWindow(DiagLogWindow)
+      SetWindowTitle(DiagLogWindow, "Offline-Test - LOG")
+    EndIf
     PWA_Diagnostics_SetProgress("Offline-Test gestartet.")
     Script$ = "(async()=>{" +
       "const report=(value)=>{if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult(value);};" +
