@@ -293,7 +293,9 @@
     If Json
       Root = JSONValue(Json)
       If JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) = 1
-        If Left(GetJSONString(GetJSONElement(Root, 0)), 10) = "config-log"
+        If GetJSONString(GetJSONElement(Root, 0)) = "config-ping"
+          PWA_Diagnostics_SetProgress("JavaScript-Kommunikation zur WebView bestätigt.")
+        ElseIf Left(GetJSONString(GetJSONElement(Root, 0)), 10) = "config-log"
           PWA_Diagnostics_SetProgress(Mid(GetJSONString(GetJSONElement(Root, 0)), 12))
         ElseIf Left(GetJSONString(GetJSONElement(Root, 0)), 14) = "config-result:"
           Values = ParseJSON(#PB_Any, "[" + Chr(34) + ReplaceString(Mid(GetJSONString(GetJSONElement(Root, 0)), 15), "|", Chr(34) + "," + Chr(34)) + Chr(34) + "]")
@@ -526,6 +528,7 @@
       "}catch(e){manifest='Fehler';log('Manifest-Prüfung: '+e.message);}" +
       "log('Alle Prüfschritte abgeschlossen.');finish();" +
       "})().catch(function(e){if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult('config-log:Unerwarteter JavaScript-Fehler: '+e.message);window.sbDiagnosticsResult('config-result:Fehler|Fehler|Fehler');}});"
+    WebViewExecuteScript(DiagWebViewGadget, "window.sbDiagnosticsResult('config-ping');")
     WebViewExecuteScript(DiagWebViewGadget, Script$)
   EndProcedure
 
