@@ -307,6 +307,11 @@ Procedure GitHub_ProjectSave(*Main)
 EndProcedure
 
 Procedure GitHub_ProjectClosed()
+  If GitHub_ManagerWindow And IsWindow(GitHub_ManagerWindow)
+    CloseWindow(GitHub_ManagerWindow)
+  EndIf
+  GitHub_ManagerWindow = 0
+  
   GitHub_ProjectFile$ = ""
   GitHub_ProjectDir$ = ""
   GitHub_RepoRoot$ = ""
