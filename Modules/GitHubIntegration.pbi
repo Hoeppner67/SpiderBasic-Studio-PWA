@@ -54,12 +54,10 @@ Procedure.i GitHub_RunProcess(Executable$, Parameters$, Directory$, *Output.Stri
           *Output\s + Line$ + #NewLine
         EndIf
       Wend
-      While AvailableProgramError(Program)
-        Line$ = ReadProgramError(Program)
-        If Line$ <> ""
-          *Output\s + Line$ + #NewLine
-        EndIf
-      Wend
+      Line$ = ReadProgramError(Program)
+      If Line$ <> ""
+        *Output\s + Line$ + #NewLine
+      EndIf
       Delay(10)
     Wend
 
@@ -69,12 +67,12 @@ Procedure.i GitHub_RunProcess(Executable$, Parameters$, Directory$, *Output.Stri
         *Output\s + Line$ + #NewLine
       EndIf
     Wend
-    While AvailableProgramError(Program)
+    Repeat
       Line$ = ReadProgramError(Program)
       If Line$ <> ""
         *Output\s + Line$ + #NewLine
       EndIf
-    Wend
+    Until Line$ = ""
 
     Result = ProgramExitCode(Program)
     CloseProgram(Program)
