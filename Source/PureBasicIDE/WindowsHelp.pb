@@ -171,14 +171,30 @@ CompilerIf #CompileWindows
   Procedure DisplayHelp(CurrentWord$)
     Protected HelpDirectory$
 
-    ; SpiderBasic uses its original CHM documentation instead of the PureBasic HelpTool archive.
+    ; SpiderBasic help topics are stored below their library/category directory in the CHM.
     CompilerIf Defined(SpiderBasic, #PB_Constant)
       CompilerIf #SpiderBasic
         If FileSize(PureBasicPath$+"SpiderBasic.chm") > 0
-          OpenHelp(PureBasicPath$+"SpiderBasic.chm", CurrentWord$)
+          If CurrentWord$ = ""
+            OpenHelp(PureBasicPath$+"SpiderBasic.chm", "")
+          Else
+            ForceDefaultCompiler()
+            If CompilerReady
+              CompilerWrite("HELPDIRECTORY"+Chr(9)+CurrentWord$)
+              HelpDirectory$ = CompilerRead()
+              If HelpDirectory$ <> "" And HelpDirectory$ <> "UNKNOWN" And HelpDirectory$ <> "API"
+                OpenHelp(PureBasicPath$+"SpiderBasic.chm", HelpDirectory$+"/"+CurrentWord$+".html")
+              Else
+                OpenHelp(PureBasicPath$+"SpiderBasic.chm", "")
+              EndIf
+            Else
+              OpenHelp(PureBasicPath$+"SpiderBasic.chm", "")
+            EndIf
+          EndIf
         Else
           MessageRequester("SpiderBasic Help", "Help file not found: "+PureBasicPath$+"SpiderBasic.chm")
         EndIf
+      CompilerElse
       CompilerElse
     If *ActiveSource\EnableASM And IsASMKeyword(CurrentWord$) And Asc(UCase(CurrentWord$)) = 'F' And FileSize(PureBasicPath$+"Help\ASMFPU.hlp") > 0
       OpenHelp(PureBasicPath$+"Help\ASMFPU.hlp", CurrentWord$)
