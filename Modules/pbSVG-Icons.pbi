@@ -45,8 +45,8 @@ Module SVG
       While P<=N And FindString("0123456789",Mid(S,P,1)) : P+1 : Wend
     EndIf
     t=Mid(S,st,P-st)
-    If t="" Or t="+" Or t="-" Or t="." : *oki=#False : ProcedureReturn 0 : EndIf
-    *oki=#True : ProcedureReturn ValD(t)
+    If t="" Or t="+" Or t="-" Or t="." : *ok=#False : ProcedureReturn 0 : EndIf
+    *ok=#True : ProcedureReturn ValD(t)
   EndProcedure
 
   Procedure.i Arc(x1.d,y1.d,rx0.d,ry0.d,rot.d,large.i,sweep.i,x2.d,y2.d)
