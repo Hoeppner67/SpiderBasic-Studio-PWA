@@ -13,6 +13,7 @@
   Global DiagLogWindow = 0
   Global DiagLogEditor = 0
   Global DiagLogCloseButton = 0
+  Global DiagLogCopyButton = 0
   Global DiagLogResultLabel = 0
   Global DiagBrowserButton = 0
   Global DiagBrowserImage = 0
@@ -49,11 +50,12 @@
     Protected Line$
     Line$ = FormatDate("%hh:%ii:%ss", Date()) + "  " + Message$
     If DiagLogWindow = 0 Or IsWindow(DiagLogWindow) = 0
-      DiagLogWindow = OpenWindow(#PB_Any, 0, 0, 560, 260, "Offline-Test - LOG", #PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_ScreenCentered, WindowID(DiagWindow))
+      DiagLogWindow = OpenWindow(#PB_Any, 0, 0, 560, 360, "Offline-Test - LOG", #PB_Window_SystemMenu | #PB_Window_ScreenCentered, WindowID(DiagWindow))
       If DiagLogWindow
-        DiagLogEditor = EditorGadget(#PB_Any, 4, 4, 552, 184, #PB_Editor_ReadOnly)
-        DiagLogResultLabel = TextGadget(#PB_Any, 8, 194, 544, 24, "")
-        DiagLogCloseButton = ButtonGadget(#PB_Any, 456, 224, 96, 28, "Schließen")
+        DiagLogEditor = EditorGadget(#PB_Any, 4, 4, 552, 276, #PB_Editor_ReadOnly)
+        DiagLogResultLabel = TextGadget(#PB_Any, 8, 286, 544, 24, "")
+        DiagLogCopyButton = ButtonGadget(#PB_Any, 4, 324, 96, 28, "Kopieren")
+        DiagLogCloseButton = ButtonGadget(#PB_Any, 460, 324, 96, 28, "Schließen")
       EndIf
     EndIf
     If DiagLogEditor And IsGadget(DiagLogEditor)
@@ -243,6 +245,7 @@
     DiagLogWindow = 0
     DiagLogEditor = 0
     DiagLogCloseButton = 0
+    DiagLogCopyButton = 0
     DiagLogResultLabel = 0
     If DiagWindow And IsWindow(DiagWindow)
       PWA_Diagnostics_StopServer()
@@ -442,15 +445,22 @@
           DiagLogWindow = 0
           DiagLogEditor = 0
           DiagLogCloseButton = 0
+          DiagLogCopyButton = 0
           DiagLogResultLabel = 0
         Case #PB_Event_Gadget
-          If EventGadget() = DiagLogCloseButton
+          Select EventGadget()
+            Case DiagLogCopyButton
+              If DiagLogEditor And IsGadget(DiagLogEditor)
+                SetClipboardText(GetGadgetText(DiagLogEditor))
+              EndIf
+            Case DiagLogCloseButton
             CloseWindow(DiagLogWindow)
             DiagLogWindow = 0
             DiagLogEditor = 0
             DiagLogCloseButton = 0
+            DiagLogCopyButton = 0
             DiagLogResultLabel = 0
-          EndIf
+          EndSelect
       EndSelect
       ProcedureReturn #True
     EndIf
