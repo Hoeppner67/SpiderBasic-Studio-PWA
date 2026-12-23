@@ -195,7 +195,6 @@ CompilerIf #CompileWindows
           MessageRequester("SpiderBasic Help", "Help file not found: "+PureBasicPath$+"SpiderBasic.chm")
         EndIf
       CompilerElse
-      CompilerElse
     If *ActiveSource\EnableASM And IsASMKeyword(CurrentWord$) And Asc(UCase(CurrentWord$)) = 'F' And FileSize(PureBasicPath$+"Help\ASMFPU.hlp") > 0
       OpenHelp(PureBasicPath$+"Help\ASMFPU.hlp", CurrentWord$)
 
