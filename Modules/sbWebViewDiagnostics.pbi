@@ -102,6 +102,9 @@
     If Status$ = "läuft"
       ProcedureReturn Language("PWADiagnostics", "Running")
     EndIf
+    If Status$ = "OK"
+      ProcedureReturn Language("PWADiagnostics", "OK")
+    EndIf
     ProcedureReturn Status$
   EndProcedure
 
