@@ -59,9 +59,6 @@
   EndProcedure
 
   Procedure PWA_Diagnostics_SetProgress(Message$)
-    If DiagProgressLabel And IsGadget(DiagProgressLabel)
-      SetGadgetText(DiagProgressLabel, Message$)
-    EndIf
     PWA_Diagnostics_Log(Message$)
   EndProcedure
 
@@ -96,7 +93,6 @@
     ResizeGadget(DiagOpenButton, 4, 35, 145, 26)
     ResizeGadget(DiagRunButton, Width - 310, 35, 170, 26)
     ResizeGadget(DiagOfflineButton, Width - 136, 35, 132, 26)
-    ResizeGadget(DiagProgressLabel, 300, 35, Width - 610, 26)
     ResizeGadget(DiagWebViewGadget, 4, 68, Width - 8, Height - 104)
     ResizeGadget(DiagServerDot, 8, Height - 28, 14, 20)
     ResizeGadget(DiagServerLabel, 24, Height - 28, 175, 20)
@@ -204,7 +200,6 @@
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, Language("PWADiagnostics", "OpenHtml"))
     DiagRunButton = ButtonGadget(#PB_Any, 786, 35, 170, 26, Language("PWADiagnostics", "MoreDiagnostics"))
     DiagOfflineButton = ButtonGadget(#PB_Any, 964, 35, 132, 26, "Offline-Test")
-    DiagProgressLabel = TextGadget(#PB_Any, 300, 35, 470, 26, "Bereit")
     DiagServerDot = TextGadget(#PB_Any, 8, 0, 14, 20, "●")
     DiagServerLabel = TextGadget(#PB_Any, 24, 0, 175, 20, "")
     DiagHtmlDot = TextGadget(#PB_Any, 208, 0, 14, 20, "●")
@@ -242,7 +237,6 @@
     DiagOpenButton = 0
     DiagRunButton = 0
     DiagOfflineButton = 0
-    DiagProgressLabel = 0
     DiagBrowserButton = 0
     DiagWebViewGadget = 0
   EndProcedure
@@ -270,9 +264,9 @@
       If JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) = 1
         Select GetJSONString(GetJSONElement(Root, 0))
           Case "offline-start"
-            PWA_Diagnostics_SetProgress("JavaScript-Test läuft - Service Worker wird geprüft ...")
+            PWA_Diagnostics_SetProgress("JavaScript gestartet; Service-Worker-Controller vorhanden.")
           Case "offline-stop"
-            PWA_Diagnostics_SetProgress("WebServer wird gestoppt ...")
+            PWA_Diagnostics_SetProgress("Service Worker bestätigt; WebServer wird gestoppt.")
             If DiagServerID
               DiagServerPort = sbWebServer::GetPort(DiagServerID)
               sbWebServer::Stop(DiagServerID)
@@ -327,13 +321,14 @@
     EndIf
     SetGadgetText(DiagOfflineButton, "Offline-Test läuft...")
     DisableGadget(DiagOfflineButton, #True)
-    PWA_Diagnostics_SetProgress("Offline-Test gestartet - Service Worker wird geprüft ...")
+    PWA_Diagnostics_SetProgress("Offline-Test gestartet.")
     Script$ = "(async()=>{" +
-      "const report=(value)=>{if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult([value]);};" +
+      "const report=(value)=>{if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult([value]);return true;}return false;};" +
       "try{" +
-      "report('offline-start');" +
-      "if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller){" +
-      "report('offline-failed');return;}" +
+      "if(!report('offline-start')){console.error('Offline-Test: callback bridge missing');return;}" +
+      "if(!('serviceWorker' in navigator)){report('offline-failed');return;}" +
+      "const controller=navigator.serviceWorker.controller;" +
+      "if(!controller){report('offline-failed');return;}" +
       "report('offline-stop');" +
       "await new Promise(resolve=>setTimeout(resolve,700));" +
       "const response=await fetch(location.href,{cache:'no-store'});" +
