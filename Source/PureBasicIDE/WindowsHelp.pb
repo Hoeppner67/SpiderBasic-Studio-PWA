@@ -171,6 +171,15 @@ CompilerIf #CompileWindows
   Procedure DisplayHelp(CurrentWord$)
     Protected HelpDirectory$
 
+    ; SpiderBasic uses its original CHM documentation instead of the PureBasic HelpTool archive.
+    CompilerIf Defined(SpiderBasic, #PB_Constant)
+      CompilerIf #SpiderBasic
+        If FileSize(PureBasicPath$+"Help\SpiderBasic.chm") > 0
+          OpenHelp(PureBasicPath$+"Help\SpiderBasic.chm", CurrentWord$)
+        Else
+          MessageRequester("SpiderBasic Help", "Help file not found: "+PureBasicPath$+"Help\SpiderBasic.chm")
+        EndIf
+      CompilerElse
     If *ActiveSource\EnableASM And IsASMKeyword(CurrentWord$) And Asc(UCase(CurrentWord$)) = 'F' And FileSize(PureBasicPath$+"Help\ASMFPU.hlp") > 0
       OpenHelp(PureBasicPath$+"Help\ASMFPU.hlp", CurrentWord$)
 
@@ -219,6 +228,58 @@ CompilerIf #CompileWindows
 
     EndIf
     
+      CompilerEndIf
+    CompilerElse
+    If *ActiveSource\EnableASM And IsASMKeyword(CurrentWord$) And Asc(UCase(CurrentWord$)) = 'F' And FileSize(PureBasicPath$+"Help\ASMFPU.hlp") > 0
+      OpenHelp(PureBasicPath$+"Help\ASMFPU.hlp", CurrentWord$)
+
+    ElseIf *ActiveSource\EnableASM And IsASMKeyword(CurrentWord$) And FileSize(PureBasicPath$+"Help\ASM.hlp") > 0
+      OpenHelp(PureBasicPath$+"Help\ASM.hlp", CurrentWord$)
+
+    ElseIf CurrentWord$ = ""
+      HelpTool_DisplayPage("")
+
+    ElseIf CheckPureBasicKeyWords(CurrentWord$) <> ""
+      HelpTool_DisplayPage(CheckPureBasicKeyWords(CurrentWord$))
+
+    Else
+      ForceDefaultCompiler()
+      
+      If CompilerReady
+        CompilerWrite("HELPDIRECTORY"+Chr(9)+CurrentWord$)
+        HelpDirectory$ = CompilerRead()
+        
+        If HelpDirectory$ = "API"
+          CurrentWord$ = Left(CurrentWord$, Len(CurrentWord$)-1) ; cut the '_'
+          
+          If FileSize(PureBasicpath$+"Help\Win32.hlp") > 0
+            OpenHelp(PureBasicpath$+"Help\Win32.hlp", CurrentWord$)
+          Else
+            If DisplayPlatformSDKHelp(CurrentWord$) = 0
+              HelpTool_DisplayPage("") ; Fallback to PB help if all API help fail
+            EndIf
+          EndIf
+
+        ElseIf HelpDirectory$ = "UNKNOWN"
+          HelpTool_DisplayPage("")
+
+        Else ; build in command or userlib
+          If LCase(GetExtensionPart(HelpDirectory$)) = "chm"  ; A .chm has been defined in the .DESC -> It's a user lib with its own help
+            OpenHelp(PureBasicPath$+"Help\"+HelpDirectory$, GetFilePart(HelpDirectory$, #PB_FileSystem_NoExtension)+"/"+CurrentWord$+".html")
+          Else
+            HelpTool_DisplayPage(HelpDirectory$+"/"+CurrentWord$+".html")
+          EndIf
+
+        EndIf
+
+      Else
+        HelpTool_DisplayPage(CurrentWord$) ; no compiler to ask, try the command name
+      EndIf
+
+    EndIf
+    
+    CompilerEndIf
+
   EndProcedure
   
 CompilerEndIf
