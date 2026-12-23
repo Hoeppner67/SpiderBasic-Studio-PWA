@@ -2105,6 +2105,7 @@ DataSection
   Data$ "Disabled",         "Disabled"
   Data$ "Status",           "Status"
   Data$ "Error",            "Error"
+  Data$ "WebViewCreateFailed", "The WebView gadget could not be created."
   
   Data$ "Start",            "Start"
   Data$ "Stop",             "Stop"
