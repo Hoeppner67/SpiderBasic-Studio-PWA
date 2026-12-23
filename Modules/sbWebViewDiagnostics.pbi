@@ -269,6 +269,8 @@
       Root = JSONValue(Json)
       If JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) = 1
         Select GetJSONString(GetJSONElement(Root, 0))
+          Case "offline-start"
+            PWA_Diagnostics_SetProgress("JavaScript-Test läuft - Service Worker wird geprüft ...")
           Case "offline-stop"
             PWA_Diagnostics_SetProgress("WebServer wird gestoppt ...")
             If DiagServerID
@@ -327,14 +329,16 @@
     DisableGadget(DiagOfflineButton, #True)
     PWA_Diagnostics_SetProgress("Offline-Test gestartet - Service Worker wird geprüft ...")
     Script$ = "(async()=>{" +
+      "const report=(value)=>{if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult([value]);};" +
       "try{" +
+      "report('offline-start');" +
       "if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller){" +
-      "window.sbDiagnosticsResult(['offline-failed']);return;}" +
-      "window.sbDiagnosticsResult(['offline-stop']);" +
+      "report('offline-failed');return;}" +
+      "report('offline-stop');" +
       "await new Promise(resolve=>setTimeout(resolve,700));" +
       "const response=await fetch(location.href,{cache:'no-store'});" +
-      "window.sbDiagnosticsResult([response.ok?'offline-ok':'offline-failed']);" +
-      "}catch(error){window.sbDiagnosticsResult(['offline-failed']);}" +
+      "report(response.ok?'offline-ok':'offline-failed');" +
+      "}catch(error){report('offline-failed');}" +
       "})();"
     WebViewExecuteScript(DiagWebViewGadget, Script$)
   EndProcedure
