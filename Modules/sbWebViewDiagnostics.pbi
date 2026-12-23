@@ -492,8 +492,8 @@
       "var swResponse=await fetch(swUrl,{cache:'no-store'});log('Service-Worker-Script HTTP-Status: '+swResponse.status+'.');" +
       "if(swResponse.ok){var swText=await swResponse.text();var marker='CACHE_NAME = CACHE_PREFIX + ';var markerPos=swText.indexOf(marker);" +
       "if(markerPos>=0){var quote=String.fromCharCode(34);var suffix=swText.substring(markerPos+marker.length).split(quote)[1]||'';" +
-      "var prefixMatch=swText.match(/CACHE_PREFIX\\s*=\\s*['\\\"]([^'\\\"]+)/);" +
-      "if(prefixMatch&&suffix){declaredCache=prefixMatch[1]+suffix;log('Deklarierter Cache: '+declaredCache);}else{worker='Fehler';log('Cache-Kennung im Service Worker nicht lesbar.');}" +
+      "var declaredPrefix='sb-pwa-'+encodeURIComponent(active[0].scope)+'-';" +
+      "if(suffix){declaredCache=declaredPrefix+suffix;log('Deklarierter Cache: '+declaredCache);}else{worker='Fehler';log('Cache-Kennung im Service Worker nicht lesbar.');}" +
       "}else{worker='Fehler';log('CACHE_NAME im Service Worker nicht gefunden.');}}else{worker='Fehler';}" +
       "log('Service-Worker-Scope: '+active[0].scope);}" +
       "}" +
