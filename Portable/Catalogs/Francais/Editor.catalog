@@ -3,7 +3,7 @@
 ;
 
 [LanguageInfo]
-Application = PB_IDE
+Application = SB_IDE
 Language    = Francais
 LastUpdated = 07/04/2022
 Creator     = Communauté française PureBasic
