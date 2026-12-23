@@ -75,6 +75,9 @@ XIncludeFile "HighlightingEngine.pb"
 XIncludeFile "HighlightingFunctions.pb"
 XIncludeFile "ShortcutManagement.pb"
 XIncludeFile "ProjectManagement.pb"
+CompilerIf #SpiderBasic
+  XIncludeFile "../../Modules/GitHubIntegration.pbi"
+CompilerEndIf
 XIncludeFile "FormDesigner/grid.pbi"
 XIncludeFile "FormDesigner/undoredo.pb"
 XIncludeFile "FormDesigner/helpingfunctions.pb"
