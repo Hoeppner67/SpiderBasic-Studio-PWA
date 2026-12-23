@@ -288,7 +288,7 @@
       DiagServerStatus$ = "Server: Start fehlgeschlagen"
       DiagHtmlStatus$ = "HTML: nicht geladen"
       PWA_Diagnostics_UpdateStatusDisplay()
-      MessageRequester("Fehler", sbWebServer::GetLastError(0))
+      MessageRequester(Language("PWADiagnostics", "Error"), sbWebServer::GetLastError(0))
     EndIf
   EndProcedure
 
