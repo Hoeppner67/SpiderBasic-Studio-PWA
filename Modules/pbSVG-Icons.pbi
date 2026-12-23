@@ -1,12 +1,15 @@
-; pbSVG-Icons 0.2.2 - SVG icon path parser
+; pbSVG-Icons 0.3.0 - centered rendering and SVG paint styles
 ; PureBasic 6.50 x64 / Windows
 ; Supported: M/m L/l H/h V/v C/c S/s Q/q T/t A/a Z/z
 ; Icon-oriented path data only. No XML/CSS/filter/transform support.
 
 DeclareModule SVG
-  #Version$ = "0.2.2"
+  #Version$ = "0.3.0"
   Declare.i DrawCanvasPath(Gadget.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   Declare.i DrawImagePath(Image.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
+  ; Extended API: independently enable fill and stroke. Color arguments are used as currentColor.
+  Declare.i DrawCanvasPathEx(Gadget.i, Path.s, Size.d, FillEnabled.i, FillColor.i, StrokeEnabled.i, StrokeColor.i, StrokeWidth.d = 2.0)
+  Declare.i DrawImagePathEx(Image.i, Path.s, Size.d, FillEnabled.i, FillColor.i, StrokeEnabled.i, StrokeColor.i, StrokeWidth.d = 2.0)
 EndDeclareModule
 
 Module SVG
@@ -194,28 +197,60 @@ Module SVG
     ProcedureReturn #True
   EndProcedure
 
-  Procedure.i Render(out.i,canvas.i,path.s,size.d,color.i,width.d)
-    Protected ok.i
-    If size<=0 Or width<=0 Or path="" : ProcedureReturn #False : EndIf
+  Procedure.i Render(out.i,canvas.i,path.s,size.d,fillEnabled.i,fillColor.i,strokeEnabled.i,strokeColor.i,width.d)
+    Protected ok.i,outW.d,outH.d,scale.d,offsetX.d,offsetY.d
+    If size<=0 Or path="" : ProcedureReturn #False : EndIf
+    If Not fillEnabled And Not strokeEnabled : ProcedureReturn #False : EndIf
+    If strokeEnabled And width<=0 : ProcedureReturn #False : EndIf
+
     If canvas
       If Not IsGadget(out) : ProcedureReturn #False : EndIf
+      outW=GadgetWidth(out) : outH=GadgetHeight(out)
       If Not StartVectorDrawing(CanvasVectorOutput(out)) : ProcedureReturn #False : EndIf
     Else
       If Not IsImage(out) : ProcedureReturn #False : EndIf
+      outW=ImageWidth(out) : outH=ImageHeight(out)
       If Not StartVectorDrawing(ImageVectorOutput(out)) : ProcedureReturn #False : EndIf
     EndIf
-    ScaleCoordinates(size/24.0,size/24.0)
+
+    ; Size is the requested icon box in output pixels. Preserve aspect ratio and center it.
+    If size>outW : size=outW : EndIf
+    If size>outH : size=outH : EndIf
+    If size<=0
+      StopVectorDrawing()
+      ProcedureReturn #False
+    EndIf
+    scale=size/24.0
+    offsetX=(outW-size)/2.0
+    offsetY=(outH-size)/2.0
+
+    ScaleCoordinates(scale,scale)
+    TranslateCoordinates(offsetX/scale,offsetY/scale)
     ok=Parse(path)
-    If ok : VectorSourceColor(color) : StrokePath(width,#PB_Path_RoundCorner|#PB_Path_RoundEnd) : EndIf
+    If ok
+      If fillEnabled
+        VectorSourceColor(fillColor)
+        FillPath()
+      EndIf
+      If strokeEnabled
+        VectorSourceColor(strokeColor)
+        StrokePath(width,#PB_Path_RoundCorner|#PB_Path_RoundEnd)
+      EndIf
+    EndIf
     StopVectorDrawing()
     ProcedureReturn ok
   EndProcedure
-
   Procedure.i DrawCanvasPath(Gadget.i,Path.s,Size.d,Color.i,StrokeWidth.d = 2.0)
-    ProcedureReturn Render(Gadget,#True,Path,Size,Color,StrokeWidth)
+    ProcedureReturn Render(Gadget,#True,Path,Size,#False,0,#True,Color,StrokeWidth)
   EndProcedure
   Procedure.i DrawImagePath(Image.i,Path.s,Size.d,Color.i,StrokeWidth.d = 2.0)
-    ProcedureReturn Render(Image,#False,Path,Size,Color,StrokeWidth)
+    ProcedureReturn Render(Image,#False,Path,Size,#False,0,#True,Color,StrokeWidth)
+  EndProcedure
+  Procedure.i DrawCanvasPathEx(Gadget.i,Path.s,Size.d,FillEnabled.i,FillColor.i,StrokeEnabled.i,StrokeColor.i,StrokeWidth.d = 2.0)
+    ProcedureReturn Render(Gadget,#True,Path,Size,FillEnabled,FillColor,StrokeEnabled,StrokeColor,StrokeWidth)
+  EndProcedure
+  Procedure.i DrawImagePathEx(Image.i,Path.s,Size.d,FillEnabled.i,FillColor.i,StrokeEnabled.i,StrokeColor.i,StrokeWidth.d = 2.0)
+    ProcedureReturn Render(Image,#False,Path,Size,FillEnabled,FillColor,StrokeEnabled,StrokeColor,StrokeWidth)
   EndProcedure
 EndModule
 
