@@ -221,6 +221,8 @@
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, Language("PWADiagnostics", "OpenHtml"))
     DiagRunButton = ButtonGadget(#PB_Any, 786, 35, 170, 26, Language("PWADiagnostics", "MoreDiagnostics"))
     DiagOfflineButton = ButtonGadget(#PB_Any, 964, 35, 132, 26, "Offline-Test")
+    DisableGadget(DiagRunButton, #True)
+    DisableGadget(DiagOfflineButton, #True)
     DiagServerDot = TextGadget(#PB_Any, 8, 0, 14, 20, "●")
     DiagServerLabel = TextGadget(#PB_Any, 24, 0, 175, 20, "")
     DiagHtmlDot = TextGadget(#PB_Any, 208, 0, 14, 20, "●")
@@ -474,7 +476,10 @@
     If DiagLogWindow And IsWindow(DiagLogWindow)
       SetWindowTitle(DiagLogWindow, "PWA-Diagnose")
     EndIf
-    Script$ = "(async()=>{const log=(s)=>{if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult('config-log:'+s);};" +
+    Script$ = "(async()=>{let finished=false;const log=(s)=>{if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult('config-log:'+s);};" +
+      "const finish=(s)=>{if(!finished){finished=true;if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult(s);}};" +
+      "setTimeout(()=>{log('Zeitüberschreitung: PWA-Prüfung wurde nach 15 Sekunden abgebrochen.');finish('config-result:Fehler|Fehler|Fehler');},15000);" +
+      "log('JavaScript der PWA-Diagnose gestartet.');" +
       "let worker='Fehler',cache='Fehler',manifest='Fehler';let declaredCache='';" +
       "try{" +
       "if(!('serviceWorker' in navigator)){log('Service Worker API: nicht verfügbar.');}" +
@@ -503,8 +508,8 @@
       "if(!has192){valid=false;log('WARNUNG: Icon mit 192x192 fehlt.');}if(!has512){valid=false;log('WARNUNG: Icon mit 512x512 fehlt.');}if(!iconsOk){valid=false;log('Mindestens ein Manifest-Icon ist nicht erreichbar.');}" +
       "manifest=valid?'OK':'Fehler';}}" +
       "}catch(e){log('Manifest-Prüfung fehlgeschlagen: '+e.message);manifest='Fehler';}" +
-      "if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult('config-result:'+worker+'|'+cache+'|'+manifest);" +
-      "})();"
+      "log('Alle Prüfschritte abgeschlossen.');finish('config-result:'+worker+'|'+cache+'|'+manifest);" +
+      "})().catch(e=>{if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult('config-log:Unerwarteter JavaScript-Fehler: '+e.message);window.sbDiagnosticsResult('config-result:Fehler|Fehler|Fehler');}});"
     WebViewExecuteScript(DiagWebViewGadget, Script$)
   EndProcedure
 
@@ -518,6 +523,8 @@
     EndIf
 
     PWA_Diagnostics_StopServer()
+    DisableGadget(DiagRunButton, #True)
+    DisableGadget(DiagOfflineButton, #True)
     DiagWorkerStatus$ = "nicht geprüft"
     DiagCacheStatus$ = "nicht geprüft"
     DiagManifestStatus$ = "nicht geprüft"
@@ -553,10 +560,14 @@
       SetGadgetText(DiagWebViewGadget, GetGadgetText(DiagUrlGadget))
       DiagServerStatus$ = "Server: aktiv"
       DiagHtmlStatus$ = "HTML: geladen"
+      DisableGadget(DiagRunButton, #False)
+      DisableGadget(DiagOfflineButton, #False)
       PWA_Diagnostics_UpdateStatusDisplay()
     Else
       DiagServerStatus$ = "Server: Start fehlgeschlagen"
       DiagHtmlStatus$ = "HTML: nicht geladen"
+      DisableGadget(DiagRunButton, #True)
+      DisableGadget(DiagOfflineButton, #True)
       PWA_Diagnostics_UpdateStatusDisplay()
       MessageRequester(Language("PWADiagnostics", "Error"), sbWebServer::GetLastError(0))
     EndIf
