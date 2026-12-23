@@ -80,16 +80,23 @@
 
   Procedure PWA_Diagnostics_SetDotColor(Gadget, Status$)
     Protected Color
-    Select Status$
-      Case "OK", Language("PWADiagnostics", "Active"), Language("PWADiagnostics", "Loaded"), Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Active"), Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "Loaded")
-        Color = RGB(40, 160, 65)
-      Case Language("PWADiagnostics", "Error"), Language("PWADiagnostics", "Stopped"), Language("PWADiagnostics", "StartFailed"), Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Stopped"), Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "StartFailed"), Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "NotLoaded")
-        Color = RGB(210, 45, 45)
-      Case Language("PWADiagnostics", "Running"), Language("PWADiagnostics", "Starting"), Language("PWADiagnostics", "Loading"), Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Starting"), Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "Loading")
-        Color = RGB(225, 160, 20)
-      Default
-        Color = RGB(135, 135, 135)
-    EndSelect
+    Color = RGB(135, 135, 135)
+    If Status$ = "OK" Or Status$ = Language("PWADiagnostics", "Active") Or Status$ = Language("PWADiagnostics", "Loaded") Or
+       Status$ = Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Active") Or
+       Status$ = Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "Loaded")
+      Color = RGB(40, 160, 65)
+    ElseIf Status$ = Language("PWADiagnostics", "Error") Or Status$ = Language("PWADiagnostics", "Stopped") Or
+           Status$ = Language("PWADiagnostics", "StartFailed") Or
+           Status$ = Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Stopped") Or
+           Status$ = Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "StartFailed") Or
+           Status$ = Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "NotLoaded")
+      Color = RGB(210, 45, 45)
+    ElseIf Status$ = Language("PWADiagnostics", "Running") Or Status$ = Language("PWADiagnostics", "Starting") Or
+           Status$ = Language("PWADiagnostics", "Loading") Or
+           Status$ = Language("PWADiagnostics", "Server") + ": " + Language("PWADiagnostics", "Starting") Or
+           Status$ = Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "Loading")
+      Color = RGB(225, 160, 20)
+    EndIf
     If Gadget And IsGadget(Gadget)
       SetGadgetColor(Gadget, #PB_Gadget_FrontColor, Color)
     EndIf
@@ -146,7 +153,7 @@
     DiagHtmlDot = TextGadget(#PB_Any, 208, 0, 14, 20, "●")
     DiagHtmlLabel = TextGadget(#PB_Any, 224, 0, 145, 20, Language("PWADiagnostics", "HTML") + ": " + Language("PWADiagnostics", "NotLoaded"))
     DiagWorkerDot = TextGadget(#PB_Any, 378, 0, 14, 20, "●")
-    DiagWorkerLabel = TextGadget(#PB_Any, 394, 0, 160, 20, "Worker: nicht geprüft")
+    DiagWorkerLabel = TextGadget(#PB_Any, 394, 0, 160, 20, Language("PWADiagnostics", "Worker") + ": " + Language("PWADiagnostics", "NotChecked"))
     DiagCacheDot = TextGadget(#PB_Any, 566, 0, 14, 20, "●")
     DiagCacheLabel = TextGadget(#PB_Any, 582, 0, 135, 20, "Cache: nicht geprüft")
     DiagManifestDot = TextGadget(#PB_Any, 730, 0, 14, 20, "●")
@@ -237,14 +244,14 @@
     PWA_Diagnostics_UpdateStatusDisplay()
     Script$ = "(async()=>{const out=[];" +
       "try{if(!('serviceWorker' in navigator)){out.push('UNAVAILABLE');}" +
-      "else{const regs=await navigator.serviceWorker.getRegistrations();out.push(regs.length?'OK':'Fehler');}}" +
-      "catch(e){out.push('Fehler');}" +
+      "else{const regs=await navigator.serviceWorker.getRegistrations();out.push(regs.length?'OK':'ERROR');}}" +
+      "catch(e){out.push('ERROR');}" +
       "try{if(!('caches' in window)){out.push('unavailable');}" +
-      "else{const names=await caches.keys();out.push(names.length?'OK':'Fehler');}}" +
+      "else{const names=await caches.keys();out.push(names.length?'OK':'ERROR');}}" +
       "catch(e){out.push('Fehler');}" +
       "try{const link=document.querySelector('link[rel=manifest]');" +
       "if(!link){out.push('unavailable');}else{const response=await fetch(link.href,{cache:'no-store'});" +
-      "if(response.ok){const data=await response.json();out.push(data.name||data.short_name?'OK':'Fehler');}else{out.push('Fehler');}}}" +
+      "if(response.ok){const data=await response.json();out.push(data.name||data.short_name?'OK':'ERROR');}else{out.push('Fehler');}}}" +
       "catch(e){out.push('Fehler');}" +
       "if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult(out);}" +
       "})();"
