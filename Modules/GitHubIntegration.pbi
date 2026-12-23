@@ -54,8 +54,8 @@ Procedure.i GitHub_RunProcess(Executable$, Parameters$, Directory$, *Output.Stri
           *Output\s + Line$ + #NewLine
         EndIf
       Wend
-      While AvailableProgramOutput(Program, #PB_Program_Error)
-        Line$ = ReadProgramString(Program, #PB_Program_Error)
+      While AvailableProgramError(Program)
+        Line$ = ReadProgramError(Program)
         If Line$ <> ""
           *Output\s + Line$ + #NewLine
         EndIf
@@ -69,8 +69,8 @@ Procedure.i GitHub_RunProcess(Executable$, Parameters$, Directory$, *Output.Stri
         *Output\s + Line$ + #NewLine
       EndIf
     Wend
-    While AvailableProgramOutput(Program, #PB_Program_Error)
-      Line$ = ReadProgramString(Program, #PB_Program_Error)
+    While AvailableProgramError(Program)
+      Line$ = ReadProgramError(Program)
       If Line$ <> ""
         *Output\s + Line$ + #NewLine
       EndIf
