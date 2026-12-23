@@ -95,17 +95,24 @@
     EndIf
   EndProcedure
 
+  Procedure.s PWA_Diagnostics_LocalizeStatus(Status$)
+    If Status$ = "nicht geprüft"
+      ProcedureReturn Language("PWADiagnostics", "NotChecked")
+    EndIf
+    ProcedureReturn Status$
+  EndProcedure
+
   Procedure PWA_Diagnostics_UpdateStatusDisplay()
     If DiagServerLabel
       SetGadgetText(DiagServerLabel, Language("PWADiagnostics", "Server") + Mid(DiagServerStatus$, 7))
       PWA_Diagnostics_SetDotColor(DiagServerDot, DiagServerStatus$)
       SetGadgetText(DiagHtmlLabel, Language("PWADiagnostics", "HTML") + Mid(DiagHtmlStatus$, 5))
       PWA_Diagnostics_SetDotColor(DiagHtmlDot, DiagHtmlStatus$)
-      SetGadgetText(DiagWorkerLabel, Language("PWADiagnostics", "Worker") + ": " + DiagWorkerStatus$)
+      SetGadgetText(DiagWorkerLabel, Language("PWADiagnostics", "Worker") + ": " + PWA_Diagnostics_LocalizeStatus(DiagWorkerStatus$))
       PWA_Diagnostics_SetDotColor(DiagWorkerDot, DiagWorkerStatus$)
-      SetGadgetText(DiagCacheLabel, Language("PWADiagnostics", "Cache") + ": " + DiagCacheStatus$)
+      SetGadgetText(DiagCacheLabel, Language("PWADiagnostics", "Cache") + ": " + PWA_Diagnostics_LocalizeStatus(DiagCacheStatus$))
       PWA_Diagnostics_SetDotColor(DiagCacheDot, DiagCacheStatus$)
-      SetGadgetText(DiagManifestLabel, Language("PWADiagnostics", "Manifest") + ": " + DiagManifestStatus$)
+      SetGadgetText(DiagManifestLabel, Language("PWADiagnostics", "Manifest") + ": " + PWA_Diagnostics_LocalizeStatus(DiagManifestStatus$))
       PWA_Diagnostics_SetDotColor(DiagManifestDot, DiagManifestStatus$)
     EndIf
   EndProcedure
