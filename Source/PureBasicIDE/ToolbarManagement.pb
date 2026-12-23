@@ -155,6 +155,10 @@ Procedure CreateIDEToolBar()
       
     Next i
     
+    CompilerIf #SpiderBasic
+      GitHub_AddToolbarButtons()
+    CompilerEndIf
+    
     If *ActiveSource
       SetToolBarButtonState(#TOOLBAR, #MENU_Debugger, *ActiveSource\Debugger)
     EndIf
