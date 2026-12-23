@@ -296,14 +296,44 @@
               DiagServerStatus$ = "Server: gestoppt"
               PWA_Diagnostics_UpdateStatusDisplay()
               PWA_Diagnostics_SetProgress("WebServer gestoppt; HTML-Offline-Fallback wird geprüft ...")
-              WebViewExecuteScript(DiagWebViewGadget, "(async()=>{try{const r=await fetch(location.href,{cache:'reload'});if(!r.ok){window.sbDiagnosticsResult('offline-failed');return;}const urls=window.__sbOfflineResources||[];let ok=0;for(const url of urls){try{const x=await fetch(url,{cache:'reload'});if(x.ok)ok++;}catch(e){}}window.sbDiagnosticsResult(ok===urls.length&&urls.length>0?'offline-resources-ok':'offline-resources-failed');}catch(e){window.sbDiagnosticsResult('offline-failed');}})();")
+              WebViewExecuteScript(DiagWebViewGadget, "(async()=>{try{const urls=window.__sbOfflineResources||[];const missing=[];for(const url of urls){try{const hit=await caches.match(url);if(!hit)missing.push(url);}catch(e){missing.push(url);}}window.sbDiagnosticsResult(missing.length?'offline-resources-failed:'+missing.length+'|'+missing.slice(0,8).join('|'):'offline-resources-ok:'+urls.length);}catch(e){window.sbDiagnosticsResult('offline-resources-failed:check-error');}})();")
             Else
               PWA_Diagnostics_SetProgress("FEHLER: WebServer konnte nicht gestoppt werden.")
               SetGadgetText(DiagOfflineButton, "Offline-Test")
               DisableGadget(DiagOfflineButton, #False)
             EndIf
           Case "offline-ok", "offline-failed", "offline-resources-ok", "offline-resources-failed"
-            If GetJSONString(GetJSONElement(Root, 0)) = "offline-ok"
+            If Left(GetJSONString(GetJSONElement(Root, 0)), 24) = "offline-resources-failed:"
+              PWA_Diagnostics_SetProgress("Nicht im Cache gefunden: " + Mid(GetJSONString(GetJSONElement(Root, 0)), 25))
+              PWA_Diagnostics_SetProgress("WebServer wird wieder gestartet ...")
+              If DiagServerID = 0 And DiagRootPath$ <> "" And DiagServerPort > 0
+                DiagServerID = sbWebServer::Start(DiagRootPath$, DiagServerPort, DiagActiveRuntimePath$)
+              EndIf
+              If DiagServerID
+                DiagServerStatus$ = "Server: aktiv"
+                PWA_Diagnostics_UpdateStatusDisplay()
+                WebViewExecuteScript(DiagWebViewGadget, "window.sbDiagnosticsResult('offline-restore-failed');")
+              Else
+                SetGadgetText(DiagOfflineButton, "Offline-Test")
+                DisableGadget(DiagOfflineButton, #False)
+                PWA_Diagnostics_SetResult("FAIL: Ressourcen fehlen; WebServer-Neustart fehlgeschlagen.", RGB(200, 0, 0))
+              EndIf
+            ElseIf Left(GetJSONString(GetJSONElement(Root, 0)), 22) = "offline-resources-ok:"
+              PWA_Diagnostics_SetProgress("Offline-Cache enthält " + Mid(GetJSONString(GetJSONElement(Root, 0)), 23) + " geprüfte Ressourcen.")
+              PWA_Diagnostics_SetProgress("WebServer wird wieder gestartet ...")
+              If DiagServerID = 0 And DiagRootPath$ <> "" And DiagServerPort > 0
+                DiagServerID = sbWebServer::Start(DiagRootPath$, DiagServerPort, DiagActiveRuntimePath$)
+              EndIf
+              If DiagServerID
+                DiagServerStatus$ = "Server: aktiv"
+                PWA_Diagnostics_UpdateStatusDisplay()
+                WebViewExecuteScript(DiagWebViewGadget, "(async()=>{try{const r=await fetch(location.href,{cache:'no-store'});window.sbDiagnosticsResult(r.ok?'offline-restored':'offline-restore-failed');}catch(e){window.sbDiagnosticsResult('offline-restore-failed');}})();")
+              Else
+                SetGadgetText(DiagOfflineButton, "Offline-Test")
+                DisableGadget(DiagOfflineButton, #False)
+                PWA_Diagnostics_SetResult("FAIL: WebServer-Neustart fehlgeschlagen.", RGB(200, 0, 0))
+              EndIf
+            ElseIf GetJSONString(GetJSONElement(Root, 0)) = "offline-ok"
               PWA_Diagnostics_SetProgress("HTML-Offline-Fallback erfolgreich; Ressourcen werden geprüft ...")
               ; Keep the server stopped while JavaScript checks the resources.
             ElseIf GetJSONString(GetJSONElement(Root, 0)) = "offline-resources-ok"
@@ -392,8 +422,8 @@
       "report('offline-start');" +
       "if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller){report('offline-failed');return;}" +
       "const resources=new Set([location.href]);" +
-      "document.querySelectorAll('script[src],link[rel=stylesheet][href],img[src],source[src]').forEach(e=>{const u=e.src||e.href;if(u)resources.add(u);});" +
-      "performance.getEntriesByType('resource').forEach(e=>{try{const u=new URL(e.name);if(u.origin===location.origin)resources.add(u.href);}catch(x){}});" +
+      "document.querySelectorAll('script[src],link[rel=stylesheet][href],img[src],source[src]').forEach(e=>{const u=e.src||e.href;if(u&&new URL(u).origin===location.origin)resources.add(u);});" +
+      "performance.getEntriesByType('resource').forEach(e=>{try{const u=new URL(e.name);if(u.origin===location.origin&&['script','css','img','font'].includes(e.initiatorType))resources.add(u.href);}catch(x){}});" +
       "window.__sbOfflineResources=Array.from(resources);" +
       "report('offline-stop');" +
       "}catch(error){report('offline-failed');}" +
