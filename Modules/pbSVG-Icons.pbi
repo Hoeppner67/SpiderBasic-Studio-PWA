@@ -1,10 +1,10 @@
-; pbSVG-Icons 0.2.0 - SVG icon path parser
+; pbSVG-Icons 0.2.1 - SVG icon path parser
 ; PureBasic 6.50 x64 / Windows
 ; Supported: M/m L/l H/h V/v C/c S/s Q/q T/t A/a Z/z
 ; Icon-oriented path data only. No XML/CSS/filter/transform support.
 
 DeclareModule SVG
-  #Version$ = "0.2.0"
+  #Version$ = "0.2.1"
   Declare.i DrawCanvasPath(Gadget.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   Declare.i DrawImagePath(Image.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
 EndDeclareModule
@@ -25,7 +25,7 @@ Module SVG
     Protected c.i
     If P>N : ProcedureReturn #False : EndIf
     c=Asc(Mid(S,P,1))
-    ProcedureReturn ((c>=65 And c<=90) Or (c>=97 And c<=122))
+    ProcedureReturn Bool((c>=65 And c<=90) Or (c>=97 And c<=122))
   EndProcedure
 
   Procedure.d Num(*ok.Integer)
@@ -97,57 +97,57 @@ Module SVG
         Case "Z"
           ClosePath() : X=SX : Y=SY : Prev="Z" : cmd=""
         Case "M","L"
-          a=Num(@ok) : If Not oki : ProcedureReturn #False : EndIf
-          b=Num(@ok) : If Not oki : ProcedureReturn #False : EndIf
+          a=Num(@ok) : If Not ok : ProcedureReturn #False : EndIf
+          b=Num(@ok) : If Not ok : ProcedureReturn #False : EndIf
           If rel : a+X : b+Y : EndIf
           If u="M" : MovePathCursor(a,b) : SX=a : SY=b : cmd="l" : Else : AddPathLine(a,b) : EndIf
           X=a : Y=b : Prev=u
         Case "H"
-          a=Num(@ok) : If Not oki : ProcedureReturn #False : EndIf
+          a=Num(@ok) : If Not ok : ProcedureReturn #False : EndIf
           If rel : a+X : EndIf : AddPathLine(a,Y) : X=a : Prev=u
         Case "V"
-          a=Num(@ok) : If Not oki : ProcedureReturn #False : EndIf
+          a=Num(@ok) : If Not ok : ProcedureReturn #False : EndIf
           If rel : a+Y : EndIf : AddPathLine(X,a) : Y=a : Prev=u
         Case "C"
-          a=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          b=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          c=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          d=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          e=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          f=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
+          a=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          b=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          c=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          d=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          e=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          f=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
           If rel : a+X:b+Y:c+X:d+Y:e+X:f+Y : EndIf
           AddPathCurve(a,b,c,d,e,f) : CX=c : CY=d : X=e : Y=f : Prev=u
         Case "S"
-          a=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          b=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          c=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          d=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
+          a=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          b=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          c=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          d=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
           If rel : a+X:b+Y:c+X:d+Y : EndIf
           If Prev="C" Or Prev="S" : x1=2*X-CX:y1=2*Y-CY : Else : x1=X:y1=Y : EndIf
           AddPathCurve(x1,y1,a,b,c,d) : CX=a : CY=b : X=c : Y=d : Prev=u
         Case "Q","T"
           If u="Q"
-            a=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-            b=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-            c=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-            d=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
+            a=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+            b=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+            c=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+            d=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
             If rel : a+X:b+Y:c+X:d+Y : EndIf
           Else
             If Prev="Q" Or Prev="T" : a=2*X-CX:b=2*Y-CY : Else : a=X:b=Y : EndIf
-            c=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-            d=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
+            c=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+            d=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
             If rel : c+X:d+Y : EndIf
           EndIf
           AddPathCurve(X+2.0/3.0*(a-X),Y+2.0/3.0*(b-Y),c+2.0/3.0*(a-c),d+2.0/3.0*(b-d),c,d)
           CX=a : CY=b : X=c : Y=d : Prev=u
         Case "A"
-          rx=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          ry=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          rot=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          a=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          b=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          c=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
-          d=Num(@ok):If Not oki:ProcedureReturn #False:EndIf
+          rx=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          ry=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          rot=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          a=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          b=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          c=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
+          d=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
           la=Bool(a<>0) : sw=Bool(b<>0)
           If rel : c+X : d+Y : EndIf
           Arc(X,Y,rx,ry,rot,la,sw,c,d) : X=c : Y=d : Prev=u
