@@ -8,6 +8,7 @@
   Global DiagUrlGadget = 0
   Global DiagOpenButton = 0
   Global DiagRunButton = 0
+  Global DiagOfflineButton = 0
   Global DiagBrowserButton = 0
   Global DiagBrowserImage = 0
   Global DiagDotGreen = 0
@@ -36,6 +37,8 @@
   Global DiagServerID = 0
   Global DiagRootPath$ = ""
   Global DiagRuntimePath$ = ""
+  Global DiagActiveRuntimePath$ = ""
+  Global DiagServerPort = 0
 
   Procedure PWA_Diagnostics_StopServer()
     If DiagServerID
@@ -43,6 +46,8 @@
       DiagServerID = 0
     EndIf
     DiagRootPath$ = ""
+    DiagActiveRuntimePath$ = ""
+    DiagServerPort = 0
     If DiagUrlGadget And IsGadget(DiagUrlGadget)
       SetGadgetText(DiagUrlGadget, "")
     EndIf
@@ -64,6 +69,7 @@
     ResizeGadget(DiagUrlGadget, 4, 4, Width - 48, 25)
     ResizeGadget(DiagBrowserButton, Width - 38, 4, 34, 25)
     ResizeGadget(DiagOpenButton, 4, 35, 145, 26)
+    ResizeGadget(DiagOfflineButton, 158, 35, 130, 26)
     ResizeGadget(DiagRunButton, Width - 174, 35, 170, 26)
     ResizeGadget(DiagWebViewGadget, 4, 68, Width - 8, Height - 104)
     ResizeGadget(DiagServerDot, 8, Height - 28, 14, 20)
@@ -170,6 +176,7 @@
       DiagBrowserButton = ButtonGadget(#PB_Any, 1058, 4, 34, 25, "↗")
     EndIf
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, Language("PWADiagnostics", "OpenHtml"))
+    DiagOfflineButton = ButtonGadget(#PB_Any, 158, 35, 130, 26, "Offline-Test")
     DiagRunButton = ButtonGadget(#PB_Any, 926, 35, 170, 26, Language("PWADiagnostics", "MoreDiagnostics"))
     DiagServerDot = TextGadget(#PB_Any, 8, 0, 14, 20, "●")
     DiagServerLabel = TextGadget(#PB_Any, 24, 0, 175, 20, "")
@@ -207,6 +214,7 @@
     DiagUrlGadget = 0
     DiagOpenButton = 0
     DiagRunButton = 0
+    DiagOfflineButton = 0
     DiagBrowserButton = 0
     DiagWebViewGadget = 0
   EndProcedure
@@ -231,7 +239,35 @@
     Json = ParseJSON(#PB_Any, JsonParameters$)
     If Json
       Root = JSONValue(Json)
-      If JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) >= 3
+      If JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) = 1
+        Select GetJSONString(GetJSONElement(Root, 0))
+          Case "offline-stop"
+            If DiagServerID
+              DiagServerPort = sbWebServer::GetPort(DiagServerID)
+              sbWebServer::Stop(DiagServerID)
+              DiagServerID = 0
+              DiagServerStatus$ = "Server: gestoppt"
+              PWA_Diagnostics_UpdateStatusDisplay()
+            EndIf
+          Case "offline-ok", "offline-failed"
+            If DiagServerID = 0 And DiagRootPath$ <> "" And DiagServerPort > 0
+              DiagServerID = sbWebServer::Start(DiagRootPath$, DiagServerPort, DiagActiveRuntimePath$)
+            EndIf
+            If DiagServerID
+              DiagServerStatus$ = "Server: aktiv"
+              DiagHtmlStatus$ = "HTML: geladen"
+              PWA_Diagnostics_UpdateStatusDisplay()
+            Else
+              DiagServerStatus$ = "Server: Start fehlgeschlagen"
+              PWA_Diagnostics_UpdateStatusDisplay()
+            EndIf
+            If GetJSONString(GetJSONElement(Root, 0)) = "offline-ok" And DiagServerID
+              MessageRequester("Offline-Test", "PASS: Die Seite wurde bei gestopptem WebServer aus dem Service-Worker-Cache geladen. Der WebServer wurde wieder gestartet.")
+            Else
+              MessageRequester("Offline-Test", "FAIL: Die Seite konnte nicht aus dem Service-Worker-Cache geladen werden. Der WebServer wurde anschließend wieder gestartet.")
+            EndIf
+        EndSelect
+      ElseIf JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) >= 3
         DiagWorkerStatus$ = GetJSONString(GetJSONElement(Root, 0))
         DiagCacheStatus$ = GetJSONString(GetJSONElement(Root, 1))
         DiagManifestStatus$ = GetJSONString(GetJSONElement(Root, 2))
@@ -242,6 +278,23 @@
       FreeJSON(Json)
     EndIf
     ProcedureReturn UTF8("")
+  EndProcedure
+
+  Procedure PWA_Diagnostics_RunOfflineTest()
+    Protected Script$
+    If DiagServerID = 0 Or DiagWebViewGadget = 0 Or DiagRootPath$ = ""
+      MessageRequester(Language("PWADiagnostics", "Notice"), Language("PWADiagnostics", "LoadHtmlFirst"))
+      ProcedureReturn
+    EndIf
+    Script$ = "(async()=>{" +
+      "if(!navigator.serviceWorker||!navigator.serviceWorker.controller){" +
+      "window.sbDiagnosticsResult(['offline-failed']);return;}" +
+      "window.sbDiagnosticsResult(['offline-stop']);" +
+      "setTimeout(async()=>{try{const r=await fetch(location.href,{cache:'reload'});" +
+      "window.sbDiagnosticsResult([r.ok?'offline-ok':'offline-failed']);}" +
+      "catch(e){window.sbDiagnosticsResult(['offline-failed']);}},150);" +
+      "})();"
+    WebViewExecuteScript(DiagWebViewGadget, Script$)
   EndProcedure
 
   Procedure PWA_Diagnostics_RunAdditionalDiagnostics()
@@ -309,6 +362,8 @@
     If ServerID
       DiagServerID = ServerID
       DiagRootPath$ = RootPath$
+      DiagActiveRuntimePath$ = RuntimePath$
+      DiagServerPort = sbWebServer::GetPort(ServerID)
       SetGadgetText(DiagUrlGadget, sbWebServer::GetURL(ServerID) + GetFilePart(SelectedFile$))
       SetGadgetText(DiagWebViewGadget, GetGadgetText(DiagUrlGadget))
       DiagServerStatus$ = "Server: aktiv"
@@ -349,6 +404,8 @@
                          "url.dll,FileProtocolHandler " + Chr(34) + GetGadgetText(DiagUrlGadget) + Chr(34),
                          "", #PB_Program_Hide)
             EndIf
+          Case DiagOfflineButton
+            PWA_Diagnostics_RunOfflineTest()
           Case DiagRunButton
             PWA_Diagnostics_RunAdditionalDiagnostics()
         EndSelect
