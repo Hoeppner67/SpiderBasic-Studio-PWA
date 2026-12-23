@@ -68,9 +68,9 @@ Procedure CollectLanguageInfo()
   
   ; find more language files
   ;
-  If ExamineDirectory(0, PureBasicPath$ + #DEFAULT_CatalogPath, "*.catalog")
+  If ExamineDirectory(0, PureBasicPath$ + #DEFAULT_CatalogPath, "*.*")
     While NextDirectoryEntry(0)
-      If DirectoryEntryType(0) = 1
+      If DirectoryEntryType(0) = 1 And LCase(GetExtensionPart(DirectoryEntryName(0))) = "catalog"
         GetLanguageInfo(PureBasicPath$ + #DEFAULT_CatalogPath+DirectoryEntryName(0))
       EndIf
     Wend
@@ -85,9 +85,9 @@ Procedure CollectLanguageInfo()
       If DirectoryEntryType(0) = 2
         If DirectoryEntryName(0) <> ".." And DirectoryEntryName(0) <> "."
           Directory$ = PureBasicPath$ + #DEFAULT_CatalogPath + DirectoryEntryName(0) + #Separator
-          If ExamineDirectory(1, Directory$, "*.catalog")
+          If ExamineDirectory(1, Directory$, "*.*")
             While NextDirectoryEntry(1)
-              If DirectoryEntryType(1) = 1
+              If DirectoryEntryType(1) = 1 And LCase(GetExtensionPart(DirectoryEntryName(1))) = "catalog"
                 GetLanguageInfo(Directory$ + DirectoryEntryName(1))
               EndIf
             Wend
