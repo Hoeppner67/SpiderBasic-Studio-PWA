@@ -476,40 +476,56 @@
     If DiagLogWindow And IsWindow(DiagLogWindow)
       SetWindowTitle(DiagLogWindow, "PWA-Diagnose")
     EndIf
-    Script$ = "(async()=>{let finished=false;const log=(s)=>{if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult('config-log:'+s);};" +
-      "const finish=(s)=>{if(!finished){finished=true;if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult(s);}};" +
-      "setTimeout(()=>{log('Zeitüberschreitung: PWA-Prüfung wurde nach 15 Sekunden abgebrochen.');finish('config-result:Fehler|Fehler|Fehler');},15000);" +
+    Script$ = "(async function(){" +
+      "var worker='Fehler',cache='Fehler',manifest='Fehler',declaredCache='';" +
+      "function log(s){if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult('config-log:'+s);}" +
+      "function finish(){if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult('config-result:'+worker+'|'+cache+'|'+manifest);}" +
       "log('JavaScript der PWA-Diagnose gestartet.');" +
-      "let worker='Fehler',cache='Fehler',manifest='Fehler';let declaredCache='';" +
       "try{" +
-      "if(!('serviceWorker' in navigator)){log('Service Worker API: nicht verfügbar.');}" +
-      "else{const regs=await navigator.serviceWorker.getRegistrations();const active=regs.filter(r=>r.active);worker=active.length===1?'OK':'Fehler';" +
+      "if(!('serviceWorker' in navigator)){log('Service Worker API nicht verfügbar.');}" +
+      "else{" +
+      "var regs=await navigator.serviceWorker.getRegistrations();" +
+      "var active=regs.filter(function(r){return !!r.active;});" +
+      "worker=(active.length===1)?'OK':'Fehler';" +
       "log('Service-Worker-Registrierungen: '+regs.length+'; aktive Worker: '+active.length+'.');" +
-      "if(regs.length){const reg=regs[0];log('Service-Worker-Scope: '+reg.scope);if(reg.active){log('Aktives Worker-Script: '+reg.active.scriptURL);" +
-      "try{const swResponse=await fetch(reg.active.scriptURL,{cache:'no-store'});log('Service-Worker-Script HTTP-Status: '+swResponse.status+'.');if(swResponse.ok){const swText=await swResponse.text();const part=swText.split('CACHE_NAME = CACHE_PREFIX + ')[1];if(part){declaredCache=part.split(String.fromCharCode(34))[1]||'';if(declaredCache)log('Cache-Suffix im Service Worker: '+declaredCache);else worker='Fehler';}else{worker='Fehler';log('FEHLER: CACHE_NAME im Service-Worker-Script nicht gefunden.');}}else worker='Fehler';}catch(e){worker='Fehler';log('Service-Worker-Script konnte nicht geprüft werden: '+e.message);}}}" +
-      "}catch(e){log('Service-Worker-Prüfung fehlgeschlagen: '+e.message);}" +
+      "if(active.length){var swUrl=active[0].active.scriptURL;log('Service-Worker-Script: '+swUrl);" +
+      "var swResponse=await fetch(swUrl,{cache:'no-store'});log('Service-Worker-Script HTTP-Status: '+swResponse.status+'.');" +
+      "if(swResponse.ok){var swText=await swResponse.text();var marker='CACHE_NAME = CACHE_PREFIX + ';var markerPos=swText.indexOf(marker);" +
+      "if(markerPos>=0){var quote=String.fromCharCode(34);var suffix=swText.substring(markerPos+marker.length).split(quote)[1]||'';" +
+      "var prefixMatch=swText.match(/CACHE_PREFIX\\s*=\\s*['\\\"]([^'\\\"]+)/);" +
+      "if(prefixMatch&&suffix){declaredCache=prefixMatch[1]+suffix;log('Deklarierter Cache: '+declaredCache);}else{worker='Fehler';log('Cache-Kennung im Service Worker nicht lesbar.');}" +
+      "}else{worker='Fehler';log('CACHE_NAME im Service Worker nicht gefunden.');}}else{worker='Fehler';}" +
+      "log('Service-Worker-Scope: '+active[0].scope);}" +
+      "}" +
+      "}catch(e){worker='Fehler';log('Service-Worker-Prüfung: '+e.message);}" +
       "try{" +
-      "if(!('caches' in window)){log('Cache API: nicht verfügbar.');}" +
-      "else{const names=await caches.keys();const pwa=names.filter(n=>n.startsWith('sb-pwa-'));const versioned=pwa.filter(n=>/-v[0-9]+(?:-[0-9]+)?$/.test(n));" +
-      "cache=versioned.length===1&&declaredCache&&names.includes(declaredCache)?'OK':'Fehler';log('Cache-Speicher gesamt: '+names.length+'; SB-PWA-Caches: '+pwa.length+'; versionierte Caches: '+versioned.length+'.');" +
-      "pwa.forEach(n=>log('Cache: '+n));if(versioned.length>1)log('WARNUNG: Mehrere versionierte SB-PWA-Caches vorhanden; alte Cache-Versionen prüfen.');" +
-      "if(declaredCache&&!names.includes(declaredCache))log('FEHLER: Der im Service Worker deklarierte Cache ist nicht vorhanden.');if(declaredCache&&names.includes(declaredCache))log('Cache-Version stimmt mit dem aktiven Service Worker überein.');}" +
-      "}catch(e){log('Cache-Prüfung fehlgeschlagen: '+e.message);}" +
+      "var cacheNames=await caches.keys();var pwaCaches=cacheNames.filter(function(n){return n.indexOf('sb-pwa-')===0;});" +
+      "cache=(declaredCache&&cacheNames.indexOf(declaredCache)>=0)?'OK':'Fehler';" +
+      "log('Cache-Speicher gesamt: '+cacheNames.length+'; SB-PWA-Caches: '+pwaCaches.length+'.');" +
+      "pwaCaches.forEach(function(n){log('Cache: '+n);});" +
+      "if(cache==='OK'){log('Cache-Version stimmt mit dem aktiven Service Worker überein.');}else{log('FEHLER: Der aktive Service Worker Cache wurde nicht gefunden.');}" +
+      "}catch(e){cache='Fehler';log('Cache-Prüfung: '+e.message);}" +
       "try{" +
-      "const link=document.querySelector('link[rel=manifest]');if(!link){log('Manifest-Link fehlt im HTML.');}" +
-      "else{const response=await fetch(link.href,{cache:'no-store'});if(!response.ok){log('Manifest konnte nicht geladen werden: HTTP '+response.status+'.');}" +
-      "else{const data=await response.json();let valid=true;log('Manifest geladen: '+link.href);" +
-      "if(!(data.name||data.short_name)){valid=false;log('Manifest: name und short_name fehlen.');}else log('Name: '+(data.name||data.short_name));" +
-      "if(!data.start_url){valid=false;log('Manifest: start_url fehlt.');}else{const start=new URL(data.start_url,link.href);log('Start-URL: '+start.href);if(start.origin!==location.origin){valid=false;log('FEHLER: Start-URL liegt auf einer anderen Origin.');}else{const sr=await fetch(start.href,{cache:'no-store'});log('Start-URL HTTP-Status: '+sr.status+'.');if(!sr.ok)valid=false;}}" +
-      "if(!['standalone','fullscreen','minimal-ui','browser'].includes(data.display||'browser')){valid=false;log('Manifest: ungültiger display-Wert.');}else log('Display-Modus: '+(data.display||'browser'));" +
-      "const icons=Array.isArray(data.icons)?data.icons:[];let has192=false,has512=false,iconsOk=icons.length>0;" +
-      "for(const icon of icons){const sizes=String(icon.sizes||'');if(sizes.split(/\\s+/).includes('192x192'))has192=true;if(sizes.split(/\\s+/).includes('512x512'))has512=true;" +
-      "try{const ir=await fetch(new URL(icon.src,link.href),{cache:'no-store'});if(!ir.ok){iconsOk=false;log('Icon nicht erreichbar: '+icon.src);}else log('Icon erreichbar: '+icon.src+' ('+sizes+').');}catch(e){iconsOk=false;log('Icon-Prüfung fehlgeschlagen: '+icon.src);}}" +
-      "if(!has192){valid=false;log('WARNUNG: Icon mit 192x192 fehlt.');}if(!has512){valid=false;log('WARNUNG: Icon mit 512x512 fehlt.');}if(!iconsOk){valid=false;log('Mindestens ein Manifest-Icon ist nicht erreichbar.');}" +
-      "manifest=valid?'OK':'Fehler';}}" +
-      "}catch(e){log('Manifest-Prüfung fehlgeschlagen: '+e.message);manifest='Fehler';}" +
-      "log('Alle Prüfschritte abgeschlossen.');finish('config-result:'+worker+'|'+cache+'|'+manifest);" +
-      "})().catch(e=>{if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult('config-log:Unerwarteter JavaScript-Fehler: '+e.message);window.sbDiagnosticsResult('config-result:Fehler|Fehler|Fehler');}});"
+      "var link=document.querySelector('link[rel=manifest]');" +
+      "if(!link){log('Manifest-Link fehlt im HTML.');}" +
+      "else{" +
+      "var response=await fetch(link.href,{cache:'no-store'});" +
+      "if(!response.ok){log('Manifest HTTP-Status: '+response.status+'.');}" +
+      "else{" +
+      "var data=await response.json();var valid=true;log('Manifest geladen: '+link.href);" +
+      "if(data.name||data.short_name){log('Name: '+(data.name||data.short_name));}else{valid=false;log('Manifest-Name fehlt.');}" +
+      "if(data.start_url){var startUrl=new URL(data.start_url,link.href);log('Start-URL: '+startUrl.href);var startResponse=await fetch(startUrl.href,{cache:'no-store'});log('Start-URL HTTP-Status: '+startResponse.status+'.');if(!startResponse.ok)valid=false;}else{valid=false;log('Manifest-Start-URL fehlt.');}" +
+      "var display=data.display||'browser';log('Display-Modus: '+display);if(['standalone','fullscreen','minimal-ui','browser'].indexOf(display)<0)valid=false;" +
+      "var icons=Array.isArray(data.icons)?data.icons:[];var has192=false,has512=false;" +
+      "for(var i=0;i<icons.length;i++){var icon=icons[i];var sizes=String(icon.sizes||'');if(sizes.indexOf('192x192')>=0)has192=true;if(sizes.indexOf('512x512')>=0)has512=true;" +
+      "var iconResponse=await fetch(new URL(icon.src,link.href),{cache:'no-store'});log('Icon '+icon.src+' HTTP-Status: '+iconResponse.status+'.');if(!iconResponse.ok)valid=false;}" +
+      "if(!has192||!has512){valid=false;log('Icon-Größen 192x192 und/oder 512x512 fehlen.');}" +
+      "manifest=valid?'OK':'Fehler';" +
+      "}" +
+      "}" +
+      "}catch(e){manifest='Fehler';log('Manifest-Prüfung: '+e.message);}" +
+      "log('Alle Prüfschritte abgeschlossen.');finish();" +
+      "})().catch(function(e){if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult('config-log:Unerwarteter JavaScript-Fehler: '+e.message);window.sbDiagnosticsResult('config-result:Fehler|Fehler|Fehler');}});"
     WebViewExecuteScript(DiagWebViewGadget, Script$)
   EndProcedure
 
