@@ -50,12 +50,19 @@
     Protected Line$
     Line$ = FormatDate("%hh:%ii:%ss", Date()) + "  " + Message$
     If DiagLogWindow = 0 Or IsWindow(DiagLogWindow) = 0
-      DiagLogWindow = OpenWindow(#PB_Any, 0, 0, 560, 360, "Offline-Test - LOG", #PB_Window_SystemMenu | #PB_Window_ScreenCentered, WindowID(DiagWindow))
+      DiagLogWindow = OpenWindow(#PB_Any, 0, 0, 560, 360, "Diagnose - LOG", #PB_Window_SystemMenu | #PB_Window_ScreenCentered, WindowID(DiagWindow))
       If DiagLogWindow
         DiagLogEditor = EditorGadget(#PB_Any, 4, 4, 552, 276, #PB_Editor_ReadOnly)
         DiagLogResultLabel = TextGadget(#PB_Any, 8, 286, 544, 24, "")
         DiagLogCopyButton = ButtonGadget(#PB_Any, 4, 324, 96, 28, "Kopieren")
         DiagLogCloseButton = ButtonGadget(#PB_Any, 460, 324, 96, 28, "Schließen")
+      EndIf
+    EndIf
+    If DiagLogWindow And IsWindow(DiagLogWindow)
+      If Left(Message$, 13) = "Offline-Test:"
+        SetWindowTitle(DiagLogWindow, "Offline-Test - LOG")
+      ElseIf Left(Message$, 15) = "PWA-Konfiguration"
+        SetWindowTitle(DiagLogWindow, "PWA-Diagnose - LOG")
       EndIf
     EndIf
     If DiagLogEditor And IsGadget(DiagLogEditor)
@@ -284,7 +291,25 @@
     If Json
       Root = JSONValue(Json)
       If JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) = 1
-        Select GetJSONString(GetJSONElement(Root, 0))
+        If Left(GetJSONString(GetJSONElement(Root, 0)), 10) = "config-log"
+          PWA_Diagnostics_SetProgress(Mid(GetJSONString(GetJSONElement(Root, 0)), 12))
+        ElseIf Left(GetJSONString(GetJSONElement(Root, 0)), 14) = "config-result:"
+          Values = ParseJSON(#PB_Any, "[" + ReplaceString(Mid(GetJSONString(GetJSONElement(Root, 0)), 15), "|", "","") + "]")
+          If Values
+            Root = JSONValue(Values)
+            DiagWorkerStatus$ = GetJSONString(GetJSONElement(Root, 0))
+            DiagCacheStatus$ = GetJSONString(GetJSONElement(Root, 1))
+            DiagManifestStatus$ = GetJSONString(GetJSONElement(Root, 2))
+            DiagServerStatus$ = "Server: aktiv"
+            DiagHtmlStatus$ = "HTML: geladen"
+            PWA_Diagnostics_UpdateStatusDisplay()
+            FreeJSON(Values)
+            PWA_Diagnostics_SetResult("PWA-Diagnose abgeschlossen.", RGB(0, 150, 0))
+          Else
+            PWA_Diagnostics_SetResult("PWA-Diagnose: Ergebnis konnte nicht ausgewertet werden.", RGB(200, 0, 0))
+          EndIf
+        Else
+          Select GetJSONString(GetJSONElement(Root, 0))
           Case "offline-start"
             PWA_Diagnostics_SetProgress("JavaScript gestartet; Service-Worker-Controller vorhanden.")
           Case "offline-stop"
@@ -393,9 +418,8 @@
             Else
               PWA_Diagnostics_SetResult("FAIL: Offline-Ressourcen oder WebServer-Wiederherstellung fehlgeschlagen.", RGB(200, 0, 0))
             EndIf
-        EndSelect
-      ElseIf JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) = 2 And GetJSONString(GetJSONElement(Root, 0)) = "config-log"
-        PWA_Diagnostics_SetProgress(GetJSONString(GetJSONElement(Root, 1)))
+          EndSelect
+        EndIf
       ElseIf JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) >= 3
         DiagWorkerStatus$ = GetJSONString(GetJSONElement(Root, 0))
         DiagCacheStatus$ = GetJSONString(GetJSONElement(Root, 1))
@@ -444,7 +468,10 @@
     DiagManifestStatus$ = "läuft"
     PWA_Diagnostics_UpdateStatusDisplay()
     PWA_Diagnostics_SetProgress("PWA-Konfiguration wird geprüft ...")
-    Script$ = "(async()=>{const out=[];const log=(s)=>{if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult(['config-log',s]);};" +
+    If DiagLogWindow And IsWindow(DiagLogWindow)
+      SetWindowTitle(DiagLogWindow, "PWA-Diagnose - LOG")
+    EndIf
+    Script$ = "(async()=>{const log=(s)=>{if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult('config-log:'+s);};" +
       "let worker='Fehler',cache='Fehler',manifest='Fehler';" +
       "try{" +
       "if(!('serviceWorker' in navigator)){log('Service Worker API: nicht verfügbar.');}" +
@@ -471,7 +498,7 @@
       "if(!has192){valid=false;log('WARNUNG: Icon mit 192x192 fehlt.');}if(!has512){valid=false;log('WARNUNG: Icon mit 512x512 fehlt.');}if(!iconsOk){valid=false;log('Mindestens ein Manifest-Icon ist nicht erreichbar.');}" +
       "manifest=valid?'OK':'Fehler';}}" +
       "}catch(e){log('Manifest-Prüfung fehlgeschlagen: '+e.message);manifest='Fehler';}" +
-      "out.push(worker,cache,manifest);if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult(out);" +
+      "if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult('config-result:'+worker+'|'+cache+'|'+manifest);" +
       "})();"
     WebViewExecuteScript(DiagWebViewGadget, Script$)
   EndProcedure
