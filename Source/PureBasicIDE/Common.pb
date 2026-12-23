@@ -1243,6 +1243,11 @@ Enumeration 0
     #MENU_AutocompleteEscape
   CompilerEndIf
   
+  CompilerIf #SpiderBasic
+    #MENU_GitHubManager
+    #MENU_GitHubSync
+  CompilerEndIf
+  
   ; For the "Space" option in the Toolbar, we add an empty icon.
   ; however, for the DisableToolBarButton() to work, each "space button" requires its own
   ; unique ID. So the IDs after this one are used for that.
