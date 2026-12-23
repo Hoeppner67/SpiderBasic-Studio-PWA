@@ -29,15 +29,7 @@ Global GitHub_CloseButton
 Global GitHub_ManagerImage
 Global GitHub_SyncImage
 
-Declare GitHub_Initialize()
-Declare GitHub_AddToolbarButtons()
 Declare GitHub_UpdateToolbarState()
-Declare GitHub_OpenManager()
-Declare GitHub_Synchronize()
-Declare GitHub_HandleEvent(EventID)
-Declare GitHub_ProjectLoad(*Main, Filename$)
-Declare GitHub_ProjectSave(*Main)
-Declare GitHub_ProjectClosed()
 
 Procedure.s GitHub_Quote(Value$)
   Value$ = ReplaceString(Value$, Chr(34), Chr(92) + Chr(34))
@@ -136,7 +128,7 @@ EndProcedure
 Procedure GitHub_Initialize()
   Protected Output.String
 
-  If GitHub_Initialized
+  If GitHub_Initialized And GitHub_GitExe$ <> ""
     ProcedureReturn
   EndIf
 
@@ -268,7 +260,11 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
   EndIf
 
   If GitHub_RepoRelative$ <> ""
-    GitHub_RepoRoot$ = GitHub_RepoRelative$
+    If Mid(GitHub_RepoRelative$, 2, 1) = ":" Or Left(GitHub_RepoRelative$, 2) = "\\" Or Left(GitHub_RepoRelative$, 1) = "/"
+      GitHub_RepoRoot$ = GitHub_RepoRelative$
+    Else
+      GitHub_RepoRoot$ = GitHub_ProjectDir$ + GitHub_RepoRelative$
+    EndIf
   EndIf
 
   GitHub_Initialize()
@@ -276,7 +272,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
     Result = GitHub_RunGit("rev-parse --show-toplevel", GitHub_RepoRoot$, @Output)
     If Result = 0 And Trim(Output\s) <> ""
       GitHub_RepoRoot$ = Trim(Output\s)
-      GitHub_RepoRelative$ = GitHub_RepoRoot$
+      GitHub_RepoRelative$ = CreateRelativePath(GitHub_ProjectDir$, GitHub_RepoRoot$)
 
       If GitHub_Remote$ = ""
         If GitHub_RunGit("remote get-url origin", GitHub_RepoRoot$, @Output) = 0
@@ -462,7 +458,7 @@ Procedure.i GitHub_SaveAssociation()
   EndIf
 
   GitHub_ProjectDir$ = GetPathPart(ProjectFile$)
-  GitHub_RepoRelative$ = GitHub_RepoRoot$
+  GitHub_RepoRelative$ = CreateRelativePath(GitHub_ProjectDir$, GitHub_RepoRoot$)
 
   If SaveProject(#True)
     GitHub_ManagerStatus("Repository-Zuordnung wurde in der Projektdatei gespeichert.")
