@@ -303,8 +303,8 @@
               DisableGadget(DiagOfflineButton, #False)
             EndIf
           Case "offline-ok", "offline-failed", "offline-resources-ok", "offline-resources-failed"
-            If Left(GetJSONString(GetJSONElement(Root, 0)), 24) = "offline-resources-failed:"
-              PWA_Diagnostics_SetProgress("Nicht im Cache gefunden: " + Mid(GetJSONString(GetJSONElement(Root, 0)), 25))
+            If Left(GetJSONString(GetJSONElement(Root, 0)), 25) = "offline-resources-failed:"
+              PWA_Diagnostics_SetProgress("Nicht im Cache gefunden: " + Mid(GetJSONString(GetJSONElement(Root, 0)), 26))
               PWA_Diagnostics_SetProgress("WebServer wird wieder gestartet ...")
               If DiagServerID = 0 And DiagRootPath$ <> "" And DiagServerPort > 0
                 DiagServerID = sbWebServer::Start(DiagRootPath$, DiagServerPort, DiagActiveRuntimePath$)
@@ -318,8 +318,8 @@
                 DisableGadget(DiagOfflineButton, #False)
                 PWA_Diagnostics_SetResult("FAIL: Ressourcen fehlen; WebServer-Neustart fehlgeschlagen.", RGB(200, 0, 0))
               EndIf
-            ElseIf Left(GetJSONString(GetJSONElement(Root, 0)), 22) = "offline-resources-ok:"
-              PWA_Diagnostics_SetProgress("Offline-Cache enthält " + Mid(GetJSONString(GetJSONElement(Root, 0)), 23) + " geprüfte Ressourcen.")
+            ElseIf Left(GetJSONString(GetJSONElement(Root, 0)), 21) = "offline-resources-ok:"
+              PWA_Diagnostics_SetProgress("Offline-Cache enthält " + Mid(GetJSONString(GetJSONElement(Root, 0)), 22) + " geprüfte Ressourcen.")
               PWA_Diagnostics_SetProgress("WebServer wird wieder gestartet ...")
               If DiagServerID = 0 And DiagRootPath$ <> "" And DiagServerPort > 0
                 DiagServerID = sbWebServer::Start(DiagRootPath$, DiagServerPort, DiagActiveRuntimePath$)
