@@ -155,9 +155,9 @@
     DiagWorkerDot = TextGadget(#PB_Any, 378, 0, 14, 20, "●")
     DiagWorkerLabel = TextGadget(#PB_Any, 394, 0, 160, 20, Language("PWADiagnostics", "Worker") + ": " + Language("PWADiagnostics", "NotChecked"))
     DiagCacheDot = TextGadget(#PB_Any, 566, 0, 14, 20, "●")
-    DiagCacheLabel = TextGadget(#PB_Any, 582, 0, 135, 20, "Cache: nicht geprüft")
+    DiagCacheLabel = TextGadget(#PB_Any, 582, 0, 135, 20, Language("PWADiagnostics", "Cache") + ": " + Language("PWADiagnostics", "NotChecked"))
     DiagManifestDot = TextGadget(#PB_Any, 730, 0, 14, 20, "●")
-    DiagManifestLabel = TextGadget(#PB_Any, 746, 0, 190, 20, "Manifest: nicht geprüft")
+    DiagManifestLabel = TextGadget(#PB_Any, 746, 0, 190, 20, Language("PWADiagnostics", "Manifest") + ": " + Language("PWADiagnostics", "NotChecked"))
     DiagWebViewGadget = WebViewGadget(#PB_Any, 4, 68, 1092, 660, #PB_WebView_Debug)
     If DiagWebViewGadget
       BindWebViewCallback(DiagWebViewGadget, "sbDiagnosticsResult", @PWA_Diagnostics_DiagnosticsCallback())
@@ -248,7 +248,7 @@
       "catch(e){out.push('ERROR');}" +
       "try{if(!('caches' in window)){out.push('unavailable');}" +
       "else{const names=await caches.keys();out.push(names.length?'OK':'ERROR');}}" +
-      "catch(e){out.push('Fehler');}" +
+      "catch(e){out.push('ERROR');}" +
       "try{const link=document.querySelector('link[rel=manifest]');" +
       "if(!link){out.push('unavailable');}else{const response=await fetch(link.href,{cache:'no-store'});" +
       "if(response.ok){const data=await response.json();out.push(data.name||data.short_name?'OK':'ERROR');}else{out.push('Fehler');}}}" +
