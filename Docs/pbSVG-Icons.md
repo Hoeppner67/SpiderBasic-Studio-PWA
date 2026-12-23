@@ -1,9 +1,9 @@
-# pbSVG-Icons 0.2.0
+# pbSVG-Icons 0.2.2
 
-Erster eigener SVG-Pfadparser für PureBasic VectorDrawing.
+Eigener SVG-Pfadparser mit stabilisierter Ellipsenbogen-Darstellung für PureBasic VectorDrawing.
 
 Unterstützte Befehle: M/m, L/l, H/h, V/v, C/c, S/s, Q/q, T/t, A/a, Z/z.
-Quadratische Kurven und elliptische Bögen werden in kubische Bézierkurven umgesetzt.
+Quadratische Kurven werden in kubische Bézierkurven umgesetzt. Elliptische Bögen werden derzeit in kurze Liniensegmente zerlegt, um eine stabile Darstellung sicherzustellen.
 
 API:
 - SVG::DrawCanvasPath(Gadget, Path$, Size, Color, StrokeWidth)
