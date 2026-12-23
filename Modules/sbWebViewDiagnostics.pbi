@@ -9,6 +9,9 @@
   Global DiagOpenButton = 0
   Global DiagRunButton = 0
   Global DiagOfflineButton = 0
+  Global DiagProgressLabel = 0
+  Global DiagLogWindow = 0
+  Global DiagLogEditor = 0
   Global DiagBrowserButton = 0
   Global DiagBrowserImage = 0
   Global DiagDotGreen = 0
@@ -39,6 +42,28 @@
   Global DiagRuntimePath$ = ""
   Global DiagActiveRuntimePath$ = ""
   Global DiagServerPort = 0
+
+  Procedure PWA_Diagnostics_Log(Message$)
+    Protected Line$
+    Line$ = FormatDate("%hh:%ii:%ss", Date()) + "  " + Message$
+    If DiagLogWindow = 0 Or IsWindow(DiagLogWindow) = 0
+      DiagLogWindow = OpenWindow(#PB_Any, 0, 0, 560, 220, "Offline-Test - LOG", #PB_Window_SizeGadget | #PB_Window_ScreenCentered)
+      If DiagLogWindow
+        DiagLogEditor = EditorGadget(#PB_Any, 4, 4, 552, 212, #PB_Editor_ReadOnly)
+      EndIf
+    EndIf
+    If DiagLogEditor And IsGadget(DiagLogEditor)
+      AddGadgetItem(DiagLogEditor, -1, Line$)
+      SetGadgetState(DiagLogEditor, CountGadgetItems(DiagLogEditor) - 1)
+    EndIf
+  EndProcedure
+
+  Procedure PWA_Diagnostics_SetProgress(Message$)
+    If DiagProgressLabel And IsGadget(DiagProgressLabel)
+      SetGadgetText(DiagProgressLabel, Message$)
+    EndIf
+    PWA_Diagnostics_Log(Message$)
+  EndProcedure
 
   Procedure PWA_Diagnostics_StopServer()
     If DiagServerID
@@ -71,6 +96,7 @@
     ResizeGadget(DiagOpenButton, 4, 35, 145, 26)
     ResizeGadget(DiagRunButton, Width - 310, 35, 170, 26)
     ResizeGadget(DiagOfflineButton, Width - 136, 35, 132, 26)
+    ResizeGadget(DiagProgressLabel, 300, 35, Width - 610, 26)
     ResizeGadget(DiagWebViewGadget, 4, 68, Width - 8, Height - 104)
     ResizeGadget(DiagServerDot, 8, Height - 28, 14, 20)
     ResizeGadget(DiagServerLabel, 24, Height - 28, 175, 20)
@@ -178,6 +204,7 @@
     DiagOpenButton = ButtonGadget(#PB_Any, 4, 35, 145, 26, Language("PWADiagnostics", "OpenHtml"))
     DiagRunButton = ButtonGadget(#PB_Any, 786, 35, 170, 26, Language("PWADiagnostics", "MoreDiagnostics"))
     DiagOfflineButton = ButtonGadget(#PB_Any, 964, 35, 132, 26, "Offline-Test")
+    DiagProgressLabel = TextGadget(#PB_Any, 300, 35, 470, 26, "Bereit")
     DiagServerDot = TextGadget(#PB_Any, 8, 0, 14, 20, "●")
     DiagServerLabel = TextGadget(#PB_Any, 24, 0, 175, 20, "")
     DiagHtmlDot = TextGadget(#PB_Any, 208, 0, 14, 20, "●")
@@ -215,6 +242,7 @@
     DiagOpenButton = 0
     DiagRunButton = 0
     DiagOfflineButton = 0
+    DiagProgressLabel = 0
     DiagBrowserButton = 0
     DiagWebViewGadget = 0
   EndProcedure
@@ -242,17 +270,22 @@
       If JSONType(Root) = #PB_JSON_Array And JSONArraySize(Root) = 1
         Select GetJSONString(GetJSONElement(Root, 0))
           Case "offline-stop"
+            PWA_Diagnostics_SetProgress("WebServer wird gestoppt ...")
             If DiagServerID
               DiagServerPort = sbWebServer::GetPort(DiagServerID)
               sbWebServer::Stop(DiagServerID)
               DiagServerID = 0
               DiagServerStatus$ = "Server: gestoppt"
               PWA_Diagnostics_UpdateStatusDisplay()
+              PWA_Diagnostics_SetProgress("WebServer gestoppt - Offline-Aufruf läuft ...")
+            Else
+              PWA_Diagnostics_SetProgress("FEHLER: WebServer konnte nicht gestoppt werden.")
             EndIf
           Case "offline-ok", "offline-failed"
             If DiagServerID = 0 And DiagRootPath$ <> "" And DiagServerPort > 0
               DiagServerID = sbWebServer::Start(DiagRootPath$, DiagServerPort, DiagActiveRuntimePath$)
             EndIf
+            PWA_Diagnostics_SetProgress("WebServer wird wieder gestartet ...")
             If DiagServerID
               DiagServerStatus$ = "Server: aktiv"
               DiagHtmlStatus$ = "HTML: geladen"
@@ -264,8 +297,10 @@
             SetGadgetText(DiagOfflineButton, "Offline-Test")
             DisableGadget(DiagOfflineButton, #False)
             If GetJSONString(GetJSONElement(Root, 0)) = "offline-ok" And DiagServerID
+              PWA_Diagnostics_SetProgress("PASS: Offline-Cache antwortet; WebServer wieder aktiv.")
               MessageRequester("Offline-Test", "PASS: Die Seite wurde bei gestopptem WebServer aus dem Service-Worker-Cache geladen. Der WebServer wurde wieder gestartet.")
             Else
+              PWA_Diagnostics_SetProgress("FAIL: Offline-Cache oder WebServer-Wiederherstellung fehlgeschlagen.")
               MessageRequester("Offline-Test", "FAIL: Die Seite konnte nicht aus dem Service-Worker-Cache geladen werden. Der WebServer wurde anschließend wieder gestartet.")
             EndIf
         EndSelect
@@ -290,6 +325,7 @@
     EndIf
     SetGadgetText(DiagOfflineButton, "Offline-Test läuft...")
     DisableGadget(DiagOfflineButton, #True)
+    PWA_Diagnostics_SetProgress("Offline-Test gestartet - Service Worker wird geprüft ...")
     Script$ = "(async()=>{" +
       "try{" +
       "if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller){" +
@@ -384,6 +420,13 @@
   EndProcedure
 
   Procedure PWA_Diagnostics_HandleEvent(EventID)
+    If DiagLogWindow And EventWindow() = DiagLogWindow
+      If EventID = #PB_Event_CloseWindow
+        DiagLogWindow = 0
+        DiagLogEditor = 0
+      EndIf
+      ProcedureReturn #True
+    EndIf
     If PWA_Diagnostics_IsOpen() = 0 Or EventWindow() <> DiagWindow
       ProcedureReturn #False
     EndIf
