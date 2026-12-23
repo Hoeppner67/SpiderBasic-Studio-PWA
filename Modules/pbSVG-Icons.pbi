@@ -283,8 +283,8 @@ Module SVG
     EndIf
     drawSize=IconButtons(key)\IconSize
     If drawSize<=0
-      drawSize=GadgetWidth(Gadget)*0.78
-      If GadgetHeight(Gadget)*0.78<drawSize : drawSize=GadgetHeight(Gadget)*0.78 : EndIf
+      drawSize=GadgetWidth(Gadget)*1.0
+      If GadgetHeight(Gadget)*1.0<drawSize : drawSize=GadgetHeight(Gadget)*1.0 : EndIf
     EndIf
     DrawCanvasPath(Gadget,IconButtons(key)\Path,drawSize,icon,2.2)
   EndProcedure
