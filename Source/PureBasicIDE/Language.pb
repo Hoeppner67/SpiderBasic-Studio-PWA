@@ -2372,6 +2372,37 @@ DataSection
   
   
   ; ===================================================
+  ;- Group - PWADiagnostics
+  Data$ "_GROUP_",            "PWADiagnostics"
+  ; ===================================================
+
+  Data$ "WindowTitle",        "SpiderBasic PWA diagnostics"
+  Data$ "OpenHtml",            "Open HTML file"
+  Data$ "MoreDiagnostics",     "Additional diagnostics"
+  Data$ "SelectHtml",          "Select HTML start page"
+  Data$ "HtmlFilePattern",     "HTML files (*.html;*.htm)|*.html;*.htm|All files (*.*)|*.*"
+  Data$ "Server",              "Server"
+  Data$ "HTML",                "HTML"
+  Data$ "Worker",              "Worker"
+  Data$ "Cache",               "Cache"
+  Data$ "Manifest",            "Manifest"
+  Data$ "NotChecked",          "not checked"
+  Data$ "Stopped",             "stopped"
+  Data$ "Active",               "active"
+  Data$ "Loaded",               "loaded"
+  Data$ "NotLoaded",            "not loaded"
+  Data$ "Starting",             "starting"
+  Data$ "Loading",              "loading"
+  Data$ "Running",              "running"
+  Data$ "StartFailed",          "start failed"
+  Data$ "OK",                   "OK"
+  Data$ "Error",                "Error"
+  Data$ "Unavailable",          "unavailable"
+  Data$ "Notice",               "Notice"
+  Data$ "WebViewCreateFailed",  "The diagnostics WebView could not be created."
+  Data$ "LoadHtmlFirst",        "Please load an HTML file first."
+
+  ; ===================================================
   Data$ "_END_",              ""
   ; ===================================================
   
