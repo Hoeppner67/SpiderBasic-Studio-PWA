@@ -442,7 +442,7 @@
     SetGadgetText(DiagOfflineButton, "Offline-Test läuft...")
     DisableGadget(DiagOfflineButton, #True)
     If DiagLogWindow And IsWindow(DiagLogWindow)
-      SetWindowTitle(DiagLogWindow, "Offline-Test - LOG")
+      SetWindowTitle(DiagLogWindow, "Offline-Test")
     EndIf
     PWA_Diagnostics_SetProgress("Offline-Test gestartet.")
     Script$ = "(async()=>{" +
@@ -472,21 +472,23 @@
     PWA_Diagnostics_UpdateStatusDisplay()
     PWA_Diagnostics_SetProgress("PWA-Konfiguration wird geprüft ...")
     If DiagLogWindow And IsWindow(DiagLogWindow)
-      SetWindowTitle(DiagLogWindow, "PWA-Diagnose - LOG")
+      SetWindowTitle(DiagLogWindow, "PWA-Diagnose")
     EndIf
     Script$ = "(async()=>{const log=(s)=>{if(typeof window.sbDiagnosticsResult==='function')window.sbDiagnosticsResult('config-log:'+s);};" +
-      "let worker='Fehler',cache='Fehler',manifest='Fehler';" +
+      "let worker='Fehler',cache='Fehler',manifest='Fehler';let declaredCache='';" +
       "try{" +
       "if(!('serviceWorker' in navigator)){log('Service Worker API: nicht verfügbar.');}" +
-      "else{const regs=await navigator.serviceWorker.getRegistrations();const active=regs.filter(r=>r.active);worker=active.length?'OK':'Fehler';" +
+      "else{const regs=await navigator.serviceWorker.getRegistrations();const active=regs.filter(r=>r.active);worker=active.length===1?'OK':'Fehler';" +
       "log('Service-Worker-Registrierungen: '+regs.length+'; aktive Worker: '+active.length+'.');" +
-      "if(regs.length){const reg=regs[0];log('Service-Worker-Scope: '+reg.scope);if(reg.active)log('Aktives Worker-Script: '+reg.active.scriptURL);}}" +
+      "if(regs.length){const reg=regs[0];log('Service-Worker-Scope: '+reg.scope);if(reg.active){log('Aktives Worker-Script: '+reg.active.scriptURL);" +
+      "try{const swResponse=await fetch(reg.active.scriptURL,{cache:'no-store'});log('Service-Worker-Script HTTP-Status: '+swResponse.status+'.');if(swResponse.ok){const swText=await swResponse.text();const match=swText.match(/CACHE_NAME\\s*=\\s*['\\\"]([^'\\\"]+)/);if(match){declaredCache=match[1];log('Vom Service Worker verwendeter Cache: '+declaredCache);}else{worker='Fehler';log('FEHLER: CACHE_NAME im Service-Worker-Script nicht gefunden.');}}else worker='Fehler';}catch(e){worker='Fehler';log('Service-Worker-Script konnte nicht geprüft werden: '+e.message);}}}}" +
       "}catch(e){log('Service-Worker-Prüfung fehlgeschlagen: '+e.message);}" +
       "try{" +
       "if(!('caches' in window)){log('Cache API: nicht verfügbar.');}" +
       "else{const names=await caches.keys();const pwa=names.filter(n=>n.startsWith('sb-pwa-'));const versioned=pwa.filter(n=>/-v[0-9]+(?:-[0-9]+)?$/.test(n));" +
-      "cache=versioned.length===1?'OK':'Fehler';log('Cache-Speicher gesamt: '+names.length+'; SB-PWA-Caches: '+pwa.length+'; versionierte Caches: '+versioned.length+'.');" +
-      "pwa.forEach(n=>log('Cache: '+n));if(versioned.length>1)log('WARNUNG: Mehrere versionierte SB-PWA-Caches vorhanden; alte Cache-Versionen prüfen.');}" +
+      "cache=versioned.length===1&&declaredCache&&names.includes(declaredCache)?'OK':'Fehler';log('Cache-Speicher gesamt: '+names.length+'; SB-PWA-Caches: '+pwa.length+'; versionierte Caches: '+versioned.length+'.');" +
+      "pwa.forEach(n=>log('Cache: '+n));if(versioned.length>1)log('WARNUNG: Mehrere versionierte SB-PWA-Caches vorhanden; alte Cache-Versionen prüfen.');" +
+      "if(declaredCache&&!names.includes(declaredCache))log('FEHLER: Der im Service Worker deklarierte Cache ist nicht vorhanden.');if(declaredCache&&names.includes(declaredCache))log('Cache-Version stimmt mit dem aktiven Service Worker überein.');}" +
       "}catch(e){log('Cache-Prüfung fehlgeschlagen: '+e.message);}" +
       "try{" +
       "const link=document.querySelector('link[rel=manifest]');if(!link){log('Manifest-Link fehlt im HTML.');}" +
