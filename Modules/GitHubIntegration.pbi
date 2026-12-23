@@ -173,9 +173,11 @@ Procedure.i GitHub_RequireGit()
                         "Bitte installiere Git for Windows:" + #NewLine +
                         "https://git-scm.com/download/win" + #NewLine + #NewLine +
                         "Soll die Downloadseite jetzt geöffnet werden?",
-                        #PB_MessageRequester_YesNo | #MB_ICONINFORMATION) = #PB_MessageRequester_Yes
-      RunProgram("cmd.exe", "/c start " + Chr(34) + Chr(34) + " " +
-                 Chr(34) + "https://git-scm.com/download/win" + Chr(34), "", #PB_Program_Hide)
+                        #PB_MessageRequester_YesNo | #FLAG_Info) = #PB_MessageRequester_Yes
+      CompilerIf #CompileWindows
+        RunProgram("cmd.exe", "/c start " + Chr(34) + Chr(34) + " " +
+                   Chr(34) + "https://git-scm.com/download/win" + Chr(34), "", #PB_Program_Hide)
+      CompilerEndIf
     EndIf
     ProcedureReturn #False
   EndIf
@@ -212,7 +214,7 @@ Procedure GitHub_ShowActionError(Title$, Action$, Output$)
   If Trim(Output$) = ""
     Output$ = "Git konnte den Vorgang nicht erfolgreich ausführen."
   EndIf
-  MessageRequester(Title$, Action$ + " fehlgeschlagen:" + #NewLine + #NewLine + Trim(Output$), #MB_ICONERROR)
+  MessageRequester(Title$, Action$ + " fehlgeschlagen:" + #NewLine + #NewLine + Trim(Output$), #FLAG_Error)
 EndProcedure
 
 Procedure GitHub_ManagerStatus(Message$, IsError = #False)
@@ -266,7 +268,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
   EndIf
 
   If GitHub_RepoRelative$ <> ""
-    GitHub_RepoRoot$ = NormalizePath(GitHub_ProjectDir$ + GitHub_RepoRelative$)
+    GitHub_RepoRoot$ = GitHub_RepoRelative$
   EndIf
 
   GitHub_Initialize()
@@ -274,7 +276,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
     Result = GitHub_RunGit("rev-parse --show-toplevel", GitHub_RepoRoot$, @Output)
     If Result = 0 And Trim(Output\s) <> ""
       GitHub_RepoRoot$ = Trim(Output\s)
-      GitHub_RepoRelative$ = CreateRelativePath(GitHub_ProjectDir$, GitHub_RepoRoot$)
+      GitHub_RepoRelative$ = GitHub_RepoRoot$
 
       If GitHub_Remote$ = ""
         If GitHub_RunGit("remote get-url origin", GitHub_RepoRoot$, @Output) = 0
@@ -319,7 +321,7 @@ Procedure GitHub_UpdateToolbarState()
   If IsToolBar(#TOOLBAR)
     CompilerIf #CompileWindows
       DisableToolBarButton(#TOOLBAR, #MENU_GitHubManager, Bool(IsProject = 0))
-      DisableToolBarButton(#TOOLBAR, #MENU_GitHubSync, Bool(IsProject = 0))
+      DisableToolBarButton(#TOOLBAR, #MENU_GitHubSync, Bool(IsProject = 0 Or GitHub_Remote$ = ""))
     CompilerElse
       DisableToolBarButton(#TOOLBAR, #MENU_GitHubManager, #True)
       DisableToolBarButton(#TOOLBAR, #MENU_GitHubSync, #True)
@@ -359,7 +361,7 @@ Procedure GitHub_OpenManager()
   EndIf
 
   If IsProject = 0 Or ProjectFile$ = ""
-    MessageRequester("GitHub-Integration", "Bitte zuerst ein SpiderBasic-Projekt öffnen.", #MB_ICONINFORMATION)
+    MessageRequester("GitHub-Integration", "Bitte zuerst ein SpiderBasic-Projekt öffnen.", #FLAG_Info)
     ProcedureReturn
   EndIf
 
@@ -440,6 +442,11 @@ Procedure.i GitHub_SaveAssociation()
     ProcedureReturn #False
   EndIf
 
+  If GitHub_CurrentBranch() <> GitHub_Branch$
+    GitHub_ManagerStatus("Der lokale Branch muss zuerst auf den konfigurierten Branch gewechselt werden. Aktuell: " + GitHub_CurrentBranch(), #True)
+    ProcedureReturn #False
+  EndIf
+
   Result = GitHub_RunGit("remote get-url origin", GitHub_RepoRoot$, @RemoteOutput)
   If Result = 0
     If Trim(RemoteOutput\s) <> GitHub_Remote$
@@ -455,7 +462,7 @@ Procedure.i GitHub_SaveAssociation()
   EndIf
 
   GitHub_ProjectDir$ = GetPathPart(ProjectFile$)
-  GitHub_RepoRelative$ = CreateRelativePath(GitHub_ProjectDir$, GitHub_RepoRoot$)
+  GitHub_RepoRelative$ = GitHub_RepoRoot$
 
   If SaveProject(#True)
     GitHub_ManagerStatus("Repository-Zuordnung wurde in der Projektdatei gespeichert.")
@@ -550,7 +557,7 @@ Procedure GitHub_Synchronize()
   EndIf
 
   If IsProject = 0 Or ProjectFile$ = ""
-    MessageRequester("GitHub", "Bitte zuerst ein SpiderBasic-Projekt öffnen.", #MB_ICONINFORMATION)
+    MessageRequester("GitHub", "Bitte zuerst ein SpiderBasic-Projekt öffnen.", #FLAG_Info)
     ProcedureReturn
   EndIf
 
@@ -571,7 +578,7 @@ Procedure GitHub_Synchronize()
     ProcedureReturn
   EndIf
 
-  MessageRequester("GitHub", "Synchronisation erfolgreich.", #MB_ICONINFORMATION)
+  MessageRequester("GitHub", "Synchronisation erfolgreich.", #FLAG_Info)
 EndProcedure
 
 Procedure GitHub_OpenManagerFolder()
