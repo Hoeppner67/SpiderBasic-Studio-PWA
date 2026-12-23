@@ -227,7 +227,6 @@ CompilerIf #CompileWindows
       EndIf
 
     EndIf
-    
       CompilerEndIf
     CompilerElse
     If *ActiveSource\EnableASM And IsASMKeyword(CurrentWord$) And Asc(UCase(CurrentWord$)) = 'F' And FileSize(PureBasicPath$+"Help\ASMFPU.hlp") > 0
@@ -277,7 +276,6 @@ CompilerIf #CompileWindows
       EndIf
 
     EndIf
-    
     CompilerEndIf
 
   EndProcedure
