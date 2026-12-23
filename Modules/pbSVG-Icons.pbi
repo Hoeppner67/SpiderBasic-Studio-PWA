@@ -1,19 +1,37 @@
-; pbSVG-Icons 0.3.0 - centered rendering and SVG paint styles
+; pbSVG-Icons 0.4.0 - centered rendering, paint styles and icon button
 ; PureBasic 6.50 x64 / Windows
 ; Supported: M/m L/l H/h V/v C/c S/s Q/q T/t A/a Z/z
 ; Icon-oriented path data only. No XML/CSS/filter/transform support.
 
 DeclareModule SVG
-  #Version$ = "0.3.0"
+  #Version$ = "0.4.0"
   Declare.i DrawCanvasPath(Gadget.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   Declare.i DrawImagePath(Image.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   ; Extended API: independently enable fill and stroke. Color arguments are used as currentColor.
   Declare.i DrawCanvasPathEx(Gadget.i, Path.s, Size.d, FillEnabled.i, FillColor.i, StrokeEnabled.i, StrokeColor.i, StrokeWidth.d = 2.0)
   Declare.i DrawImagePathEx(Image.i, Path.s, Size.d, FillEnabled.i, FillColor.i, StrokeEnabled.i, StrokeColor.i, StrokeWidth.d = 2.0)
+  ; Canvas-based icon button. Use EventGadget() in the normal PB event loop to identify clicks.
+  Declare.i IconButton(X.i, Y.i, Width.i, Height.i, Path.s, IconSize.d, IconColor.i, BackColor.i, HoverBackColor.i, PressedBackColor.i, DisabledIconColor.i, Tooltip.s = "")
+  Declare.i SetIconButtonEnabled(Gadget.i, Enabled.i)
 EndDeclareModule
 
 Module SVG
   EnableExplicit
+
+  Structure IconButtonData
+    Path.s
+    IconSize.d
+    IconColor.i
+    DisabledIconColor.i
+    BackColor.i
+    HoverBackColor.i
+    PressedBackColor.i
+    Enabled.i
+    Hover.i
+    Pressed.i
+  EndStructure
+
+  Global NewMap IconButtons.IconButtonData()
   Global S.s, P.i, N.i, X.d, Y.d, SX.d, SY.d, CX.d, CY.d, Prev.s
 
   Procedure Skip()
@@ -240,6 +258,92 @@ Module SVG
     StopVectorDrawing()
     ProcedureReturn ok
   EndProcedure
+  Procedure DrawIconButton(Gadget.i)
+    Protected key.s,back.i,icon.i
+    key=Str(Gadget)
+    If FindMapElement(IconButtons(),key)=0 : ProcedureReturn : EndIf
+
+    If IconButtons(key)\Enabled=#False
+      back=IconButtons(key)\BackColor
+      icon=IconButtons(key)\DisabledIconColor
+    ElseIf IconButtons(key)\Pressed
+      back=IconButtons(key)\PressedBackColor
+      icon=IconButtons(key)\IconColor
+    ElseIf IconButtons(key)\Hover
+      back=IconButtons(key)\HoverBackColor
+      icon=IconButtons(key)\IconColor
+    Else
+      back=IconButtons(key)\BackColor
+      icon=IconButtons(key)\IconColor
+    EndIf
+
+    If StartDrawing(CanvasOutput(Gadget))
+      Box(0,0,OutputWidth(),OutputHeight(),back)
+      StopDrawing()
+    EndIf
+    DrawCanvasPath(Gadget,IconButtons(key)\Path,IconButtons(key)\IconSize,icon)
+  EndProcedure
+
+  Procedure IconButtonEvent()
+    Protected gadget.i,etype.i,key.s
+    gadget=EventGadget()
+    etype=EventType()
+    key=Str(gadget)
+    If FindMapElement(IconButtons(),key)=0 : ProcedureReturn : EndIf
+
+    Select etype
+      Case #PB_EventType_MouseEnter
+        IconButtons(key)\Hover=#True
+      Case #PB_EventType_MouseLeave
+        IconButtons(key)\Hover=#False
+        IconButtons(key)\Pressed=#False
+      Case #PB_EventType_LeftButtonDown
+        If IconButtons(key)\Enabled : IconButtons(key)\Pressed=#True : EndIf
+      Case #PB_EventType_LeftButtonUp
+        IconButtons(key)\Pressed=#False
+      Case #PB_EventType_Resize
+        ; Redraw after the gadget receives its new dimensions.
+    EndSelect
+    DrawIconButton(gadget)
+  EndProcedure
+
+  Procedure.i IconButton(X.i,Y.i,Width.i,Height.i,Path.s,IconSize.d,IconColor.i,BackColor.i,HoverBackColor.i,PressedBackColor.i,DisabledIconColor.i,Tooltip.s="")
+    Protected gadget.i,key.s
+    If Width<=0 Or Height<=0 Or IconSize<=0 Or Path="" : ProcedureReturn -1 : EndIf
+    gadget=CanvasGadget(#PB_Any,X,Y,Width,Height)
+    If gadget<0 : ProcedureReturn -1 : EndIf
+    key=Str(gadget)
+    AddMapElement(IconButtons(),key)
+    IconButtons(key)\Path=Path
+    IconButtons(key)\IconSize=IconSize
+    IconButtons(key)\IconColor=IconColor
+    IconButtons(key)\DisabledIconColor=DisabledIconColor
+    IconButtons(key)\BackColor=BackColor
+    IconButtons(key)\HoverBackColor=HoverBackColor
+    IconButtons(key)\PressedBackColor=PressedBackColor
+    IconButtons(key)\Enabled=#True
+    IconButtons(key)\Hover=#False
+    IconButtons(key)\Pressed=#False
+    If Tooltip<>"" : GadgetToolTip(gadget,Tooltip) : EndIf
+    BindGadgetEvent(gadget,@IconButtonEvent(),#PB_EventType_MouseEnter)
+    BindGadgetEvent(gadget,@IconButtonEvent(),#PB_EventType_MouseLeave)
+    BindGadgetEvent(gadget,@IconButtonEvent(),#PB_EventType_LeftButtonDown)
+    BindGadgetEvent(gadget,@IconButtonEvent(),#PB_EventType_LeftButtonUp)
+    BindGadgetEvent(gadget,@IconButtonEvent(),#PB_EventType_Resize)
+    DrawIconButton(gadget)
+    ProcedureReturn gadget
+  EndProcedure
+
+  Procedure.i SetIconButtonEnabled(Gadget.i,Enabled.i)
+    Protected key.s
+    key=Str(Gadget)
+    If FindMapElement(IconButtons(),key)=0 : ProcedureReturn #False : EndIf
+    IconButtons(key)\Enabled=Bool(Enabled)
+    If Enabled=#False : IconButtons(key)\Pressed=#False : EndIf
+    DrawIconButton(Gadget)
+    ProcedureReturn #True
+  EndProcedure
+
   Procedure.i DrawCanvasPath(Gadget.i,Path.s,Size.d,Color.i,StrokeWidth.d = 2.0)
     ProcedureReturn Render(Gadget,#True,Path,Size,#False,0,#True,Color,StrokeWidth)
   EndProcedure
