@@ -323,7 +323,7 @@
     DisableGadget(DiagOfflineButton, #True)
     PWA_Diagnostics_SetProgress("Offline-Test gestartet.")
     Script$ = "(async()=>{" +
-      "const report=(value)=>{if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult([value]);return true;}return false;};" +
+      "const report=(value)=>{if(typeof window.sbDiagnosticsResult==='function'){window.sbDiagnosticsResult(value);return true;}return false;};" +
       "try{" +
       "if(!report('offline-start')){console.error('Offline-Test: callback bridge missing');return;}" +
       "if(!('serviceWorker' in navigator)){report('offline-failed');return;}" +
