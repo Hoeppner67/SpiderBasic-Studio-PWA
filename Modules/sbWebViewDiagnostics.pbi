@@ -96,23 +96,40 @@
   EndProcedure
 
   Procedure.s PWA_Diagnostics_LocalizeStatus(Status$)
-    If Status$ = "nicht geprüft"
-      ProcedureReturn Language("PWADiagnostics", "NotChecked")
-    EndIf
-    If Status$ = "läuft"
-      ProcedureReturn Language("PWADiagnostics", "Running")
-    EndIf
-    If Status$ = "OK"
-      ProcedureReturn Language("PWADiagnostics", "OK")
-    EndIf
+    Select Status$
+      Case "nicht geprüft"
+        ProcedureReturn Language("PWADiagnostics", "NotChecked")
+      Case "läuft"
+        ProcedureReturn Language("PWADiagnostics", "Running")
+      Case "OK"
+        ProcedureReturn Language("PWADiagnostics", "OK")
+      Case "Fehler"
+        ProcedureReturn Language("PWADiagnostics", "Error")
+      Case "nicht verfügbar"
+        ProcedureReturn Language("PWADiagnostics", "Unavailable")
+      Case "aktiv"
+        ProcedureReturn Language("PWADiagnostics", "Active")
+      Case "geladen"
+        ProcedureReturn Language("PWADiagnostics", "Loaded")
+      Case "nicht geladen"
+        ProcedureReturn Language("PWADiagnostics", "NotLoaded")
+      Case "gestoppt"
+        ProcedureReturn Language("PWADiagnostics", "Stopped")
+      Case "wird gestartet"
+        ProcedureReturn Language("PWADiagnostics", "Starting")
+      Case "wird geladen"
+        ProcedureReturn Language("PWADiagnostics", "Loading")
+      Case "Start fehlgeschlagen"
+        ProcedureReturn Language("PWADiagnostics", "StartFailed")
+    EndSelect
     ProcedureReturn Status$
   EndProcedure
 
   Procedure PWA_Diagnostics_UpdateStatusDisplay()
     If DiagServerLabel
-      SetGadgetText(DiagServerLabel, Language("PWADiagnostics", "Server") + Mid(DiagServerStatus$, 7))
+      SetGadgetText(DiagServerLabel, Language("PWADiagnostics", "Server") + ": " + PWA_Diagnostics_LocalizeStatus(Mid(DiagServerStatus$, 9)))
       PWA_Diagnostics_SetDotColor(DiagServerDot, DiagServerStatus$)
-      SetGadgetText(DiagHtmlLabel, Language("PWADiagnostics", "HTML") + Mid(DiagHtmlStatus$, 5))
+      SetGadgetText(DiagHtmlLabel, Language("PWADiagnostics", "HTML") + ": " + PWA_Diagnostics_LocalizeStatus(Mid(DiagHtmlStatus$, 7)))
       PWA_Diagnostics_SetDotColor(DiagHtmlDot, DiagHtmlStatus$)
       SetGadgetText(DiagWorkerLabel, Language("PWADiagnostics", "Worker") + ": " + PWA_Diagnostics_LocalizeStatus(DiagWorkerStatus$))
       PWA_Diagnostics_SetDotColor(DiagWorkerDot, DiagWorkerStatus$)
