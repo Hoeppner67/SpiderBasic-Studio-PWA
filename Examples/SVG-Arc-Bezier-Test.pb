@@ -36,7 +36,7 @@ Procedure DrawSvgArc(X1.d, Y1.d, RadiusX.d, RadiusY.d, RotationDeg.d, LargeArc.i
     ProcedureReturn
   EndIf
 
-  Phi = Radian(RotationDeg)
+  Phi = RotationDeg * #PI / 180.0
   CosPhi = Cos(Phi)
   SinPhi = Sin(Phi)
   Dx = (X1 - X2) / 2.0
