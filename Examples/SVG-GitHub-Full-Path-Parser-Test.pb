@@ -70,7 +70,7 @@ Procedure DrawSvgArc(X1.d, Y1.d, RadiusX.d, RadiusY.d, RotationDeg.d, LargeArc.i
   Protected Cxp.d, Cyp.d, Cx.d, Cy.d, Ux.d, Uy.d, Vx.d, Vy.d
   Protected StartAngle.d, DeltaAngle.d, Segments.i, Index.i
   Protected StepAngle.d, K.d, T0.d, T1.d, TempX.d, TempY.d
-  Protected P0X.d, P0Y.d.d, P3X.d, P3Y.d, D0X.d, D0Y.d, D1X.d, D1Y.d
+  Protected P0X.d, P0Y.d, P3X.d, P3Y.d, D0X.d, D0Y.d, D1X.d, D1Y.d
 
   RadiusX=Abs(RadiusX) : RadiusY=Abs(RadiusY)
   If RadiusX=0 Or RadiusY=0 Or (X1=X2 And Y1=Y2)
