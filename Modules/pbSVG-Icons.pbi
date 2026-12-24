@@ -1,10 +1,10 @@
-; pbSVG-Icons 0.5.0 - path-bounds-aware rendering
+; pbSVG-Icons 0.5.2 - direct path-coordinate mapping
 ; PureBasic 6.50 x64 / Windows
 ; Supported: M/m L/l H/h V/v C/c S/s Q/q T/t A/a Z/z
 ; Icon-oriented path data only. No XML/CSS/filter/transform support.
 
 DeclareModule SVG
-  #Version$ = "0.5.0"
+  #Version$ = "0.5.2"
   Declare.i DrawCanvasPath(Gadget.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   Declare.i DrawImagePath(Image.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   ; Extended API: independently enable fill and stroke. Color arguments are used as currentColor.
@@ -34,6 +34,14 @@ Module SVG
   Global NewMap IconButtons.IconButtonData()
   Global S.s, P.i, N.i, X.d, Y.d, SX.d, SY.d, CX.d, CY.d, Prev.s
   Global MeasureOnly.i, BoundsValid.i, MinX.d, MinY.d, MaxX.d, MaxY.d
+  Global PathScale.d, OutputCenterX.d, OutputCenterY.d
+
+  Procedure.d MapX(px.d)
+    ProcedureReturn (px-(MinX+MaxX)/2.0)*PathScale+OutputCenterX
+  EndProcedure
+  Procedure.d MapY(py.d)
+    ProcedureReturn (py-(MinY+MaxY)/2.0)*PathScale+OutputCenterY
+  EndProcedure
 
   Procedure TrackPoint(px.d,py.d)
     If BoundsValid=#False
@@ -48,15 +56,15 @@ Module SVG
 
   Procedure PathMove(px.d,py.d)
     TrackPoint(px,py)
-    If MeasureOnly=#False : MovePathCursor(px,py) : EndIf
+    If MeasureOnly=#False : MovePathCursor(MapX(px),MapY(py)) : EndIf
   EndProcedure
   Procedure PathLine(px.d,py.d)
     TrackPoint(px,py)
-    If MeasureOnly=#False : AddPathLine(px,py) : EndIf
+    If MeasureOnly=#False : AddPathLine(MapX(px),MapY(py)) : EndIf
   EndProcedure
   Procedure PathCurve(x1.d,y1.d,x2.d,y2.d,px.d,py.d)
     TrackPoint(x1,y1) : TrackPoint(x2,y2) : TrackPoint(px,py)
-    If MeasureOnly=#False : AddPathCurve(x1,y1,x2,y2,px,py) : EndIf
+    If MeasureOnly=#False : AddPathCurve(MapX(x1),MapY(y1),MapX(x2),MapY(y2),MapX(px),MapY(py)) : EndIf
   EndProcedure
   Procedure PathClose()
     If MeasureOnly=#False : ClosePath() : EndIf
@@ -286,12 +294,13 @@ Module SVG
       scale=available/boundsH
     EndIf
 
-    offsetX=outW/(2.0*scale)-(MinX+MaxX)/2.0
-    offsetY=outH/(2.0*scale)-(MinY+MaxY)/2.0
-    ScaleCoordinates(scale,scale)
-    TranslateCoordinates(offsetX,offsetY)
+    ; Map every path coordinate directly into output pixels. This avoids
+    ; dependence on VectorDrawing transform-order semantics.
+    PathScale=scale
+    OutputCenterX=outW/2.0
+    OutputCenterY=outH/2.0
 
-    ; Second pass builds the native vector path at the measured scale.
+    ; Second pass builds the native vector path using the measured mapping.
     BoundsValid=#False : MeasureOnly=#False
     ok=Parse(path)
     If ok
@@ -301,7 +310,7 @@ Module SVG
       EndIf
       If strokeEnabled
         VectorSourceColor(strokeColor)
-        StrokePath(width,#PB_Path_RoundCorner|#PB_Path_RoundEnd)
+        StrokePath(width*scale,#PB_Path_RoundCorner|#PB_Path_RoundEnd)
       EndIf
     EndIf
     StopVectorDrawing()
@@ -372,7 +381,7 @@ Module SVG
     gadget=CanvasGadget(#PB_Any,X,Y,Width,Height)
     
     If gadget<0 : ProcedureReturn -1 : EndIf
-    Debug IconSize
+    ; IconSize=0 is resolved to the smaller gadget dimension.
     key=Str(gadget)
     AddMapElement(IconButtons(),key)
     IconButtons(key)\Path=Path
