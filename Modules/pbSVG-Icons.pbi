@@ -254,6 +254,7 @@ Module SVG
 
   Procedure.i Render(out.i,canvas.i,path.s,size.d,fillEnabled.i,fillColor.i,strokeEnabled.i,strokeColor.i,width.d)
     Protected ok.i,outW.d,outH.d,scale.d,offsetX.d,offsetY.d,boundsW.d,boundsH.d,available.d
+    Protected fillSourceColor.i,strokeSourceColor.i
     If size<=0 Or path="" : ProcedureReturn #False : EndIf
     If Not fillEnabled And Not strokeEnabled : ProcedureReturn #False : EndIf
     If strokeEnabled And width<=0 : ProcedureReturn #False : EndIf
@@ -305,12 +306,16 @@ Module SVG
     BoundsValid=#False : MeasureOnly=#False
     ok=Parse(path)
     If ok
+      ; PureBasic VectorDrawing expects an alpha channel. Normalize the
+      ; public RGB color arguments to fully opaque RGBA values first.
       If fillEnabled
-        VectorSourceColor(fillColor)
+        fillSourceColor = RGBA(Red(fillColor), Green(fillColor), Blue(fillColor), 255)
+        VectorSourceColor(fillSourceColor)
         FillPath()
       EndIf
       If strokeEnabled
-        VectorSourceColor(strokeColor)
+        strokeSourceColor = RGBA(Red(strokeColor), Green(strokeColor), Blue(strokeColor), 255)
+        VectorSourceColor(strokeSourceColor)
         StrokePath(width*scale,#PB_Path_RoundCorner|#PB_Path_RoundEnd)
       EndIf
     EndIf
