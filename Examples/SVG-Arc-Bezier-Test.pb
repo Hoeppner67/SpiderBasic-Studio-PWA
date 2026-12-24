@@ -48,8 +48,8 @@ Procedure DrawSvgArc(X1.d, Y1.d, RadiusX.d, RadiusY.d, RotationDeg.d, LargeArc.i
   Ry2 = RadiusY * RadiusY
   Lambda = (X1p * X1p) / Rx2 + (Y1p * Y1p) / Ry2
   If Lambda > 1.0
-    RadiusX * Sqr(Lambda)
-    RadiusY * Sqr(Lambda)
+    RadiusX = RadiusX * Sqr(Lambda)
+    RadiusY = RadiusY * Sqr(Lambda)
     Rx2 = RadiusX * RadiusX
     Ry2 = RadiusY * RadiusY
   EndIf
@@ -61,7 +61,7 @@ Procedure DrawSvgArc(X1.d, Y1.d, RadiusX.d, RadiusY.d, RotationDeg.d, LargeArc.i
   EndIf
 
   Factor = Sqr(MaxD(0, Numerator / Denominator))
-  If LargeArc = Sweep : Factor * -1.0 : EndIf
+  If LargeArc = Sweep : Factor = Factor * -1.0 : EndIf
   Cxp = Factor * (RadiusX * Y1p / RadiusY)
   Cyp = Factor * (-RadiusY * X1p / RadiusX)
 
@@ -75,8 +75,8 @@ Procedure DrawSvgArc(X1.d, Y1.d, RadiusX.d, RadiusY.d, RotationDeg.d, LargeArc.i
 
   StartAngle = ATan2(Uy, Ux)
   DeltaAngle = ATan2(Ux * Vy - Uy * Vx, Ux * Vx + Uy * Vy)
-  If Sweep = 0 And DeltaAngle > 0 : DeltaAngle - 2.0 * #PI : EndIf
-  If Sweep <> 0 And DeltaAngle < 0 : DeltaAngle + 2.0 * #PI : EndIf
+  If Sweep = 0 And DeltaAngle > 0 : DeltaAngle = DeltaAngle - 2.0 * #PI : EndIf
+  If Sweep <> 0 And DeltaAngle < 0 : DeltaAngle = DeltaAngle + 2.0 * #PI : EndIf
 
   Segments = Int(Ceil(Abs(DeltaAngle) / (#PI / 2.0)))
   If Segments < 1 : Segments = 1 : EndIf
@@ -158,11 +158,13 @@ Procedure DrawTest()
   EndIf
 EndProcedure
 
+Define.i Event
+
 If OpenWindow(#Window, 0, 0, #CanvasW, #CanvasH, "SVG elliptical arc to Bezier - PureBasic 6.50", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
   CanvasGadget(#Canvas, 0, 0, #CanvasW, #CanvasH, #PB_Canvas_Border)
   DrawTest()
   Repeat
-    Define Event.i = WaitWindowEvent()
+    Event = WaitWindowEvent()
   Until Event = #PB_Event_CloseWindow
   CloseWindow(#Window)
 EndIf
