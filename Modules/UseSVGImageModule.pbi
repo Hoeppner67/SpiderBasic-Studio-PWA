@@ -815,16 +815,19 @@ Module SVG
   EndProcedure
   
   Procedure   Rendering()
+    Protected SourceColor.i
   	
   	With SVG()\CurrentStyle
   		
   		If \Opacity = 1.0
   			If \Fill <> -1
-  				VectorSourceColor(\Fill | Int(255*\FillOpacity)<<24)
+          SourceColor = RGBA(Red(\Fill), Green(\Fill), Blue(\Fill), Int(255*\FillOpacity))
+  				VectorSourceColor(SourceColor)
   				FillPath(\FillRule|#PB_Path_Preserve)
   			EndIf
   			If \Stroke <> -1
-  				VectorSourceColor(\Stroke | Int(255*\StrokeOpacity)<<24)
+          SourceColor = RGBA(Red(\Stroke), Green(\Stroke), Blue(\Stroke), Int(255*\StrokeOpacity))
+  				VectorSourceColor(SourceColor)
   				If ArraySize(\StrokeDashArray()) <> -1
   					CustomDashPath(\StrokeWidth, \StrokeDashArray(), \StrokeLineCap|\StrokeLineJoin|#PB_Path_Preserve, \StrokeDashOffset)
   				Else
@@ -834,15 +837,17 @@ Module SVG
   		ElseIf \Opacity > 0.0
   			BeginVectorLayer(255*\Opacity)
   			If \Fill <> -1
-  				VectorSourceColor(\Fill | Int(255*\FillOpacity)<<24)
+          SourceColor = RGBA(Red(\Fill), Green(\Fill), Blue(\Fill), Int(255*\FillOpacity))
+  				VectorSourceColor(SourceColor)
   				FillPath(\FillRule|#PB_Path_Preserve)
   			EndIf
   			If \Stroke <> -1
-  				VectorSourceColor(\Stroke | Int(255*\StrokeOpacity)<<24)
+          SourceColor = RGBA(Red(\Stroke), Green(\Stroke), Blue(\Stroke), Int(255*\StrokeOpacity))
+  				VectorSourceColor(SourceColor)
   				If ArraySize(\StrokeDashArray()) <> -1
   					CustomDashPath(\StrokeWidth, \StrokeDashArray(), \StrokeLineCap|\StrokeLineJoin|#PB_Path_Preserve, \StrokeDashOffset)
   				Else
-  					StrokePath(\StrokeWidth, \StrokeLineCap|\StrokeLineJoin|#PB_Path_Preserve)
+  					StrokePath(\StrokeWidth, \StrokeLineCap|\PB_Path_Preserve)
   				EndIf
   			EndIf
   			EndVectorLayer()
