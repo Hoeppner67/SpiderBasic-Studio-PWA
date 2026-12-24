@@ -836,7 +836,9 @@ Module SVG
       ProcedureReturn
     EndIf
 
-    Factor = Sqr(Max(0.0, Numerator / Denominator))
+    Factor = Numerator / Denominator
+    If Factor < 0 : Factor = 0 : EndIf
+    Factor = Sqr(Factor)
     If LargeArc = Sweep : Factor = -Factor : EndIf
     Cxp = Factor * (RadiusX * Y1p / RadiusY)
     Cyp = Factor * (-RadiusY * X1p / RadiusX)
@@ -848,11 +850,11 @@ Module SVG
     ; PureBasic ATan2 argument order is ATan2(X, Y).
     StartAngle = ATan2(Ux, Uy)
     DeltaAngle = ATan2(Ux * Vx + Uy * Vy, Ux * Vy - Uy * Vx)
-    If Sweep = 0 And DeltaAngle > 0 : DeltaAngle - 2.0 * #PI : EndIf
-    If Sweep <> 0 And DeltaAngle < 0 : DeltaAngle + 2.0 * #PI : EndIf
+    If Sweep = 0 And DeltaAngle > 0 : DeltaAngle = DeltaAngle - 2.0 * #PI : EndIf
+    If Sweep <> 0 And DeltaAngle < 0 : DeltaAngle = DeltaAngle + 2.0 * #PI : EndIf
 
     Segments = Int(Abs(DeltaAngle) / (#PI / 2.0))
-    If Segments * (#PI / 2.0) < Abs(DeltaAngle) : Segments + 1 : EndIf
+    If Segments * (#PI / 2.0) < Abs(DeltaAngle) : Segments = Segments + 1 : EndIf
     If Segments < 1 : Segments = 1 : EndIf
     StepAngle = DeltaAngle / Segments
 
