@@ -1797,13 +1797,6 @@ Module SVG
             
           EndIf
           
-          ; ImageVectorOutput() may initialize untouched pixels as opaque black on
-          ; some backends. Clear the 32-bit target explicitly before rendering so
-          ; SVG areas without painted geometry remain fully transparent.
-          If BackColor = #PB_Image_Transparent
-            ClearImage(Image, #PB_Image_Transparent)
-          EndIf
-          
           If StartVectorDrawing(ImageVectorOutput(Image))
           
             If BackColor = #PB_Image_Transparent ;{ Backcolor
