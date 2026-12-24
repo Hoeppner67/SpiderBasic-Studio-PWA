@@ -792,6 +792,94 @@ Module SVG
   	
   EndProcedure
   
+  ; SVG elliptical arc helper. Converts one SVG A/a segment to cubic Bezier
+  ; segments in the active VectorDrawing path. The caller must move to X1/Y1
+  ; before the first arc segment and keep the current point in sync.
+  Procedure Draw_SVG_Arc(X1.d, Y1.d, RadiusX.d, RadiusY.d, RotationDeg.d, LargeArc.i, Sweep.i, X2.d, Y2.d)
+    Protected Phi.d, CosPhi.d, SinPhi.d
+    Protected Dx.d, Dy.d, X1p.d, Y1p.d, Lambda.d
+    Protected Rx2.d, Ry2.d, Numerator.d, Denominator.d, Factor.d
+    Protected Cxp.d, Cyp.d, Cx.d, Cy.d
+    Protected Ux.d, Uy.d, Vx.d, Vy.d
+    Protected StartAngle.d, DeltaAngle.d
+    Protected Segments.i, Index.i
+    Protected StepAngle.d, K.d, T0.d, T1.d
+    Protected P0X.d, P0Y.d, P1X.d, P1Y.d, P2X.d, P2Y.d, P3X.d, P3Y.d
+    Protected D0X.d, D0Y.d, D1X.d, D1Y.d
+    Protected TempX.d, TempY.d
+
+    RadiusX = Abs(RadiusX) : RadiusY = Abs(RadiusY)
+    If RadiusX = 0 Or RadiusY = 0
+      AddPathLine(X2, Y2)
+      ProcedureReturn
+    EndIf
+    If X1 = X2 And Y1 = Y2
+      ProcedureReturn
+    EndIf
+
+    Phi = RotationDeg * #PI / 180.0
+    CosPhi = Cos(Phi) : SinPhi = Sin(Phi)
+    Dx = (X1 - X2) / 2.0 : Dy = (Y1 - Y2) / 2.0
+    X1p = CosPhi * Dx + SinPhi * Dy
+    Y1p = -SinPhi * Dx + CosPhi * Dy
+    Rx2 = RadiusX * RadiusX : Ry2 = RadiusY * RadiusY
+    Lambda = X1p * X1p / Rx2 + Y1p * Y1p / Ry2
+    If Lambda > 1.0
+      RadiusX = RadiusX * Sqr(Lambda) : RadiusY = RadiusY * Sqr(Lambda)
+      Rx2 = RadiusX * RadiusX : Ry2 = RadiusY * RadiusY
+    EndIf
+
+    Numerator = Rx2 * Ry2 - Rx2 * Y1p * Y1p - Ry2 * X1p * X1p
+    Denominator = Rx2 * Y1p * Y1p + Ry2 * X1p * X1p
+    If Denominator = 0
+      AddPathLine(X2, Y2)
+      ProcedureReturn
+    EndIf
+
+    Factor = Sqr(Max(0.0, Numerator / Denominator))
+    If LargeArc = Sweep : Factor = -Factor : EndIf
+    Cxp = Factor * (RadiusX * Y1p / RadiusY)
+    Cyp = Factor * (-RadiusY * X1p / RadiusX)
+    Cx = CosPhi * Cxp - SinPhi * Cyp + (X1 + X2) / 2.0
+    Cy = SinPhi * Cxp + CosPhi * Cyp + (Y1 + Y2) / 2.0
+
+    Ux = (X1p - Cxp) / RadiusX : Uy = (Y1p - Cyp) / RadiusY
+    Vx = (-X1p - Cxp) / RadiusX : Vy = (-Y1p - Cyp) / RadiusY
+    ; PureBasic ATan2 argument order is ATan2(X, Y).
+    StartAngle = ATan2(Ux, Uy)
+    DeltaAngle = ATan2(Ux * Vx + Uy * Vy, Ux * Vy - Uy * Vx)
+    If Sweep = 0 And DeltaAngle > 0 : DeltaAngle - 2.0 * #PI : EndIf
+    If Sweep <> 0 And DeltaAngle < 0 : DeltaAngle + 2.0 * #PI : EndIf
+
+    Segments = Int(Abs(DeltaAngle) / (#PI / 2.0))
+    If Segments * (#PI / 2.0) < Abs(DeltaAngle) : Segments + 1 : EndIf
+    If Segments < 1 : Segments = 1 : EndIf
+    StepAngle = DeltaAngle / Segments
+
+    For Index = 0 To Segments - 1
+      T0 = StartAngle + Index * StepAngle : T1 = T0 + StepAngle
+      K = 4.0 / 3.0 * Tan((T1 - T0) / 4.0)
+
+      TempX = RadiusX * Cos(T0) : TempY = RadiusY * Sin(T0)
+      P0X = Cx + CosPhi * TempX - SinPhi * TempY
+      P0Y = Cy + SinPhi * TempX + CosPhi * TempY
+      TempX = RadiusX * Cos(T1) : TempY = RadiusY * Sin(T1)
+      P3X = Cx + CosPhi * TempX - SinPhi * TempY
+      P3Y = Cy + SinPhi * TempX + CosPhi * TempY
+
+      TempX = -RadiusX * Sin(T0) : TempY = RadiusY * Cos(T0)
+      D0X = CosPhi * TempX - SinPhi * TempY
+      D0Y = SinPhi * TempX + CosPhi * TempY
+      TempX = -RadiusX * Sin(T1) : TempY = RadiusY * Cos(T1)
+      D1X = CosPhi * TempX - SinPhi * TempY
+      D1Y = SinPhi * TempX + CosPhi * TempY
+
+      P1X = P0X + K * D0X : P1Y = P0Y + K * D0Y
+      P2X = P3X - K * D1X : P2Y = P3Y - K * D1Y
+      AddPathCurve(P1X, P1Y, P2X, P2Y, P3X, P3Y)
+    Next
+  EndProcedure
+
   ;- __________ Drawing __________
   
   Procedure   StyleSheets(Element.s="", Class.s="")
