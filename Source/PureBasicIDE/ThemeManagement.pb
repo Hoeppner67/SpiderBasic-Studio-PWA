@@ -242,7 +242,10 @@ Procedure Theme_LoadImage(Image, ImageName$)
         ; PNG remains supported for legacy themes and mixed theme archives.
         IsSVG = Bool(LCase(GetExtensionPart(ThemeEntries()\ZipEntry\Name$)) = "svg")
         If IsSVG
-          Result = SVG::CatchMemory(Image, *Buffer, ThemeEntries()\ZipEntry\Uncompressed, SVG::#Proportional, #PB_Image_Transparent, 32, 32)
+          Result = SVG::CatchMemory(Image, *Buffer, ThemeEntries()\ZipEntry\Uncompressed, SVG::#Proportional, #PB_Image_Transparent)
+          If Result
+            Result = SVG::Resize(Result, 32, 32)
+          EndIf
         Else
           Result = CatchImage(Image, *Buffer, ThemeEntries()\ZipEntry\Uncompressed)
         EndIf
@@ -255,10 +258,18 @@ Procedure Theme_LoadImage(Image, ImageName$)
         EndIf
         CompilerIf #CompileMac
           If IsAnyImage
-            Result = CenterImage(Image, #PB_Any, 24, 24)
+            If IsSVG
+              Result = CenterImage(Image, #PB_Any, 32, 32)
+            Else
+              Result = CenterImage(Image, #PB_Any, 24, 24)
+            EndIf
             FreeImage(Image)
           Else
-            tmpImage = CenterImage(Image, #PB_Any, 24, 24)
+            If IsSVG
+              tmpImage = CenterImage(Image, #PB_Any, 32, 32)
+            Else
+              tmpImage = CenterImage(Image, #PB_Any, 24, 24)
+            EndIf
             CopyImage(tmpImage, Image)
             FreeImage(tmpImage)
           EndIf
