@@ -15,7 +15,7 @@ EnableExplicit
 #PanelW = 230
 #PanelH = 205
 #CanvasBG = $FFF5F5F5
-#Blue = $00E17E28
+;#Blue = $00E17E28 interne Konstante
 
 ; Closed triangle: absolute M followed by relative lines and close.
 #PlayPath$ = "M 7 4 l 0 16 l 13 -8 l -13 -8 z"
@@ -97,5 +97,7 @@ If OpenWindow(#Window, 0, 0, 710, 510,
 EndIf
 
 ; IDE Options = PureBasic 6.50 (Windows - x64)
+; CursorPosition = 17
+; Folding = -
 ; EnableXP
 ; DPIAware
