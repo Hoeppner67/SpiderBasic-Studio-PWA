@@ -310,6 +310,7 @@ Module SVG
   Procedure DrawIconButton(Gadget.i)
     Protected key.s,back.i,icon.i,drawSize.d
     key=Str(Gadget)
+    
     If FindMapElement(IconButtons(),key)=0 : ProcedureReturn : EndIf
 
     If IconButtons(key)\Enabled=#False
@@ -332,10 +333,10 @@ Module SVG
     EndIf
     drawSize=IconButtons(key)\IconSize
     If drawSize<=0
-      drawSize=GadgetWidth(Gadget)*1.0
-      If GadgetHeight(Gadget)*1.0<drawSize : drawSize=GadgetHeight(Gadget)*1.0 : EndIf
+      drawSize=GadgetWidth(Gadget)
+      If GadgetHeight(Gadget)<drawSize : drawSize=GadgetHeight(Gadget) : EndIf
     EndIf
-    DrawCanvasPath(Gadget,IconButtons(key)\Path,drawSize,icon,2.2)
+    DrawCanvasPath(Gadget, IconButtons(key)\Path, drawSize, icon, 2.2)
   EndProcedure
 
   Procedure IconButtonEvent()
@@ -365,9 +366,13 @@ Module SVG
 
   Procedure.i IconButton(X.i,Y.i,Width.i,Height.i,Path.s,IconSize.d,IconColor.i,BackColor.i,HoverBackColor.i,PressedBackColor.i,DisabledIconColor.i,Tooltip.s="")
     Protected gadget.i,key.s
+    
     If Width<=0 Or Height<=0 Or IconSize<0 Or Path="" : ProcedureReturn -1 : EndIf
+    
     gadget=CanvasGadget(#PB_Any,X,Y,Width,Height)
+    
     If gadget<0 : ProcedureReturn -1 : EndIf
+    Debug IconSize
     key=Str(gadget)
     AddMapElement(IconButtons(),key)
     IconButtons(key)\Path=Path
@@ -411,8 +416,8 @@ Module SVG
 EndModule
 
 ; IDE Options = PureBasic 6.50 (Windows - x64)
-; CursorPosition = 383
-; FirstLine = 364
+; CursorPosition = 374
+; FirstLine = 363
 ; Folding = ----
 ; EnableXP
 ; DPIAware

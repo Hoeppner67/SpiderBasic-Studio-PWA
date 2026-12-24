@@ -8,15 +8,15 @@ XIncludeFile "../Modules/pbSVG-Icons.pbi"
 
 If OpenWindow(#W,0,0,420,170,"pbSVG-Icons 0.5.0",#PB_Window_SystemMenu|#PB_Window_ScreenCentered)
   
-  CanvasGadget(#A,20,20,100,100,#PB_Canvas_Border)
+ CanvasGadget(#A,20,20,100,100, #PB_Canvas_Border)
  CanvasGadget(#B,160,20,100,100,#PB_Canvas_Border)
  CanvasGadget(#C,300,20,100,100,#PB_Canvas_Border)
  
  Define Button.i=SVG::IconButton(20,130,36,30,#Git$,0,RGBA(40,126,225,255),RGBA(245,245,245,255),RGBA(225,238,252,255),RGBA(205,225,248,255),RGBA(160,160,160,255),"GitHub")
  
- Debug "player-play="+Str(SVG::DrawCanvasPath(#A,#Play$,64,RGBA(40,126,225,255)))
+ Debug "player-play="+Str(SVG::DrawCanvasPath(#A,#Play$,64,  RGBA(40,126,225,255)))
  Debug "folder-open="+Str(SVG::DrawCanvasPath(#B,#Folder$,64,RGBA(40,126,225,255)))
- Debug "brand-github="+Str(SVG::DrawCanvasPath(#C,#Git$,64,RGBA(40,126,225,255)))
+ Debug "brand-github="+Str(SVG::DrawCanvasPath(#C,#Git$,64,  RGBA(40,126,225,255)))
  
  Repeat
    Define ev=WaitWindowEvent()
@@ -27,6 +27,6 @@ If OpenWindow(#W,0,0,420,170,"pbSVG-Icons 0.5.0",#PB_Window_SystemMenu|#PB_Windo
 EndIf
 
 ; IDE Options = PureBasic 6.50 (Windows - x64)
-; CursorPosition = 14
+; CursorPosition = 16
 ; EnableXP
 ; DPIAware
