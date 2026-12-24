@@ -2,7 +2,7 @@
 ;/ =    UseSVGImageModule.pbi    =
 ;/ ===============================
 ;/
-;/ [ PB V5.7x / 64Bit / All OS / DPI ]
+;/ [ PB V6.50 / 64Bit / All OS / DPI ]
 ;/ 
 ;/ based on "VectorGraphic.pbi" of STARGÅTE
 ;/ (https://www.purebasic.fr/german/viewtopic.php?f=4&t=22593)
@@ -10,7 +10,9 @@
 ;/ © 2020 Thorsten Hoeppner (04/2020)
 ;/ 
 
-; Last Update: 20.04.2020
+; Last Update: 24.12.2026 (Fehlerbereinigung / Optimierung für PB 6.50)
+;
+; Added: Free(), Pfadbefehle Q/T, font-size, display:none
 ;
 ; Added: CreateIcon()
 ; Added: Center proportional resized image (#CenterImage)
@@ -52,6 +54,7 @@
 ; SVG::DrawVector()  - converts a loaded SVG file to 'VectorDrawing' commands
 ;
 ; SVG::CreateIcon()  - create an icon file from an SVG image
+; SVG::Free()        - releases the SVG data and its image
 
 ;}
 
@@ -60,7 +63,7 @@ CompilerIf Not Defined(Icon, #PB_Module) : XIncludeFile "UseIconModule.pbi" : Co
 
 DeclareModule SVG
   
-  #Version  = 20042000
+  #Version  = 26122400
   #ModuleEx = 20041700
   
   EnumerationBinary ; Image Flags
@@ -83,6 +86,7 @@ DeclareModule SVG
   Declare.i CatchString(Image.i, StringSVG.s, Flags.i=#False, BackColor.q=#PB_Image_Transparent, Width.d=0, Height.d=0, Font.i=#False)
   Declare.i Resize(Image.i, Width.d, Height.d, Flags.i=#False)
   Declare   DrawVector(Image.i, Width.d=0, Height.d=0, Flags.i=#False)
+  Declare   Free(Image.i)
   
   CompilerIf Defined(Icon, #PB_Module)
     Declare.i CreateIcon(Image.i, File.s, Flags.i=#False)
@@ -96,104 +100,63 @@ Module SVG
   
   ;- ============================================================================
   ;-   Module - Constants / Structures
-  ;- ============================================================================  
+  ;- ============================================================================
   
-  Structure RegEx_Structure                 ;{ RegEx\...
-    Color.i
-    Command.i
-    Definition.i
-    Length.i
-    Points.i
-    Style.i
-    Value.i
-  EndStructure ;}
-  Global RegEx.RegEx_Structure
+  #DPI = 96.0              ; CSS-/SVG-Einheiten: 96 px pro Zoll
+  #DefaultFontSize = 16.0
   
-  Structure ViewBox_Structure               ;{ SVG()\ViewBox\...
+  Structure ViewBox_Structure
     X.d
     Y.d
     Width.d
     Height.d
     State.i
-  EndStructure ;}
+  EndStructure
   
-  Structure Image_Structure                 ;{ SVG()\Image\...
-    Num.i
+  Structure Style_Structure
+    Opacity.d
+    Fill.i
+    FillRule.i
+    FillOpacity.d
+    Stroke.i
+    StrokeWidth.d
+    StrokeOpacity.d
+    StrokeLineCap.i
+    StrokeLineJoin.i
+    Array StrokeDashArray.d(0)
+    StrokeDashOffset.d
+    FontSize.d
+    Hidden.i
+  EndStructure
+  
+  Structure SVG_Structure
     Width.d
     Height.d
-    Depth.i
-    BackColor.q
+    strgXML.s
+    Font.i
+    Flags.i
     PB_Any.i
-  EndStructure ;}
-  
-  Structure Style_Structure                 ;{ SVG()\CurrentStyle\...
-  	Opacity.d
-  	Fill.i
-  	FillRule.i
-  	FillOpacity.d
-  	Stroke.i
-  	StrokeWidth.d
-  	StrokeOpacity.d
-  	StrokeLineCap.i
-  	StrokeLineJoin.i
-  	Array StrokeDashArray.d(0)
-  	StrokeDashOffset.d
-  EndStructure ;}
-  
-  Structure StyleSheet_Class_Structure      ;{ SVG()\StyleSheet\Element()\...
-  	Style.s
-  EndStructure ;}
-  
-  Structure StyleSheet_Element_Structure    ;{ SVG()\StyleSheet\Element()\...
-  	Map Class.StyleSheet_Class_Structure()
-  EndStructure ;}
-  
-  Structure StyleSheet_Structure            ;{ SVG()\StyleSheet\...
-  	Map Element.StyleSheet_Element_Structure()
-  EndStructure ;}
-
-  Structure SVG_Structure ;{ SVG('image')\...
-
-  	ResX.d
-  	ResY.d 
-  	
-  	Width.d
-  	Height.d
-  	
-  	strgXML.s
-  	
-  	Font.i
-  	
-  	Flags.i
-  	
+    BackColor.q
+    DrawWidth.d
+    DrawHeight.d
     CurrentStyle.Style_Structure
-  	
-  	StyleSheet.StyleSheet_Structure
-  	ViewBox.ViewBox_Structure
-  	Image.Image_Structure
-  	
-  EndStructure ;}
+    ViewBox.ViewBox_Structure
+    Map CSS.s()            ; Schlüssel: "element", ".class" oder "element.class"
+  EndStructure
   Global NewMap SVG.SVG_Structure()
   
-  ;- ============================================================================
-  ;-   Module - Internal
-  ;- ============================================================================ 
+  ; Reguläre Ausdrücke einmalig beim Programmstart erzeugen
+  Global RegEx_Color   = CreateRegularExpression(#PB_Any, "^\s*(?:#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b|rgb\(\s*([\d.]+)(%?)\s*,\s*([\d.]+)%?\s*,\s*([\d.]+)%?\s*\))")
+  Global RegEx_Command = CreateRegularExpression(#PB_Any, "(\w+)\s*\(([^\)]*)\)")
+  Global RegEx_Value   = CreateRegularExpression(#PB_Any, "[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?")
+  Global RegEx_Style   = CreateRegularExpression(#PB_Any, "([\w\-]+)\s*:\s*([^;]*)")
+  Global RegEx_Length  = CreateRegularExpression(#PB_Any, "(\d+\.?\d*|\.\d+)\s*(px|in|cm|mm|pt|%)?", #PB_RegularExpression_NoCase)
+  Global RegEx_Comment = CreateRegularExpression(#PB_Any, "/\*.*?\*/", #PB_RegularExpression_DotAll)
+  Global RegEx_Rule    = CreateRegularExpression(#PB_Any, "([^\{\}]+)\{([^\}]*)\}")
   
-  Procedure.f dpiX(Num.i)
-	  If Num > 0  
-	    ProcedureReturn DesktopScaledX(Num)
-	  EndIf   
-	EndProcedure
-
-	Procedure.f dpiY(Num.i)
-	  If Num > 0  
-	    ProcedureReturn DesktopScaledY(Num)
-	  EndIf  
-	EndProcedure
-	
-	
-  Declare Draw(*Node, Indent.i=0)
+  Global DefaultFont.i
   
+  Declare Draw(*Node)
   
   Procedure.i X11Color_(Name.s)
     Select LCase(Name)
@@ -495,7 +458,10 @@ Module SVG
   	;   Simplification: ThetaY = 0, because ThetaY can be represented with ThetaX together with Scale and Rotation
   	
   	Protected Tx.d, Ty.d, Phi.d, ThetaX.d, Sx.d, Sy.d
-  	Protected Column.d = 1.0 / Sqr( A*A + B*B ) 
+  	Protected Column.d
+  	
+  	If A*D - B*C = 0.0 : ProcedureReturn : EndIf ; singuläre Matrix
+  	Column = 1.0 / Sqr(A*A + B*B)
   	
   	Tx       = E
   	Ty       = F
@@ -513,283 +479,216 @@ Module SVG
   
   ;- __________ Parsing __________
   
-  Procedure.i Parse_Attribute_Color(String.s)
-  	; http://www.w3.org/TR/2008/REC-SVGTiny12-20081222/painting.html#colorSyntax
-  	Protected Color.s
-  	
-  	If RegEx\Color = #Null
-  		RegEx\Color = CreateRegularExpression(#PB_Any, "((?<=\#)[0-9A-Fa-f]{3}\b) | ((?<=\#)[0-9A-Fa-f]{6}\b) | (rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)) | (rgb\(\s*(\d+\.?\d*)%\s*,\s*(\d+\.?\d*)%\s*,\s*(\d+\.?\d*)%\s*\))", #PB_RegularExpression_Extended)
-  	EndIf
-  	
-  	If ExamineRegularExpression(RegEx\Color, String) And NextRegularExpressionMatch(RegEx\Color)
-  		If RegularExpressionGroup(RegEx\Color, 1) ; Three digit hex - #rgb
-  			Color.s = RegularExpressionGroup(RegEx\Color, 1)
-  			ProcedureReturn RGB(Val("$"+Mid(Color,1,1))*17, Val("$"+Mid(Color,2,1))*17, Val("$"+Mid(Color,3,1))*17)
-  		EndIf
-  		If RegularExpressionGroup(RegEx\Color, 2) ; Six digit hex - #rrggbb
-  			Color.s = RegularExpressionGroup(RegEx\Color, 2)
-  			ProcedureReturn RGB(Val("$"+Mid(Color,1,2)), Val("$"+Mid(Color,3,2)), Val("$"+Mid(Color,5,2)))
-  		EndIf
-  		If RegularExpressionGroup(RegEx\Color, 3) ; Integer functional - rgb(rrr, ggg, bbb)
-  			ProcedureReturn RGB(Val(RegularExpressionGroup(RegEx\Color, 4)), Val(RegularExpressionGroup(RegEx\Color, 5)), Val(RegularExpressionGroup(RegEx\Color, 6)))
-  		EndIf
-  		If RegularExpressionGroup(RegEx\Color, 7) ; Integer functional - rgb(rrr, ggg, bbb)
-  			ProcedureReturn RGB(2.55*ValD(RegularExpressionGroup(RegEx\Color, 8)), 2.55*ValD(RegularExpressionGroup(RegEx\Color, 9)), 2.55*ValD(RegularExpressionGroup(RegEx\Color, 10)))
-  		EndIf
-  	EndIf
-
-  	ProcedureReturn X11Color_(String)
+  Procedure.i GetNumbers(String.s, Array Values.d(1))
+    Protected Count.i
+    If ExamineRegularExpression(RegEx_Value, String)
+      While NextRegularExpressionMatch(RegEx_Value)
+        ReDim Values(Count)
+        Values(Count) = ValD(RegularExpressionMatchString(RegEx_Value))
+        Count + 1
+      Wend
+    EndIf
+    ProcedureReturn Count
   EndProcedure
   
-  Procedure   Parse_Attribute_Transform(String.s)
-  	; http://www.w3.org/TR/2008/REC-SVGTiny12-20081222/coords.html#TransformAttribute
-  	Protected X.d, Y.d, Angle.d
-  	Protected A.d, B.d, C.d, D.d, E.d, F.f
-  	
-  	If RegEx\Command = #Null
-  		RegEx\Command = CreateRegularExpression(#PB_Any, "(\w+)\(([^\)]*)\)")
-  	EndIf
-  	If RegEx\Value = #Null
-  		RegEx\Value = CreateRegularExpression(#PB_Any, "\-?\d+\.?\d*|\-?\.\d+")
-  	EndIf
-  	
-  	If ExamineRegularExpression(RegEx\Command, String)
-  		While NextRegularExpressionMatch(RegEx\Command)
-  			Select LCase(RegularExpressionGroup(RegEx\Command, 1))
-  				
-  				Case "matrix"
-  					If ExamineRegularExpression(RegEx\Value, RegularExpressionGroup(RegEx\Command, 2))
-  						A = 0.0 : B = 0.0 : C = 0.0 : D = 0.0 : E = 0.0 : F = 0.0
-  						If NextRegularExpressionMatch(RegEx\Value) : A = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						If NextRegularExpressionMatch(RegEx\Value) : B = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						If NextRegularExpressionMatch(RegEx\Value) : C = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						If NextRegularExpressionMatch(RegEx\Value) : D = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						If NextRegularExpressionMatch(RegEx\Value) : E = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						If NextRegularExpressionMatch(RegEx\Value) : F = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						TransformCoordinates(A, B, C, D, E, F) ;: Debug "matrix("+StrD(A)+", "+StrD(B)+", "+StrD(C)+", "+StrD(D)+", "+StrD(E)+", "+StrD(F)+")"
-  					EndIf
-  					
-  				Case "translate"
-  					If ExamineRegularExpression(RegEx\Value, RegularExpressionGroup(RegEx\Command, 2))
-  						X = 0.0 : Y = 0.0
-  						If NextRegularExpressionMatch(RegEx\Value) : X = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						If NextRegularExpressionMatch(RegEx\Value) : Y = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						TranslateCoordinates(X, Y) ;: Debug "translate("+StrD(X)+", "+StrD(Y)+")"
-  					EndIf
-  					
-  				Case "scale"
-  					If ExamineRegularExpression(RegEx\Value, RegularExpressionGroup(RegEx\Command, 2))
-  						X = 0.0 : Y = 0.0
-  						If NextRegularExpressionMatch(RegEx\Value) : X = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						If NextRegularExpressionMatch(RegEx\Value) : Y = ValD(RegularExpressionMatchString(RegEx\Value)) : Else : Y = X : EndIf
-  						ScaleCoordinates(X, Y) ;: Debug "scale("+StrD(X)+", "+StrD(Y)+")"
-  					EndIf
-  				
-  				Case "rotate"
-  					If ExamineRegularExpression(RegEx\Value, RegularExpressionGroup(RegEx\Command, 2))
-  						X = 0.0 : Y = 0.0 : Angle = 0.0
-  						If NextRegularExpressionMatch(RegEx\Value) : Angle = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						If NextRegularExpressionMatch(RegEx\Value) : X = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						If NextRegularExpressionMatch(RegEx\Value) : Y = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						RotateCoordinates(X, Y, Angle) ;: Debug "rotate("+StrD(Angle)+", "+StrD(X)+", "+StrD(Y)+")"
-  					EndIf
-  					
-  				Case "skewx"
-  					If ExamineRegularExpression(RegEx\Value, RegularExpressionGroup(RegEx\Command, 2))
-  						Angle = 0.0
-  						If NextRegularExpressionMatch(RegEx\Value) : Angle = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						SkewCoordinates(Angle, 0) ;: Debug "skewX("+StrD(Angle)+")"
-  					EndIf
-  					
-  				Case "skewy"
-  					If ExamineRegularExpression(RegEx\Value, RegularExpressionGroup(RegEx\Command, 2))
-  						Angle = 0.0
-  						If NextRegularExpressionMatch(RegEx\Value) : Angle = ValD(RegularExpressionMatchString(RegEx\Value)) : EndIf
-  						SkewCoordinates(0, Angle) ;: Debug "skewY("+StrD(Angle)+")"
-  					EndIf
-  				
-  			EndSelect
-  		Wend
-  	EndIf
-  	
-  	ProcedureReturn ValD(String)
-  	
+  Procedure.i Parse_Color(String.s)
+    Protected Hex.s, Factor.d
+    
+    String = Trim(String)
+    If Left(LCase(String), 4) = "url(" : ProcedureReturn #PB_Default : EndIf ; Verläufe: nicht unterstützt
+    
+    If ExamineRegularExpression(RegEx_Color, String) And NextRegularExpressionMatch(RegEx_Color)
+      Hex = RegularExpressionGroup(RegEx_Color, 1)
+      If Len(Hex) = 3
+        ProcedureReturn RGB(Val("$"+Mid(Hex,1,1))*17, Val("$"+Mid(Hex,2,1))*17, Val("$"+Mid(Hex,3,1))*17)
+      ElseIf Len(Hex) = 6
+        ProcedureReturn RGB(Val("$"+Mid(Hex,1,2)), Val("$"+Mid(Hex,3,2)), Val("$"+Mid(Hex,5,2)))
+      EndIf
+      Factor = 1.0
+      If RegularExpressionGroup(RegEx_Color, 3) = "%" : Factor = 2.55 : EndIf
+      ProcedureReturn RGB(Factor * ValD(RegularExpressionGroup(RegEx_Color, 2)), Factor * ValD(RegularExpressionGroup(RegEx_Color, 4)), Factor * ValD(RegularExpressionGroup(RegEx_Color, 5)))
+    EndIf
+    
+    ProcedureReturn X11Color_(String)
   EndProcedure
   
-  Procedure.d Parse_Attribute_Value(*Node, String.s="")
-  	
-  	If String = ""
-  		String = XMLAttributeValue(*Node)
-  	EndIf
-  	
-  	ProcedureReturn ValD(String)
-  	
-  EndProcedure  
-  
-  Procedure   Parse_Attribute_Style(String.s) ; , *Style.Style_Structure=#Null
-
-  	If RegEx\Style = #Null
-  		RegEx\Style = CreateRegularExpression(#PB_Any, "([\w\-]+)\s*\:\s*([^;]*);?")
-  	EndIf
-  	
-  	;If Not *Style = #Null
-  	;	*Style = SVG()\CurrentStyle
-  	;EndIf
-  	
-  	With SVG()\CurrentStyle
-  		If ExamineRegularExpression(RegEx\Style, String)
-  			While NextRegularExpressionMatch(RegEx\Style)
-  				Select LCase(RegularExpressionGroup(RegEx\Style, 1))
-  					Case "opacity"
-  						\Opacity     = Parse_Attribute_Value(#Null, RegularExpressionGroup(RegEx\Style, 2))
-  					Case "fill"
-  						\Fill        = Parse_Attribute_Color(RegularExpressionGroup(RegEx\Style, 2))
-  					Case "fill-rule"
-  						Select LCase(Trim(RegularExpressionGroup(RegEx\Style, 2)))
-  							Case "nonzero"
-  								\FillRule = #PB_Path_Winding
-  							Case "evenodd"
-  								\FillRule = #PB_Path_Default
-  						EndSelect
-  					Case "fill-opacity"
-  						\FillOpacity = Parse_Attribute_Value(#Null, RegularExpressionGroup(RegEx\Style, 2))
-  					Case "stroke"
-  						\Stroke      = Parse_Attribute_Color(RegularExpressionGroup(RegEx\Style, 2))
-  					Case "stroke-opacity"
-  						\StrokeOpacity = Parse_Attribute_Value(#Null, RegularExpressionGroup(RegEx\Style, 2))
-  					Case "stroke-width"
-  						\StrokeWidth = Parse_Attribute_Value(#Null, RegularExpressionGroup(RegEx\Style, 2))
-  					Case "stroke-linecap"
-  						Select LCase(Trim(RegularExpressionGroup(RegEx\Style, 2)))
-  							Case "butt"
-  								\StrokeLineCap = #PB_Path_Default
-  							Case "round"
-  								\StrokeLineCap = #PB_Path_RoundEnd
-  							Case "square"
-  								\StrokeLineCap = #PB_Path_SquareEnd
-  						EndSelect
-  					Case "stroke-linejoin"
-  						Select LCase(Trim(RegularExpressionGroup(RegEx\Style, 2)))
-  							Case "miter"
-  								\StrokeLineJoin = #PB_Path_Default
-  							Case "round"
-  								\StrokeLineJoin = #PB_Path_RoundCorner
-  							Case "bevel"
-  								\StrokeLineJoin = #PB_Path_DiagonalCorner
-  						EndSelect
-  				EndSelect
-  			Wend
-  		EndIf
-  	EndWith
-  	
-  EndProcedure
-
-  Procedure.d Parse_Attribute_Length(String.s, Reference.d=0.0)
-  	Protected Value.d
-
-  	If Not RegEx\Length
-  		RegEx\Length = CreateRegularExpression(#PB_Any, "(\d+\.?\d*|\.\d+)\s*(px|in|cm|mm|pt|\%)?", #PB_RegularExpression_NoCase)
-  	EndIf
-
-  	If ExamineRegularExpression(RegEx\Length, String) And NextRegularExpressionMatch(RegEx\Length)
-  	  
-  	  Value = ValD(RegularExpressionGroup(RegEx\Length, 1))
-  	 
-  		Select LCase(RegularExpressionGroup(RegEx\Length, 2))
-  			Case "px"
-  				ProcedureReturn Value
-  			Case "in"
-  				ProcedureReturn Value * SVG()\ResX
-  			Case "cm"
-  				ProcedureReturn Value * SVG()\ResX / 2.54
-  			Case "mm"
-  				ProcedureReturn Value * SVG()\ResX / 25.4
-  			Case "pt"
-  				ProcedureReturn Value * SVG()\ResX / 72.0
-  			Case "%"
-  				ProcedureReturn Reference * Value / 100.0
-  		EndSelect
-  	EndIf
-  	
-  	ProcedureReturn Value
-  	
+  Procedure.d Parse_Length(String.s, Reference.d=0.0)
+    Protected Value.d
+    
+    If ExamineRegularExpression(RegEx_Length, String) And NextRegularExpressionMatch(RegEx_Length)
+      Value = ValD(RegularExpressionGroup(RegEx_Length, 1))
+      Select LCase(RegularExpressionGroup(RegEx_Length, 2))
+        Case "in" : Value = Value * #DPI
+        Case "cm" : Value = Value * #DPI / 2.54
+        Case "mm" : Value = Value * #DPI / 25.4
+        Case "pt" : Value = Value * #DPI / 72.0
+        Case "%"  : Value = Value * Reference / 100.0
+      EndSelect
+    EndIf
+    
+    ProcedureReturn Value
   EndProcedure
   
-  Procedure.s Parse_Attribute_String(*Node, String.s="")
-  	
-  	If String = ""
-  		String = XMLAttributeValue(*Node)
-  	EndIf
-  	
-  	ProcedureReturn String
-  	
+  Procedure Parse_Transform(String.s)
+    Protected Count.i, Command.s
+    Dim V.d(0)
+    
+    If ExamineRegularExpression(RegEx_Command, String)
+      While NextRegularExpressionMatch(RegEx_Command)
+        Command = LCase(RegularExpressionGroup(RegEx_Command, 1))
+        Dim V.d(5)
+        Count = GetNumbers(RegularExpressionGroup(RegEx_Command, 2), V())
+        If Count = 0 : Continue : EndIf
+        If ArraySize(V()) < 5 : ReDim V(5) : EndIf
+        Select Command
+          Case "matrix"    : If Count = 6 : TransformCoordinates(V(0), V(1), V(2), V(3), V(4), V(5)) : EndIf
+          Case "translate"
+            If Count < 2 : V(1) = 0 : EndIf
+            TranslateCoordinates(V(0), V(1))
+          Case "scale"
+            If Count < 2 : V(1) = V(0) : EndIf
+            ScaleCoordinates(V(0), V(1))
+          Case "rotate"
+            If Count < 3 : V(1) = 0 : V(2) = 0 : EndIf
+            RotateCoordinates(V(1), V(2), V(0))
+          Case "skewx"     : SkewCoordinates(V(0), 0)
+          Case "skewy"     : SkewCoordinates(0, V(0))
+        EndSelect
+      Wend
+    EndIf
   EndProcedure
   
-  Procedure.i Parse_Attribute_Presentation(*Node)
-
-  	If RegEx\Value = #Null
-  		RegEx\Value = CreateRegularExpression(#PB_Any, "\-?\d+\.?\d*|\-?\.\d+")
-  	EndIf
-  	
-  	With SVG()\CurrentStyle
-  		Select LCase(XMLAttributeName(*Node))
-  			Case "transform"
-  				Parse_Attribute_Transform(XMLAttributeValue(*Node))
-  			Case "style"
-  				Parse_Attribute_Style(XMLAttributeValue(*Node))
-  			Case "opacity"
-  				\Opacity = Parse_Attribute_Value(*Node)
-  			Case "stroke"
-  				\Stroke      = Parse_Attribute_Color(XMLAttributeValue(*Node))
-  			Case "stroke-opacity"
-  				\StrokeOpacity = Parse_Attribute_Value(*Node)
-  			Case "stroke-width"
-  				\StrokeWidth = Parse_Attribute_Value(*Node)
-  			Case "stroke-linecap"
-  				Select LCase(Trim(XMLAttributeValue(*Node)))
-  					Case "butt"
-  						\StrokeLineCap = #PB_Path_Default
-  					Case "round"
-  						\StrokeLineCap = #PB_Path_RoundEnd
-  					Case "square"
-  						\StrokeLineCap = #PB_Path_SquareEnd
-  				EndSelect
-  			Case "stroke-linejoin"
-  				Select LCase(Trim(XMLAttributeValue(*Node)))
-  					Case "miter"
-  						\StrokeLineJoin = #PB_Path_Default
-  					Case "round"
-  						\StrokeLineJoin = #PB_Path_RoundCorner
-  					Case "bevel"
-  						\StrokeLineJoin = #PB_Path_DiagonalCorner
-  				EndSelect
-  			Case "stroke-dashoffset"
-  				\StrokeDashOffset = Parse_Attribute_Value(*Node)
-  			Case "stroke-dasharray"
-  				If ExamineRegularExpression(RegEx\Value, XMLAttributeValue(*Node))
-  					While NextRegularExpressionMatch(RegEx\Value)
-  						If ArraySize(\StrokeDashArray()) = -1
-  							Dim \StrokeDashArray(0)
-  						Else
-  							ReDim \StrokeDashArray(ArraySize(\StrokeDashArray())+1)
-  						EndIf
-  						\StrokeDashArray(ArraySize(\StrokeDashArray())) = ValD(RegularExpressionMatchString(RegEx\Value))
-  					Wend
-  				EndIf
-  			Case "fill"
-  				\Fill        = Parse_Attribute_Color(XMLAttributeValue(*Node))
-  			Case "fill-opacity"
-  				\FillOpacity = Parse_Attribute_Value(*Node)
-  			Case "fill-rule"
-  				Select LCase(Trim(XMLAttributeValue(*Node)))
-  					Case "nonzero"
-  						\FillRule = #PB_Path_Winding
-  					Case "evenodd"
-  						\FillRule = #PB_Path_Default
-  				EndSelect
-  		EndSelect
-  	EndWith
-  	
+  Declare Parse_Style(String.s)
+  
+  ; Eine Stelle für Attribute UND CSS-Eigenschaften
+  Procedure Set_Property(Name.s, Value.s)
+    Protected Count.i, i.i
+    
+    Value = Trim(Value)
+    If LCase(Value) = "inherit" : ProcedureReturn : EndIf
+    
+    With SVG()\CurrentStyle
+      Select LCase(Name)
+        Case "opacity"           : \Opacity       = ValD(Value)
+        Case "fill"              : \Fill          = Parse_Color(Value)
+        Case "fill-opacity"      : \FillOpacity   = ValD(Value)
+        Case "stroke"            : \Stroke        = Parse_Color(Value)
+        Case "stroke-opacity"    : \StrokeOpacity = ValD(Value)
+        Case "stroke-width"      : \StrokeWidth   = Parse_Length(Value)
+        Case "stroke-dashoffset" : \StrokeDashOffset = ValD(Value)
+        Case "font-size"         : \FontSize      = Parse_Length(Value, \FontSize)
+        Case "display"           : If LCase(Value) = "none" : \Hidden = #True : EndIf
+        Case "fill-rule"
+          Select LCase(Value)
+            Case "nonzero" : \FillRule = #PB_Path_Winding
+            Case "evenodd" : \FillRule = #PB_Path_Default
+          EndSelect
+        Case "stroke-linecap"
+          Select LCase(Value)
+            Case "butt"   : \StrokeLineCap = #PB_Path_Default
+            Case "round"  : \StrokeLineCap = #PB_Path_RoundEnd
+            Case "square" : \StrokeLineCap = #PB_Path_SquareEnd
+          EndSelect
+        Case "stroke-linejoin"
+          Select LCase(Value)
+            Case "miter" : \StrokeLineJoin = #PB_Path_Default
+            Case "round" : \StrokeLineJoin = #PB_Path_RoundCorner
+            Case "bevel" : \StrokeLineJoin = #PB_Path_DiagonalCorner
+          EndSelect
+        Case "stroke-dasharray"
+          Dim Dash.d(0)
+          Count = GetNumbers(Value, Dash())
+          FreeArray(\StrokeDashArray())
+          If Count
+            Dim \StrokeDashArray(Count - 1)
+            For i = 0 To Count - 1
+              \StrokeDashArray(i) = Dash(i)
+            Next
+          EndIf
+      EndSelect
+    EndWith
+  EndProcedure
+  
+  Procedure Parse_Style(String.s)
+    Protected NewList Names.s(), NewList Values.s()
+    
+    ; erst sammeln: Set_Property() benutzt selbst reguläre Ausdrücke
+    If ExamineRegularExpression(RegEx_Style, String)
+      While NextRegularExpressionMatch(RegEx_Style)
+        AddElement(Names())  : Names()  = RegularExpressionGroup(RegEx_Style, 1)
+        AddElement(Values()) : Values() = RegularExpressionGroup(RegEx_Style, 2)
+      Wend
+    EndIf
+    
+    FirstElement(Values())
+    ForEach Names()
+      Set_Property(Names(), Values())
+      NextElement(Values())
+    Next
+  EndProcedure
+  
+  Procedure Apply_CSS(Key.s)
+    If FindMapElement(SVG()\CSS(), Key)
+      Parse_Style(SVG()\CSS())
+    EndIf
+  EndProcedure
+  
+  ; Reihenfolge wie in CSS: Attribute < Stylesheet < style="..."
+  Procedure Apply_Style(*Node, Element.s)
+    Protected Style.s, Classes.s, Class.s, i.i
+    
+    If ExamineXMLAttributes(*Node)
+      While NextXMLAttribute(*Node)
+        Select LCase(XMLAttributeName(*Node))
+          Case "transform" : Parse_Transform(XMLAttributeValue(*Node))
+          Case "style"     : Style   = XMLAttributeValue(*Node)
+          Case "class"     : Classes = Trim(LCase(XMLAttributeValue(*Node)))
+          Default          : Set_Property(XMLAttributeName(*Node), XMLAttributeValue(*Node))
+        EndSelect
+      Wend
+    EndIf
+    
+    If MapSize(SVG()\CSS())
+      Apply_CSS(Element)
+      For i = 1 To CountString(Classes, " ") + 1
+        Class = StringField(Classes, i, " ")
+        If Class
+          Apply_CSS("." + Class)
+          Apply_CSS(Element + "." + Class)
+        EndIf
+      Next
+    EndIf
+    
+    If Style : Parse_Style(Style) : EndIf
+  EndProcedure
+  
+  Procedure Collect_StyleSheets(*Node)
+    Protected *Child, Text.s, Selectors.s, Body.s, Key.s, i.i
+    
+    If XMLNodeType(*Node) <> #PB_XML_Normal : ProcedureReturn : EndIf
+    
+    If LCase(GetXMLNodeName(*Node)) = "style"
+      Text = GetXMLNodeText(*Node)
+      *Child = ChildXMLNode(*Node)
+      If Text = "" And *Child : Text = GetXMLNodeText(*Child) : EndIf
+      Text = ReplaceRegularExpression(RegEx_Comment, Text, "")
+      If ExamineRegularExpression(RegEx_Rule, Text)
+        While NextRegularExpressionMatch(RegEx_Rule)
+          Selectors = ReplaceString(ReplaceString(ReplaceString(RegularExpressionGroup(RegEx_Rule, 1), #CR$, " "), #LF$, " "), #TAB$, " ")
+          Body = RegularExpressionGroup(RegEx_Rule, 2)
+          For i = 1 To CountString(Selectors, ",") + 1
+            Key = LCase(Trim(StringField(Selectors, i, ",")))
+            If Key : SVG()\CSS(Key) = SVG()\CSS(Key) + ";" + Body : EndIf
+          Next
+        Wend
+      EndIf
+    Else
+      *Child = ChildXMLNode(*Node)
+      While *Child
+        Collect_StyleSheets(*Child)
+        *Child = NextXMLNode(*Child)
+      Wend
+    EndIf
   EndProcedure
   
   ; SVG elliptical arc helper. Converts one SVG A/a segment to cubic Bezier
@@ -882,1046 +781,578 @@ Module SVG
     Next
   EndProcedure
 
-  ; SVG path tokenizer and arc-aware path renderer.
-  ; Existing AddPathSegments() remains the fast path for data without A/a.
-  Procedure.i SVG_Path_IsCommand(Character.s)
-    ProcedureReturn Bool(Len(Character) = 1 And FindString("MmZzLlHhVvCcSsAa", Character) > 0)
-  EndProcedure
-  Procedure.i SVG_Path_IsDigit(Character.s)
-    ProcedureReturn Bool(Character >= "0" And Character <= "9")
-  EndProcedure
-  Procedure.i SVG_Path_Tokenize(Path.s, Array Tokens.s(1))
-    Protected Position.i = 1, Start.i, Number.i, Length.i = Len(Path), Character.s
-    While Position <= Length
-      Character = Mid(Path, Position, 1)
-      If SVG_Path_IsCommand(Character)
-        Number = Number + 1 : ReDim Tokens(Number) : Tokens(Number) = Character : Position = Position + 1
-      ElseIf SVG_Path_IsDigit(Character) Or Character = "+" Or Character = "-" Or Character = "."
-        Start = Position
-        If Character = "+" Or Character = "-" : Position = Position + 1 : EndIf
-        While Position <= Length And SVG_Path_IsDigit(Mid(Path, Position, 1)) : Position = Position + 1 : Wend
-        If Position <= Length And Mid(Path, Position, 1) = "."
-          Position = Position + 1
-          While Position <= Length And SVG_Path_IsDigit(Mid(Path, Position, 1)) : Position = Position + 1 : Wend
-        EndIf
-        If Position <= Length And (Mid(Path, Position, 1) = "e" Or Mid(Path, Position, 1) = "E")
-          Position = Position + 1
-          If Position <= Length And (Mid(Path, Position, 1) = "+" Or Mid(Path, Position, 1) = "-") : Position = Position + 1 : EndIf
-          While Position <= Length And SVG_Path_IsDigit(Mid(Path, Position, 1)) : Position = Position + 1 : Wend
-        EndIf
-        Number = Number + 1 : ReDim Tokens(Number) : Tokens(Number) = Mid(Path, Start, Position - Start)
-      Else
-        Position = Position + 1
-      EndIf
+  ;- __________ Path data __________
+  
+  ; Liest direkt über Zeiger: kein Mid() je Zeichen und kein ReDim je Token
+  Global *Cursor.Character
+  
+  Procedure Path_SkipSeparators()
+    While *Cursor\c = ' ' Or *Cursor\c = ',' Or *Cursor\c = 9 Or *Cursor\c = 10 Or *Cursor\c = 13
+      *Cursor + SizeOf(Character)
     Wend
-    ProcedureReturn Number
   EndProcedure
-  Procedure.i SVG_Path_Arity(Command.s)
-    Select LCase(Command)
-      Case "m", "l" : ProcedureReturn 2
-      Case "h", "v" : ProcedureReturn 1
-      Case "c" : ProcedureReturn 6
-      Case "s" : ProcedureReturn 4
-      Case "a" : ProcedureReturn 7
-      Case "z" : ProcedureReturn 0
-    EndSelect
-    ProcedureReturn -1
+  
+  Procedure Path_Digits()
+    While *Cursor\c >= '0' And *Cursor\c <= '9'
+      *Cursor + SizeOf(Character)
+    Wend
   EndProcedure
-
-  Procedure.i Draw_SVG_Path(Path.s)
-    Protected X.d, Y.d, StartX.d, StartY.d, C1X.d, C1Y.d, C2X.d, C2Y.d
-    Protected NewX.d, NewY.d, Value.d, RadiusX.d, RadiusY.d, Rotation.d
-    Protected Command.s, LowerCommand.s, PreviousCommand.s
-    Protected Index.i = 1, TokenCount.i, Group.i, Parameters.i, J.i
-    Protected Relative.i, LargeArc.i, Sweep.i, HasPreviousCubic.i
-    Protected PreviousCubicX.d, PreviousCubicY.d
-    Dim Tokens.s(0)
-    TokenCount = SVG_Path_Tokenize(Path, Tokens())
-    If TokenCount = 0 : ProcedureReturn #False : EndIf
-    While Index <= TokenCount
-      If SVG_Path_IsCommand(Tokens(Index)) = #False : ProcedureReturn #False : EndIf
-      Command = Tokens(Index) : LowerCommand = LCase(Command) : Index = Index + 1
-      Parameters = SVG_Path_Arity(Command)
-      If Parameters < 0 : ProcedureReturn #False : EndIf
-      If LowerCommand = "z"
-        ClosePath() : X = StartX : Y = StartY
-        PreviousCommand = Command : HasPreviousCubic = #False
+  
+  Procedure.i Path_HasNumber()
+    Path_SkipSeparators()
+    ProcedureReturn Bool((*Cursor\c >= '0' And *Cursor\c <= '9') Or *Cursor\c = '+' Or *Cursor\c = '-' Or *Cursor\c = '.')
+  EndProcedure
+  
+  Procedure.d Path_Number()
+    Protected *Start
+    Path_SkipSeparators()
+    *Start = *Cursor
+    If *Cursor\c = '+' Or *Cursor\c = '-' : *Cursor + SizeOf(Character) : EndIf
+    Path_Digits()
+    If *Cursor\c = '.' : *Cursor + SizeOf(Character) : Path_Digits() : EndIf
+    If *Cursor\c = 'e' Or *Cursor\c = 'E'
+      *Cursor + SizeOf(Character)
+      If *Cursor\c = '+' Or *Cursor\c = '-' : *Cursor + SizeOf(Character) : EndIf
+      Path_Digits()
+    EndIf
+    ProcedureReturn ValD(PeekS(*Start, (*Cursor - *Start) / SizeOf(Character)))
+  EndProcedure
+  
+  ; Bogen-Flags sind einzelne Zeichen und dürfen ohne Trennzeichen folgen ("011")
+  Procedure.i Path_Flag()
+    Protected Flag.i
+    Path_SkipSeparators()
+    If *Cursor\c = '0' Or *Cursor\c = '1'
+      Flag = *Cursor\c - '0'
+      *Cursor + SizeOf(Character)
+    EndIf
+    ProcedureReturn Flag
+  EndProcedure
+  
+  Procedure Draw_PathData(Path.s)
+    Protected X.d, Y.d, StartX.d, StartY.d, BaseX.d, BaseY.d
+    Protected X1.d, Y1.d, X2.d, Y2.d, NewX.d, NewY.d
+    Protected CubicX.d, CubicY.d, QuadX.d, QuadY.d
+    Protected RX.d, RY.d, Rotation.d, LargeArc.i, Sweep.i
+    Protected Command.i, Lower.s, Previous.s, First.i
+    
+    If Path = "" : ProcedureReturn : EndIf
+    *Cursor = @Path
+    
+    Repeat
+      Path_SkipSeparators()
+      If *Cursor\c = 0 : Break : EndIf
+      Command = *Cursor\c
+      Lower = LCase(Chr(Command))
+      If FindString("mzlhvcsqta", Lower) = 0 : Break : EndIf
+      *Cursor + SizeOf(Character)
+      
+      If Lower = "z"
+        ClosePath()
+        X = StartX : Y = StartY
+        MovePathCursor(X, Y)
+        Previous = Lower
         Continue
       EndIf
-      Group = 0
-      While Index <= TokenCount And SVG_Path_IsCommand(Tokens(Index)) = #False
-        If Index + Parameters - 1 > TokenCount : ProcedureReturn #False : EndIf
-        For J = 0 To Parameters - 1
-          If SVG_Path_IsCommand(Tokens(Index + J)) : ProcedureReturn #False : EndIf
-        Next
-        Relative = Bool(Command = LowerCommand)
-        Select LowerCommand
+      
+      First = #True
+      While Path_HasNumber()
+        BaseX = 0 : BaseY = 0
+        If Command >= 'a' : BaseX = X : BaseY = Y : EndIf ; relativ
+        NewX = X : NewY = Y
+        
+        Select Lower
           Case "m", "l"
-            C1X = ValD(Tokens(Index)) : C1Y = ValD(Tokens(Index + 1))
-            If Relative : NewX = X + C1X : NewY = Y + C1Y : Else : NewX = C1X : NewY = C1Y : EndIf
-            If LowerCommand = "m" And Group = 0
+            NewX = BaseX + Path_Number() : NewY = BaseY + Path_Number()
+            If Lower = "m" And First
               MovePathCursor(NewX, NewY) : StartX = NewX : StartY = NewY
             Else
               AddPathLine(NewX, NewY)
             EndIf
-            X = NewX : Y = NewY
           Case "h"
-            Value = ValD(Tokens(Index))
-            If Relative : NewX = X + Value : Else : NewX = Value : EndIf
-            AddPathLine(NewX, Y) : X = NewX
+            NewX = BaseX + Path_Number()
+            AddPathLine(NewX, NewY)
           Case "v"
-            Value = ValD(Tokens(Index))
-            If Relative : NewY = Y + Value : Else : NewY = Value : EndIf
-            AddPathLine(X, NewY) : Y = NewY
-          Case "c"
-            C1X = ValD(Tokens(Index)) : C1Y = ValD(Tokens(Index + 1))
-            C2X = ValD(Tokens(Index + 2)) : C2Y = ValD(Tokens(Index + 3))
-            NewX = ValD(Tokens(Index + 4)) : NewY = ValD(Tokens(Index + 5))
-            If Relative
-              C1X = C1X + X : C1Y = C1Y + Y : C2X = C2X + X : C2Y = C2Y + Y
-              NewX = NewX + X : NewY = NewY + Y
-            EndIf
-            AddPathCurve(C1X, C1Y, C2X, C2Y, NewX, NewY)
-            PreviousCubicX = C2X : PreviousCubicY = C2Y : HasPreviousCubic = #True
-            X = NewX : Y = NewY
-          Case "s"
-            If HasPreviousCubic And (LCase(PreviousCommand) = "c" Or LCase(PreviousCommand) = "s")
-              C1X = 2.0 * X - PreviousCubicX : C1Y = 2.0 * Y - PreviousCubicY
+            NewY = BaseY + Path_Number()
+            AddPathLine(NewX, NewY)
+          Case "c", "s"
+            If Lower = "c"
+              X1 = BaseX + Path_Number() : Y1 = BaseY + Path_Number()
+            ElseIf Previous = "c" Or Previous = "s"
+              X1 = 2 * X - CubicX : Y1 = 2 * Y - CubicY
             Else
-              C1X = X : C1Y = Y
+              X1 = X : Y1 = Y
             EndIf
-            C2X = ValD(Tokens(Index)) : C2Y = ValD(Tokens(Index + 1))
-            NewX = ValD(Tokens(Index + 2)) : NewY = ValD(Tokens(Index + 3))
-            If Relative
-              C2X = C2X + X : C2Y = C2Y + Y : NewX = NewX + X : NewY = NewY + Y
+            X2 = BaseX + Path_Number() : Y2 = BaseY + Path_Number()
+            NewX = BaseX + Path_Number() : NewY = BaseY + Path_Number()
+            AddPathCurve(X1, Y1, X2, Y2, NewX, NewY)
+            CubicX = X2 : CubicY = Y2
+          Case "q", "t"
+            If Lower = "q"
+              QuadX = BaseX + Path_Number() : QuadY = BaseY + Path_Number()
+            ElseIf Previous = "q" Or Previous = "t"
+              QuadX = 2 * X - QuadX : QuadY = 2 * Y - QuadY
+            Else
+              QuadX = X : QuadY = Y
             EndIf
-            AddPathCurve(C1X, C1Y, C2X, C2Y, NewX, NewY)
-            PreviousCubicX = C2X : PreviousCubicY = C2Y : HasPreviousCubic = #True
-            X = NewX : Y = NewY
+            NewX = BaseX + Path_Number() : NewY = BaseY + Path_Number()
+            AddPathCurve(X + 2.0/3.0 * (QuadX - X), Y + 2.0/3.0 * (QuadY - Y), NewX + 2.0/3.0 * (QuadX - NewX), NewY + 2.0/3.0 * (QuadY - NewY), NewX, NewY)
           Case "a"
-            RadiusX = ValD(Tokens(Index)) : RadiusY = ValD(Tokens(Index + 1))
-            Rotation = ValD(Tokens(Index + 2))
-            LargeArc = ValD(Tokens(Index + 3)) : Sweep = ValD(Tokens(Index + 4))
-            NewX = ValD(Tokens(Index + 5)) : NewY = ValD(Tokens(Index + 6))
-            If Relative : NewX = NewX + X : NewY = NewY + Y : EndIf
-            Draw_SVG_Arc(X, Y, RadiusX, RadiusY, Rotation, LargeArc, Sweep, NewX, NewY)
-            X = NewX : Y = NewY
+            RX = Path_Number() : RY = Path_Number() : Rotation = Path_Number()
+            LargeArc = Path_Flag() : Sweep = Path_Flag()
+            NewX = BaseX + Path_Number() : NewY = BaseY + Path_Number()
+            Draw_SVG_Arc(X, Y, RX, RY, Rotation, LargeArc, Sweep, NewX, NewY)
         EndSelect
-        If LowerCommand <> "c" And LowerCommand <> "s" : HasPreviousCubic = #False : EndIf
-        PreviousCommand = Command : Group = Group + 1 : Index = Index + Parameters
-        If LowerCommand = "m"
-          If Command = "M" : Command = "L" : Else : Command = "l" : EndIf
-          LowerCommand = "l" : Parameters = 2
-        EndIf
+        
+        X = NewX : Y = NewY
+        Previous = Lower
+        First = #False
+        If Lower = "m" : Lower = "l" : EndIf
       Wend
-      If Group = 0 : ProcedureReturn #False : EndIf
-    Wend
-    ProcedureReturn #True
+    ForEver
   EndProcedure
-
+  
   ;- __________ Drawing __________
   
-  Procedure   StyleSheets(Element.s="", Class.s="")
-  	
-  	With SVG()\CurrentStyle
-  		
-  		If Element And FindMapElement(SVG()\StyleSheet\Element(), Element) 
-  			If FindMapElement(SVG()\StyleSheet\Element()\Class(), "")
-  				Parse_Attribute_Style(SVG()\StyleSheet\Element()\Class()\Style)
-  			EndIf
-  			If Class And FindMapElement(SVG()\StyleSheet\Element()\Class(), Class)
-  				Parse_Attribute_Style(SVG()\StyleSheet\Element()\Class()\Style)
-  			EndIf
-  		EndIf
-  		If Class And FindMapElement(SVG()\StyleSheet\Element(), "") And FindMapElement(SVG()\StyleSheet\Element()\Class(), Class)
-  			Parse_Attribute_Style(SVG()\StyleSheet\Element()\Class()\Style)
-  		EndIf
-  		
-  	EndWith
-  	
-  EndProcedure
-  
-  Procedure   Rendering()
-    Protected SourceColor.i
-  	
-  	With SVG()\CurrentStyle
-  		
-  		If \Opacity = 1.0
-  			If \Fill <> -1
-          SourceColor = RGBA(Red(\Fill), Green(\Fill), Blue(\Fill), Int(255*\FillOpacity))
-  				VectorSourceColor(SourceColor)
-  				FillPath(\FillRule|#PB_Path_Preserve)
-  			EndIf
-  			If \Stroke <> -1
-          SourceColor = RGBA(Red(\Stroke), Green(\Stroke), Blue(\Stroke), Int(255*\StrokeOpacity))
-  				VectorSourceColor(SourceColor)
-  				If ArraySize(\StrokeDashArray()) <> -1
-  					CustomDashPath(\StrokeWidth, \StrokeDashArray(), \StrokeLineCap|\StrokeLineJoin|#PB_Path_Preserve, \StrokeDashOffset)
-  				Else
-  					StrokePath(\StrokeWidth, \StrokeLineCap|\StrokeLineJoin|#PB_Path_Preserve)
-  				EndIf
-  			EndIf
-  		ElseIf \Opacity > 0.0
-  			BeginVectorLayer(255*\Opacity)
-  			If \Fill <> -1
-          SourceColor = RGBA(Red(\Fill), Green(\Fill), Blue(\Fill), Int(255*\FillOpacity))
-  				VectorSourceColor(SourceColor)
-  				FillPath(\FillRule|#PB_Path_Preserve)
-  			EndIf
-  			If \Stroke <> -1
-          SourceColor = RGBA(Red(\Stroke), Green(\Stroke), Blue(\Stroke), Int(255*\StrokeOpacity))
-  				VectorSourceColor(SourceColor)
-  				If ArraySize(\StrokeDashArray()) <> -1
-  					CustomDashPath(\StrokeWidth, \StrokeDashArray(), \StrokeLineCap|\StrokeLineJoin|#PB_Path_Preserve, \StrokeDashOffset)
-  				Else
-  					StrokePath(\StrokeWidth, \StrokeLineCap|\StrokeLineJoin|#PB_Path_Preserve)
-  				EndIf
-  			EndIf
-  			EndVectorLayer()
-  		EndIf
-  		
-  		ResetPath()
-  	EndWith
-  	
-  EndProcedure
-  
-  Procedure   Draw_Group(*Node, Indent.i=0)
-  	
-  	Protected *ChildNode
-  	Protected PushedStyle.Style_Structure
-  	
-  	PushedStyle.Style_Structure = SVG()\CurrentStyle
-  	BeginVectorLayer(255)
-  	
-  	If ExamineXMLAttributes(*Node)
-  		While NextXMLAttribute(*Node)
-  			Select LCase(XMLAttributeName(*Node))
-  				Case "transform"
-  					Parse_Attribute_Transform(XMLAttributeValue(*Node))
-  				Default
-  					Parse_Attribute_Presentation(*Node)
-  			EndSelect
-  		Wend
-  	EndIf
-  	
-  	*ChildNode = ChildXMLNode(*Node)
-  	While *ChildNode
-  		Draw(*ChildNode, Indent+1)
-  		*ChildNode = NextXMLNode(*ChildNode)
-  	Wend
-  	
-  	EndVectorLayer()
-  	SVG()\CurrentStyle = PushedStyle
-  	
-  EndProcedure
-  
-  Procedure   Draw_Circle(*Node)
-  	
-  	Protected CX.d, CY.d, R.d
-  	Protected PushedStyle.Style_Structure
-  	
-  	PushedStyle.Style_Structure = SVG()\CurrentStyle
-  	SaveVectorState()
-  	
-  	StyleSheets("circle", Trim(LCase(GetXMLAttribute(*Node, "class"))))
-  	
-  	If ExamineXMLAttributes(*Node)
-  		While NextXMLAttribute(*Node)
-  			Select LCase(XMLAttributeName(*Node))
-  				Case "cx"
-  					CX = Parse_Attribute_Value(*Node)
-  				Case "cy"
-  					CY = Parse_Attribute_Value(*Node)
-  				Case "r"
-  					R = Parse_Attribute_Value(*Node)
-  				Default
-  					Parse_Attribute_Presentation(*Node)
-  			EndSelect
-  		Wend
-  	EndIf
-  	
-  	AddPathCircle(CX, CY, R)
-  	
-  	Rendering()
-  	
-  	RestoreVectorState()
-  	SVG()\CurrentStyle = PushedStyle
-  	
-  EndProcedure
-  
-  Procedure   Draw_Ellipse(*Node)
-  	
-  	Protected CX.d, CY.d, RX.d, RY.d
-  	Protected PushedStyle.Style_Structure
-  	
-  	PushedStyle.Style_Structure = SVG()\CurrentStyle
-  	SaveVectorState()
-  	
-  	StyleSheets("ellipse", Trim(LCase(GetXMLAttribute(*Node, "class"))))
-  	
-  	If ExamineXMLAttributes(*Node)
-  		While NextXMLAttribute(*Node)
-  			Select LCase(XMLAttributeName(*Node))
-  				Case "cx"
-  					CX = Parse_Attribute_Value(*Node)
-  				Case "cy"
-  					CY = Parse_Attribute_Value(*Node)
-  				Case "rx"
-  					RX = Parse_Attribute_Value(*Node)
-  				Case "ry"
-  					RY = Parse_Attribute_Value(*Node)
-  				Default
-  					Parse_Attribute_Presentation(*Node)
-  			EndSelect
-  		Wend
-  	EndIf
-  	
-  	AddPathEllipse(CX, CY, RX, RY)
-  	
-  	Rendering()
-  	
-  	RestoreVectorState()
-  	SVG()\CurrentStyle = PushedStyle
-  	
-  EndProcedure
-  
-  Procedure   Draw_Rectangle(*Node)
-  	
-  	Protected Width.d, Height.d, X.d=0.0, Y.d=0.0, RX.d=0.0, RY.d=0.0
-  	Protected PushedStyle.Style_Structure
-  	
-  	PushedStyle.Style_Structure = SVG()\CurrentStyle
-  	SaveVectorState()
-  	
-  	StyleSheets("rect", Trim(LCase(GetXMLAttribute(*Node, "class"))))
-  	
-  	If ExamineXMLAttributes(*Node)
-  		While NextXMLAttribute(*Node)
-  			Select LCase(XMLAttributeName(*Node))
-  				Case "x"
-  					X = Parse_Attribute_Value(*Node)
-  				Case "y"
-  					Y = Parse_Attribute_Value(*Node)
-  				Case "width"
-  					Width = Parse_Attribute_Value(*Node)
-  				Case "height"
-  					Height = Parse_Attribute_Value(*Node)
-  				Case "rx"
-  					RX = Parse_Attribute_Value(*Node)
-  				Case "ry"
-  					RY = Parse_Attribute_Value(*Node)
-  				Default
-  					Parse_Attribute_Presentation(*Node)
-  			EndSelect
-  		Wend
-  	EndIf
-  	
-  	If RX = 0.0 And RY = 0.0
-  		AddPathBox(X, Y, Width, Height)
-  	Else
-  		If RX = 0.0 : RX = RY : EndIf
-  		If RY = 0.0 : RY = RX : EndIf
-  		If RX > Width/2 : RX = Width/2 : EndIf
-  		If RY > Height/2 : RY = Height/2 : EndIf
-  		If Width < 0 :  X + Width : Width = -Width : EndIf
-  		If Height < 0 : Y + Height : Height = -Height : EndIf
-  		MovePathCursor(X, Y+RY)
-  		AddPathEllipse(RX, 0, RX, RY, 180, 270, #PB_Path_Relative)
-  		AddPathEllipse(Width-2*RX, RY, RX, RY, 270, 360, #PB_Path_Relative|#PB_Path_Connected)
-  		AddPathEllipse(-RX, Height-2*RY, RX, RY, 0, 90, #PB_Path_Relative|#PB_Path_Connected)
-  		AddPathEllipse(-Width+2*RX, -RY, RX, RY, 90, 180, #PB_Path_Relative|#PB_Path_Connected)
-  		ClosePath()
-  	EndIf
-  	
-  	Rendering()
-  	
-  	RestoreVectorState()
-  	SVG()\CurrentStyle = PushedStyle
-  	
-  EndProcedure
-  
-  Procedure   Draw_Line(*Node)
-  	
-  	Protected X1.d, Y1.d, X2.d, Y2.d
-  	Protected PushedStyle.Style_Structure
-  	
-  	PushedStyle.Style_Structure = SVG()\CurrentStyle
-  	SaveVectorState()
-  	
-  	StyleSheets("line", Trim(LCase(GetXMLAttribute(*Node, "class"))))
-  	
-  	If ExamineXMLAttributes(*Node)
-  		While NextXMLAttribute(*Node)
-  			Select LCase(XMLAttributeName(*Node))
-  				Case "x1"
-  					X1 = Parse_Attribute_Value(*Node)
-  				Case "y1"
-  					Y1 = Parse_Attribute_Value(*Node)
-  				Case "x2"
-  					X2 = Parse_Attribute_Value(*Node)
-  				Case "y2"
-  					Y2 = Parse_Attribute_Value(*Node)
-  				Default
-  					Parse_Attribute_Presentation(*Node)
-  			EndSelect
-  		Wend
-  	EndIf
-  	
-  	MovePathCursor(X1, Y1)
-  	AddPathLine(X2, Y2)
-  	
-  	Rendering()
-  	
-  	RestoreVectorState()
-  	SVG()\CurrentStyle = PushedStyle
-  	
-  EndProcedure
-  
-  Procedure   Draw_Text(*Node)
-  	
-  	Protected X.d, Y.d, Text.s
-  	Protected PushedStyle.Style_Structure
-  	
-  	PushedStyle.Style_Structure = SVG()\CurrentStyle
-  	SaveVectorState()
-  	
-  	StyleSheets("text", Trim(LCase(GetXMLAttribute(*Node, "class"))))
-  	
-  	Text = GetXMLNodeText(*Node)
-  	
-  	If ExamineXMLAttributes(*Node)
-  		While NextXMLAttribute(*Node)
-  			Select LCase(XMLAttributeName(*Node))
-  				Case "x"
-  					X = Parse_Attribute_Value(*Node)
-  				Case "y"
-  					Y = Parse_Attribute_Value(*Node)
-  				Default
-  					Parse_Attribute_Presentation(*Node)
-  			EndSelect
-  		Wend
-  	EndIf
-  	
-  	MovePathCursor(X, Y)
-  	AddPathText(Text)
-  	
-  	Rendering()
-  	
-  	RestoreVectorState()
-  	SVG()\CurrentStyle = PushedStyle
-  	
-  EndProcedure
-  
-  Procedure   Draw_Polyline(*Node)
-  	Protected Points.s, X.d, Y.d
-  	Protected PushedStyle.Style_Structure
-  	
-  	PushedStyle.Style_Structure = SVG()\CurrentStyle
-  	SaveVectorState()
-  	
-  	StyleSheets("polyline", Trim(LCase(GetXMLAttribute(*Node, "class"))))
-  	
-  	If RegEx\Points = #Null
-  		RegEx\Points = CreateRegularExpression(#PB_Any, "\-?\d+\.?\d*|\.\d+")
-  	EndIf
-  	
-  	If ExamineXMLAttributes(*Node)
-  		While NextXMLAttribute(*Node)
-  			Select LCase(XMLAttributeName(*Node))
-  				Case "points"
-  					Points = Parse_Attribute_String(*Node)
-  				Default
-  					Parse_Attribute_Presentation(*Node)
-  			EndSelect
-  		Wend
-  	EndIf
-  	
-  	If ExamineRegularExpression(RegEx\Points, Points)
-  		If NextRegularExpressionMatch(RegEx\Points) : X = ValD(RegularExpressionMatchString(RegEx\Points)) : EndIf
-  		If NextRegularExpressionMatch(RegEx\Points) : Y = ValD(RegularExpressionMatchString(RegEx\Points)) : EndIf
-  		MovePathCursor(X, Y)
-  		Repeat
-  			If NextRegularExpressionMatch(RegEx\Points) : X = ValD(RegularExpressionMatchString(RegEx\Points)) : Else : Break : EndIf
-  			If NextRegularExpressionMatch(RegEx\Points) : Y = ValD(RegularExpressionMatchString(RegEx\Points)) : Else : Break : EndIf
-  			AddPathLine(X, Y)
-  		ForEver
-  	EndIf
-  	
-  	Rendering()
-  	
-  	RestoreVectorState()
-  	SVG()\CurrentStyle = PushedStyle
-  	
-  EndProcedure
-  
-  Procedure   Draw_Polygon(*Node)
-  	Protected Points.s, X.d, Y.d
-  	Protected PushedStyle.Style_Structure
-  	
-  	PushedStyle.Style_Structure = SVG()\CurrentStyle
-  	SaveVectorState()
-  	
-  	StyleSheets("polygon", Trim(LCase(GetXMLAttribute(*Node, "class"))))
-  	
-  	If RegEx\Points = #Null
-  		RegEx\Points = CreateRegularExpression(#PB_Any, "\-?\d+\.?\d*")
-  	EndIf
-  	
-  	If ExamineXMLAttributes(*Node)
-  		While NextXMLAttribute(*Node)
-  			Select LCase(XMLAttributeName(*Node))
-  				Case "points"
-  					Points = Parse_Attribute_String(*Node)
-  				Default
-  					Parse_Attribute_Presentation(*Node)
-  			EndSelect
-  		Wend
-  	EndIf
-  	
-  	If ExamineRegularExpression(RegEx\Points, Points)
-  		If NextRegularExpressionMatch(RegEx\Points) : X = ValD(RegularExpressionMatchString(RegEx\Points)) : EndIf
-  		If NextRegularExpressionMatch(RegEx\Points) : Y = ValD(RegularExpressionMatchString(RegEx\Points)) : EndIf
-  		MovePathCursor(X, Y)
-  		Repeat
-  			If NextRegularExpressionMatch(RegEx\Points) : X = ValD(RegularExpressionMatchString(RegEx\Points)) : Else : Break : EndIf
-  			If NextRegularExpressionMatch(RegEx\Points) : Y = ValD(RegularExpressionMatchString(RegEx\Points)) : Else : Break : EndIf
-  			AddPathLine(X, Y)
-  		ForEver
-  		ClosePath()
-  	EndIf
-  	
-  	Rendering()
-  	
-  	RestoreVectorState()
-  	SVG()\CurrentStyle = PushedStyle
-  	
-  EndProcedure
-  
-  Procedure   Draw_Path(*Node)
-  	
-  	Protected Path.s
-  	Protected PushedStyle.Style_Structure
-  	
-  	PushedStyle.Style_Structure = SVG()\CurrentStyle
-  	SaveVectorState()
-  	
-  	StyleSheets("path", Trim(LCase(GetXMLAttribute(*Node, "class"))))
-  	
-  	If ExamineXMLAttributes(*Node)
-  		While NextXMLAttribute(*Node)
-  			Select LCase(XMLAttributeName(*Node))
-  				Case "d"
-  					Path = Parse_Attribute_String(*Node)
-  				Default
-  					Parse_Attribute_Presentation(*Node)
-  			EndSelect
-  		Wend
-  	EndIf
-  	
-  	If FindString(Path, "a") Or FindString(Path, "A")
-      If Draw_SVG_Path(Path) = #False
-        AddPathSegments(Path)
+  Procedure Paint()
+    With SVG()\CurrentStyle
+      If \Fill <> #PB_Default
+        VectorSourceColor(RGBA(Red(\Fill), Green(\Fill), Blue(\Fill), Int(255 * \FillOpacity)))
+        FillPath(\FillRule | #PB_Path_Preserve)
       EndIf
-    Else
-      AddPathSegments(Path)
-    EndIf
-
-    Rendering()
-  	
-  	RestoreVectorState()
-  	SVG()\CurrentStyle = PushedStyle
-  	
+      If \Stroke <> #PB_Default And \StrokeWidth > 0
+        VectorSourceColor(RGBA(Red(\Stroke), Green(\Stroke), Blue(\Stroke), Int(255 * \StrokeOpacity)))
+        If ArraySize(\StrokeDashArray()) <> -1
+          CustomDashPath(\StrokeWidth, \StrokeDashArray(), \StrokeLineCap | \StrokeLineJoin | #PB_Path_Preserve, \StrokeDashOffset)
+        Else
+          StrokePath(\StrokeWidth, \StrokeLineCap | \StrokeLineJoin | #PB_Path_Preserve)
+        EndIf
+      EndIf
+    EndWith
   EndProcedure
   
-  Procedure   Draw_Definition(*Node)
-  	
-  	Protected *ChildNode
-  	
-  	*ChildNode = ChildXMLNode(*Node)
-  	While *ChildNode
-  		Draw(*ChildNode)
-  		*ChildNode = NextXMLNode(*ChildNode)
-  	Wend
-  	
-  EndProcedure
-  
-  Procedure   Draw_Style(*Node)
-  	Protected StyleSheet.s
-  	Protected Element.s, Class.s, Style.s
-  	
-  	If RegEx\Definition = #Null
-  		RegEx\Definition = CreateRegularExpression(#PB_Any, "(\w*)(?:\.(\w+))?\s*\{([^\}]*)\}")
-  	EndIf
-  	
-  	If ChildXMLNode(*Node)
-  		StyleSheet = GetXMLNodeText(ChildXMLNode(*Node))
-  	Else
-  		StyleSheet = GetXMLNodeText(*Node)
-  	EndIf
-  	
-  	If ExamineRegularExpression(RegEx\Definition, StyleSheet)
-  		While NextRegularExpressionMatch(RegEx\Definition)
-  			Element = LCase(RegularExpressionGroup(RegEx\Definition, 1))
-  			Class   = LCase(RegularExpressionGroup(RegEx\Definition, 2))
-  			Style   = RegularExpressionGroup(RegEx\Definition, 3)
-  			SVG()\StyleSheet\Element(Element)\Class(Class)\Style = Style
-  		Wend
-  	EndIf
-  	
-  EndProcedure
-  
-  Procedure   Draw(*Node, Indent.i=0)
-  	Protected *ChildNode
-  	
-  	If XMLNodeType(*Node) = #PB_XML_Normal
-
-  		Select LCase(GetXMLNodeName(*Node))
-  			Case "circle"
-  				Draw_Circle(*Node)
-  			Case "ellipse"
-  				Draw_Ellipse(*Node)
-  			Case "rect"
-  				Draw_Rectangle(*Node)
-  			Case "line"
-  				Draw_Line(*Node)
-  			Case "polyline"
-  				Draw_Polyline(*Node)
-  			Case "polygon"
-  				Draw_Polygon(*Node)
-  			Case "path"
-  				Draw_Path(*Node)
-  			Case "text"
-  				Draw_Text(*Node)
-  			Case "g"
-  				Draw_Group(*Node, Indent)
-  			Case "defs"
-  				Draw_Definition(*Node)
-  			Case "style"
-  			  Draw_Style(*Node)
-  			Default
-  				*ChildNode = ChildXMLNode(*Node)
-  				While *ChildNode
-  					Draw(*ChildNode, Indent + 1)
-  					*ChildNode = NextXMLNode(*ChildNode)
-  				Wend
-  		EndSelect
-  		
-  	EndIf
-  	
-  EndProcedure
-  
-  Procedure   DrawSVGImage_(XML.i, OffSetX.d=0, OffsetY.d=0)
-    Define.s Width$, Height$
-    Define   *MainNode
+  Procedure Rendering()
+    Protected Opacity.d = SVG()\CurrentStyle\Opacity
     
-  	With SVG()\CurrentStyle
-  		\Opacity          = 1.0
-  		\Fill             = $000000
-  		\FillRule         = #PB_Path_Winding
-  		\FillOpacity      = 1.0
-  		\Stroke           = -1
-  		\StrokeWidth      = 1.0
-  		\StrokeLineCap    = #PB_Path_Default
-  		\StrokeLineJoin   = #PB_Path_Default
-  		FreeArray(\StrokeDashArray())
-  		\StrokeDashOffset = 0.0
-  		\StrokeOpacity    = 1.0
-  	EndWith
-
-  	If IsXML(XML)
-
-  	  *MainNode = MainXMLNode(XML)  
-  	  If *MainNode
-  	     
-      	BeginVectorLayer(255)
-      	
-      	If SVG()\ViewBox\State
-      		ScaleCoordinates(SVG()\Image\Width / SVG()\ViewBox\Width, SVG()\Image\Height / SVG()\ViewBox\Height)
-      		TranslateCoordinates(-SVG()\ViewBox\X + OffSetX, -SVG()\ViewBox\Y + OffsetY)
-      		AddPathBox(SVG()\ViewBox\X, SVG()\ViewBox\Y, SVG()\ViewBox\Width, SVG()\ViewBox\Height)
-      		ClipPath()
-      	Else
-      	  ScaleCoordinates(SVG()\Image\Width / SVG()\Width, SVG()\Image\Height / SVG()\Height)
-      		AddPathBox(0, 0, SVG()\Width, SVG()\Height)
-      		ClipPath()
-      	EndIf
-  	 
-    	  Draw(*MainNode)
-
-    	  EndVectorLayer()
-    	  
-    	EndIf
-    	
-  	EndIf
-  	
+    If Opacity >= 1.0
+      Paint()
+    ElseIf Opacity > 0.0
+      BeginVectorLayer(Int(255 * Opacity)) ; Ebene nur, wenn wirklich nötig
+      Paint()
+      EndVectorLayer()
+    EndIf
+    ResetPath()
   EndProcedure
   
-  ;- __________ Tools __________  
-
+  Procedure.d Attr(*Node, Name.s)
+    ProcedureReturn ValD(GetXMLAttribute(*Node, Name))
+  EndProcedure
+  
+  Procedure Add_Rectangle(*Node)
+    Protected X.d = Attr(*Node, "x"), Y.d = Attr(*Node, "y")
+    Protected Width.d = Attr(*Node, "width"), Height.d = Attr(*Node, "height")
+    Protected RX.d = Attr(*Node, "rx"), RY.d = Attr(*Node, "ry")
+    
+    If Width <= 0 Or Height <= 0 : ProcedureReturn : EndIf
+    If RX <= 0 : RX = RY : EndIf
+    If RY <= 0 : RY = RX : EndIf
+    
+    If RX <= 0
+      AddPathBox(X, Y, Width, Height)
+    Else
+      If RX > Width/2  : RX = Width/2  : EndIf
+      If RY > Height/2 : RY = Height/2 : EndIf
+      MovePathCursor(X, Y+RY)
+      AddPathEllipse(RX, 0, RX, RY, 180, 270, #PB_Path_Relative)
+      AddPathEllipse(Width-2*RX, RY, RX, RY, 270, 360, #PB_Path_Relative|#PB_Path_Connected)
+      AddPathEllipse(-RX, Height-2*RY, RX, RY, 0, 90, #PB_Path_Relative|#PB_Path_Connected)
+      AddPathEllipse(-Width+2*RX, -RY, RX, RY, 90, 180, #PB_Path_Relative|#PB_Path_Connected)
+      ClosePath()
+    EndIf
+  EndProcedure
+  
+  Procedure Add_Polygon(*Node, Close.i)
+    Protected Count.i, i.i
+    Dim P.d(0)
+    
+    Count = GetNumbers(GetXMLAttribute(*Node, "points"), P())
+    If Count < 4 : ProcedureReturn : EndIf
+    MovePathCursor(P(0), P(1))
+    For i = 2 To Count - 2 Step 2
+      AddPathLine(P(i), P(i+1))
+    Next
+    If Close : ClosePath() : EndIf
+  EndProcedure
+  
+  Procedure Add_Text(*Node)
+    Protected Text.s = GetXMLNodeText(*Node), Font.i = SVG()\Font
+    
+    If Text = "" Or SVG()\CurrentStyle\FontSize <= 0 : ProcedureReturn : EndIf
+    If Not IsFont(Font)
+      If Not IsFont(DefaultFont) : DefaultFont = LoadFont(#PB_Any, "Arial", 16) : EndIf
+      Font = DefaultFont
+    EndIf
+    If Not IsFont(Font) : ProcedureReturn : EndIf
+    
+    VectorFont(FontID(Font), SVG()\CurrentStyle\FontSize)
+    ; SVG-Koordinate y ist die Grundlinie, PureBasic erwartet die Oberkante
+    MovePathCursor(Attr(*Node, "x"), Attr(*Node, "y") - VectorTextHeight(Text, #PB_VectorText_Baseline))
+    AddPathText(Text)
+  EndProcedure
+  
+  Procedure Draw_Children(*Node)
+    Protected *Child = ChildXMLNode(*Node)
+    While *Child
+      Draw(*Child)
+      *Child = NextXMLNode(*Child)
+    Wend
+  EndProcedure
+  
+  Procedure Draw(*Node)
+    Protected Name.s, PushedStyle.Style_Structure
+    
+    If XMLNodeType(*Node) <> #PB_XML_Normal : ProcedureReturn : EndIf
+    Name = LCase(GetXMLNodeName(*Node))
+    
+    Select Name
+      Case "defs", "style", "clippath", "mask", "symbol", "pattern", "marker", "lineargradient", "radialgradient", "title", "desc", "metadata"
+        ProcedureReturn ; wird nicht direkt gezeichnet
+    EndSelect
+    
+    PushedStyle = SVG()\CurrentStyle
+    SaveVectorState() ; statt einer Ebene je Gruppe
+    Apply_Style(*Node, Name)
+    
+    If Not SVG()\CurrentStyle\Hidden
+      Select Name
+        Case "circle"   : AddPathCircle(Attr(*Node, "cx"), Attr(*Node, "cy"), Attr(*Node, "r")) : Rendering()
+        Case "ellipse"  : AddPathEllipse(Attr(*Node, "cx"), Attr(*Node, "cy"), Attr(*Node, "rx"), Attr(*Node, "ry")) : Rendering()
+        Case "rect"     : Add_Rectangle(*Node) : Rendering()
+        Case "line"     : MovePathCursor(Attr(*Node, "x1"), Attr(*Node, "y1")) : AddPathLine(Attr(*Node, "x2"), Attr(*Node, "y2")) : Rendering()
+        Case "polyline" : Add_Polygon(*Node, #False) : Rendering()
+        Case "polygon"  : Add_Polygon(*Node, #True)  : Rendering()
+        Case "path"     : Draw_PathData(GetXMLAttribute(*Node, "d")) : Rendering()
+        Case "text"     : Add_Text(*Node) : Rendering()
+        Default         : Draw_Children(*Node) ; svg, g, a, ...
+      EndSelect
+    EndIf
+    
+    RestoreVectorState()
+    SVG()\CurrentStyle = PushedStyle
+  EndProcedure
+  
+  ; OffsetX/Y sind Ausgabepixel und müssen VOR der Skalierung verschoben werden
+  Procedure DrawSVGImage_(XML.i, OffsetX.d=0, OffsetY.d=0)
+    Protected *MainNode, X.d, Y.d, Width.d, Height.d
+    
+    With SVG()\CurrentStyle
+      \Opacity          = 1.0
+      \Fill             = $000000
+      \FillRule         = #PB_Path_Winding
+      \FillOpacity      = 1.0
+      \Stroke           = #PB_Default
+      \StrokeWidth      = 1.0
+      \StrokeLineCap    = #PB_Path_Default
+      \StrokeLineJoin   = #PB_Path_Default
+      FreeArray(\StrokeDashArray())
+      \StrokeDashOffset = 0.0
+      \StrokeOpacity    = 1.0
+      \FontSize         = #DefaultFontSize
+      \Hidden           = #False
+    EndWith
+    
+    *MainNode = MainXMLNode(XML)
+    If *MainNode = 0 : ProcedureReturn : EndIf
+    
+    If SVG()\ViewBox\State
+      X = SVG()\ViewBox\X : Y = SVG()\ViewBox\Y
+      Width = SVG()\ViewBox\Width : Height = SVG()\ViewBox\Height
+    Else
+      Width = SVG()\Width : Height = SVG()\Height
+    EndIf
+    
+    ClearMap(SVG()\CSS())
+    Collect_StyleSheets(*MainNode)
+    
+    SaveVectorState()
+    TranslateCoordinates(OffsetX, OffsetY)
+    ScaleCoordinates(SVG()\DrawWidth / Width, SVG()\DrawHeight / Height)
+    TranslateCoordinates(-X, -Y)
+    AddPathBox(X, Y, Width, Height)
+    ClipPath()
+    Draw(*MainNode)
+    RestoreVectorState()
+  EndProcedure
+  
+  ;- __________ Tools __________
+  
   Procedure ParseViewBox(XML.i)
-    Define.s viewBox$
-    Define *MainNode
+    Protected *MainNode = MainXMLNode(XML), Count.i
+    Dim V.d(0)
     
-    If IsXML(XML)
-
-    	*MainNode = MainXMLNode(XML)
-    	If *MainNode
-    	  
-    	  viewBox$ = GetXMLAttribute(*MainNode, "viewBox")
-    	  If viewBox$
-    	    SVG()\ViewBox\X      = ValD(StringField(viewBox$, 1, " "))
-    	    SVG()\ViewBox\Y      = ValD(StringField(viewBox$, 2, " "))
-    	    SVG()\ViewBox\Width  = ValD(StringField(viewBox$, 3, " "))
-    	    SVG()\ViewBox\Height = ValD(StringField(viewBox$, 4, " "))
-    	    SVG()\Width          = Parse_Attribute_Length(GetXMLAttribute(*MainNode, "width"),  SVG()\ViewBox\Width)
-    	    SVG()\Height         = Parse_Attribute_Length(GetXMLAttribute(*MainNode, "height"), SVG()\ViewBox\Height)
-    	    If SVG()\Width = 0 Or SVG()\Height = 0
-    	      SVG()\Width  = SVG()\ViewBox\Width
-    	      SVG()\Height = SVG()\ViewBox\Height
-    	    EndIf  
-    	    SVG()\ViewBox\State  = #True
-    	  Else
-    	    SVG()\Width          = Parse_Attribute_Length(GetXMLAttribute(*MainNode, "width"))
-    	    SVG()\Height         = Parse_Attribute_Length(GetXMLAttribute(*MainNode, "height"))
-    	    SVG()\ViewBox\State  = #False
-    	  EndIf
-
-  		EndIf
-  		
+    If *MainNode
+      Count = GetNumbers(GetXMLAttribute(*MainNode, "viewBox"), V()) ; Leerzeichen und/oder Kommas
+      If Count = 4
+        SVG()\ViewBox\X = V(0) : SVG()\ViewBox\Y = V(1)
+        SVG()\ViewBox\Width = V(2) : SVG()\ViewBox\Height = V(3)
+        SVG()\ViewBox\State = Bool(V(2) > 0 And V(3) > 0)
+      EndIf
+      SVG()\Width  = Parse_Length(GetXMLAttribute(*MainNode, "width"),  SVG()\ViewBox\Width)
+      SVG()\Height = Parse_Length(GetXMLAttribute(*MainNode, "height"), SVG()\ViewBox\Height)
     EndIf
     
+    If SVG()\Width <= 0 Or SVG()\Height <= 0 ; verhindert Division durch 0
+      If SVG()\ViewBox\State
+        SVG()\Width = SVG()\ViewBox\Width : SVG()\Height = SVG()\ViewBox\Height
+      Else
+        SVG()\Width = 300 : SVG()\Height = 150 ; Standardgröße nach CSS
+      EndIf
+    EndIf
   EndProcedure
- 
-  Procedure AdjustSizeRatio()
-    Define.f Factor, wFactor, hFactor
-    
-    If SVG()\Width = SVG()\Height
   
-      If SVG()\Image\Height > SVG()\Image\Width
-        SVG()\Image\Height = SVG()\Image\Width
-      ElseIf SVG()\Image\Height < SVG()\Image\Width
-        SVG()\Image\Width = SVG()\Image\Height
+  ; Setzt Zeichengröße und liefert die Zentrierung (alles in Pixeln)
+  Procedure Layout(Width.d, Height.d, Flags.i, *OffsetX.Double, *OffsetY.Double)
+    Protected Factor.d
+    
+    SVG()\DrawWidth  = Width
+    SVG()\DrawHeight = Height
+    *OffsetX\d = 0 : *OffsetY\d = 0
+    
+    If Flags & #Proportional And Flags & #ForceSizeRatio = 0
+      Factor = Width / SVG()\Width
+      If Height / SVG()\Height < Factor : Factor = Height / SVG()\Height : EndIf
+      SVG()\DrawWidth  = SVG()\Width  * Factor
+      SVG()\DrawHeight = SVG()\Height * Factor
+      If Flags & #CenterImage
+        *OffsetX\d = (Width  - SVG()\DrawWidth)  / 2
+        *OffsetY\d = (Height - SVG()\DrawHeight) / 2
       EndIf
-
-    Else
-      
-      wFactor = SVG()\Image\Width / SVG()\Width
-      hFactor = SVG()\Image\Height/ SVG()\Height
-
-      If hFactor > wFactor
-        Factor = SVG()\Height / SVG()\Width
-        SVG()\Image\Height = SVG()\Image\Width * Factor
-      ElseIf hFactor < wFactor
-        Factor = SVG()\Width / SVG()\Height
-        SVG()\Image\Width = SVG()\Image\Height * Factor
-      EndIf
- 
     EndIf
-
+  EndProcedure
+  
+  ; Erzeugt Image in exakter Pixelgröße und zeichnet das aktuelle SVG() hinein.
+  ; Rückgabe wie CreateImage(): bei #PB_Any die neue Nummer, sonst ungleich 0 bei Erfolg.
+  ; CreateImage() darf nur EINMAL und nie mit einer dynamischen Nummer aufgerufen werden.
+  Procedure.i Render(Image.i, Width.i, Height.i, Flags.i)
+    Protected Result.i, XML.i, OffsetX.d, OffsetY.d
+    
+    If Width < 1 Or Height < 1 : ProcedureReturn #False : EndIf
+    
+    Layout(Width, Height, Flags, @OffsetX, @OffsetY)
+    
+    ; Ohne #CenterImage wird das Bild auf die Zeichengröße verkleinert
+    If Flags & #CenterImage = 0
+      Width  = Round(SVG()\DrawWidth,  #PB_Round_Nearest)
+      Height = Round(SVG()\DrawHeight, #PB_Round_Nearest)
+      If Width < 1 : Width = 1 : EndIf
+      If Height < 1 : Height = 1 : EndIf
+    EndIf
+    
+    Result = CreateImage(Image, Width, Height, 32, #PB_Image_Transparent)
+    If Result = 0 : ProcedureReturn #False : EndIf
+    If Image = #PB_Any : Image = Result : EndIf
+    
+    XML = ParseXML(#PB_Any, SVG()\strgXML)
+    If XML
+      If StartVectorDrawing(ImageVectorOutput(Image))
+        If SVG()\BackColor <> #PB_Image_Transparent
+          VectorSourceColor(SVG()\BackColor)
+          FillVectorOutput()
+        EndIf
+        DrawSVGImage_(XML, OffsetX, OffsetY)
+        StopVectorDrawing()
+      EndIf
+      FreeXML(XML)
+    EndIf
+    
+    ProcedureReturn Result
+  EndProcedure
+  
+  ; Legt die Daten des aktuellen SVG() unter der Nummer Image ab
+  Procedure Rekey(Image.i, KeepOld.i)
+    Protected OldKey.s = MapKey(SVG()), *Old.SVG_Structure, *New.SVG_Structure
+    
+    If OldKey = Str(Image) : ProcedureReturn : EndIf
+    *Old = @SVG()
+    *New = AddMapElement(SVG(), Str(Image))
+    CopyStructure(*Old, *New, SVG_Structure)
+    If KeepOld = #False
+      DeleteMapElement(SVG(), OldKey)
+      FindMapElement(SVG(), Str(Image))
+    EndIf
   EndProcedure
   
   ;- ==========================================================================
   ;-   Module - Declared Procedures
-  ;- ========================================================================== 
+  ;- ==========================================================================
   
-  Procedure   DrawVector(Image.i, Width.d=0, Height.d=0, Flags.i=#False)
-    ; Flags: #Proportional / #ForceSizeRatio
-    Define.f Factor, wFactor, hFactor, OffSetX, OffSetY
-    Define.i XML
+  Procedure DrawVector(Image.i, Width.d=0, Height.d=0, Flags.i=#False)
+    ; Flags: #Proportional / #ForceSizeRatio / #CenterImage
+    Protected XML.i, OffsetX.d, OffsetY.d
     
     If FindMapElement(SVG(), Str(Image))
-
-      SVG()\Image\Width  = Width
-      SVG()\Image\Height = Height
-      
-      If Flags & #ForceSizeRatio = #False
-        If SVG()\Flags & #Proportional Or Flags & #Proportional
-          
-          AdjustSizeRatio()
-          
-          If SVG()\Flags & #CenterImage Or Flags & #CenterImage
-            OffSetX = (Width  - SVG()\Image\Width)  / 2
-            OffSetY = (Height - SVG()\Image\Height) / 2 
-          EndIf
-          
-        EndIf  
-      EndIf
-      
+      If Width  <= 0 : Width  = SVG()\Width  : EndIf
+      If Height <= 0 : Height = SVG()\Height : EndIf
+      Layout(Width, Height, SVG()\Flags | Flags, @OffsetX, @OffsetY)
       XML = ParseXML(#PB_Any, SVG()\strgXML)
-      If IsXML(XML)
-        
-        DrawSVGImage_(XML, OffSetX, OffSetY)
-
+      If XML
+        DrawSVGImage_(XML, OffsetX, OffsetY)
         FreeXML(XML)
-      EndIf   
-
+      EndIf
     EndIf
-    
   EndProcedure
-  
   
   Procedure.i Resize(Image.i, Width.d, Height.d, Flags.i=#False)
-    ; Flags: #Proportional / #ForceSizeRatio
-    Define.f Factor, wFactor, hFactor
-    Define.i XML
+    ; Flags: #Proportional / #ForceSizeRatio / #CenterImage / #KeepImage
+    Protected Result.i, NewImage.i
     
-    If FindMapElement(SVG(), Str(Image))
-      
-      If SVG()\Image\PB_Any 
-        ; An image loaded with #PB_Any must be freed and recreated
-        If IsImage(Image)
-          If Flags & #KeepImage = #False : FreeImage(Image) : EndIf
-        EndIf
-        Image = CreateImage(#PB_Any, Width, Height, SVG()\Image\Depth, #PB_Image_Transparent)
-      Else  
-        CreateImage(Image, Width, Height, SVG()\Image\Depth, #PB_Image_Transparent)
-      EndIf
+    If Not FindMapElement(SVG(), Str(Image)) : ProcedureReturn #False : EndIf
     
-      If IsImage(Image)
-        
-        SVG()\Image\Width  = dpiX(Width)
-        SVG()\Image\Height = dpiY(Height)
-        
-        If Flags & #ForceSizeRatio = #False
-          If SVG()\Flags & #Proportional Or Flags  & #Proportional
-            AdjustSizeRatio()
-          EndIf  
-        EndIf
-        
-        XML = ParseXML(#PB_Any, SVG()\strgXML)
-        If IsXML(XML)
-          
-          If StartVectorDrawing(ImageVectorOutput(Image))
-
-            If SVG()\Image\BackColor <> #PB_Image_Transparent
-              VectorSourceColor(SVG()\Image\BackColor)
-              FillVectorOutput()
-            EndIf
-            
-        		If IsFont(SVG()\Font) : VectorFont(FontID(SVG()\Font)) : EndIf 
-        		
-        		DrawSVGImage_(XML)
-        		
-            StopVectorDrawing()
-          EndIf
-          
-          FreeXML(XML)
-        EndIf   
-
-      EndIf
-
+    If SVG()\PB_Any
+      NewImage = Render(#PB_Any, DesktopScaledX(Width), DesktopScaledY(Height), SVG()\Flags | Flags)
+      If NewImage = 0 : ProcedureReturn #False : EndIf
+      ; Die SVG-Daten müssen unter der neuen Nummer erreichbar sein
+      Rekey(NewImage, Flags & #KeepImage)
+      If Flags & #KeepImage = 0 And IsImage(Image) : FreeImage(Image) : EndIf
+    Else
+      Result = Render(Image, DesktopScaledX(Width), DesktopScaledY(Height), SVG()\Flags | Flags)
+      If Result = 0 : ProcedureReturn #False : EndIf
+      NewImage = Image
     EndIf
     
-    ProcedureReturn Image
+    ProcedureReturn NewImage
   EndProcedure
   
-  
-  Procedure.i Catch(Image.i, svgXML.i, Flags.i=#False, BackColor.q=#PB_Image_Transparent, Width.d=0, Height.d=0, Font.i=#False)  
-    ; Flags:     #Proportional / #CreateNoImage
+  Procedure.i Catch(Image.i, svgXML.i, Flags.i=#False, BackColor.q=#PB_Image_Transparent, Width.d=0, Height.d=0, Font.i=#False)
+    ; Flags:     #Proportional / #CenterImage / #CreateNoImage
     ; BackColor: #PB_Image_Transparent
-    Define.f Factor, wFactor, hFactor
-    Define.i Result, Depth, PB_Any, OffSetX, OffSetY
-
-    If IsXML(svgXML)
-      
-      ;{ Create Image
-      If #PB_Image_Transparent Or Alpha(BackColor)
-        Depth  = 32
-        Result = CreateImage(Image, 16, 16, 32, #PB_Image_Transparent)
-      Else
-        Depth  = 24
-        Result = CreateImage(Image, 16, 16, 24)
-      EndIf 
-      
-      If Image = #PB_Any
-        Image = Result
-        PB_Any = #True
-      EndIf ;}
-
-      If AddMapElement(SVG(), Str(Image))
-
-        SVG()\strgXML = ComposeXML(svgXML)
-        SVG()\Font    = Font
-        SVG()\Flags   = Flags
-
-        SVG()\Image\Num    = Image
-        SVG()\Image\Width  = Width
-        SVG()\Image\Height = Height
-        SVG()\Image\Depth  = Depth
-        SVG()\Image\PB_Any = PB_Any
-      
-        ;{ ---- Get Image Data -----
-        If StartVectorDrawing(ImageVectorOutput(Image))
-          
-          SVG()\ResX = VectorResolutionX()
-          SVG()\ResY = VectorResolutionY()
-          
-          ParseViewBox(svgXML)
-          
-          StopVectorDrawing()
-        EndIf ;}
-        
-        If Flags & #CreateNoImage
-          If IsImage(Image) : FreeImage(Image) : EndIf
-        EndIf 
-        
-        If SVG()\Image\Width = 0 Or SVG()\Image\Height = 0
-          SVG()\Image\Width  = SVG()\Width
-          SVG()\Image\Height = SVG()\Height
-        EndIf
-        
-        Width  = dpiX(SVG()\Image\Width)
-        Height = dpiY(SVG()\Image\Height)
-        
-        If Flags & #Proportional
-          AdjustSizeRatio()
-        EndIf  
-        
-        SVG()\Image\Width  = dpiX(SVG()\Image\Width)
-        SVG()\Image\Height = dpiY(SVG()\Image\Height)
-        
-        If IsImage(Image) And Flags & #CreateNoImage = #False
-        
-          If SVG()\Image\Width And SVG()\Image\Height
-            
-            If Flags & #CenterImage
-              
-              ResizeImage(Image, Width, Height, #PB_Image_Raw)
-
-              OffSetX = (Width  - SVG()\Image\Width)  / 2
-              OffSetY = (Height - SVG()\Image\Height) / 2 
-              
-            Else  
-              ResizeImage(Image, SVG()\Image\Width, SVG()\Image\Height, #PB_Image_Raw)
-            EndIf
-            
-          EndIf
-          
-          If StartVectorDrawing(ImageVectorOutput(Image))
-          
-            If BackColor = #PB_Image_Transparent ;{ Backcolor
-              SVG()\Image\BackColor = #PB_Image_Transparent
-            Else  
-              
-              If Alpha(BackColor) = #False
-                SVG()\Image\BackColor = BackColor | 255 << 24
-              Else
-                SVG()\Image\BackColor = BackColor
-              EndIf
- 
-              VectorSourceColor(SVG()\Image\BackColor)
-              FillVectorOutput()
-              
-            EndIf ;}
-            
-        		If IsFont(SVG()\Font) : VectorFont(FontID(SVG()\Font)) : EndIf 
-        		
-        		DrawSVGImage_(svgXML, OffSetX, OffSetY)
-        		
-            StopVectorDrawing()
-          EndIf
-          
-        EndIf
-        
-      EndIf
-
+    ; Hinweis:   svgXML wird (wie bisher) freigegeben
+    Protected Result.i, IsAny.i, Key.s, XMLString.s
+    
+    If Not IsXML(svgXML) : ProcedureReturn #False : EndIf
+    If XMLStatus(svgXML) <> #PB_XML_Success Or MainXMLNode(svgXML) = 0
       FreeXML(svgXML)
+      ProcedureReturn #False
+    EndIf
+    
+    XMLString = ComposeXML(svgXML)
+    
+    ; Bei #PB_Any steht die Nummer erst nach CreateImage() fest
+    If Image = #PB_Any
+      IsAny = #True
+      Key = "new"
+    Else
+      Key = Str(Image)
+    EndIf
+    
+    AddMapElement(SVG(), Key)
+    SVG()\strgXML = XMLString
+    SVG()\Font    = Font
+    SVG()\Flags   = Flags
+    SVG()\PB_Any  = IsAny
+    ParseViewBox(svgXML)
+    FreeXML(svgXML)
+    
+    If BackColor = #PB_Image_Transparent
+      SVG()\BackColor = #PB_Image_Transparent
+    ElseIf Alpha(BackColor) = 0
+      SVG()\BackColor = BackColor | $FF000000
+    Else
+      SVG()\BackColor = BackColor
+    EndIf
+    
+    If Width <= 0 Or Height <= 0
+      Width = SVG()\Width : Height = SVG()\Height
+    EndIf
+    
+    If Flags & #CreateNoImage
+      SVG()\DrawWidth = Width : SVG()\DrawHeight = Height
+      If IsAny
+        ; 1x1-Bild liefert eine eindeutige Nummer
+        Result = CreateImage(#PB_Any, 1, 1, 32, #PB_Image_Transparent)
+        If Result : Rekey(Result, #False) : EndIf
+        ProcedureReturn Result
+      EndIf
+      ProcedureReturn #True
+    EndIf
+    
+    Result = Render(Image, DesktopScaledX(Width), DesktopScaledY(Height), Flags)
+    If Result = 0
+      DeleteMapElement(SVG())
+    ElseIf IsAny
+      Rekey(Result, #False)
     EndIf
     
     ProcedureReturn Result
   EndProcedure
- 
+  
   Procedure.i CatchString(Image.i, StringSVG.s, Flags.i=#False, BackColor.q=#PB_Image_Transparent, Width.d=0, Height.d=0, Font.i=#False)
-    ; Flags:     #Proportional / #CreateNoImage
-    ; BackColor: #PB_Image_Transparent
-    Define.i XML, Result
-    
-    XML = ParseXML(#PB_Any, StringSVG)
-    If IsXML(XML)
-      Result = Catch(Image, XML, Flags, BackColor, Width, Height, Font)  
-    EndIf
-    
-    ProcedureReturn Result
+    ProcedureReturn Catch(Image, ParseXML(#PB_Any, StringSVG), Flags, BackColor, Width, Height, Font)
   EndProcedure
   
   Procedure.i CatchMemory(Image.i, *MemorySVG, SizeSVG.i, Flags.i=#False, BackColor.q=#PB_Image_Transparent, Width.d=0, Height.d=0, Font.i=#False)
-    ; Flags:     #Proportional / #CreateNoImage
-    ; BackColor: #PB_Image_Transparent
-    Define.i XML, Result
-    
-    XML = CatchXML(#PB_Any, *MemorySVG, SizeSVG)
-    If IsXML(XML)
-      Result = Catch(Image, XML, Flags, BackColor, Width, Height, Font)  
-    EndIf
-    
-    ProcedureReturn Result
+    ProcedureReturn Catch(Image, CatchXML(#PB_Any, *MemorySVG, SizeSVG), Flags, BackColor, Width, Height, Font)
   EndProcedure
-  
   
   Procedure.i Load(Image.i, File.s, Flags.i=#False, BackColor.q=#PB_Image_Transparent, Width.d=0, Height.d=0, Font.i=#False)
-    ; Flags:     #Proportional / #CreateNoImage
-    ; BackColor: #PB_Image_Transparent
-    Define.i XML, Result
-
-    XML = LoadXML(#PB_Any, File)
-    If IsXML(XML)
-      Result = Catch(Image, XML, Flags, BackColor, Width, Height, Font)  
-    EndIf
-    
-    ProcedureReturn Result
+    ProcedureReturn Catch(Image, LoadXML(#PB_Any, File), Flags, BackColor, Width, Height, Font)
   EndProcedure
   
+  Procedure Free(Image.i)
+    If FindMapElement(SVG(), Str(Image))
+      DeleteMapElement(SVG())
+    EndIf
+    If IsImage(Image) : FreeImage(Image) : EndIf
+  EndProcedure
   
   CompilerIf Defined(Icon, #PB_Module)
     
     Procedure.i CreateIcon(Image.i, File.s, Flags.i=#False)
-      Define.i d, XML, Size, Icon
+      Protected i.i, Size.i, IconID.i, Platform.i
+      Protected NewList Temp.i()
       
-      If FindMapElement(SVG(), Str(Image))
-
-        If Flags & #Windows And Flags & #MacOS
-          Icon = Icon::Create(#PB_Any, File, Icon::#Windows|Icon::#MacOS)
-        ElseIf Flags & #MacOS
-          Icon = Icon::Create(#PB_Any, File, Icon::#MacOS)
-        Else
-          Icon = Icon::Create(#PB_Any, File, Icon::#Windows)
-        EndIf  
-
-        If Icon
-          
-          Restore IconSize
-          
-          For d=1 To 9
-            Read.i Size
-            Image = SVG::Resize(Image, Size, Size, SVG::#Proportional|SVG::#CenterImage)
-            Icon::AddImage(Icon, Image)
-          Next
-          
-          Icon::Close(Icon)  
-        EndIf
+      If Not FindMapElement(SVG(), Str(Image)) : ProcedureReturn #False : EndIf
       
-      EndIf
+      If Flags & #MacOS : Platform = Icon::#MacOS : EndIf
+      If Flags & #Windows Or Platform = 0 : Platform = Platform | Icon::#Windows : EndIf
       
-      ProcedureReturn  Image
+      IconID = Icon::Create(#PB_Any, File, Platform)
+      If Not IconID : ProcedureReturn #False : EndIf
+      
+      Restore IconSize
+      For i = 1 To 9
+        Read.i Size
+        AddElement(Temp())
+        ; exakte Pixelgrößen ohne DPI-Skalierung; das Bild des Aufrufers bleibt unverändert
+        Temp() = Render(#PB_Any, Size, Size, #Proportional | #CenterImage)
+        If Temp() : Icon::AddImage(IconID, Temp()) : EndIf
+      Next
+      Icon::Close(IconID)
+      
+      ForEach Temp()
+        If IsImage(Temp()) : FreeImage(Temp()) : EndIf
+      Next
+      
+      ProcedureReturn Image
     EndProcedure
     
     DataSection
       IconSize:
       Data.i 16, 24, 32, 48, 64, 128, 256, 512, 1024
     EndDataSection
-
-  CompilerEndIf  
-
+    
+  CompilerEndIf
+  
 EndModule
 
 ;- ========  Module - Example ========
 
 CompilerIf #PB_Compiler_IsMainFile
   Define.i Image, Width, Height, xmlSVG
-  Define.s SVG$
+  Define *Buffer
   Define.i quitWindow = #False
   
-  #Example = 3
+  #Example = 4
   
   ;  0: Load a SVG to the image gadget
   ;  1: Load a SVG to the image gadget (transparent)
@@ -1995,9 +1426,11 @@ CompilerIf #PB_Compiler_IsMainFile
         
         HideGadget(#Frame, #True)
 
-        SVG$ = PeekS(ReceiveHTTPMemory("https://upload.wikimedia.org/wikipedia/commons/0/02/SVG_logo.svg"), -1, #PB_Ascii)
-        
-        SVG::CatchString(#Image, SVG$, #False, #PB_Image_Transparent, 580, 580)
+        *Buffer = ReceiveHTTPMemory("https://upload.wikimedia.org/wikipedia/commons/0/02/SVG_logo.svg")
+        If *Buffer
+          SVG::CatchMemory(#Image, *Buffer, MemorySize(*Buffer), #False, #PB_Image_Transparent, 580, 580)
+          FreeMemory(*Buffer)
+        EndIf
         
         SetGadgetState(#Gadget, ImageID(#Image))  
         
@@ -2044,8 +1477,8 @@ CompilerIf #PB_Compiler_IsMainFile
   
 CompilerEndIf
 ; IDE Options = PureBasic 6.50 (Windows - x64)
-; CursorPosition = 1685
-; FirstLine = 199
-; Folding = +AAAAAAQo-
+; CursorPosition = 1354
+; FirstLine = 1348
+; Folding = --------
 ; EnableXP
 ; DPIAware
