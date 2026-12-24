@@ -41,6 +41,57 @@ Procedure.i MakeSvg(BackColor.i)
   ProcedureReturn SVG::CatchString(#PB_Any, #SVG$, SVG::#Proportional, BackColor, #IconSize, #IconSize)
 EndProcedure
 
+Procedure DumpImageAlphaStats(Caption.s, Image.i)
+  Protected.i X, Y, PixelColor, A
+  Protected.q TransparentCount, PartialCount, OpaqueCount
+  Protected.i W = ImageWidth(Image), H = ImageHeight(Image)
+
+  TransparentCount = 0
+  PartialCount = 0
+  OpaqueCount = 0
+
+  If StartDrawing(ImageOutput(Image))
+    For Y = 0 To H - 1
+      For X = 0 To W - 1
+        PixelColor = Point(X, Y)
+        A = Alpha(PixelColor)
+        Select A
+          Case 0
+            TransparentCount + 1
+          Case 255
+            OpaqueCount + 1
+          Default
+            PartialCount + 1
+        EndSelect
+      Next
+    Next
+
+    Debug Caption + " alpha histogram:"
+    Debug "  transparent (A=0):   " + Str(TransparentCount)
+    Debug "  partial (1..254):    " + Str(PartialCount)
+    Debug "  opaque (A=255):      " + Str(OpaqueCount)
+    Debug "  total pixels:        " + Str(W * H)
+    Debug "  samples (x,y => RGBA):"
+
+    ; Sample points cover empty margins, path strokes and the icon interior.
+    For Y = 0 To 4
+      For X = 0 To 4
+        Select X
+          Case 0 : PixelColor = Point(0, Y * (H - 1) / 4)
+          Case 1 : PixelColor = Point(W / 4, Y * (H - 1) / 4)
+          Case 2 : PixelColor = Point(W / 2, Y * (H - 1) / 4)
+          Case 3 : PixelColor = Point(3 * W / 4, Y * (H - 1) / 4)
+          Case 4 : PixelColor = Point(W - 1, Y * (H - 1) / 4)
+        EndSelect
+        Debug "    y=" + RSet(Str(Y * (H - 1) / 4), 3, " ") + " x=" + RSet(Str(X * (W - 1) / 4), 3, " ") + " $" + RSet(Hex(PixelColor), 8, "0") + " A=" + Str(Alpha(PixelColor))
+      Next
+    Next
+    StopDrawing()
+  Else
+    Debug "FAIL: Could not inspect image pixels for " + Caption
+  EndIf
+EndProcedure
+
 Define.i ImageWhite, ImageBlack, ImageRGBAWhite, ImageRGBABlack
 Define.i Event, X, Y, PixelColor
 
@@ -56,7 +107,12 @@ EndIf
 
 Debug "SVG transparency constant comparison - PB 6.50"
 Debug "Image size: " + Str(ImageWidth(ImageWhite)) + " x " + Str(ImageHeight(ImageWhite))
-Debug "Corner pixel (0,0) - alpha values; expected 0 for transparent corners:"
+Debug "Pixel analysis is performed before the Canvas composition."
+DumpImageAlphaStats("A #PB_Image_Transparent", ImageWhite)
+DumpImageAlphaStats("B #PB_Image_TransparentBlack", ImageBlack)
+DumpImageAlphaStats("C RGBA(255,255,255,0)", ImageRGBAWhite)
+DumpImageAlphaStats("D RGBA(0,0,0,0)", ImageRGBABlack)
+Debug "Legacy corner-only alpha checks follow:"
 
 If StartDrawing(ImageOutput(ImageWhite))
   PixelColor = Point(0, 0)
