@@ -57,7 +57,7 @@ Procedure TestGroups()
   Protected Command.s, EffectiveCommand.s
   Dim Tokens.s(0)
   Count=Tokenize(#GitHubPath$,Tokens())
-  I=0
+  I=1
   While I<=Count
     If IsCommand(Tokens(I))
       Command=Tokens(I)
