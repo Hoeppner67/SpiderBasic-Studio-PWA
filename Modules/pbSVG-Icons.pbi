@@ -44,6 +44,7 @@ Module SVG
   EndProcedure
 
   Procedure TrackPoint(px.d,py.d)
+    If MeasureOnly=#False : ProcedureReturn : EndIf
     If BoundsValid=#False
       MinX=px : MaxX=px : MinY=py : MaxY=py : BoundsValid=#True
     Else
