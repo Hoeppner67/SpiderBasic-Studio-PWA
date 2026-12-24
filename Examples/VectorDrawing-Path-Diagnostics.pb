@@ -1,6 +1,7 @@
 ; PureBasic 6.50 final - VectorDrawing path diagnostics
-; Compare AddPathSegments() with equivalent direct VectorDrawing commands.
-; Coordinates are deliberately absolute: no coordinate transforms are used.
+; The basic AddPathSegments drawing follows the user's verified working example.
+; This test compares SVG path syntax and direct VectorDrawing commands.
+
 EnableExplicit
 
 #Window = 0
@@ -13,15 +14,20 @@ EnableExplicit
 
 #PanelW = 230
 #PanelH = 205
-#CanvasBG = $FFF5F5F5
-#Blue = $00E17E28
 
-; Triangle scaled by 5 and offset by (55,42).
-#PlayPath$ = "M 90 62 l 0 80 l 65 -40 l -65 -40 z"
+; IMPORTANT: VectorSourceColor needs an alpha channel.
+#CanvasBG = RGBA(245, 245, 245, 255)
+#Blue = RGBA(40, 126, 225, 255)
 
-; Cubic curve scaled by 5 and offset by (55,42).
-#CurvePath$ = "M 70 102 C 85 52 145 52 160 102"
-#RelativeCurvePath$ = "M 70 102 c 15 -50 75 -50 90 0"
+; Uppercase absolute commands, matching the syntax in the known-working test.
+#PlayPathAbsolute$ = "M 90 62 L 90 142 L 155 102 Z"
+
+; Same triangle expressed with lowercase relative commands.
+#PlayPathRelative$ = "M 90 62 l 0 80 l 65 -40 l -65 -40 z"
+
+; Cubic curve in absolute and relative SVG syntax.
+#CurvePathAbsolute$ = "M 70 102 C 85 52 145 52 160 102"
+#CurvePathRelative$ = "M 70 102 c 15 -50 75 -50 90 0"
 
 Procedure DrawPanel(Canvas.i, Mode.i)
   If StartVectorDrawing(CanvasVectorOutput(Canvas))
@@ -29,39 +35,39 @@ Procedure DrawPanel(Canvas.i, Mode.i)
     FillVectorOutput()
 
     Select Mode
-      Case 0
-        AddPathSegments(#PlayPath$)
+      Case 0 ; Known-working uppercase path, filled
+        AddPathSegments(#PlayPathAbsolute$)
         VectorSourceColor(#Blue)
         FillPath()
-      Case 1
+
+      Case 1 ; Same uppercase geometry, manual path commands
         MovePathCursor(90, 62)
-        AddPathLine(0, 80, #PB_Path_Relative)
-        AddPathLine(65, -40, #PB_Path_Relative)
-        AddPathLine(-65, -40, #PB_Path_Relative)
+        AddPathLine(90, 142)
+        AddPathLine(155, 102)
         ClosePath()
         VectorSourceColor(#Blue)
         FillPath()
-      Case 2
-        MovePathCursor(90, 62)
-        AddPathLine(0, 80, #PB_Path_Relative)
-        AddPathLine(65, -40, #PB_Path_Relative)
-        AddPathLine(-65, -40, #PB_Path_Relative)
-        ClosePath()
+
+      Case 2 ; Same path, outlined
+        AddPathSegments(#PlayPathAbsolute$)
         VectorSourceColor(#Blue)
-        StrokePath(7)
-      Case 3
-        AddPathSegments(#CurvePath$)
+        StrokePath(7, #PB_Path_RoundCorner)
+
+      Case 3 ; Absolute cubic curve through AddPathSegments
+        AddPathSegments(#CurvePathAbsolute$)
         VectorSourceColor(#Blue)
-        StrokePath(9)
-      Case 4
+        StrokePath(9, #PB_Path_RoundCorner)
+
+      Case 4 ; Same absolute cubic curve through AddPathCurve
         MovePathCursor(70, 102)
         AddPathCurve(85, 52, 145, 52, 160, 102)
         VectorSourceColor(#Blue)
-        StrokePath(9)
-      Case 5
-        AddPathSegments(#RelativeCurvePath$)
+        StrokePath(9, #PB_Path_RoundCorner)
+
+      Case 5 ; Relative cubic curve through AddPathSegments
+        AddPathSegments(#CurvePathRelative$)
         VectorSourceColor(#Blue)
-        StrokePath(9)
+        StrokePath(9, #PB_Path_RoundCorner)
     EndSelect
 
     StopVectorDrawing()
@@ -81,13 +87,14 @@ If OpenWindow(#Window, 0, 0, 710, 510,
               #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
   AddTestPanel(#CanvasSegmentsFill, 10, 8, "1. AddPathSegments - Fill", 0)
   AddTestPanel(#CanvasManualFill, 240, 8, "2. Manual path - Fill", 1)
-  AddTestPanel(#CanvasManualStroke, 470, 8, "3. Manual path - Stroke", 2)
-  AddTestPanel(#CanvasCurveSegments, 10, 255, "4. AddPathSegments - Curve", 3)
-  AddTestPanel(#CanvasCurveManual, 240, 255, "5. AddPathCurve - Curve", 4)
+  AddTestPanel(#CanvasManualStroke, 470, 8, "3. AddPathSegments - Stroke", 2)
+  AddTestPanel(#CanvasCurveSegments, 10, 255, "4. Absolute SVG curve", 3)
+  AddTestPanel(#CanvasCurveManual, 240, 255, "5. Manual Bezier curve", 4)
   AddTestPanel(#CanvasRelativeSegments, 470, 255, "6. Relative SVG curve", 5)
 
-  Debug "VectorDrawing diagnostics started (absolute canvas coordinates)."
-  Debug "Compare 1/2 (fill), 4/5 (curve), and 4/6 (absolute/relative curve)."
+  Debug "VectorDrawing diagnostics started."
+  Debug "Compare 1/2 (path/fill), 4/5 (curve), and 4/6 (absolute/relative)."
+
   Repeat
     Define.i Event = WaitWindowEvent()
   Until Event = #PB_Event_CloseWindow
