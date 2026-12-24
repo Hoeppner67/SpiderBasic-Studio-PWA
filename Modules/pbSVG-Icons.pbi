@@ -35,6 +35,33 @@ Module SVG
   Global S.s, P.i, N.i, X.d, Y.d, SX.d, SY.d, CX.d, CY.d, Prev.s
   Global MeasureOnly.i, BoundsValid.i, MinX.d, MinY.d, MaxX.d, MaxY.d
 
+  Procedure TrackPoint(px.d,py.d)
+    If BoundsValid=#False
+      MinX=px : MaxX=px : MinY=py : MaxY=py : BoundsValid=#True
+    Else
+      If px<MinX : MinX=px : EndIf
+      If px>MaxX : MaxX=px : EndIf
+      If py<MinY : MinY=py : EndIf
+      If py>MaxY : MaxY=py : EndIf
+    EndIf
+  EndProcedure
+
+  Procedure PathMove(px.d,py.d)
+    TrackPoint(px,py)
+    If MeasureOnly=#False : MovePathCursor(px,py) : EndIf
+  EndProcedure
+  Procedure PathLine(px.d,py.d)
+    TrackPoint(px,py)
+    If MeasureOnly=#False : AddPathLine(px,py) : EndIf
+  EndProcedure
+  Procedure PathCurve(x1.d,y1.d,x2.d,y2.d,px.d,py.d)
+    TrackPoint(x1,y1) : TrackPoint(x2,y2) : TrackPoint(px,py)
+    If MeasureOnly=#False : AddPathCurve(x1,y1,x2,y2,px,py) : EndIf
+  EndProcedure
+  Procedure PathClose()
+    If MeasureOnly=#False : ClosePath() : EndIf
+  EndProcedure
+
   Procedure Skip()
     Protected c.i
     While P <= N
@@ -108,7 +135,7 @@ Module SVG
 
     numr=rx*rx*ry*ry-rx*rx*yp*yp-ry*ry*xp*xp
     den=rx*rx*yp*yp+ry*ry*xp*xp
-    If den=0 : AddPathLine(x2,y2) : ProcedureReturn #True : EndIf
+    If den=0 : PathLine(x2,y2) : ProcedureReturn #True : EndIf
 
     k=Sqr(Abs(numr/den))
     If large=sweep : k=-k : EndIf
