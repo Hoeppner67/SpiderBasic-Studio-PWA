@@ -28,14 +28,19 @@ EnableExplicit
 #CurvePathRelative$ = "M 70 102 c 15 -50 75 -50 90 0"
 
 Procedure DrawPanel(Canvas.i, Mode.i)
+  Protected DrawColor.i
+  Protected BackgroundColor.i
+
   If StartVectorDrawing(CanvasVectorOutput(Canvas))
-    VectorSourceColor(RGBA(245, 245, 245, 255))
+    DrawColor = RGBA(40, 126, 225, 255)
+    BackgroundColor = RGBA(245, 245, 245, 255)
+    VectorSourceColor(BackgroundColor)
     FillVectorOutput()
 
     Select Mode
       Case 0 ; Known-working uppercase path, filled
         AddPathSegments(#PlayPathAbsolute$)
-        VectorSourceColor(RGBA(40, 126, 225, 255))
+        VectorSourceColor(DrawColor)
         FillPath()
 
       Case 1 ; Same uppercase geometry, manual path commands
@@ -43,28 +48,28 @@ Procedure DrawPanel(Canvas.i, Mode.i)
         AddPathLine(90, 142)
         AddPathLine(155, 102)
         ClosePath()
-        VectorSourceColor(RGBA(40, 126, 225, 255))
+        VectorSourceColor(DrawColor)
         FillPath()
 
       Case 2 ; Same path, outlined
         AddPathSegments(#PlayPathAbsolute$)
-        VectorSourceColor(RGBA(40, 126, 225, 255))
+        VectorSourceColor(DrawColor)
         StrokePath(7, #PB_Path_RoundCorner)
 
       Case 3 ; Absolute cubic curve through AddPathSegments
         AddPathSegments(#CurvePathAbsolute$)
-        VectorSourceColor(RGBA(40, 126, 225, 255))
+        VectorSourceColor(DrawColor)
         StrokePath(9, #PB_Path_RoundCorner)
 
       Case 4 ; Same absolute cubic curve through AddPathCurve
         MovePathCursor(70, 102)
         AddPathCurve(85, 52, 145, 52, 160, 102)
-        VectorSourceColor(RGBA(40, 126, 225, 255))
+        VectorSourceColor(DrawColor)
         StrokePath(9, #PB_Path_RoundCorner)
 
       Case 5 ; Relative cubic curve through AddPathSegments
         AddPathSegments(#CurvePathRelative$)
-        VectorSourceColor(RGBA(40, 126, 225, 255))
+        VectorSourceColor(DrawColor)
         StrokePath(9, #PB_Path_RoundCorner)
     EndSelect
 
