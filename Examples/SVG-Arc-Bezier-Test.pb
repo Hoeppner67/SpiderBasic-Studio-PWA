@@ -73,8 +73,10 @@ Procedure DrawSvgArc(X1.d, Y1.d, RadiusX.d, RadiusY.d, RotationDeg.d, LargeArc.i
   Vx = (-X1p - Cxp) / RadiusX
   Vy = (-Y1p - Cyp) / RadiusY
 
-  StartAngle = ATan2(Uy, Ux)
-  DeltaAngle = ATan2(Ux * Vy - Uy * Vx, Ux * Vx + Uy * Vy)
+  ; PureBasic ATan2() uses the parameter order ATan2(X, Y),
+  ; unlike the common C/Python atan2(Y, X) convention.
+  StartAngle = ATan2(Ux, Uy)
+  DeltaAngle = ATan2(Ux * Vx + Uy * Vy, Ux * Vy - Uy * Vx)
   If Sweep = 0 And DeltaAngle > 0 : DeltaAngle = DeltaAngle - 2.0 * #PI : EndIf
   If Sweep <> 0 And DeltaAngle < 0 : DeltaAngle = DeltaAngle + 2.0 * #PI : EndIf
 
