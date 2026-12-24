@@ -1,4 +1,4 @@
-; pbSVG-Icons 0.4.2 - automatic icon button sizing
+; pbSVG-Icons 0.5.0 - path-bounds-aware rendering
 ; PureBasic 6.50 x64 / Windows
 ; Supported: M/m L/l H/h V/v C/c S/s Q/q T/t A/a Z/z
 ; Icon-oriented path data only. No XML/CSS/filter/transform support.
