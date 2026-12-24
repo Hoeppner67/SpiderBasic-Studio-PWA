@@ -882,6 +882,143 @@ Module SVG
     Next
   EndProcedure
 
+  ; SVG path tokenizer and arc-aware path renderer.
+  ; Existing AddPathSegments() remains the fast path for data without A/a.
+  Procedure.i SVG_Path_IsCommand(Character.s)
+    ProcedureReturn Bool(Len(Character) = 1 And FindString("MmZzLlHhVvCcSsAa", Character) > 0)
+  EndProcedure
+  Procedure.i SVG_Path_IsDigit(Character.s)
+    ProcedureReturn Bool(Character >= "0" And Character <= "9")
+  EndProcedure
+  Procedure.i SVG_Path_Tokenize(Path.s, Array Tokens.s(1))
+    Protected Position.i = 1, Start.i, Number.i, Length.i = Len(Path), Character.s
+    While Position <= Length
+      Character = Mid(Path, Position, 1)
+      If SVG_Path_IsCommand(Character)
+        Number = Number + 1 : ReDim Tokens(Number) : Tokens(Number) = Character : Position = Position + 1
+      ElseIf SVG_Path_IsDigit(Character) Or Character = "+" Or Character = "-" Or Character = "."
+        Start = Position
+        If Character = "+" Or Character = "-" : Position = Position + 1 : EndIf
+        While Position <= Length And SVG_Path_IsDigit(Mid(Path, Position, 1)) : Position = Position + 1 : Wend
+        If Position <= Length And Mid(Path, Position, 1) = "."
+          Position = Position + 1
+          While Position <= Length And SVG_Path_IsDigit(Mid(Path, Position, 1)) : Position = Position + 1 : Wend
+        EndIf
+        If Position <= Length And (Mid(Path, Position, 1) = "e" Or Mid(Path, Position, 1) = "E")
+          Position = Position + 1
+          If Position <= Length And (Mid(Path, Position, 1) = "+" Or Mid(Path, Position, 1) = "-") : Position = Position + 1 : EndIf
+          While Position <= Length And SVG_Path_IsDigit(Mid(Path, Position, 1)) : Position = Position + 1 : Wend
+        EndIf
+        Number = Number + 1 : ReDim Tokens(Number) : Tokens(Number) = Mid(Path, Start, Position - Start)
+      Else
+        Position = Position + 1
+      EndIf
+    Wend
+    ProcedureReturn Number
+  EndProcedure
+  Procedure.i SVG_Path_Arity(Command.s)
+    Select LCase(Command)
+      Case "m", "l" : ProcedureReturn 2
+      Case "h", "v" : ProcedureReturn 1
+      Case "c" : ProcedureReturn 6
+      Case "s" : ProcedureReturn 4
+      Case "a" : ProcedureReturn 7
+      Case "z" : ProcedureReturn 0
+    EndSelect
+    ProcedureReturn -1
+  EndProcedure
+
+  Procedure.i Draw_SVG_Path(Path.s)
+    Protected X.d, Y.d, StartX.d, StartY.d, C1X.d, C1Y.d, C2X.d, C2Y.d
+    Protected NewX.d, NewY.d, Value.d, RadiusX.d, RadiusY.d, Rotation.d
+    Protected Command.s, LowerCommand.s, PreviousCommand.s
+    Protected Index.i = 1, TokenCount.i, Group.i, Parameters.i, J.i
+    Protected Relative.i, LargeArc.i, Sweep.i, HasPreviousCubic.i
+    Protected PreviousCubicX.d, PreviousCubicY.d
+    Dim Tokens.s(0)
+    TokenCount = SVG_Path_Tokenize(Path, Tokens())
+    If TokenCount = 0 : ProcedureReturn #False : EndIf
+    While Index <= TokenCount
+      If SVG_Path_IsCommand(Tokens(Index)) = #False : ProcedureReturn #False : EndIf
+      Command = Tokens(Index) : LowerCommand = LCase(Command) : Index = Index + 1
+      Parameters = SVG_Path_Arity(Command)
+      If Parameters < 0 : ProcedureReturn #False : EndIf
+      If LowerCommand = "z"
+        ClosePath() : X = StartX : Y = StartY
+        PreviousCommand = Command : HasPreviousCubic = #False
+        Continue
+      EndIf
+      Group = 0
+      While Index <= TokenCount And SVG_Path_IsCommand(Tokens(Index)) = #False
+        If Index + Parameters - 1 > TokenCount : ProcedureReturn #False : EndIf
+        For J = 0 To Parameters - 1
+          If SVG_Path_IsCommand(Tokens(Index + J)) : ProcedureReturn #False : EndIf
+        Next
+        Relative = Bool(Command = LowerCommand)
+        Select LowerCommand
+          Case "m", "l"
+            C1X = ValD(Tokens(Index)) : C1Y = ValD(Tokens(Index + 1))
+            If Relative : NewX = X + C1X : NewY = Y + C1Y : Else : NewX = C1X : NewY = C1Y : EndIf
+            If LowerCommand = "m" And Group = 0
+              MovePathCursor(NewX, NewY) : StartX = NewX : StartY = NewY
+            Else
+              AddPathLine(NewX, NewY)
+            EndIf
+            X = NewX : Y = NewY
+          Case "h"
+            Value = ValD(Tokens(Index))
+            If Relative : NewX = X + Value : Else : NewX = Value : EndIf
+            AddPathLine(NewX, Y) : X = NewX
+          Case "v"
+            Value = ValD(Tokens(Index))
+            If Relative : NewY = Y + Value : Else : NewY = Value : EndIf
+            AddPathLine(X, NewY) : Y = NewY
+          Case "c"
+            C1X = ValD(Tokens(Index)) : C1Y = ValD(Tokens(Index + 1))
+            C2X = ValD(Tokens(Index + 2)) : C2Y = ValD(Tokens(Index + 3))
+            NewX = ValD(Tokens(Index + 4)) : NewY = ValD(Tokens(Index + 5))
+            If Relative
+              C1X = C1X + X : C1Y = C1Y + Y : C2X = C2X + X : C2Y = C2Y + Y
+              NewX = NewX + X : NewY = NewY + Y
+            EndIf
+            AddPathCurve(C1X, C1Y, C2X, C2Y, NewX, NewY)
+            PreviousCubicX = C2X : PreviousCubicY = C2Y : HasPreviousCubic = #True
+            X = NewX : Y = NewY
+          Case "s"
+            If HasPreviousCubic And (LCase(PreviousCommand) = "c" Or LCase(PreviousCommand) = "s")
+              C1X = 2.0 * X - PreviousCubicX : C1Y = 2.0 * Y - PreviousCubicY
+            Else
+              C1X = X : C1Y = Y
+            EndIf
+            C2X = ValD(Tokens(Index)) : C2Y = ValD(Tokens(Index + 1))
+            NewX = ValD(Tokens(Index + 2)) : NewY = ValD(Tokens(Index + 3))
+            If Relative
+              C2X = C2X + X : C2Y = C2Y + Y : NewX = NewX + X : NewY = NewY + Y
+            EndIf
+            AddPathCurve(C1X, C1Y, C2X, C2Y, NewX, NewY)
+            PreviousCubicX = C2X : PreviousCubicY = C2Y : HasPreviousCubic = #True
+            X = NewX : Y = NewY
+          Case "a"
+            RadiusX = ValD(Tokens(Index)) : RadiusY = ValD(Tokens(Index + 1))
+            Rotation = ValD(Tokens(Index + 2))
+            LargeArc = ValD(Tokens(Index + 3)) : Sweep = ValD(Tokens(Index + 4))
+            NewX = ValD(Tokens(Index + 5)) : NewY = ValD(Tokens(Index + 6))
+            If Relative : NewX = NewX + X : NewY = NewY + Y : EndIf
+            Draw_SVG_Arc(X, Y, RadiusX, RadiusY, Rotation, LargeArc, Sweep, NewX, NewY)
+            X = NewX : Y = NewY
+        EndSelect
+        If LowerCommand <> "c" And LowerCommand <> "s" : HasPreviousCubic = #False : EndIf
+        PreviousCommand = Command : Group = Group + 1 : Index = Index + Parameters
+        If LowerCommand = "m"
+          If Command = "M" : Command = "L" : Else : Command = "l" : EndIf
+          LowerCommand = "l" : Parameters = 2
+        EndIf
+      Wend
+      If Group = 0 : ProcedureReturn #False : EndIf
+    Wend
+    ProcedureReturn #True
+  EndProcedure
+
   ;- __________ Drawing __________
   
   Procedure   StyleSheets(Element.s="", Class.s="")
@@ -1281,9 +1418,15 @@ Module SVG
   		Wend
   	EndIf
   	
-  	AddPathSegments(Path)
-  	
-  	Rendering()
+  	If FindString(Path, "a") Or FindString(Path, "A")
+      If Draw_SVG_Path(Path) = #False
+        AddPathSegments(Path)
+      EndIf
+    Else
+      AddPathSegments(Path)
+    EndIf
+
+    Rendering()
   	
   	RestoreVectorState()
   	SVG()\CurrentStyle = PushedStyle
