@@ -6,6 +6,7 @@
 
 
 XIncludeFile "ToolbarManagement.pb"
+XIncludeFile "../../Modules/UseSVGImageModule.pbi"
 
 ;- Structures and Globals
 
@@ -226,6 +227,7 @@ EndProcedure
 Procedure Theme_LoadImage(Image, ImageName$)
   Protected tmpImage
   Protected Result, IsAnyImage, *Buffer
+  Protected IsSVG
   
   Result = 0
   ImageName$ = LCase(ImageName$)
@@ -236,9 +238,16 @@ Procedure Theme_LoadImage(Image, ImageName$)
       
       *Buffer = ExtractThemeEntry(ThemeEntries()\ZipEntry)
       If *Buffer
-        Result = CatchImage(Image, *Buffer, ThemeEntries()\ZipEntry\Uncompressed)
+        ; SVG theme assets are rasterized through the existing SVG module.
+        ; PNG remains supported for legacy themes and mixed theme archives.
+        IsSVG = Bool(LCase(GetExtensionPart(ThemeEntries()\ZipEntry\Name$)) = "svg")
+        If IsSVG
+          Result = SVG::CatchMemory(Image, *Buffer, ThemeEntries()\ZipEntry\Uncompressed, SVG::#Proportional, #PB_Image_Transparent, 24, 24)
+        Else
+          Result = CatchImage(Image, *Buffer, ThemeEntries()\ZipEntry\Uncompressed)
+        EndIf
         
-        ; Resize all the them image according to current DPI.
+        ; Resize all the theme images according to current DPI.
         ;
         If Image = #PB_Any
           Image = Result
