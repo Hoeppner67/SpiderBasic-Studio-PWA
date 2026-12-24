@@ -340,9 +340,11 @@ Module SVG
 
   Procedure IconButtonEvent()
     Protected gadget.i,etype.i,key.s
+    
     gadget=EventGadget()
     etype=EventType()
     key=Str(gadget)
+    
     If FindMapElement(IconButtons(),key)=0 : ProcedureReturn : EndIf
 
     Select etype
@@ -379,11 +381,7 @@ Module SVG
     IconButtons(key)\Hover=#False
     IconButtons(key)\Pressed=#False
     If Tooltip<>"" : GadgetToolTip(gadget,Tooltip) : EndIf
-    BindGadgetEvent(gadget,@IconButtonEvent(),#PB_EventType_MouseEnter)
-    BindGadgetEvent(gadget,@IconButtonEvent(),#PB_EventType_MouseLeave)
-    BindGadgetEvent(gadget,@IconButtonEvent(),#PB_EventType_LeftButtonDown)
-    BindGadgetEvent(gadget,@IconButtonEvent(),#PB_EventType_LeftButtonUp)
-    BindGadgetEvent(gadget,@IconButtonEvent(),#PB_EventType_Resize)
+    BindGadgetEvent(gadget,@IconButtonEvent())
     DrawIconButton(gadget)
     ProcedureReturn gadget
   EndProcedure
@@ -412,9 +410,9 @@ Module SVG
   EndProcedure
 EndModule
 
-; IDE Options = PureBasic 6.50 (Windows - x86)
-; CursorPosition = 180
-; FirstLine = 144
-; Folding = --
+; IDE Options = PureBasic 6.50 (Windows - x64)
+; CursorPosition = 383
+; FirstLine = 364
+; Folding = ----
 ; EnableXP
 ; DPIAware
