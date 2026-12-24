@@ -15,10 +15,7 @@ EnableExplicit
 #PanelW = 230
 #PanelH = 205
 
-; IMPORTANT: VectorSourceColor needs an alpha channel.
-#CanvasBG = $FFF5F5F5
-#Blue = $FFE17E28
-
+; VectorSourceColor() receives RGBA() directly in each drawing case.
 
 ; Uppercase absolute commands, matching the syntax in the known-working test.
 #PlayPathAbsolute$ = "M 90 62 L 90 142 L 155 102 Z"
@@ -46,28 +43,28 @@ Procedure DrawPanel(Canvas.i, Mode.i)
         AddPathLine(90, 142)
         AddPathLine(155, 102)
         ClosePath()
-        VectorSourceColor(#Blue)
+        VectorSourceColor(RGBA(40, 126, 225, 255))
         FillPath()
 
       Case 2 ; Same path, outlined
         AddPathSegments(#PlayPathAbsolute$)
-        VectorSourceColor(#Blue)
+        VectorSourceColor(RGBA(40, 126, 225, 255))
         StrokePath(7, #PB_Path_RoundCorner)
 
       Case 3 ; Absolute cubic curve through AddPathSegments
         AddPathSegments(#CurvePathAbsolute$)
-        VectorSourceColor(#Blue)
+        VectorSourceColor(RGBA(40, 126, 225, 255))
         StrokePath(9, #PB_Path_RoundCorner)
 
       Case 4 ; Same absolute cubic curve through AddPathCurve
         MovePathCursor(70, 102)
         AddPathCurve(85, 52, 145, 52, 160, 102)
-        VectorSourceColor(#Blue)
+        VectorSourceColor(RGBA(40, 126, 225, 255))
         StrokePath(9, #PB_Path_RoundCorner)
 
       Case 5 ; Relative cubic curve through AddPathSegments
         AddPathSegments(#CurvePathRelative$)
-        VectorSourceColor(#Blue)
+        VectorSourceColor(RGBA(40, 126, 225, 255))
         StrokePath(9, #PB_Path_RoundCorner)
     EndSelect
 
