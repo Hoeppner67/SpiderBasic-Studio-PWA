@@ -78,7 +78,8 @@ Procedure DrawSvgArc(X1.d, Y1.d, RadiusX.d, RadiusY.d, RotationDeg.d, LargeArc.i
   If Sweep = 0 And DeltaAngle > 0 : DeltaAngle = DeltaAngle - 2.0 * #PI : EndIf
   If Sweep <> 0 And DeltaAngle < 0 : DeltaAngle = DeltaAngle + 2.0 * #PI : EndIf
 
-  Segments = Int(Ceil(Abs(DeltaAngle) / (#PI / 2.0)))
+  Segments = Int(Abs(DeltaAngle) / (#PI / 2.0))
+  If Segments * (#PI / 2.0) < Abs(DeltaAngle) : Segments = Segments + 1 : EndIf
   If Segments < 1 : Segments = 1 : EndIf
   StepAngle = DeltaAngle / Segments
 
