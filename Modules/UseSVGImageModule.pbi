@@ -1091,7 +1091,7 @@ Module SVG
   	Protected PushedStyle.Style_Structure
   	
   	PushedStyle.Style_Structure = SVG()\CurrentStyle
-  	BeginVectorLayer()
+  	BeginVectorLayer(255)
   	
   	If ExamineXMLAttributes(*Node)
   		While NextXMLAttribute(*Node)
@@ -1533,7 +1533,7 @@ Module SVG
   	  *MainNode = MainXMLNode(XML)  
   	  If *MainNode
   	     
-      	BeginVectorLayer()
+      	BeginVectorLayer(255)
       	
       	If SVG()\ViewBox\State
       		ScaleCoordinates(SVG()\Image\Width / SVG()\ViewBox\Width, SVG()\Image\Height / SVG()\ViewBox\Height)
