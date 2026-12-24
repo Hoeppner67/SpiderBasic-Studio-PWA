@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 
 $source = Join-Path $PSScriptRoot "..\Source\PureBasicIDE\data\TablerTheme"
 $source = [System.IO.Path]::GetFullPath($source)
-$destination = Join-Path $PSScriptRoot "TablerTheme.zip"
+$destination = Join-Path $PSScriptRoot "..\\..\\..\\Portable\\Themes\\TablerTheme.zip"
 
 if (-not (Test-Path -LiteralPath $source -PathType Container)) {
     throw "Theme directory not found: $source"
@@ -30,6 +30,11 @@ foreach ($match in $references) {
 }
 if ($missing.Count -gt 0) {
     throw "Missing SVG assets: $($missing -join ', ')"
+}
+
+$destinationDirectory = Split-Path -Parent $destination
+if (-not (Test-Path -LiteralPath $destinationDirectory)) {
+    New-Item -ItemType Directory -Path $destinationDirectory -Force | Out-Null
 }
 
 if (Test-Path -LiteralPath $destination) {
