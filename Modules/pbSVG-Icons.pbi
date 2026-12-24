@@ -4,7 +4,7 @@
 ; Icon-oriented path data only. No XML/CSS/filter/transform support.
 
 DeclareModule SVG
-  #Version$ = "0.4.2"
+  #Version$ = "0.5.0"
   Declare.i DrawCanvasPath(Gadget.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   Declare.i DrawImagePath(Image.i, Path.s, Size.d, Color.i, StrokeWidth.d = 2.0)
   ; Extended API: independently enable fill and stroke. Color arguments are used as currentColor.
@@ -33,6 +33,7 @@ Module SVG
 
   Global NewMap IconButtons.IconButtonData()
   Global S.s, P.i, N.i, X.d, Y.d, SX.d, SY.d, CX.d, CY.d, Prev.s
+  Global MeasureOnly.i, BoundsValid.i, MinX.d, MinY.d, MaxX.d, MaxY.d
 
   Procedure Skip()
     Protected c.i
@@ -93,7 +94,7 @@ Module SVG
     Protected ux.d,uy.d,vx.d,vy.d,a0.d,da.d,ArcStep.d,ang.d
     Protected px.d,py.d,i.i,count.i
     If x1=x2 And y1=y2 : ProcedureReturn #True : EndIf
-    If rx=0 Or ry=0 : AddPathLine(x2,y2) : ProcedureReturn #True : EndIf
+    If rx=0 Or ry=0 : PathLine(x2,y2) : ProcedureReturn #True : EndIf
 
     phi=rot*#PI/180 : cp=Cos(phi) : sp=Sin(phi)
     dx=(x1-x2)/2 : dy=(y1-y2)/2
@@ -137,7 +138,7 @@ Module SVG
       px=ox+cp*rx*Cos(ang)-sp*ry*Sin(ang)
       py=oy+sp*rx*Cos(ang)+cp*ry*Sin(ang)
       If i=count : px=x2 : py=y2 : EndIf
-      AddPathLine(px,py)
+      PathLine(px,py)
     Next
     ProcedureReturn #True
   EndProcedure
@@ -152,19 +153,19 @@ Module SVG
       u=UCase(cmd) : rel=Bool(cmd<>u)
       Select u
         Case "Z"
-          ClosePath() : X=SX : Y=SY : Prev="Z" : cmd=""
+          PathClose() : X=SX : Y=SY : Prev="Z" : cmd=""
         Case "M","L"
           a=Num(@ok) : If Not ok : ProcedureReturn #False : EndIf
           b=Num(@ok) : If Not ok : ProcedureReturn #False : EndIf
           If rel : a+X : b+Y : EndIf
-          If u="M" : MovePathCursor(a,b) : SX=a : SY=b : cmd="l" : Else : AddPathLine(a,b) : EndIf
+          If u="M" : PathMove(a,b) : SX=a : SY=b : cmd="l" : Else : PathLine(a,b) : EndIf
           X=a : Y=b : Prev=u
         Case "H"
           a=Num(@ok) : If Not ok : ProcedureReturn #False : EndIf
-          If rel : a+X : EndIf : AddPathLine(a,Y) : X=a : Prev=u
+          If rel : a+X : EndIf : PathLine(a,Y) : X=a : Prev=u
         Case "V"
           a=Num(@ok) : If Not ok : ProcedureReturn #False : EndIf
-          If rel : a+Y : EndIf : AddPathLine(X,a) : Y=a : Prev=u
+          If rel : a+Y : EndIf : PathLine(X,a) : Y=a : Prev=u
         Case "C"
           a=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
           b=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
@@ -173,7 +174,7 @@ Module SVG
           e=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
           f=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
           If rel : a+X:b+Y:c+X:d+Y:e+X:f+Y : EndIf
-          AddPathCurve(a,b,c,d,e,f) : CX=c : CY=d : X=e : Y=f : Prev=u
+          PathCurve(a,b,c,d,e,f) : CX=c : CY=d : X=e : Y=f : Prev=u
         Case "S"
           a=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
           b=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
@@ -181,7 +182,7 @@ Module SVG
           d=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
           If rel : a+X:b+Y:c+X:d+Y : EndIf
           If Prev="C" Or Prev="S" : x1=2*X-CX:y1=2*Y-CY : Else : x1=X:y1=Y : EndIf
-          AddPathCurve(x1,y1,a,b,c,d) : CX=a : CY=b : X=c : Y=d : Prev=u
+          PathCurve(x1,y1,a,b,c,d) : CX=a : CY=b : X=c : Y=d : Prev=u
         Case "Q","T"
           If u="Q"
             a=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
@@ -195,7 +196,7 @@ Module SVG
             d=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
             If rel : c+X:d+Y : EndIf
           EndIf
-          AddPathCurve(X+2.0/3.0*(a-X),Y+2.0/3.0*(b-Y),c+2.0/3.0*(a-c),d+2.0/3.0*(b-d),c,d)
+          PathCurve(X+2.0/3.0*(a-X),Y+2.0/3.0*(b-Y),c+2.0/3.0*(a-c),d+2.0/3.0*(b-d),c,d)
           CX=a : CY=b : X=c : Y=d : Prev=u
         Case "A"
           rx=Num(@ok):If Not ok:ProcedureReturn #False:EndIf
@@ -216,7 +217,7 @@ Module SVG
   EndProcedure
 
   Procedure.i Render(out.i,canvas.i,path.s,size.d,fillEnabled.i,fillColor.i,strokeEnabled.i,strokeColor.i,width.d)
-    Protected ok.i,outW.d,outH.d,scale.d,offsetX.d,offsetY.d
+    Protected ok.i,outW.d,outH.d,scale.d,offsetX.d,offsetY.d,boundsW.d,boundsH.d,available.d
     If size<=0 Or path="" : ProcedureReturn #False : EndIf
     If Not fillEnabled And Not strokeEnabled : ProcedureReturn #False : EndIf
     If strokeEnabled And width<=0 : ProcedureReturn #False : EndIf
@@ -231,19 +232,40 @@ Module SVG
       If Not StartVectorDrawing(ImageVectorOutput(out)) : ProcedureReturn #False : EndIf
     EndIf
 
-    ; Size is the requested icon box in output pixels. Preserve aspect ratio and center it.
-    If size>outW : size=outW : EndIf
-    If size>outH : size=outH : EndIf
-    If size<=0
+    ; First pass measures actual path extents (including Bezier control points).
+    BoundsValid=#False : MeasureOnly=#True
+    ok=Parse(path)
+    MeasureOnly=#False
+    If Not ok Or Not BoundsValid
       StopVectorDrawing()
       ProcedureReturn #False
     EndIf
-    scale=size/24.0
-    offsetX=(outW-size)/2.0
-    offsetY=(outH-size)/2.0
 
+    boundsW=MaxX-MinX : boundsH=MaxY-MinY
+    If boundsW<=0 : boundsW=1 : EndIf
+    If boundsH<=0 : boundsH=1 : EndIf
+
+    ; Size is the maximum visible path dimension in output pixels.
+    available=size
+    If available>outW*0.90 : available=outW*0.90 : EndIf
+    If available>outH*0.90 : available=outH*0.90 : EndIf
+    If available<=0
+      StopVectorDrawing()
+      ProcedureReturn #False
+    EndIf
+    If boundsW>boundsH
+      scale=available/boundsW
+    Else
+      scale=available/boundsH
+    EndIf
+
+    offsetX=outW/(2.0*scale)-(MinX+MaxX)/2.0
+    offsetY=outH/(2.0*scale)-(MinY+MaxY)/2.0
     ScaleCoordinates(scale,scale)
-    TranslateCoordinates(offsetX/scale,offsetY/scale)
+    TranslateCoordinates(offsetX,offsetY)
+
+    ; Second pass builds the native vector path at the measured scale.
+    BoundsValid=#False : MeasureOnly=#False
     ok=Parse(path)
     If ok
       If fillEnabled
