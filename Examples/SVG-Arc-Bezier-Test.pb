@@ -133,27 +133,34 @@ Procedure DrawTest()
     FillVectorOutput()
 
     ; Absolute SVG A: M 90 120 A 50 50 0 0 1 190 120
+    ResetPath()
     VectorSourceColor(Blue)
     DrawSvgArc(90, 120, 50, 50, 0, 0, 1, 190, 120)
     StrokePath(9, #PB_Path_RoundCorner | #PB_Path_RoundEnd)
 
     ; Relative SVG a: same geometry, translated to the right.
+    ResetPath()
     DrawSvgArc(330, 120, 50, 50, 0, 0, 1, 430, 120)
     StrokePath(9, #PB_Path_RoundCorner | #PB_Path_RoundEnd)
 
     ; Rotated elliptical arc to exercise radii and rotation.
+    ResetPath()
     DrawSvgArc(520, 160, 85, 42, 28, 0, 1, 660, 160)
     StrokePath(9, #PB_Path_RoundCorner | #PB_Path_RoundEnd)
 
     ; Opposite sweep direction.
+    ResetPath()
     DrawSvgArc(90, 300, 50, 50, 0, 0, 0, 190, 300)
     StrokePath(9, #PB_Path_RoundCorner | #PB_Path_RoundEnd)
 
+    ResetPath()
     VectorSourceColor(Dark)
     MovePathCursor(90, 205) : AddPathLine(190, 205)
     StrokePath(1)
+    ResetPath()
     MovePathCursor(330, 205) : AddPathLine(430, 205)
     StrokePath(1)
+    ResetPath()
 
     StopVectorDrawing()
   EndIf
