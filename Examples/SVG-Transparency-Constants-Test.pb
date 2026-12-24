@@ -6,6 +6,8 @@ EnableExplicit
 
 XIncludeFile "../Modules/UseSVGImageModule.pbi"
 
+UsePNGImageEncoder()
+
 #Window = 0
 #Canvas = 0
 #CanvasW = 820
@@ -107,6 +109,29 @@ EndIf
 
 Debug "SVG transparency constant comparison - PB 6.50"
 Debug "Image size: " + Str(ImageWidth(ImageWhite)) + " x " + Str(ImageHeight(ImageWhite))
+
+; Export the raw renderer results. Inspect these files in an image viewer
+; that displays transparency as a checkerboard.
+If SaveImage(ImageWhite, GetCurrentDirectory() + "SVG-Transparency-A.png", #PB_ImagePlugin_PNG)
+  Debug "PNG A saved: " + GetCurrentDirectory() + "SVG-Transparency-A.png"
+Else
+  Debug "FAIL: Could not save PNG A."
+EndIf
+If SaveImage(ImageBlack, GetCurrentDirectory() + "SVG-Transparency-B.png", #PB_ImagePlugin_PNG)
+  Debug "PNG B saved: " + GetCurrentDirectory() + "SVG-Transparency-B.png"
+Else
+  Debug "FAIL: Could not save PNG B."
+EndIf
+If SaveImage(ImageRGBAWhite, GetCurrentDirectory() + "SVG-Transparency-C.png", #PB_ImagePlugin_PNG)
+  Debug "PNG C saved: " + GetCurrentDirectory() + "SVG-Transparency-C.png"
+Else
+  Debug "FAIL: Could not save PNG C."
+EndIf
+If SaveImage(ImageRGBABlack, GetCurrentDirectory() + "SVG-Transparency-D.png", #PB_ImagePlugin_PNG)
+  Debug "PNG D saved: " + GetCurrentDirectory() + "SVG-Transparency-D.png"
+Else
+  Debug "FAIL: Could not save PNG D."
+EndIf
 Debug "Pixel analysis is performed before the Canvas composition."
 DumpImageAlphaStats("A #PB_Image_Transparent", ImageWhite)
 DumpImageAlphaStats("B #PB_Image_TransparentBlack", ImageBlack)
