@@ -21,16 +21,20 @@ XIncludeFile "../Modules/UseSVGImageModule.pbi"
 
 Procedure DrawCheckerboard(X.i, Y.i, W.i, H.i)
   Protected.i Tile = 12, TX, TY, Color
-  For TY = 0 To H - 1 Step Tile
-    For TX = 0 To W - 1 Step Tile
+  TY = 0
+  While TY < H
+    TX = 0
+    While TX < W
       If ((TX / Tile) + (TY / Tile)) % 2
         Color = $00D8D8D8
       Else
         Color = $00FFFFFF
       EndIf
       Box(X + TX, Y + TY, Tile, Tile, Color)
-    Next
-  Next
+      TX + Tile
+    Wend
+    TY + Tile
+  Wend
 EndProcedure
 
 Procedure.i MakeSvg(BackColor.i)
