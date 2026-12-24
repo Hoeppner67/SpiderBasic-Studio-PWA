@@ -2,7 +2,7 @@
 # Run from the repository root in Windows PowerShell.
 $ErrorActionPreference = "Stop"
 
-$source = Join-Path $PSScriptRoot "..\Source\PureBasicIDE\data\TablerTheme"
+$source = Join-Path $PSScriptRoot "..\data\TablerTheme"
 $source = [System.IO.Path]::GetFullPath($source)
 $destination = Join-Path $PSScriptRoot "..\\..\\..\\Portable\\Themes\\TablerTheme.zip"
 
