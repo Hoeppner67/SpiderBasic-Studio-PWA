@@ -18,11 +18,11 @@ XIncludeFile "../Modules/UseSVGImageModule.pbi"
 
 #PreviewSize = 120
 #CanvasBackground = $FFF5F5F5
-#IconColor = $00E17E28
+#IconColor        = $00E17E28
 
 ; Play: straight line segments, deliberately asymmetric viewBox origin
 ; to check that viewBox offsets are handled correctly.
-#PlaySVG$ = "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='2 2 20 20'>" +
+#PlaySVG$ = "<svg xmlns='http://www.w3.org/2000/svg' wid th='24' height='24' viewBox='2 2 20 20'>" +
             "<path d='M7 4v16l13 -8z' fill='#287EE1'/>" +
             "</svg>"
 
@@ -56,13 +56,15 @@ Define.i PlayImage, CurveImage
 
 ; #CreateNoImage is intentional: the SVG stays parsed in the module and is
 ; rendered directly into each CanvasVectorOutput at the requested dimensions.
-PlayImage = SVG::CatchString(#PB_Any, #PlaySVG$, SVG::#CreateNoImage)
+PlayImage  = SVG::CatchString(#PB_Any, #PlaySVG$,  SVG::#CreateNoImage)
 CurveImage = SVG::CatchString(#PB_Any, #CurveSVG$, SVG::#CreateNoImage)
 
 If PlayImage = 0 Or CurveImage = 0
   Debug "FAIL: SVG::CatchString()"
   End
 EndIf
+
+
 
 If OpenWindow(#Window, 0, 0, 430, 330, "SVG rendering regression test", #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
   AddPreview(#CanvasPlay36, 10, 10, "Play 36 x 30", PlayImage, 36, 30)
@@ -83,5 +85,8 @@ If OpenWindow(#Window, 0, 0, 430, 330, "SVG rendering regression test", #PB_Wind
 EndIf
 
 ; IDE Options = PureBasic 6.50 (Windows - x64)
+; CursorPosition = 61
+; FirstLine = 3
+; Folding = -
 ; EnableXP
 ; DPIAware
