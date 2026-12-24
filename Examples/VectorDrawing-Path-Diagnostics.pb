@@ -16,8 +16,9 @@ EnableExplicit
 #PanelH = 205
 
 ; IMPORTANT: VectorSourceColor needs an alpha channel.
-#CanvasBG = RGBA(245, 245, 245, 255)
-#Blue = RGBA(40, 126, 225, 255)
+#CanvasBG = $FFF5F5F5
+#Blue = $FFE17E28
+
 
 ; Uppercase absolute commands, matching the syntax in the known-working test.
 #PlayPathAbsolute$ = "M 90 62 L 90 142 L 155 102 Z"
@@ -31,13 +32,13 @@ EnableExplicit
 
 Procedure DrawPanel(Canvas.i, Mode.i)
   If StartVectorDrawing(CanvasVectorOutput(Canvas))
-    VectorSourceColor(#CanvasBG)
+    VectorSourceColor(RGBA(245, 245, 245, 255))
     FillVectorOutput()
 
     Select Mode
       Case 0 ; Known-working uppercase path, filled
         AddPathSegments(#PlayPathAbsolute$)
-        VectorSourceColor(#Blue)
+        VectorSourceColor(RGBA(40, 126, 225, 255))
         FillPath()
 
       Case 1 ; Same uppercase geometry, manual path commands
