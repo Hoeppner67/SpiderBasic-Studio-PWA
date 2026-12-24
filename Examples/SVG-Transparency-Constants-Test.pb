@@ -95,7 +95,27 @@ Procedure DumpImageAlphaStats(Caption.s, Image.i)
 EndProcedure
 
 Define.i ImageWhite, ImageBlack, ImageRGBAWhite, ImageRGBABlack
-Define.i Event, X, Y, PixelColor
+Define.i VectorControl, Event, X, Y, PixelColor
+
+; Pure PureBasic VectorDrawing control: no SVG parser involved.
+VectorControl = CreateImage(#PB_Any, #IconSize, #IconSize, 32, #PB_Image_Transparent)
+If VectorControl
+  If StartVectorDrawing(ImageVectorOutput(VectorControl))
+    AddPathCircle(#IconSize / 2, #IconSize / 2, 22)
+    VectorSourceColor(RGBA(40, 126, 225, 255))
+    FillPath()
+    StopVectorDrawing()
+  Else
+    Debug "FAIL: StartVectorDrawing() failed for the pure vector control."
+  EndIf
+  If SaveImage(VectorControl, GetCurrentDirectory() + "SVG-Transparency-Control-Vector.png", #PB_ImagePlugin_PNG)
+    Debug "PNG control saved: " + GetCurrentDirectory() + "SVG-Transparency-Control-Vector.png"
+  Else
+    Debug "FAIL: Could not save pure VectorDrawing control PNG."
+  EndIf
+Else
+  Debug "FAIL: Could not create pure VectorDrawing control image."
+EndIf
 
 ImageWhite    = MakeSvg(#PB_Image_Transparent)
 ImageBlack    = MakeSvg(#PB_Image_TransparentBlack)
