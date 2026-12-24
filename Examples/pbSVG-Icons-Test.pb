@@ -22,7 +22,7 @@ XIncludeFile "../Modules/UseSVGImageModule.pbi"
 
 ; Play: straight line segments, deliberately asymmetric viewBox origin
 ; to check that viewBox offsets are handled correctly.
-#PlaySVG$ = "<svg xmlns='http://www.w3.org/2000/svg' wid th='24' height='24' viewBox='2 2 20 20'>" +
+#PlaySVG$ = "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='2 2 20 20'>" +
             "<path d='M7 4v16l13 -8z' fill='#287EE1'/>" +
             "</svg>"
 
