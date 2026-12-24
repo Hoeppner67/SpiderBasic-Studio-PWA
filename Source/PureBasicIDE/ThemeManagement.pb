@@ -263,7 +263,11 @@ Procedure Theme_LoadImage(Image, ImageName$)
             FreeImage(tmpImage)
           EndIf
         CompilerElseIf #CompileWindows
-          ResizeImage(Image, DesktopScaledX(ImageWidth(Image)), DesktopScaledY(ImageHeight(Image)))
+          ; SVG::CatchMemory() already applies DesktopScaledX/Y internally.
+          ; Resizing SVG images a second time here can damage their alpha channel.
+          If IsSVG = #False
+            ResizeImage(Image, DesktopScaledX(ImageWidth(Image)), DesktopScaledY(ImageHeight(Image)))
+          EndIf
         CompilerEndIf ; On Linux, GTK displays the toolbar/menu/tree icons in logical units, so no resize is needed
         FreeMemory(*Buffer)
       EndIf
