@@ -847,7 +847,7 @@ Module SVG
   				If ArraySize(\StrokeDashArray()) <> -1
   					CustomDashPath(\StrokeWidth, \StrokeDashArray(), \StrokeLineCap|\StrokeLineJoin|#PB_Path_Preserve, \StrokeDashOffset)
   				Else
-  					StrokePath(\StrokeWidth, \StrokeLineCap|\PB_Path_Preserve)
+  					StrokePath(\StrokeWidth, \StrokeLineCap|\StrokeLineJoin|#PB_Path_Preserve)
   				EndIf
   			EndIf
   			EndVectorLayer()
