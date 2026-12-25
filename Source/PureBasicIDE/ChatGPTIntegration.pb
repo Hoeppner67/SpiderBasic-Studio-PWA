@@ -1,30 +1,77 @@
 ; --------------------------------------------------------------------------------------------
 ; ChatGPTIntegration.pb
-; Integrated ChatGPT tab for SpiderBasic Studio PWA.
+; Integrated AI coding assistant tab for SpiderBasic Studio PWA.
 ;
-; This is an initial, isolated ToolsPanel implementation. It deliberately does not automate
-; ChatGPT input, access credentials, or transfer source code. Context transfer will be added
-; separately after the embedded page has been confirmed to work.
+; The provider is opened directly in the embedded WebView. No local web server,
+; credentials handling, source-code upload or provider API integration is used.
 ; --------------------------------------------------------------------------------------------
 
-#CHATGPT_URL$ = "https://chatgpt.com/"
+Enumeration
+  #CHATGPT_Provider
+  #CHATGPT_OpenBrowser
+  #CHATGPT_WebViewGadget
+EndEnumeration
+
+Enumeration
+  #CHATGPT_ChatGPT
+  #CHATGPT_Claude
+  #CHATGPT_Gemini
+  #CHATGPT_DeepSeek
+  #CHATGPT_Qwen
+EndEnumeration
 
 Global ChatGPT_WebView = -1
-Global ChatGPT_UrlGadget = -1
+Global ChatGPT_ProviderGadget = -1
 Global ChatGPT_OpenBrowserGadget = -1
+Global ChatGPT_SelectedProvider = #CHATGPT_ChatGPT
+Global ChatGPT_CurrentURL$ = "https://chatgpt.com/"
 Global ChatGPT_IsOpen = #False
+
+Procedure.s ChatGPT_ProviderURL(Provider.i)
+  Select Provider
+    Case #CHATGPT_ChatGPT  : ProcedureReturn "https://chatgpt.com/"
+    Case #CHATGPT_Claude   : ProcedureReturn "https://claude.ai/"
+    Case #CHATGPT_Gemini   : ProcedureReturn "https://gemini.google.com/"
+    Case #CHATGPT_DeepSeek : ProcedureReturn "https://chat.deepseek.com/"
+    Case #CHATGPT_Qwen     : ProcedureReturn "https://chat.qwen.ai/"
+  EndSelect
+  ProcedureReturn "https://chatgpt.com/"
+EndProcedure
+
+
+Procedure ChatGPT_SelectProvider(Provider.i)
+  If Provider < #CHATGPT_ChatGPT Or Provider > #CHATGPT_Qwen
+    Provider = #CHATGPT_ChatGPT
+  EndIf
+
+  ChatGPT_SelectedProvider = Provider
+  ChatGPT_CurrentURL$ = ChatGPT_ProviderURL(Provider)
+
+  If ChatGPT_WebView >= 0 And IsGadget(ChatGPT_WebView)
+    SetGadgetText(ChatGPT_WebView, ChatGPT_CurrentURL$)
+  EndIf
+EndProcedure
+
 
 Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
 
-  ChatGPT_UrlGadget = StringGadget(#PB_Any, 4, 4, 0, 25, #CHATGPT_URL$, #PB_String_ReadOnly)
+  ChatGPT_ProviderGadget = ComboBoxGadget(#PB_Any, 4, 4, 210, 25)
+  If ChatGPT_ProviderGadget >= 0
+    AddGadgetItem(ChatGPT_ProviderGadget, -1, "ChatGPT")
+    AddGadgetItem(ChatGPT_ProviderGadget, -1, "Claude")
+    AddGadgetItem(ChatGPT_ProviderGadget, -1, "Google Gemini")
+    AddGadgetItem(ChatGPT_ProviderGadget, -1, "DeepSeek")
+    AddGadgetItem(ChatGPT_ProviderGadget, -1, "Qwen")
+    SetGadgetState(ChatGPT_ProviderGadget, ChatGPT_SelectedProvider)
+  EndIf
+
   ChatGPT_OpenBrowserGadget = ButtonImageGadget(#PB_Any, 0, 4, 25, 25, ImageID(#IMAGE_WebView_OpenBrowser))
 
-  ; Keep the ChatGPT page separate from the existing SpiderBasic debugger WebView.
-  ; No spiderDebug callback is registered here.
+  ; Independent from the SpiderBasic debugger WebView and its callbacks.
   ChatGPT_WebView = WebViewGadget(#PB_Any, 0, 33, 0, 0)
-  If ChatGPT_WebView
-    SetGadgetText(ChatGPT_WebView, #CHATGPT_URL$)
+  If ChatGPT_WebView >= 0
     ChatGPT_IsOpen = #True
+    SetGadgetText(ChatGPT_WebView, ChatGPT_CurrentURL$)
   Else
     ChatGPT_WebView = -1
     ChatGPT_IsOpen = #False
@@ -41,7 +88,7 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
   EndIf
 
   ChatGPT_WebView = -1
-  ChatGPT_UrlGadget = -1
+  ChatGPT_ProviderGadget = -1
   ChatGPT_OpenBrowserGadget = -1
   ChatGPT_IsOpen = #False
 
@@ -50,12 +97,13 @@ EndProcedure
 
 Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
 
-  Protected UrlWidth, WebViewHeight
+  Protected WebViewHeight, ProviderWidth
 
-  If ChatGPT_UrlGadget >= 0 And IsGadget(ChatGPT_UrlGadget)
-    UrlWidth = PanelWidth - 35
-    If UrlWidth < 0 : UrlWidth = 0 : EndIf
-    ResizeGadget(ChatGPT_UrlGadget, 4, 4, UrlWidth, 25)
+  ProviderWidth = PanelWidth - 39
+  If ProviderWidth < 120 : ProviderWidth = 120 : EndIf
+
+  If ChatGPT_ProviderGadget >= 0 And IsGadget(ChatGPT_ProviderGadget)
+    ResizeGadget(ChatGPT_ProviderGadget, 4, 4, ProviderWidth, 25)
   EndIf
 
   If ChatGPT_OpenBrowserGadget >= 0 And IsGadget(ChatGPT_OpenBrowserGadget)
@@ -73,8 +121,10 @@ EndProcedure
 
 Procedure ChatGPT_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
 
-  If EventGadgetID = ChatGPT_OpenBrowserGadget
-    OpenSpiderWebBrowser(#CHATGPT_URL$)
+  If EventGadgetID = ChatGPT_ProviderGadget
+    ChatGPT_SelectProvider(GetGadgetState(ChatGPT_ProviderGadget))
+  ElseIf EventGadgetID = ChatGPT_OpenBrowserGadget
+    OpenSpiderWebBrowser(ChatGPT_CurrentURL$)
   EndIf
 
 EndProcedure
@@ -99,7 +149,7 @@ Procedure ChatGPT_PreferenceChanged(*Entry.ToolsPanelEntry, IsConfigOpen)
 EndProcedure
 
 
-;- Register ChatGPT as an additional integrated ToolsPanel tab.
+;- Register the AI assistant as an additional integrated ToolsPanel tab.
 
 Define ChatGPT_VT.ToolsPanelFunctions
 
@@ -122,8 +172,8 @@ AvailablePanelTools()\PreferencesWidth     = 320
 AvailablePanelTools()\PreferencesHeight    = 80
 AvailablePanelTools()\NeedDestroyFunction  = 1
 AvailablePanelTools()\ToolID$              = "ChatGPT"
-AvailablePanelTools()\PanelTitle$          = "ChatGPT"
-AvailablePanelTools()\ToolName$            = "ChatGPT"
+AvailablePanelTools()\PanelTitle$          = "KI-Assistent"
+AvailablePanelTools()\ToolName$            = "KI-Assistent"
 AvailablePanelTools()\PanelTabOrder        = 6
 AvailablePanelTools()\ToolWindowWidth      = 1100
 AvailablePanelTools()\ToolWindowHeight     = 760
