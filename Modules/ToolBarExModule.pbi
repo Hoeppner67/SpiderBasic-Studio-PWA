@@ -221,7 +221,7 @@ DeclareModule ToolBar
   Declare   SetPostEvent(GNum.i, Event.i=#Event_Gadget)
   Declare.i GetButtonState(GNum.i, TB_Index.i)
   Declare   SetButtonState(GNum.i, TB_Index.i, State.i)
-  Declare   Spacer(GNum.i)
+  Declare   Spacer(GNum.i, Width.i=#PB_Default)
   Declare   TextButton(GNum.i, Text.s="", EventNum.i=#False, EventID.s="", Flags.i=#False)
   Declare   ToolTip(GNum.i, TB_Index.i, Text.s)
   
@@ -1775,8 +1775,8 @@ CompilerIf #PB_Compiler_IsMainFile
 CompilerEndIf
 
 ; IDE Options = PureBasic 6.50 (Windows - x64)
-; CursorPosition = 1692
-; FirstLine = 1681
+; CursorPosition = 223
+; FirstLine = 208
 ; Folding = -------------------
 ; EnableXP
 ; DPIAware
