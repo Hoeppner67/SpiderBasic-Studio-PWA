@@ -71,7 +71,6 @@ XIncludeFile "CompilerInterface.pb"
 XIncludeFile "Language.pb"
 XIncludeFile "ToolbarManagement.pb"
 XIncludeFile "ThemeManagement.pb"
-XIncludeFile "ToolBarExAdapter.pb" ; experimental toolbar adapter, not activated by default
 XIncludeFile "HighlightingEngine.pb"
 XIncludeFile "HighlightingFunctions.pb"
 XIncludeFile "ShortcutManagement.pb"
@@ -79,6 +78,7 @@ XIncludeFile "ProjectManagement.pb"
 CompilerIf #SpiderBasic
   XIncludeFile "../../Modules/GitHubIntegration.pbi"
 CompilerEndIf
+XIncludeFile "ToolBarExAdapter.pb" ; experimental toolbar adapter, not activated by default
 XIncludeFile "FormDesigner/grid.pbi"
 XIncludeFile "FormDesigner/undoredo.pb"
 XIncludeFile "FormDesigner/helpingfunctions.pb"
