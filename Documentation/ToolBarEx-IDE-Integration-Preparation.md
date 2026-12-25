@@ -1,7 +1,7 @@
 # ToolBarEx integration preparation
 
 Branch: develop  
-Status: preparation only; the native IDE toolbar remains active.
+Status: adapter infrastructure added; the native IDE toolbar remains active. The adapter is included but is not called yet.
 
 ## Findings from the current IDE source
 
@@ -52,6 +52,25 @@ Status: preparation only; the native IDE toolbar remains active.
 - Verify resize, maximize/restore, theme switch, preferences rebuild and shutdown.
 - Verify clicks dispatch the original menu IDs exactly once.
 
-## Next implementation step
 
-Create the adapter as a separate module and wire it behind an experimental switch. Do not remove or edit the native toolbar path until the adapter passes the above checks.
+## Adapter infrastructure added
+
+- `Source/PureBasicIDE/ToolBarExAdapter.pb` builds ToolBarEx from the existing toolbar preference entries.
+- Existing menu IDs are used as ToolBarEx event numbers, and the adapter posts `#PB_Event_Menu` so the existing command dispatcher can remain in use.
+- Theme image handles are borrowed from `ThemeManagement.pb`; only external images loaded by the adapter are released by the adapter.
+- The debugger entry is created as a persistent toggle.
+- `Space` is mapped to a fixed blank spacer; `Separator` remains a visible separator.
+- SpiderBasic GitHub manager/sync buttons are included and their enabled state is forwarded to the adapter.
+- Command enabled/disabled updates and debugger toggle updates are forwarded to ToolBarEx when it exists.
+- The adapter is included after `ThemeManagement.pb`, where the theme image services and toolbar configuration are already available.
+
+## Remaining before activation
+
+- Compile the IDE with the adapter included on the supported Windows build.
+- Resolve any compiler diagnostics before changing the toolbar creation path.
+- Then wire a default-OFF experimental switch into `CreateIDEToolBar()` and `FreeIDEToolbar()`.
+- Handle layout explicitly: the native toolbar is managed by the window system, while ToolBarEx is a CanvasGadget and must occupy the same client-area strip. Do not infer this from the native toolbar height.
+- Verify resize, preference rebuild, theme reload, external image ownership and shutdown before enabling the switch.
+
+The native toolbar path has not been removed or replaced.
+
