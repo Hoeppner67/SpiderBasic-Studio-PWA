@@ -229,7 +229,6 @@ Procedure Theme_Close()
 EndProcedure
 
 ; Only frees the old image if the new one cannot be extracted/found
-Declare ThemePreviewLog(Message$)
 
 Procedure Theme_LoadImage(Image.i, ImageName$, ImageSize.i=32)
   ; Image handles are pointer-sized on 64-bit builds. Keep every handle/result
@@ -242,16 +241,13 @@ Procedure Theme_LoadImage(Image.i, ImageName$, ImageSize.i=32)
   Matched = #False
   ImageName$ = LCase(ImageName$)
   IsAnyImage = #False
-  ThemePreviewLog("Load request: " + ImageName$)
   
   ForEach ThemeEntries()
     If ImageName$ = ThemeEntries()\IconName$
       Matched = #True
       EntryName$ = ThemeEntries()\ZipEntry\Name$
-      ThemePreviewLog("Matched " + ImageName$ + " -> " + EntryName$)
       
       *Buffer = ExtractThemeEntry(ThemeEntries()\ZipEntry)
-      ThemePreviewLog("Extracted buffer=" + Str(Bool(*Buffer)) + " bytes=" + Str(ThemeEntries()\ZipEntry\Uncompressed))
       If *Buffer
         ; SVG theme assets are rasterized through the existing SVG module.
         ; PNG remains supported for legacy themes and mixed theme archives.
@@ -261,10 +257,8 @@ Procedure Theme_LoadImage(Image.i, ImageName$, ImageSize.i=32)
           If Result And Image <> #PB_Any
             Result = Image
           EndIf
-          ThemePreviewLog("SVG CatchMemory result=" + Str(Result) + " valid=" + Str(Bool(IsImage(Result))))
           If Result
             Result = SVG::Resize(Result, ImageSize, ImageSize)
-            ThemePreviewLog("SVG Resize result=" + Str(Result) + " valid=" + Str(Bool(IsImage(Result))))
           EndIf
         Else
           Result = CatchImage(Image, *Buffer, ThemeEntries()\ZipEntry\Uncompressed)
@@ -308,26 +302,11 @@ Procedure Theme_LoadImage(Image.i, ImageName$, ImageSize.i=32)
   Next ThemeEntries()
   
   If Matched = #False
-    ThemePreviewLog("No theme entry for " + ImageName$)
   ElseIf Result = 0
-    ThemePreviewLog("Image load failed for " + ImageName$)
   EndIf
   ProcedureReturn Result
 EndProcedure
 
-Procedure ThemePreviewLog(Message$)
-  Protected File, Filename$
-  
-  Filename$ = GetTemporaryDirectory() + "SpiderBasicStudio_ThemePreview.log"
-  If OpenFile(File, Filename$)
-    FileSeek(File, Lof(File))
-  ElseIf CreateFile(File, Filename$) = 0
-    ProcedureReturn
-  EndIf
-  
-  WriteStringN(File, FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + " " + Message$)
-  CloseFile(File)
-EndProcedure
 
 Procedure.s ThemeToolbarIconSizeKey(Filename$)
   ProcedureReturn "ToolbarIconSize_" + StringFingerprint(LCase(GetFilePart(Filename$)), #PB_Cipher_MD5)
@@ -370,7 +349,6 @@ EndProcedure
 Procedure Theme_AddToPrefslist(Filename$)
   Protected PreviewWidth, PreviewHeight, index, count, i, Text$
   
-  ThemePreviewLog("Opening theme: " + Filename$)
   If Theme_Open(Filename$)
     AddElement(PrefsThemeList())
     PrefsThemeList()\Filename$ = GetFilePart(Filename$)
@@ -380,7 +358,6 @@ Procedure Theme_AddToPrefslist(Filename$)
     PreviewWidth  = DesktopScaledX(#MAX_ThemePreview*19+3)
     PreviewHeight = DesktopScaledY(22)
     PrefsThemeList()\Preview   = CreateImage(#PB_Any, PreviewWidth, PreviewHeight)
-    ThemePreviewLog("Preview image=" + Str(PrefsThemeList()\Preview) + " size=" + Str(PreviewWidth) + "x" + Str(PreviewHeight))
     
     ; Load the icons for preview
     ; This must be done outside the StartDrawing() as it seems to mess up the StartDrawing() on OSX else
@@ -393,7 +370,6 @@ Procedure Theme_AddToPrefslist(Filename$)
       EndIf
       index + 1
     Wend
-    ThemePreviewLog("Loaded icons=" + Str(count) + " of " + Str(#MAX_ThemePreview))
     
     If PrefsThemeList()\Preview And StartDrawing(ImageOutput(PrefsThemeList()\Preview))
       Box(0, 0, PreviewWidth  , PreviewHeight  , $000000)
@@ -420,7 +396,6 @@ Procedure Theme_AddToPrefslist(Filename$)
     Next i
     
     PrefsThemeList()\ImageGadget = ImageGadget(#PB_Any, 0, 0, 0, 0, ImageID(PrefsThemeList()\Preview))
-    ThemePreviewLog("Image gadget=" + Str(PrefsThemeList()\ImageGadget))
     
     Text$ = ThemeInfo1$
     If ThemeInfo2$ <> "" Or ThemeInfo3$ <> ""
@@ -433,7 +408,6 @@ Procedure Theme_AddToPrefslist(Filename$)
     
     Theme_Close()
   Else
-    ThemePreviewLog("Theme_Open failed: " + Filename$)
   EndIf
 EndProcedure
 
