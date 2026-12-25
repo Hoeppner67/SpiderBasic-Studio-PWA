@@ -2987,4 +2987,5 @@ Procedure DisableMenuAndToolbarItem(MenuItemID, State)
   If *MainToolbar
     DisableToolBarButton(#TOOLBAR, MenuItemID, State)
   EndIf
+  ToolBarEx_DisableCommand(MenuItemID, State)
 EndProcedure
