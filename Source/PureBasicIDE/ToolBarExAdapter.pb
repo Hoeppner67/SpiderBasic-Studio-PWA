@@ -133,6 +133,7 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, Height.i, WindowNum.i)
   Next i
 
   CompilerIf #SpiderBasic
+    GitHub_LoadToolbarImages()
     ToolBar::Separator(ToolBarExGadget)
     If GitHub_ManagerImage
       ToolBar::ImageButton(ToolBarExGadget, GitHub_ManagerImage, #MENU_GitHubManager)
