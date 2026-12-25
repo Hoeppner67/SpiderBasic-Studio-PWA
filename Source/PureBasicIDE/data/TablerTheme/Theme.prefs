@@ -100,3 +100,15 @@ EventEdit         = target-edit.svg
 
 [Misc]
 FilePanelNew      = target-add.svg
+
+[ProcedureBrowser]
+BackColor          = color-background.svg
+CopyClipboard      = clipboard.svg
+EnableFolding      = folding.svg
+FilterClear        = close.svg
+FrontColor         = color-foreground.svg
+HideModuleNames    = eye-off.svg
+HighlightProcedure = highlight.svg
+RestoreColor       = refresh.svg
+ScrollProcedure    = scroll-down.svg
+SwitchButtons      = arrows-exchange.svg
