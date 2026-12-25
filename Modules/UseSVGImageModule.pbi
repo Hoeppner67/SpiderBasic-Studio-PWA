@@ -12,6 +12,7 @@
 
 ; Last Update: 24.12.2026 (Fehlerbereinigung / Optimierung für PB 6.50)
 ;
+; Fixed: currentColor, Deckkraft (opacity) bei Gruppen und Elementen
 ; Added: Free(), Pfadbefehle Q/T, font-size, display:none
 ;
 ; Added: CreateIcon()
@@ -104,6 +105,7 @@ Module SVG
   
   #DPI = 96.0              ; CSS-/SVG-Einheiten: 96 px pro Zoll
   #DefaultFontSize = 16.0
+  #CurrentColor    = -2   ; Platzhalter für 'currentColor' (#PB_Default = -1)
   
   Structure ViewBox_Structure
     X.d
@@ -114,7 +116,8 @@ Module SVG
   EndStructure
   
   Structure Style_Structure
-    Opacity.d
+    Opacity.d              ; gilt je Element/Gruppe, wird nicht vererbt
+    Color.i                ; Wert für 'currentColor'
     Fill.i
     FillRule.i
     FillOpacity.d
@@ -495,7 +498,7 @@ Module SVG
     Protected Hex.s, Factor.d
     
     String = Trim(String)
-    If LCase(String) = "none" : ProcedureReturn #PB_Default : EndIf ; keine Füllung / keine Kontur
+    If LCase(String) = "currentcolor" : ProcedureReturn #CurrentColor : EndIf
     If Left(LCase(String), 4) = "url(" : ProcedureReturn #PB_Default : EndIf ; Verläufe: nicht unterstützt
     
     If ExamineRegularExpression(RegEx_Color, String) And NextRegularExpressionMatch(RegEx_Color)
@@ -571,6 +574,7 @@ Module SVG
     With SVG()\CurrentStyle
       Select LCase(Name)
         Case "opacity"           : \Opacity       = ValD(Value)
+        Case "color"             : If LCase(Value) <> "currentcolor" : \Color = Parse_Color(Value) : EndIf
         Case "fill"              : \Fill          = Parse_Color(Value)
         Case "fill-opacity"      : \FillOpacity   = ValD(Value)
         Case "stroke"            : \Stroke        = Parse_Color(Value)
@@ -915,14 +919,22 @@ Module SVG
   
   ;- __________ Drawing __________
   
+  Procedure.i Resolve_Color(Color.i)
+    If Color = #CurrentColor : ProcedureReturn SVG()\CurrentStyle\Color : EndIf
+    ProcedureReturn Color
+  EndProcedure
+  
   Procedure Paint()
+    Protected Fill.i = Resolve_Color(SVG()\CurrentStyle\Fill)
+    Protected Stroke.i = Resolve_Color(SVG()\CurrentStyle\Stroke)
+    
     With SVG()\CurrentStyle
-      If \Fill <> #PB_Default
-        VectorSourceColor(RGBA(Red(\Fill), Green(\Fill), Blue(\Fill), Int(255 * \FillOpacity)))
+      If Fill <> #PB_Default
+        VectorSourceColor(RGBA(Red(Fill), Green(Fill), Blue(Fill), Int(255 * \FillOpacity)))
         FillPath(\FillRule | #PB_Path_Preserve)
       EndIf
-      If \Stroke <> #PB_Default And \StrokeWidth > 0
-        VectorSourceColor(RGBA(Red(\Stroke), Green(\Stroke), Blue(\Stroke), Int(255 * \StrokeOpacity)))
+      If Stroke <> #PB_Default And \StrokeWidth > 0
+        VectorSourceColor(RGBA(Red(Stroke), Green(Stroke), Blue(Stroke), Int(255 * \StrokeOpacity)))
         If ArraySize(\StrokeDashArray()) <> -1
           CustomDashPath(\StrokeWidth, \StrokeDashArray(), \StrokeLineCap | \StrokeLineJoin | #PB_Path_Preserve, \StrokeDashOffset)
         Else
@@ -933,15 +945,7 @@ Module SVG
   EndProcedure
   
   Procedure Rendering()
-    Protected Opacity.d = SVG()\CurrentStyle\Opacity
-    
-    If Opacity >= 1.0
-      Paint()
-    ElseIf Opacity > 0.0
-      BeginVectorLayer(Int(255 * Opacity)) ; Ebene nur, wenn wirklich nötig
-      Paint()
-      EndVectorLayer()
-    EndIf
+    Paint()
     ResetPath()
   EndProcedure
   
@@ -1010,7 +1014,7 @@ Module SVG
   EndProcedure
   
   Procedure Draw(*Node)
-    Protected Name.s, PushedStyle.Style_Structure
+    Protected Name.s, PushedStyle.Style_Structure, Opacity.d, Layer.i
     
     If XMLNodeType(*Node) <> #PB_XML_Normal : ProcedureReturn : EndIf
     Name = LCase(GetXMLNodeName(*Node))
@@ -1022,9 +1026,18 @@ Module SVG
     
     PushedStyle = SVG()\CurrentStyle
     SaveVectorState() ; statt einer Ebene je Gruppe
+    SVG()\CurrentStyle\Opacity = 1.0 ; opacity wird nicht vererbt
     Apply_Style(*Node, Name)
     
-    If Not SVG()\CurrentStyle\Hidden
+    Opacity = SVG()\CurrentStyle\Opacity
+    
+    If Not SVG()\CurrentStyle\Hidden And Opacity > 0.0
+      ; Element bzw. Gruppe als Ganzes zeichnen und erst dann transparent überlagern
+      If Opacity < 1.0
+        BeginVectorLayer(Int(255 * Opacity))
+        Layer = #True
+      EndIf
+      
       Select Name
         Case "circle"   : AddPathCircle(Attr(*Node, "cx"), Attr(*Node, "cy"), Attr(*Node, "r")) : Rendering()
         Case "ellipse"  : AddPathEllipse(Attr(*Node, "cx"), Attr(*Node, "cy"), Attr(*Node, "rx"), Attr(*Node, "ry")) : Rendering()
@@ -1036,6 +1049,8 @@ Module SVG
         Case "text"     : Add_Text(*Node) : Rendering()
         Default         : Draw_Children(*Node) ; svg, g, a, ...
       EndSelect
+      
+      If Layer : EndVectorLayer() : EndIf
     EndIf
     
     RestoreVectorState()
@@ -1048,6 +1063,7 @@ Module SVG
     
     With SVG()\CurrentStyle
       \Opacity          = 1.0
+      \Color            = $000000
       \Fill             = $000000
       \FillRule         = #PB_Path_Winding
       \FillOpacity      = 1.0
