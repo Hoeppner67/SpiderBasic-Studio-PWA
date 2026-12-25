@@ -226,6 +226,8 @@ Procedure Theme_Close()
 EndProcedure
 
 ; Only frees the old image if the new one cannot be extracted/found
+Declare ThemePreviewLog(Message$)
+
 Procedure Theme_LoadImage(Image, ImageName$)
   Protected tmpImage
   Protected Result, IsAnyImage, *Buffer
