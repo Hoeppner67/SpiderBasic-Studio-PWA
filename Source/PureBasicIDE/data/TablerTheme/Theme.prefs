@@ -41,6 +41,10 @@ FileViewer        = folder.svg
 Explorer          = folder.svg
 Help              = help.svg
 
+[Menu]
+GitHubManager     = brand-github.svg
+GitHubSync        = refresh-sync.svg
+
 [GitHub]
 Manager           = brand-github.svg
 Sync              = refresh-sync.svg
