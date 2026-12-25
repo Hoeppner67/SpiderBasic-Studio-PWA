@@ -726,6 +726,13 @@ Declare CreateIDEToolBar()                 ; create the main toolbar
 Declare FreeIDEToolbar()                   ; free the main toolbar and all loaded images (call this before changing the toolbar settings)
 Declare UpdatePrefsToolbarItem(FirstCall=#False); update the list of items in the toolbar prefs
 Declare UpdatePrefsToolbarList()                ; enable/disable the correct gadgets for the toolbar item prefs
+; Experimental ToolBarEx adapter (implemented later in PureBasicIncludes.pb)
+Declare ToolBarEx_DisableCommand(CommandID, State)
+Declare ToolBarEx_SetCommandState(CommandID, State)
+Declare ToolBarEx_UpdateGitHubState()
+Declare ToolBarEx_Free()
+Declare.i ToolBarEx_Create(X, Y, Width, Height, WindowNum)
+
 
 ;- ToolsPanel.pb
 ; Per-tool width helpers (defined in ToolsPanel.pb, used by UserInterface.pb which is included before)
