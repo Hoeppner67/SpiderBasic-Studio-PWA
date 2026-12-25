@@ -827,7 +827,15 @@ Procedure CreateGUI()
         
         CreateIDEPopupMenu()
         
-        If CreateIDEToolbar()
+        ; Prefer ToolBarEx. Keep the native toolbar as a fallback if creation fails.
+        If ShowMainToolbar
+          If ToolBarEx_Create(0, 0, WindowWidth(#WINDOW_Main), ToolbarHeight, #WINDOW_Main)
+            ToolbarHeight = ToolBar::Height(ToolBarExGadget)
+            Success = 1
+          ElseIf CreateIDEToolbar()
+            Success = 1
+          EndIf
+        Else
           Success = 1
         EndIf
       EndIf
