@@ -27,7 +27,7 @@ Define.i Loaded
 BasePath = "../Portable/Themes/TablerTheme/"
 
 ; Use the exact same load pattern as the proven standalone module test.
-Loaded = SVG::Load(#SVGImage, BasePath + "folder-open.svg", #False, $FFFFFF, 32, 32)
+Loaded = SVG::Load(#SVGImage, BasePath + "file-open.svg", #False, $FFFFFF, 32, 32)
 
 Debug "ToolBarEx SVG comparison test"
 Debug "Working directory: " + GetCurrentDirectory()
@@ -35,7 +35,7 @@ Debug "SVG loaded: " + Str(Loaded)
 Debug "Image handle valid: " + Str(IsImage(#SVGImage))
 
 If Loaded = 0 Or IsImage(#SVGImage) = 0
-  Debug "ERROR: folder-open.svg could not be loaded."
+  Debug "ERROR: file-open.svg could not be loaded from Portable/Themes/TablerTheme/."
 ElseIf OpenWindow(#Window, 0, 0, 520, 220, "ToolBarEx – SVG drawing comparison", #PB_Window_SystemMenu | #PB_Window_ScreenCentered | #PB_Window_SizeGadget)
 
   ToolBar::Gadget(#ToolBar, 0, 0, WindowWidth(#Window), 52, ToolBar::#ImageSize_32 | ToolBar::#AutoResize | ToolBar::#ToolTips, #Window)
