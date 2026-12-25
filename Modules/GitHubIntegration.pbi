@@ -320,6 +320,18 @@ Procedure GitHub_ProjectClosed()
   GitHub_UpdateToolbarState()
 EndProcedure
 
+Procedure GitHub_LoadToolbarImages()
+  ; These images belong to the active theme and are recreated whenever the toolbar is built.
+  If IsImage(GitHub_ManagerImage)
+    FreeImage(GitHub_ManagerImage)
+  EndIf
+  If IsImage(GitHub_SyncImage)
+    FreeImage(GitHub_SyncImage)
+  EndIf
+  GitHub_ManagerImage = Theme_LoadImage(#PB_Any, "GitHub:Manager")
+  GitHub_SyncImage    = Theme_LoadImage(#PB_Any, "GitHub:Sync")
+EndProcedure
+
 Procedure GitHub_UpdateToolbarState()
   ToolBarEx_UpdateGitHubState()
   If IsToolBar(#TOOLBAR)
@@ -334,9 +346,7 @@ Procedure GitHub_UpdateToolbarState()
 EndProcedure
 
 Procedure GitHub_AddToolbarButtons()
-  ; Use the IDE's built-in fallback icon. This module must not depend on
-  ; theme assets being present relative to the Modules directory.
-
+  GitHub_LoadToolbarImages()
   ToolBarSeparator()
   If GitHub_ManagerImage
     ToolBarImageButton(#MENU_GitHubManager, ImageID(GitHub_ManagerImage))
