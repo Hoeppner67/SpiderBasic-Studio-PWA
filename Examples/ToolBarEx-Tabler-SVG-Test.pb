@@ -90,33 +90,16 @@ If OpenWindow(#Window, 0, 0, 760, 230, "ToolBarEx – Tabler SVG test", #PB_Wind
   ; Debugger button is item index 4 (Open, Separator, Paste, Separator, Debugger).
   ToolBar::SetButtonState(#ToolBar, 4, #False)
 
-  ; Independent image previews: if these are blank as well, the problem
-  ; is in SVG loading/rendering rather than in ToolBarEx drawing.
-  TextGadget(#Status_Open, 20, 72, 160, 20, "file-open.svg: " + Bool(LoadedOpen))
-  TextGadget(#Status_Paste, 205, 72, 160, 20, "clipboard.svg: " + Bool(LoadedPaste))
-  TextGadget(#Status_Debugger, 390, 72, 160, 20, "bug.svg: " + Bool(LoadedDebugger))
-  TextGadget(#Status_Run, 575, 72, 160, 20, "play.svg: " + Bool(LoadedRun))
-
-  ImageGadget(#Preview_Open, 20, 98, 120, 100, 0)
-  ImageGadget(#Preview_Paste, 205, 98, 120, 100, 0)
-  ImageGadget(#Preview_Debugger, 390, 98, 120, 100, 0)
-  ImageGadget(#Preview_Run, 575, 98, 120, 100, 0)
-
-  If LoadedOpen : SetGadgetState(#Preview_Open, ImageID(#IMG_Open)) : EndIf
-  If LoadedPaste : SetGadgetState(#Preview_Paste, ImageID(#IMG_Paste)) : EndIf
-  If LoadedDebugger : SetGadgetState(#Preview_Debugger, ImageID(#IMG_Debugger)) : EndIf
-  If LoadedRun : SetGadgetState(#Preview_Run, ImageID(#IMG_Run)) : EndIf
-
+  Define Event.i
+  
   Repeat
     Event = WaitWindowEvent()
-
     Select Event
-      Case ToolBar::#Event_Gadget
-        Debug "ToolBarEx event: index=" + Str(EventData())
-        Select ToolBar::EventNumber(#ToolBar)
+      Case #PB_Event_Gadget
+        Select EventGadget()
           Case #TB_Open
-            Debug "ToolBarEx: Open"
-          Case #TB_Paste
+             Debug "ToolBarEx: Open"
+          Case #TB_Paste  
             Debug "ToolBarEx: Paste"
           Case #TB_Debugger
             Debug "ToolBarEx: Debugger event state=" + Str(ToolBar::EventState(#ToolBar))
@@ -124,16 +107,18 @@ If OpenWindow(#Window, 0, 0, 760, 230, "ToolBarEx – Tabler SVG test", #PB_Wind
           Case #TB_Run
             Debug "ToolBarEx: Run"
         EndSelect
-
-      Case #PB_Event_CloseWindow
-        Break
     EndSelect
-  ForEver
-
-  ToolBar::Free(#ToolBar)
+  Until Event = #PB_Event_CloseWindow
+  
 EndIf
 
 SVG::Free(#IMG_Open)
 SVG::Free(#IMG_Paste)
 SVG::Free(#IMG_Debugger)
 SVG::Free(#IMG_Run)
+
+; IDE Options = PureBasic 6.50 (Windows - x64)
+; CursorPosition = 91
+; FirstLine = 60
+; EnableXP
+; DPIAware

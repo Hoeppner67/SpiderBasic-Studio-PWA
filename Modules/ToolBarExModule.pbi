@@ -1690,7 +1690,7 @@ CompilerIf #PB_Compiler_IsMainFile
     
     ToolBar::DisableRedraw(#ToolBar, #True)
     
-    ToolBar::TextButton(#ToolBar, "New", #TB_New, "newID") 
+    ToolBar::TextButton(#ToolBar, "New", #TB_New, "newID", ToolBar::#Toggle) 
     ToolBar::ImageButton(#ToolBar, #IMG_Save,  #TB_Save,  "Save",  "saveID")
     ToolBar::Separator(#ToolBar)
     ToolBar::ImageButton(#ToolBar, #IMG_Copy,  #TB_Copy,  "Copy",  "copyID")
@@ -1761,3 +1761,10 @@ CompilerIf #PB_Compiler_IsMainFile
   EndIf
   
 CompilerEndIf
+
+; IDE Options = PureBasic 6.50 (Windows - x64)
+; CursorPosition = 1692
+; FirstLine = 1681
+; Folding = -------------------
+; EnableXP
+; DPIAware

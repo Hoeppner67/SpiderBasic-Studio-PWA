@@ -150,3 +150,9 @@ EndIf
 For i = #IMG_New To #IMG_Paste
   If IsImage(i) : SVG::Free(i) : EndIf
 Next i
+; IDE Options = PureBasic 6.50 (Windows - x64)
+; CursorPosition = 151
+; FirstLine = 123
+; Folding = -
+; EnableXP
+; DPIAware
