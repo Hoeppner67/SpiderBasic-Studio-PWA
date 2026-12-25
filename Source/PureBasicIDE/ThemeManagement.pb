@@ -183,7 +183,9 @@ Procedure Theme_Open(Filename$) ; pass "" to open internal theme
                     If Value$ <> ""
                       Value$ = LCase(Value$)
                       ForEach ThemeZipEntries()
-                        If Value$ = LCase(ThemeZipEntries()\Name$)
+                        ; Theme archives may store assets in a containing directory.
+                        ; Prefer an exact archive path, but also accept a matching filename.
+                        If Value$ = LCase(ThemeZipEntries()\Name$) Or GetFilePart(Value$) = LCase(GetFilePart(ThemeZipEntries()\Name$))
                           AddElement(ThemeEntries())
                           ThemeEntries()\IconName$ = Group$+":"+LCase(Key$)
                           ThemeEntries()\ZipEntry  = @ThemeZipEntries()
