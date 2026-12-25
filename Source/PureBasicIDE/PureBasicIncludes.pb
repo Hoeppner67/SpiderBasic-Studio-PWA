@@ -71,6 +71,7 @@ XIncludeFile "CompilerInterface.pb"
 XIncludeFile "Language.pb"
 XIncludeFile "ToolbarManagement.pb"
 XIncludeFile "ThemeManagement.pb"
+XIncludeFile "ToolBarExAdapter.pb" ; experimental toolbar adapter, not activated by default
 XIncludeFile "HighlightingEngine.pb"
 XIncludeFile "HighlightingFunctions.pb"
 XIncludeFile "ShortcutManagement.pb"
