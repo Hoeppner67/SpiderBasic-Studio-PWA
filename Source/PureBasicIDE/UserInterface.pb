@@ -827,15 +827,7 @@ Procedure CreateGUI()
         
         CreateIDEPopupMenu()
         
-        ; Prefer ToolBarEx. Keep the native toolbar as a fallback if creation fails.
-        If ShowMainToolbar
-          If ToolBarEx_Create(0, 0, WindowWidth(#WINDOW_Main), ToolbarHeight, #WINDOW_Main)
-            ToolbarHeight = ToolBar::Height(ToolBarExGadget)
-            Success = 1
-          ElseIf CreateIDEToolbar()
-            Success = 1
-          EndIf
-        Else
+        If CreateIDEToolbar()
           Success = 1
         EndIf
       EndIf
@@ -2443,18 +2435,12 @@ Procedure ResizeMainWindow()
   
   If ShowMainToolbar
     EditTop = ToolbarTopOffset
-    If ToolBarExGadget >= 0
-      ; ToolBarEx owns a canvas gadget, so use its actual logical height.
-      ToolbarHeight = ToolBar::Height(ToolBarExGadget)
+    CompilerIf #CompileLinux
+      ; On linux the toolbar can accept any sized icon, so use a dynamic height (https://www.purebasic.fr/english/viewtopic.php?f=23&t=48951)
+      EditHeight = EditorWindowHeight - ToolBarHeight(#TOOLBAR) - StatusbarHeight - MenuHeight
+    CompilerElse
       EditHeight = EditorWindowHeight - ToolbarHeight - StatusbarHeight - MenuHeight
-    Else
-      CompilerIf #CompileLinux
-        ; Native Linux toolbar can have a dynamic height.
-        EditHeight = EditorWindowHeight - ToolBarHeight(#TOOLBAR) - StatusbarHeight - MenuHeight
-      CompilerElse
-        EditHeight = EditorWindowHeight - ToolbarHeight - StatusbarHeight - MenuHeight
-      CompilerEndIf
-    EndIf
+    CompilerEndIf
   Else
     EditTop = 0
     EditHeight = EditorWindowHeight - StatusbarHeight - MenuHeight
