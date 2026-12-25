@@ -59,7 +59,7 @@ EndProcedure
 Procedure ResizeFileViewer()
   Protected PanelWidth, PanelHeight
   
-  ResizeGadget(#GADGET_FileViewer_Panel, 0, ToolbarTopOffset, WindowWidth(#WINDOW_FileViewer), WindowHeight(#WINDOW_FileViewer)-ToolbarHeight-StatusBarHeight)
+  ResizeGadget(#GADGET_FileViewer_Panel, 0, NativeToolbarTopOffset(#TOOLBAR_FileViewer), WindowWidth(#WINDOW_FileViewer), WindowHeight(#WINDOW_FileViewer)-NativeToolbarHeight(#TOOLBAR_FileViewer)-StatusBarHeight)
   
   PanelWidth = GetPanelWidth(#GADGET_FileViewer_Panel)
   PanelHeight = GetPanelHeight(#GADGET_FileViewer_Panel)
@@ -119,7 +119,7 @@ Procedure OpenFileViewerWindow()
         AddStatusBarField(#PB_Ignore)
       EndIf
       
-      PanelGadget(#GADGET_FileViewer_Panel, 0, ToolbarTopOffset, FileViewerWidth, FileViewerHeight-ToolbarHeight-StatusBarHeight)
+      PanelGadget(#GADGET_FileViewer_Panel, 0, NativeToolbarTopOffset(#TOOLBAR_FileViewer), FileViewerWidth, FileViewerHeight-NativeToolbarHeight(#TOOLBAR_FileViewer)-StatusBarHeight)
       CloseGadgetList()
       
       EnableGadgetDrop(#GADGET_FileViewer_Panel, #PB_Drop_Files, #PB_Drag_Copy)

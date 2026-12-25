@@ -929,6 +929,7 @@ DataSection
   Data$ "Themes",           "Themes"
   Data$ "Toolbar",          "Toolbar"
   Data$ "ToolbarLayout",    "Toolbar Layout"
+  Data$ "ToolbarIconSize24", "24 px icons"
   Data$ "Icon",             "Icon"
   Data$ "Action",           "Action"
   Data$ "ItemSettings",     "Item Settings"
@@ -2136,6 +2137,7 @@ DataSection
   Data$ "WarningsTitle",    "Compiler Warnings"
   
   Data$ "ToolbarError",     "Could not find Toolbar Icon"
+  Data$ "ToolbarCreateError", "Could not create the IDE toolbar"
   Data$ "AutomationTimeout","An Automation client failed to respond to communication.%newline%The connection will be terminated."
   Data$ "Welcome",          "Welcome aboard !"
   Data$ "AskScreenReader",  "A Screen Reader software was detected. Do you wish to enable accessibility features?%newline%%newline%(You can change this option later under File - Preferences - General)"

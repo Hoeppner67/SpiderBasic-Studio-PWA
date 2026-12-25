@@ -1526,7 +1526,6 @@ Enumeration 1 ; 0 is reserved for uninitialized #PB_Any objects
   #IMAGE_Build_TargetError
   #IMAGE_Build_TargetWarning
   
-  #IMAGE_ToolBar_Space
   #IMAGE_ToolBar_Missing
   
   #IMAGE_Help_Back
@@ -2040,7 +2039,6 @@ EndEnumeration
 ;- Misc Constants
 ;
 
-#TOOLBAR   = 0
 #TOOLBAR_FileViewer = 1
 #TOOLBAR_Diff = 2
 
@@ -2659,7 +2657,7 @@ Global TemplatesFile$, SourcePathSet, UpdateCheckFile$
 Global EditorWindowX, EditorWindowY, EditorWindowWidth, EditorWindowHeight, IsWindowMaximized
 Global Memorize_EditorWidth, Memorize_EditorHeight, Save_EditorWidth, Save_EditorHeight, Save_EditorX, Save_EditorY
 Global AutoReload, MemorizeWindow, CurrentLanguage$, EnableColoring, EnableCaseCorrection, EnableKeywordBolding
-Global AutoSave, AutoSaveAll, Editor_RunOnce, ShowMainToolbar, TabLength, MemorizeCursor, VisualDesigner$
+Global AutoSave, AutoSaveAll, Editor_RunOnce, ShowMainToolbar, MainToolbarIconSize, TabLength, MemorizeCursor, VisualDesigner$
 Global ToolsPanelMode, ToolsPanelWidth, ToolsPanelSide, SplitterMoving, SplitterCursor, SelectedFilePattern
 
 Global ToolsPanelWidthsReady ; set once the startup width is applied: before that, nothing is stored nor applied
@@ -2788,7 +2786,8 @@ Global *ModuleColor, *BadEscapeColor
 
 ; Misc Values
 ;
-Global *MainMenu, *MainToolbar, *MainStatusBar, *ActiveSource.SourceFile, CompilerReady, *DebuggerMenuItem, *ErrorLogMenuItem
+Global *MainMenu, *MainStatusBar, *ActiveSource.SourceFile, CompilerReady, *DebuggerMenuItem, *ErrorLogMenuItem
+Global ToolBarExGadget = -1
 Global ExplorerMode, ExplorerPattern, ExplorerPatternStrings$, ExplorerSavePath, ExplorerShowHidden, ExplorerSplitter
 Global FilesHistorySize, DisplayedRecentFiles, DisplayedRecentProjects, CompilerReady, CompilerBusy
 Global EnableLineNumbers, EnableMarkers, EnableAccessibility

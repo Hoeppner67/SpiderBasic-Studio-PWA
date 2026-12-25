@@ -187,9 +187,6 @@ CompilerIf #CompileMacCocoa
     
     StatusbarHeight = StatusBarHeight(#STATUSBAR)
     
-    ToolbarHeight = 0 ; Toolbar is not calculated in client area on OS X
-    
-    ToolbarTopOffset = 2
     MenuHeight = MenuHeight()
     
   EndProcedure
@@ -206,7 +203,10 @@ CompilerIf #CompileMacCocoa
   
   
   Procedure UpdateToolbarView()
-    PB_Gadget_ShowToolBar(ToolBarID(#TOOLBAR), ShowMainToolbar)
+    If ToolBarExGadget >= 0
+      ToolBar::Hide(ToolBarExGadget, Bool(ShowMainToolbar = 0))
+    EndIf
+    ResizeMainWindow()
   EndProcedure
   
   

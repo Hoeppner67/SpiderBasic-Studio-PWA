@@ -581,6 +581,8 @@ Procedure ShutdownIDE()
   ; ToolsPanelWidth is not updated from the panel: each tool has its own width, and ToolsPanelWidth
   ; stays the width given to the tools that have none (else it would be the last displayed tool's width)
   
+  FreeIDEToolbar()
+
   ; Close main window, macOS hide window (Fix IDE Crash)
   CompilerIf #CompileMac
     HideWindow(#WINDOW_Main, #True)

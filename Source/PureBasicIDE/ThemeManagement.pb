@@ -15,8 +15,10 @@ Structure PrefsThemeList
   Preview.i      ; preview image (#PB_Any)
   ImageGadget.i  ; gadgets (#PB_Any)
   OptionGadget.i
+  SizeGadget.i
   TextGadget.i
   Text$          ; theme description, for the TextGadget
+  IconSize.i
 EndStructure
 
 
@@ -26,6 +28,7 @@ Structure ThemeEntry
 EndStructure
 
 Global NewList PrefsThemeList.PrefsThemeList()
+Global NewMap ThemeToolbarIconSizes.i()
 
 Global *ThemeFile, ThemeFileSize, ThemePack, ThemeInfo1$, ThemeInfo2$, ThemeInfo3$
 Global NewList ThemeZipEntries.ZipEntry()
@@ -228,7 +231,7 @@ EndProcedure
 ; Only frees the old image if the new one cannot be extracted/found
 Declare ThemePreviewLog(Message$)
 
-Procedure Theme_LoadImage(Image.i, ImageName$)
+Procedure Theme_LoadImage(Image.i, ImageName$, ImageSize.i=32)
   ; Image handles are pointer-sized on 64-bit builds. Keep every handle/result
   ; explicitly typed as .i; an implicit 32-bit variable truncates #PB_Any handles.
   Protected.i tmpImage, Result, IsAnyImage, IsSVG, Matched
@@ -255,9 +258,12 @@ Procedure Theme_LoadImage(Image.i, ImageName$)
         IsSVG = Bool(LCase(GetExtensionPart(ThemeEntries()\ZipEntry\Name$)) = "svg")
         If IsSVG
           Result = SVG::CatchMemory(Image, *Buffer, ThemeEntries()\ZipEntry\Uncompressed, SVG::#Proportional, #PB_Image_Transparent)
+          If Result And Image <> #PB_Any
+            Result = Image
+          EndIf
           ThemePreviewLog("SVG CatchMemory result=" + Str(Result) + " valid=" + Str(Bool(IsImage(Result))))
           If Result
-            Result = SVG::Resize(Result, 32, 32)
+            Result = SVG::Resize(Result, ImageSize, ImageSize)
             ThemePreviewLog("SVG Resize result=" + Str(Result) + " valid=" + Str(Bool(IsImage(Result))))
           EndIf
         Else
@@ -273,14 +279,14 @@ Procedure Theme_LoadImage(Image.i, ImageName$)
         CompilerIf #CompileMac
           If IsAnyImage
             If IsSVG
-              Result = CenterImage(Image, #PB_Any, 32, 32)
+              Result = CenterImage(Image, #PB_Any, ImageSize, ImageSize)
             Else
               Result = CenterImage(Image, #PB_Any, 24, 24)
             EndIf
             FreeImage(Image)
           Else
             If IsSVG
-              tmpImage = CenterImage(Image, #PB_Any, 32, 32)
+              tmpImage = CenterImage(Image, #PB_Any, ImageSize, ImageSize)
             Else
               tmpImage = CenterImage(Image, #PB_Any, 24, 24)
             EndIf
@@ -323,6 +329,44 @@ Procedure ThemePreviewLog(Message$)
   CloseFile(File)
 EndProcedure
 
+Procedure.s ThemeToolbarIconSizeKey(Filename$)
+  ProcedureReturn "ToolbarIconSize_" + StringFingerprint(LCase(GetFilePart(Filename$)), #PB_Cipher_MD5)
+EndProcedure
+
+Procedure.i IsTablerTheme(Filename$)
+  ProcedureReturn Bool(LCase(GetFilePart(Filename$)) = "tablertheme.zip")
+EndProcedure
+
+Procedure SetThemeToolbarIconSize(Filename$, IconSize)
+  Protected Key$
+
+  If IsTablerTheme(Filename$) = 0
+    ProcedureReturn
+  EndIf
+
+  Key$ = ThemeToolbarIconSizeKey(Filename$)
+  If FindMapElement(ThemeToolbarIconSizes(), Key$) = 0
+    AddMapElement(ThemeToolbarIconSizes(), Key$)
+  EndIf
+  ThemeToolbarIconSizes() = IconSize
+EndProcedure
+
+Procedure.i GetThemeToolbarIconSize(Filename$, DefaultSize=32)
+  Protected Key$
+
+  If IsTablerTheme(Filename$) = 0
+    ProcedureReturn 32
+  EndIf
+
+  Key$ = ThemeToolbarIconSizeKey(Filename$)
+  If FindMapElement(ThemeToolbarIconSizes(), Key$)
+    If ThemeToolbarIconSizes() = 24 Or ThemeToolbarIconSizes() = 32
+      ProcedureReturn ThemeToolbarIconSizes()
+    EndIf
+  EndIf
+  ProcedureReturn DefaultSize
+EndProcedure
+
 Procedure Theme_AddToPrefslist(Filename$)
   Protected PreviewWidth, PreviewHeight, index, count, i, Text$
   
@@ -330,6 +374,8 @@ Procedure Theme_AddToPrefslist(Filename$)
   If Theme_Open(Filename$)
     AddElement(PrefsThemeList())
     PrefsThemeList()\Filename$ = GetFilePart(Filename$)
+    PrefsThemeList()\SizeGadget = -1
+    PrefsThemeList()\IconSize = GetThemeToolbarIconSize(PrefsThemeList()\Filename$)
     
     PreviewWidth  = DesktopScaledX(#MAX_ThemePreview*19+3)
     PreviewHeight = DesktopScaledY(22)
@@ -342,7 +388,7 @@ Procedure Theme_AddToPrefslist(Filename$)
     index = 1
     count = 0
     While count < #MAX_ThemePreview And index <= #NB_ToolbarMenuItems
-      If Theme_LoadImage(#IMAGE_FirstThemePreview+count, ToolbarMenuName$(index))
+      If Theme_LoadImage(#IMAGE_FirstThemePreview+count, ToolbarMenuName$(index), 16)
         count + 1
       EndIf
       index + 1
@@ -395,6 +441,7 @@ EndProcedure
 ;
 Procedure CreatePrefsThemeList()
   Protected OptionHeight.l, OptionWidth.l, OptionSize, Width, Top, TextHeight.l, TextWidth.l
+  Protected CheckHeight.l, CheckWidth.l, ControlHeight, PreviewWidth, Key$
   
   OpenGadgetList(#GADGET_Preferences_Themes)
   
@@ -421,6 +468,13 @@ Procedure CreatePrefsThemeList()
   ForEach PrefsThemeList()
     PrefsThemeList()\TextGadget = TextGadget(#PB_Any, 0, 0, 0, 0, PrefsThemeList()\Text$)
   Next PrefsThemeList()
+
+  ForEach PrefsThemeList()
+    If IsTablerTheme(PrefsThemeList()\Filename$)
+      PrefsThemeList()\SizeGadget = CheckBoxGadget(#PB_Any, 0, 0, 0, 0, Language("Preferences", "ToolbarIconSize24"))
+      SetGadgetState(PrefsThemeList()\SizeGadget, Bool(PrefsThemeList()\IconSize = 24))
+    EndIf
+  Next PrefsThemeList()
   
   CloseGadgetList()
   
@@ -428,24 +482,36 @@ Procedure CreatePrefsThemeList()
     
     GetRequiredSize(PrefsThemeList()\OptionGadget, @OptionWidth.l, @OptionHeight.l)
     OptionSize = Max(OptionWidth, Max(OptionHeight, 22))
+    CheckHeight = 22
+    ForEach PrefsThemeList()
+      If PrefsThemeList()\SizeGadget >= 0 And IsGadget(PrefsThemeList()\SizeGadget)
+        GetRequiredSize(PrefsThemeList()\SizeGadget, @CheckWidth.l, @CheckHeight.l)
+        Break
+      EndIf
+    Next PrefsThemeList()
     
-    Width  = #MAX_ThemePreview*19+3
+    PreviewWidth = #MAX_ThemePreview*19+3
+    Width  = PreviewWidth + 10 + CheckWidth
     Top    = 15
     
     ForEach PrefsThemeList()
       GetRequiredSize(PrefsThemeList()\TextGadget, @TextWidth.l, @TextHeight.l)
+      ControlHeight = Max(22, CheckHeight)
       
       ResizeGadget(PrefsThemeList()\OptionGadget, 10, Top, OptionSize, OptionSize)
-      ResizeGadget(PrefsThemeList()\ImageGadget, 10+OptionSize, Top, #MAX_ThemePreview*19+3, 22)
-      ResizeGadget(PrefsThemeList()\TextGadget, 10+OptionSize, Top+27, TextWidth, TextHeight)
+      ResizeGadget(PrefsThemeList()\ImageGadget, 10+OptionSize, Top, PreviewWidth, 22)
+      If PrefsThemeList()\SizeGadget >= 0 And IsGadget(PrefsThemeList()\SizeGadget)
+        ResizeGadget(PrefsThemeList()\SizeGadget, 10+OptionSize+PreviewWidth+10, Top+(ControlHeight-CheckHeight)/2, CheckWidth, CheckHeight)
+      EndIf
+      ResizeGadget(PrefsThemeList()\TextGadget, 10+OptionSize, Top+ControlHeight+5, TextWidth, TextHeight)
       
       ; The first check is needed if both are "" (default theme)
       If CurrentTheme$ = PrefsThemeList()\Filename$ Or IsEqualFile(CurrentTheme$, PrefsThemeList()\Filename$)
         SetGadgetState(PrefsThemeList()\OptionGadget, 1)
       EndIf
       
-      Width = Max(Width, TextWidth)
-      Top + 42 + TextHeight
+      Width = Max(Width, Max(PreviewWidth+10+CheckWidth, TextWidth))
+      Top + ControlHeight + 20 + TextHeight
     Next PrefsThemeList()
     
     SetGadgetAttribute(#GADGET_Preferences_Themes, #PB_ScrollArea_InnerWidth, Width+20+OptionSize)
@@ -467,6 +533,16 @@ EndProcedure
 Procedure PrefsThemeChanged()
   
   ForEach PrefsThemeList()
+    If IsTablerTheme(PrefsThemeList()\Filename$) And PrefsThemeList()\SizeGadget >= 0 And IsGadget(PrefsThemeList()\SizeGadget)
+      If GetGadgetState(PrefsThemeList()\SizeGadget)
+        If GetThemeToolbarIconSize(PrefsThemeList()\Filename$) <> 24
+          ProcedureReturn 1
+        EndIf
+      ElseIf GetThemeToolbarIconSize(PrefsThemeList()\Filename$) <> 32
+        ProcedureReturn 1
+      EndIf
+    EndIf
+
     If GetGadgetState(PrefsThemeList()\OptionGadget)
       ; The first check is needed if both are "" (default theme)
       If CurrentTheme$ <> PrefsThemeList()\Filename$ And IsEqualFile(CurrentTheme$, PrefsThemeList()\Filename$) = 0
@@ -481,7 +557,24 @@ EndProcedure
 Procedure ApplyPrefsTheme()
   
   ForEach PrefsThemeList()
+    If IsTablerTheme(PrefsThemeList()\Filename$) And PrefsThemeList()\SizeGadget >= 0 And IsGadget(PrefsThemeList()\SizeGadget)
+      If GetGadgetState(PrefsThemeList()\SizeGadget)
+        PrefsThemeList()\IconSize = 24
+      Else
+        PrefsThemeList()\IconSize = 32
+      EndIf
+      SetThemeToolbarIconSize(PrefsThemeList()\Filename$, PrefsThemeList()\IconSize)
+    EndIf
+  Next PrefsThemeList()
+
+  ForEach PrefsThemeList()
     If GetGadgetState(PrefsThemeList()\OptionGadget)
+      If IsTablerTheme(PrefsThemeList()\Filename$)
+        MainToolbarIconSize = GetThemeToolbarIconSize(PrefsThemeList()\Filename$)
+      Else
+        MainToolbarIconSize = 32
+      EndIf
+
       ; Only reload theme if needed
       ; The first check is needed if both are "" (default theme)
       If CurrentTheme$ <> PrefsThemeList()\Filename$ And IsEqualFile(CurrentTheme$, PrefsThemeList()\Filename$) = 0

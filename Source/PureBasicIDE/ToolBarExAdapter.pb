@@ -1,13 +1,8 @@
 ; --------------------------------------------------------------------------------------------
 ; ToolBarEx adapter for the IDE toolbar
-; Experimental infrastructure only: the native toolbar remains the default.
 ; --------------------------------------------------------------------------------------------
 
 XIncludeFile "../../Modules/ToolBarExModule.pbi"
-
-Global ToolBarExGadget = -1
-
-Declare ToolBarEx_Free()
 
 Procedure.i ToolBarEx_FindCommandIndex(CommandID.i)
   If ToolBarExGadget >= 0
@@ -32,20 +27,32 @@ Procedure ToolBarEx_SetCommandState(CommandID.i, State.i)
   EndIf
 EndProcedure
 
-Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, Height.i, WindowNum.i)
-  Protected i, a, MenuID, ButtonFlags, ImageNum, Found, ToolTip$, Index, GitHubManagerIndex, GitHubSyncIndex
+Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, WindowNum.i, IconSize.i)
+  Protected i, a, MenuID, ButtonFlags, GadgetFlags, ImageNum, Found, ToolTip$, Index, GitHubManagerIndex, GitHubSyncIndex, OldGadgetList
 
   If ToolBarExGadget >= 0
     ToolBarEx_Free()
   EndIf
 
-  ToolBarExGadget = ToolBar::Gadget(#PB_Any, X, Y, Width, Height,
-                                    ToolBar::#ImageSize_32 | ToolBar::#ToolTips | ToolBar::#AutoResize,
-                                    WindowNum)
+  GadgetFlags = ToolBar::#ToolTips | ToolBar::#AutoResize
+  If IconSize = 24
+    GadgetFlags | ToolBar::#ImageSize_24
+  Else
+    GadgetFlags | ToolBar::#ImageSize_32
+  EndIf
+
+  OldGadgetList = UseGadgetList(WindowID(WindowNum))
+  ToolBarExGadget = ToolBar::Gadget(#PB_Any, X, Y, Width, #PB_Ignore, GadgetFlags, WindowNum)
+  UseGadgetList(OldGadgetList)
   If IsGadget(ToolBarExGadget) = 0
     ToolBarExGadget = -1
+    ToolbarHeight = 0
+    ToolbarTopOffset = 0
     ProcedureReturn #False
   EndIf
+
+  ToolbarHeight = ToolBar::Height(ToolBarExGadget)
+  ToolbarTopOffset = ToolbarHeight
 
   ToolBar::DisableRedraw(ToolBarExGadget, #True)
   ToolBar::SetPostEvent(ToolBarExGadget, #PB_Event_Menu)
@@ -140,22 +147,29 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, Height.i, WindowNum.i)
       If ToolbarMenuID(i) = #MENU_GitHubSync : GitHubSyncIndex = i : EndIf
     Next i
 
-    ToolBar::Separator(ToolBarExGadget)
-    If GitHubManagerIndex > 0 And ToolbarMenuIcon(GitHubManagerIndex)
-      ToolBar::ImageButton(ToolBarExGadget, ToolbarMenuIcon(GitHubManagerIndex), #MENU_GitHubManager)
-    Else
-      ToolBar::ImageButton(ToolBarExGadget, #IMAGE_ToolBar_Missing, #MENU_GitHubManager)
+    If ToolBarEx_FindCommandIndex(#MENU_GitHubManager) < 0 Or ToolBarEx_FindCommandIndex(#MENU_GitHubSync) < 0
+      ToolBar::Separator(ToolBarExGadget)
     EndIf
-    Index = ToolBar::GetIndex(ToolBarExGadget, #MENU_GitHubManager)
-    ToolBar::ToolTip(ToolBarExGadget, Index, "GitHub-Verwaltung")
 
-    If GitHubSyncIndex > 0 And ToolbarMenuIcon(GitHubSyncIndex)
-      ToolBar::ImageButton(ToolBarExGadget, ToolbarMenuIcon(GitHubSyncIndex), #MENU_GitHubSync)
-    Else
-      ToolBar::ImageButton(ToolBarExGadget, #IMAGE_ToolBar_Missing, #MENU_GitHubSync)
+    If ToolBarEx_FindCommandIndex(#MENU_GitHubManager) < 0
+      If GitHubManagerIndex > 0 And ToolbarMenuIcon(GitHubManagerIndex)
+        ToolBar::ImageButton(ToolBarExGadget, ToolbarMenuIcon(GitHubManagerIndex), #MENU_GitHubManager)
+      Else
+        ToolBar::ImageButton(ToolBarExGadget, #IMAGE_ToolBar_Missing, #MENU_GitHubManager)
+      EndIf
+      Index = ToolBar::GetIndex(ToolBarExGadget, #MENU_GitHubManager)
+      ToolBar::ToolTip(ToolBarExGadget, Index, "GitHub-Verwaltung")
     EndIf
-    Index = ToolBar::GetIndex(ToolBarExGadget, #MENU_GitHubSync)
-    ToolBar::ToolTip(ToolBarExGadget, Index, "GitHub synchronisieren")
+
+    If ToolBarEx_FindCommandIndex(#MENU_GitHubSync) < 0
+      If GitHubSyncIndex > 0 And ToolbarMenuIcon(GitHubSyncIndex)
+        ToolBar::ImageButton(ToolBarExGadget, ToolbarMenuIcon(GitHubSyncIndex), #MENU_GitHubSync)
+      Else
+        ToolBar::ImageButton(ToolBarExGadget, #IMAGE_ToolBar_Missing, #MENU_GitHubSync)
+      EndIf
+      Index = ToolBar::GetIndex(ToolBarExGadget, #MENU_GitHubSync)
+      ToolBar::ToolTip(ToolBarExGadget, Index, "GitHub synchronisieren")
+    EndIf
   CompilerEndIf
 
   ToolBar::DisableRedraw(ToolBarExGadget, #False)

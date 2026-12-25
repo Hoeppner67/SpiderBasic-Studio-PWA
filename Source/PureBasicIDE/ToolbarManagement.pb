@@ -26,10 +26,7 @@ Procedure InitToolbar()
     Read.s ToolbarMenuName$(i)
   Next i
   
-  ; For the "Space" option, we have an empty png file
-  ; (also for missing icons)
-  ;
-  CatchImage(#IMAGE_ToolBar_Space,   ?Image_ToolbarSpace)
+  ; Keep a visible fallback for configured icons that cannot be resolved.
   CatchImage(#IMAGE_ToolBar_Missing, ?Image_ToolbarMissing)
   
   ; read the default toolbar set
@@ -61,136 +58,41 @@ EndProcedure
 
 
 Procedure CreateIDEToolBar()
-  Protected flags, NbSpaceButtons, i, MenuID, Flag, ToolTip$, a, Found
-  
-  CompilerIf #CompileMac
-    flags = #PB_ToolBar_Large
-  CompilerElse
-    flags = 0
-  CompilerEndIf
-  
-  *MainToolbar = CreateToolBar(#TOOLBAR, WindowID(#WINDOW_Main), flags)
-  If *MainToolbar
-    
-    NbSpaceButtons = 0
-    
-    For i = 1 To ToolbarItemCount
-      
-      If Toolbar(i)\Name$ = "Separator"
-        ToolBarSeparator()
-        
-      ElseIf Toolbar(i)\Name$ = "Space"
-        NbSpaceButtons + 1
-        ToolBarImageButton(#MENU_FirstUnused+NbSpaceButtons, ImageID(#IMAGE_Toolbar_Space))
-        DisableToolBarButton(#TOOLBAR, #MENU_FirstUnused+NbSpaceButtons, 1)
-        
-      Else
-        
-        MenuID = -1
-        Flag = 0
-        ToolTip$ = ""
-        
-        If Left(Toolbar(i)\Action$, 4) = "Menu"
-          For a = 1 To #NB_ToolbarMenuItems
-            If Toolbar(i)\Action$ = ToolbarMenuName$(a)
-              MenuID = ToolbarMenuID(a)
-              ToolTip$ = Language("MenuItem", Right(ToolbarMenuName$(a), Len(ToolbarMenuName$(a))-5))
-              Break
-            EndIf
-          Next a
-          
-        ElseIf Left(Toolbar(i)\Action$, 4) = "Tool"
-          ForEach ToolsList()
-            If Toolbar(i)\Action$ = "Tool:" + ToolsList()\MenuItemName$
-              MenuID = #MENU_AddTools_Start+ListIndex(ToolsList())
-              ToolTip$ = Right(Toolbar(i)\Action$, Len(Toolbar(i)\Action$)-5)
-            EndIf
-          Next ToolsList()
-        EndIf
-        
-        If Toolbar(i)\Action$ = "Menu:VisualDesigner" And VisualDesigner$ = ""
-          MenuID = -1
-        ElseIf Toolbar(i)\Action$ = "Menu:Debugger"
-          Flag = 1 ;#PB_Toolbar_Toggle
-        EndIf
-        
-        If MenuID <> -1
-          
-          If Left(Toolbar(i)\Name$, 8) = "External"
-            Toolbar(i)\Image = LoadImage(#PB_Any, Right(Toolbar(i)\Name$, Len(Toolbar(i)\Name$)-9))
-            If Toolbar(i)\Image
-              ToolBarImageButton(MenuID, ImageID(Toolbar(i)\Image), Flag)
-              Found = 1
-            Else
-              MessageRequester(#ProductName$,Language("Misc","ToolbarError")+":"+#NewLine+Right(Toolbar(i)\Name$, Len(Toolbar(i)\Name$)-9), #FLAG_Error)
-              Found = 0
-            EndIf
-            
-          Else
-            
-            ; check for menu icon
-            ;
-            Found = 0
-            For a = 1 To #NB_ToolbarMenuItems
-              If Toolbar(i)\Name$ = ToolbarMenuName$(a) And ToolbarMenuIcon(a)
-                ToolBarImageButton(MenuID, ImageID(ToolbarMenuIcon(a)), Flag)
-                Found = 1
-                Break
-              EndIf
-            Next a
-            
-            If Found = 0
-              ToolBarImageButton(MenuID, ImageID(#IMAGE_ToolBar_Missing), Flag)
-            EndIf
-            
-          EndIf
-          
-          If Found
-            ToolBarToolTip(#TOOLBAR, MenuID, RemoveString(ToolTip$, "&"))
-          EndIf
-          
-        EndIf
-        
-      EndIf
-      
-    Next i
-    
-    CompilerIf #SpiderBasic
-      GitHub_AddToolbarButtons()
-    CompilerEndIf
-    
-    If *ActiveSource
-      SetToolBarButtonState(#TOOLBAR, #MENU_Debugger, *ActiveSource\Debugger)
-    EndIf
-    
-    If CompilerReady = 0
-      DisableToolBarButton (#TOOLBAR, #MENU_CompileRun, 1)
-      DisableToolBarButton (#TOOLBAR, #MENU_SyntaxCheck, 1)
-    EndIf
-    
+  If ToolBarEx_Create(0, 0, WindowWidth(#WINDOW_Main, #PB_Window_InnerCoordinate), #WINDOW_Main, MainToolbarIconSize)
     UpdateToolbarView()
+    ProcedureReturn ToolBarExGadget
   EndIf
-  
-  ProcedureReturn *MainToolbar
+
+  MessageRequester(#ProductName$, Language("Misc", "ToolbarCreateError"), #FLAG_Error)
+  ProcedureReturn 0
 EndProcedure
 
 Procedure FreeIDEToolbar()
-  Protected i
-
-  ; Also release the custom canvas toolbar when it is active.
   ToolBarEx_Free()
+EndProcedure
 
-  If IsToolBar(#TOOLBAR)
-    FreeToolBar(#TOOLBAR)
-    
-    For i = 1 To ToolbarItemCount
-      If IsImage(Toolbar(i)\Image)
-        FreeImage(Toolbar(i)\Image)
-      EndIf
-      Toolbar(i)\Image = 0
-    Next i
-  EndIf
-  
+Procedure.i NativeToolbarHeight(ToolbarNum.i)
+  CompilerIf #CompileWindows
+    Protected Size.RECT
+    If IsToolBar(ToolbarNum)
+      GetWindowRect_(ToolBarID(ToolbarNum), @Size)
+      ProcedureReturn DesktopUnscaledY(Size\bottom - Size\top)
+    EndIf
+  CompilerElseIf #CompileLinux
+    If IsToolBar(ToolbarNum)
+      ProcedureReturn 35
+    EndIf
+  CompilerEndIf
+  ProcedureReturn 0
+EndProcedure
+
+Procedure.i NativeToolbarTopOffset(ToolbarNum.i)
+  CompilerIf #CompileWindows
+    ProcedureReturn NativeToolbarHeight(ToolbarNum)
+  CompilerElseIf #CompileMac
+    ProcedureReturn 2
+  CompilerEndIf
+  ProcedureReturn 0
 EndProcedure
 
 ; Convert the pre-4.40 naming scheme for the menu icons
@@ -465,9 +367,6 @@ EndProcedure
 
 
 DataSection
-  
-  Image_ToolbarSpace:
-    IncludeBinary "data/EmptySpace.png"
   
   Image_ToolbarMissing:
     IncludeBinary "data/MissingIcon.png"

@@ -446,9 +446,9 @@ Procedure DiffWindowEvents(EventID)
           UseGadgetList(WindowID(#WINDOW_Diff))
           
           If DiffVertical
-            SplitterGadget(#GADGET_Diff_Splitter, 5, 5+ToolbarTopOffset, Width-10, Height-10-ToolbarHeight, #GADGET_Diff_Container1, #GADGET_Diff_Container2)
+            SplitterGadget(#GADGET_Diff_Splitter, 5, 5+NativeToolbarTopOffset(#TOOLBAR_Diff), Width-10, Height-10-NativeToolbarHeight(#TOOLBAR_Diff), #GADGET_Diff_Container1, #GADGET_Diff_Container2)
           Else
-            SplitterGadget(#GADGET_Diff_Splitter, 5, 5+ToolbarTopOffset, Width-10, Height-10-ToolbarHeight, #GADGET_Diff_Container1, #GADGET_Diff_Container2, #PB_Splitter_Vertical)
+            SplitterGadget(#GADGET_Diff_Splitter, 5, 5+NativeToolbarTopOffset(#TOOLBAR_Diff), Width-10, Height-10-NativeToolbarHeight(#TOOLBAR_Diff), #GADGET_Diff_Container1, #GADGET_Diff_Container2, #PB_Splitter_Vertical)
           EndIf
           
           If DiffDirectoryMode = 1
@@ -495,21 +495,21 @@ Procedure DiffWindowEvents(EventID)
     Height = WindowHeight(#WINDOW_Diff)
     If DiffDirectoryMode = 0
       ; only the file splitter
-      ResizeGadget(#GADGET_Diff_Splitter, 5, 5+ToolbarTopOffset, Width-10, Height-10-ToolbarHeight)
+      ResizeGadget(#GADGET_Diff_Splitter, 5, 5+NativeToolbarTopOffset(#TOOLBAR_Diff), Width-10, Height-10-NativeToolbarHeight(#TOOLBAR_Diff))
     Else
       h = Max(GetRequiredHeight(#GADGET_Diff_FileTitle), 30)
-      ResizeGadget(#GADGET_Diff_FileTitle, 5,5+ToolbarTopOffset, Width-10, h)
+      ResizeGadget(#GADGET_Diff_FileTitle, 5,5+NativeToolbarTopOffset(#TOOLBAR_Diff), Width-10, h)
       If DiffDirectoryMode = 1
         ; the directory splitter is the main
-        ResizeGadget(#GADGET_Diff_Splitter2, 5, 7+ToolbarTopOffset+h, Width-10, Height-12-ToolbarHeight-h)
+        ResizeGadget(#GADGET_Diff_Splitter2, 5, 7+NativeToolbarTopOffset(#TOOLBAR_Diff)+h, Width-10, Height-12-NativeToolbarHeight(#TOOLBAR_Diff)-h)
       Else
         ; only the directory view
-        ResizeGadget(#GADGET_Diff_Files, 5, 7+ToolbarTopOffset+h, Width-10, Height-12-ToolbarHeight-h)
+        ResizeGadget(#GADGET_Diff_Files, 5, 7+NativeToolbarTopOffset(#TOOLBAR_Diff)+h, Width-10, Height-12-NativeToolbarHeight(#TOOLBAR_Diff)-h)
       EndIf
     EndIf
     
     GetRequiredSize(#GADGET_Diff_Busy, @BusyW, @BusyH)
-    ResizeGadget(#GADGET_Diff_Busy, (Width-BusyW)/2, ToolbarTopOffset + (Height-ToolBarHeight-BusyH) / 2, BusyW, BusyH)
+    ResizeGadget(#GADGET_Diff_Busy, (Width-BusyW)/2, NativeToolbarTopOffset(#TOOLBAR_Diff) + (Height-NativeToolbarHeight(#TOOLBAR_Diff)-BusyH) / 2, BusyW, BusyH)
     
   ElseIf EventID = #PB_Event_CloseWindow
     If MemorizeWindow And IsWindowMinimized(#WINDOW_Diff) = 0
@@ -678,9 +678,9 @@ Procedure OpenDiffWindow()
       
       ; this variable is reversed from the splitter flag: vertical splitter = horizontal tiling
       If DiffVertical
-        SplitterGadget(#GADGET_Diff_Splitter, 5, 5+ToolbarTopOffset, DiffWindowPosition\Width-10, DiffWindowPosition\Height-10-ToolbarHeight, #GADGET_Diff_Container1, #GADGET_Diff_Container2)
+        SplitterGadget(#GADGET_Diff_Splitter, 5, 5+NativeToolbarTopOffset(#TOOLBAR_Diff), DiffWindowPosition\Width-10, DiffWindowPosition\Height-10-NativeToolbarHeight(#TOOLBAR_Diff), #GADGET_Diff_Container1, #GADGET_Diff_Container2)
       Else
-        SplitterGadget(#GADGET_Diff_Splitter, 5, 5+ToolbarTopOffset, DiffWindowPosition\Width-10, DiffWindowPosition\Height-10-ToolbarHeight, #GADGET_Diff_Container1, #GADGET_Diff_Container2, #PB_Splitter_Vertical)
+        SplitterGadget(#GADGET_Diff_Splitter, 5, 5+NativeToolbarTopOffset(#TOOLBAR_Diff), DiffWindowPosition\Width-10, DiffWindowPosition\Height-10-NativeToolbarHeight(#TOOLBAR_Diff), #GADGET_Diff_Container1, #GADGET_Diff_Container2, #PB_Splitter_Vertical)
       EndIf
       SetGadgetAttribute(#GADGET_Diff_Splitter, #PB_Splitter_FirstMinimumSize, 80)
       SetGadgetAttribute(#GADGET_Diff_Splitter, #PB_Splitter_SecondMinimumSize, 80)

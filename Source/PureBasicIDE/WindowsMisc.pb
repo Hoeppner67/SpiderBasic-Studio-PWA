@@ -559,12 +559,8 @@ CompilerIf #CompileWindows
   
   ; determine things like StatusBarHeight once after the GUI is created.
   Procedure GetWindowMetrics()
-    Protected Size.RECT, Metrics.NONCLIENTMETRICS
-    
-    GetWindowRect_(*MainToolBar, @Size.RECT)
-    ToolbarHeight = DesktopUnscaledY(Size\bottom - Size\top)
-    ToolbarTopOffset = ToolbarHeight
-    
+    Protected Metrics.NONCLIENTMETRICS
+
     MenuHeight = MenuHeight()
     
     StatusbarHeight = StatusBarHeight(#STATUSBAR)
@@ -612,13 +608,11 @@ CompilerIf #CompileWindows
   
   
   Procedure UpdateToolbarView()
-    
-    If ShowMainToolbar
-      ShowWindow_(*MainToolBar, #SW_SHOWNA)
-    Else
-      ShowWindow_(*MainToolBar, #SW_HIDE)
+
+    If ToolBarExGadget >= 0
+      ToolBar::Hide(ToolBarExGadget, Bool(ShowMainToolbar = 0))
     EndIf
-    
+
     ResizeMainWindow()
   EndProcedure
   

@@ -729,15 +729,7 @@ Procedure CreateGUI()
   LoadEditorFonts()
   
   If OpenWindow(#WINDOW_Main, EditorWindowX, EditorWindowY, EditorWindowWidth, EditorWindowHeight, DefaultCompiler\VersionString$, #WINDOW_Main_Flags)
-    
-    CompilerIf #CompileMac
-      If OSVersion() >= #PB_OS_MacOSX_10_14
-        ; Fix Toolbar style from titlebar to expanded (Top Left)
-        #NSWindowToolbarStyleExpanded = 1
-        CocoaMessage(0, WindowID(#WINDOW_Main), "setToolbarStyle:", #NSWindowToolbarStyleExpanded)
-      EndIf
-    CompilerEndIf
-    
+
     SmartWindowRefresh(#WINDOW_Main, 1)
     
     RemoveKeyboardShortcut(#WINDOW_Main, #PB_Shortcut_All)
@@ -835,15 +827,6 @@ Procedure CreateGUI()
   EndIf
   
   GetWindowMetrics()
-  
-  CompilerIf #CompileMac
-    ; Adding the toolbar moves the window down and takes part of its height from the window content,
-    ; so restore the requested position and height, else the window moves down and gets smaller on each start
-    If WindowY(#WINDOW_Main) <> EditorWindowY Or WindowHeight(#WINDOW_Main) <> EditorWindowHeight
-      ResizeWindow(#WINDOW_Main, #PB_Ignore, EditorWindowY, #PB_Ignore, EditorWindowHeight)
-    EndIf
-  CompilerEndIf
-  
   ResizeMainWindow()
   
   ; For the toolpanel auto-hide stuff
@@ -2435,12 +2418,7 @@ Procedure ResizeMainWindow()
   
   If ShowMainToolbar
     EditTop = ToolbarTopOffset
-    CompilerIf #CompileLinux
-      ; On linux the toolbar can accept any sized icon, so use a dynamic height (https://www.purebasic.fr/english/viewtopic.php?f=23&t=48951)
-      EditHeight = EditorWindowHeight - ToolBarHeight(#TOOLBAR) - StatusbarHeight - MenuHeight
-    CompilerElse
-      EditHeight = EditorWindowHeight - ToolbarHeight - StatusbarHeight - MenuHeight
-    CompilerEndIf
+    EditHeight = EditorWindowHeight - ToolbarHeight - StatusbarHeight - MenuHeight
   Else
     EditTop = 0
     EditHeight = EditorWindowHeight - StatusbarHeight - MenuHeight
@@ -2984,8 +2962,5 @@ EndProcedure
 
 Procedure DisableMenuAndToolbarItem(MenuItemID, State)
   DisableMenuItem(#MENU, MenuItemID, State)
-  If *MainToolbar
-    DisableToolBarButton(#TOOLBAR, MenuItemID, State)
-  EndIf
   ToolBarEx_DisableCommand(MenuItemID, State)
 EndProcedure

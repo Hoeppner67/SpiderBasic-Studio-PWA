@@ -620,7 +620,7 @@ Procedure RestartCompiler(*Compiler.Compiler, NoReadyCall = 0)
   EndIf
   
   If CommandlineBuild = 0
-    DisableToolBarButton(#TOOLBAR, #MENU_CompileRun, 1)
+    ToolBarEx_DisableCommand(#MENU_CompileRun, 1)
   EndIf
   
   CompilerProgram = 0

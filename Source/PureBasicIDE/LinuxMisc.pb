@@ -212,9 +212,6 @@ CompilerIf #CompileLinux
     
     StatusbarHeight = StatusBarHeight(#STATUSBAR)
     
-    ToolbarHeight = 35
-    ToolbarTopOffset = 0
-    
     ; MenuHeight = MenuHeight() ; returns a fixed value!
     ;
     CompilerIf #CompileLinuxGtk
@@ -255,25 +252,10 @@ CompilerIf #CompileLinux
   
   
   Procedure UpdateToolbarView()
-    
-    CompilerIf #CompileLinuxGtk
-      
-      If ShowMainToolbar
-        gtk_widget_show_(*MainToolbar)
-      Else
-        gtk_widget_hide_(*MainToolbar)
-      EndIf
-      
-    CompilerElse
-      
-      If ShowMainToolbar
-        QtScript("toolbar(" + #TOOLBAR + ").show()")
-      Else
-        QtScript("toolbar(" + #TOOLBAR + ").hide()")
-      EndIf
-      
-    CompilerEndIf
-    
+    If ToolBarExGadget >= 0
+      ToolBar::Hide(ToolBarExGadget, Bool(ShowMainToolbar = 0))
+    EndIf
+    ResizeMainWindow()
   EndProcedure
   
   Procedure RunOnceSignalReceived()

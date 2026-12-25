@@ -135,6 +135,7 @@ Procedure LoadPreferences()
   Protected PanelTool.ToolsPanelInterface, Count, CompilerExecutable$, Found, OldOptions, ItemName$
   Protected *WebViewToolData.ToolsPanelEntry
   Protected OpenFilesCount, DebugOutFontStyle$, PanelWidth
+  Protected ThemeKey$, ThemeIconSize
   
   InitColorSchemes()
   
@@ -162,6 +163,29 @@ Procedure LoadPreferences()
   SaveProjectSettings         = ReadPreferenceLong  ("SaveSettingsMode"  , #SAVESETTINGS_EndOfFile)
   Editor_RunOnce              = ReadPreferenceLong  ("RunOnce"           , 1)
   ShowMainToolbar             = ReadPreferenceLong  ("ShowToolbar"       , 1)
+  MainToolbarIconSize         = ReadPreferenceLong  ("ToolbarIconSize"   , 32)
+  If MainToolbarIconSize <> 24 And MainToolbarIconSize <> 32
+    MainToolbarIconSize = 32
+  EndIf
+
+  ClearMap(ThemeToolbarIconSizes())
+  ThemeIconSize = 32
+  If IsTablerTheme(CurrentTheme$)
+    ThemeIconSize = MainToolbarIconSize
+  EndIf
+  ThemeKey$ = ThemeToolbarIconSizeKey("TablerTheme.zip")
+  ThemeIconSize = ReadPreferenceLong(ThemeKey$, ThemeIconSize)
+  If ThemeIconSize <> 24 And ThemeIconSize <> 32
+    ThemeIconSize = 32
+  EndIf
+  SetThemeToolbarIconSize("TablerTheme.zip", ThemeIconSize)
+
+  If IsTablerTheme(CurrentTheme$)
+    MainToolbarIconSize = ThemeIconSize
+  Else
+    MainToolbarIconSize = 32
+  EndIf
+
   TabLength                   = ReadPreferenceLong  ("TabLength"         , 2)
   RealTab                     = ReadPreferenceLong  ("RealTab"           , 0)
   MemorizeCursor              = ReadPreferenceLong  ("MemorizeCursor"    , 1)
@@ -1199,6 +1223,10 @@ Procedure SavePreferences()
     WritePreferenceLong  ("SaveSettingsMode",     SaveProjectSettings)
     WritePreferenceLong  ("RunOnce",              Editor_RunOnce)
     WritePreferenceLong  ("ShowToolbar",          ShowMainToolbar)
+    WritePreferenceLong  ("ToolbarIconSize",      MainToolbarIconSize)
+    ForEach ThemeToolbarIconSizes()
+      WritePreferenceLong(MapKey(ThemeToolbarIconSizes()), ThemeToolbarIconSizes())
+    Next ThemeToolbarIconSizes()
     WritePreferenceLong  ("TabLength",            TabLength)
     WritePreferenceLong  ("RealTab",              RealTab)
     WritePreferenceLong  ("MemorizeCursor",       MemorizeCursor)
@@ -2648,6 +2676,8 @@ Procedure ApplyPreferences()
   ; apply file monitor changes
   SetupFileMonitor()
   
+  ; Release theme-owned toolbar image references before a possible theme reload.
+  FreeIDEToolbar()
   ApplyPrefsTheme()
   
   ; Disable some color gadgets for special color schemes
@@ -2719,7 +2749,6 @@ Procedure ApplyPreferences()
   
   ; update the toolbar
   ;
-  FreeIDEToolbar()
   ToolbarItemCount = PreferenceToolbarCount
   For i = 1 To ToolbarItemCount
     Toolbar(i)\Name$ = PreferenceToolbar(i)\Name$

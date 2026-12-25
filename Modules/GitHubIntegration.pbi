@@ -26,9 +26,6 @@ Global GitHub_FetchButton
 Global GitHub_PullButton
 Global GitHub_PushButton
 Global GitHub_CloseButton
-Global GitHub_ManagerImage
-Global GitHub_SyncImage
-
 Declare GitHub_UpdateToolbarState()
 Declare ToolBarEx_UpdateGitHubState()
 
@@ -322,40 +319,6 @@ EndProcedure
 
 Procedure GitHub_UpdateToolbarState()
   ToolBarEx_UpdateGitHubState()
-  If IsToolBar(#TOOLBAR)
-    CompilerIf #CompileWindows
-      DisableToolBarButton(#TOOLBAR, #MENU_GitHubManager, Bool(IsProject = 0))
-      DisableToolBarButton(#TOOLBAR, #MENU_GitHubSync, Bool(IsProject = 0 Or GitHub_Remote$ = ""))
-    CompilerElse
-      DisableToolBarButton(#TOOLBAR, #MENU_GitHubManager, #True)
-      DisableToolBarButton(#TOOLBAR, #MENU_GitHubSync, #True)
-    CompilerEndIf
-  EndIf
-EndProcedure
-
-Procedure GitHub_AddToolbarButtons()
-  Protected ManagerImage, SyncImage
-
-  ; Use the same theme-loaded image handles as all other toolbar menu icons.
-  ManagerImage = ToolbarMenuImage(#MENU_GitHubManager)
-  SyncImage    = ToolbarMenuImage(#MENU_GitHubSync)
-
-  ToolBarSeparator()
-  If ManagerImage
-    ToolBarImageButton(#MENU_GitHubManager, ManagerImage)
-  Else
-    ToolBarImageButton(#MENU_GitHubManager, ImageID(#IMAGE_ToolBar_Missing))
-  EndIf
-  ToolBarToolTip(#TOOLBAR, #MENU_GitHubManager, "GitHub-Verwaltung")
-
-  If SyncImage
-    ToolBarImageButton(#MENU_GitHubSync, SyncImage)
-  Else
-    ToolBarImageButton(#MENU_GitHubSync, ImageID(#IMAGE_ToolBar_Missing))
-  EndIf
-  ToolBarToolTip(#TOOLBAR, #MENU_GitHubSync, "GitHub synchronisieren")
-
-  GitHub_UpdateToolbarState()
 EndProcedure
 
 Procedure GitHub_OpenManager()
