@@ -1369,7 +1369,7 @@ CompilerIf #PB_Compiler_IsMainFile
   Define *Buffer
   Define.i quitWindow = #False
   
-  #Example = 4
+  #Example = 1
   
   ;  0: Load a SVG to the image gadget
   ;  1: Load a SVG to the image gadget (transparent)
@@ -1402,17 +1402,17 @@ CompilerIf #PB_Compiler_IsMainFile
     CompilerSelect #Example
       CompilerCase 1 
         
-        SVG::Load(#Image, "Test.svg", #False, #PB_Image_Transparent)
+        SVG::Load(#Image, "folder-open.svg", #False, #PB_Image_Transparent)
         SetGadgetState(#Gadget, ImageID(#Image))
         
       CompilerCase 2
         
-        SVG::Load(#Image, "Test.svg", #False, $FFFFFF, 580, 580) ; SVG::#Proportional
+        SVG::Load(#Image, "folder-open.svg", #False, $FFFFFF, 580, 580) ; SVG::#Proportional
         SetGadgetState(#Gadget, ImageID(#Image))
         
       CompilerCase 3
         
-        SVG::Load(#Image, "Test.svg", #False, $FFFFFF)
+        SVG::Load(#Image, "folder-open.svg", #False, $FFFFFF)
         SVG::Resize(#Image, 480, 480)
         SetGadgetState(#Gadget, ImageID(#Image))
         
@@ -1494,8 +1494,8 @@ CompilerIf #PB_Compiler_IsMainFile
   
 CompilerEndIf
 ; IDE Options = PureBasic 6.50 (Windows - x64)
-; CursorPosition = 1354
-; FirstLine = 1348
-; Folding = --------
+; CursorPosition = 1371
+; FirstLine = 1360
+; Folding = ---------
 ; EnableXP
 ; DPIAware

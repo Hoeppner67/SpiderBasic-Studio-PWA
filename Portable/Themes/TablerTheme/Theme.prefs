@@ -1,0 +1,100 @@
+[Theme]
+Info1 = Tabler SVG Theme
+Info2 = Tabler icon set - original SVG assets
+Info3 = SVG toolbar and menu icons
+
+[Menu]
+New               = file-plus.svg
+Open              = file-open.svg
+Save              = save.svg
+Close             = close-file.svg
+Preferences       = preferences.svg
+Undo              = undo.svg
+Redo              = redo.svg
+Cut               = cut.svg
+Copy              = copy.svg
+Paste             = clipboard.svg
+InsertComment     = comment-add.svg
+RemoveComment     = comment-remove.svg
+AddMarker         = bookmark-add.svg
+JumpToMarker      = bookmark.svg
+Find              = find.svg
+FindNext          = find.svg
+FindInFiles       = search-files.svg
+Compile           = play.svg
+CompilerOptions   = compiler-options.svg
+CreateEXE         = compile-exe.svg
+Debugger          = bug.svg
+Stop              = close.svg
+Run               = debug-continue.svg
+Step              = debug-step.svg
+StepOver          = debug-step-over.svg
+StepOut           = debug-step-out.svg
+Kill              = debug-kill.svg
+BreakPoint        = breakpoint.svg
+DebugOutput       = output.svg
+WatchList         = watch.svg
+VariableList      = variables.svg
+Memory            = memory.svg
+StructureViewer   = tools.svg
+FileViewer        = folder.svg
+Explorer          = folder.svg
+Help              = help.svg
+
+[Template]
+Add               = file-plus.svg
+Directory         = folder.svg
+Edit              = target-edit.svg
+Remove            = target-remove.svg
+Up                = debug-step.svg
+Down              = debug-step-over.svg
+
+[FileViewer]
+Open              = file-open.svg
+Close             = close-file.svg
+
+[Help]
+LoadCode          = file-open.svg
+RunCode           = play.svg
+Favorite          = bookmark.svg
+
+[Compiler]
+AddTarget         = target-add.svg
+EditTarget        = target-edit.svg
+RemoveTarget      = target-remove.svg
+DefaultTarget     = target-add.svg
+NormalTarget      = compile-exe.svg
+DisabledTarget    = target-remove.svg
+TargetOK          = target-add.svg
+TargetError       = close.svg
+TargetWarning     = preferences.svg
+
+[ProjectPanel]
+Directory         = folder.svg
+File              = file.svg
+FileScanned       = file.svg
+
+[Diff]
+Refresh           = refresh.svg
+Up                = debug-step.svg
+Down              = debug-step-over.svg
+FileAdd           = target-add.svg
+FileDelete        = target-remove.svg
+FileModify        = target-edit.svg
+
+[Explorer]
+AddFavorite       = target-add.svg
+RemoveFavorite    = target-remove.svg
+Directory         = folder.svg
+File              = file.svg
+
+[History]
+EventCreate       = file-plus.svg
+EventOpen         = file-open.svg
+EventClose        = close-file.svg
+EventSave         = save.svg
+EventReload       = refresh.svg
+EventEdit         = target-edit.svg
+
+[Misc]
+FilePanelNew      = target-add.svg
