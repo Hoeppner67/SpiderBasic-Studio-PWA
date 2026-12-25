@@ -79,13 +79,15 @@ If OpenWindow(#Window, 0, 0, 760, 230, "ToolBarEx – Tabler SVG test", #PB_Wind
   EndIf
   ToolBar::Separator(#ToolBar)
   If LoadedDebugger
-    ToolBar::ImageButton(#ToolBar, #IMG_Debugger, #TB_Debugger, "Debugger", "debugger")
+    ToolBar::ImageButton(#ToolBar, #IMG_Debugger, #TB_Debugger, "Debugger", "debugger", ToolBar::#Toggle)
   EndIf
   If LoadedRun
     ToolBar::ImageButton(#ToolBar, #IMG_Run, #TB_Run, "Run", "run")
   EndIf
   ToolBar::DisableRedraw(#ToolBar, #False)
   ToolBar::SetPostEvent(#ToolBar, #PB_Event_Menu)
+  ; Debugger button is item index 4 (Open, Separator, Paste, Separator, Debugger).
+  ToolBar::SetButtonState(#ToolBar, 4, #False)
 
   ; Independent image previews: if these are blank as well, the problem
   ; is in SVG loading/rendering rather than in ToolBarEx drawing.
@@ -115,7 +117,8 @@ If OpenWindow(#Window, 0, 0, 760, 230, "ToolBarEx – Tabler SVG test", #PB_Wind
           Case #TB_Paste
             Debug "ToolBarEx: Paste"
           Case #TB_Debugger
-            Debug "ToolBarEx: Debugger"
+            Debug "ToolBarEx: Debugger event state=" + Str(ToolBar::EventState(#ToolBar))
+            Debug "ToolBarEx: Debugger button state=" + Str(ToolBar::GetButtonState(#ToolBar, 4))
           Case #TB_Run
             Debug "ToolBarEx: Run"
         EndSelect
