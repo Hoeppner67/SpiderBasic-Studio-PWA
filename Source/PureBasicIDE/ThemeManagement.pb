@@ -228,10 +228,12 @@ EndProcedure
 ; Only frees the old image if the new one cannot be extracted/found
 Declare ThemePreviewLog(Message$)
 
-Procedure Theme_LoadImage(Image, ImageName$)
-  Protected tmpImage
-  Protected Result, IsAnyImage, *Buffer
-  Protected IsSVG, Matched, EntryName$
+Procedure Theme_LoadImage(Image.i, ImageName$)
+  ; Image handles are pointer-sized on 64-bit builds. Keep every handle/result
+  ; explicitly typed as .i; an implicit 32-bit variable truncates #PB_Any handles.
+  Protected.i tmpImage, Result, IsAnyImage, IsSVG, Matched
+  Protected *Buffer
+  Protected.s EntryName$
   
   Result = 0
   Matched = #False
