@@ -330,6 +330,11 @@ Procedure GitHub_LoadToolbarImages()
   EndIf
   GitHub_ManagerImage = Theme_LoadImage(#PB_Any, "GitHub:Manager")
   GitHub_SyncImage    = Theme_LoadImage(#PB_Any, "GitHub:Sync")
+
+  ; Keep diagnostics until both icons have been confirmed in the packaged theme.
+  Debug "GitHub toolbar theme images:"
+  Debug "  Manager handle=" + Str(GitHub_ManagerImage) + ", valid=" + Str(Bool(IsImage(GitHub_ManagerImage)))
+  Debug "  Sync handle=" + Str(GitHub_SyncImage) + ", valid=" + Str(Bool(IsImage(GitHub_SyncImage)))
 EndProcedure
 
 Procedure GitHub_UpdateToolbarState()
