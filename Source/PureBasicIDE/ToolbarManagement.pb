@@ -176,7 +176,10 @@ EndProcedure
 
 Procedure FreeIDEToolbar()
   Protected i
-  
+
+  ; Also release the custom canvas toolbar when it is active.
+  ToolBarEx_Free()
+
   If IsToolBar(#TOOLBAR)
     FreeToolBar(#TOOLBAR)
     
