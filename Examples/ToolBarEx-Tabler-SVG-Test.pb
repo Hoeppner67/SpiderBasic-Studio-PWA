@@ -81,6 +81,8 @@ If OpenWindow(#Window, 0, 0, 760, 230, "ToolBarEx – Tabler SVG test", #PB_Wind
   If LoadedDebugger
     ToolBar::ImageButton(#ToolBar, #IMG_Debugger, #TB_Debugger, "Debugger", "debugger", ToolBar::#Toggle)
   EndIf
+  ; Fixed blank gap: unlike Separator(), this must not draw a vertical line.
+  ToolBar::Spacer(#ToolBar, 18)
   If LoadedRun
     ToolBar::ImageButton(#ToolBar, #IMG_Run, #TB_Run, "Run", "run")
   EndIf
