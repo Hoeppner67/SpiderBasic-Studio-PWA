@@ -42,7 +42,8 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, Height.i, WindowNum.i)
   ToolBarExGadget = ToolBar::Gadget(#PB_Any, X, Y, Width, Height,
                                     ToolBar::#ImageSize_32 | ToolBar::#ToolTips | ToolBar::#AutoResize,
                                     WindowNum)
-  If ToolBarExGadget < 0
+  If IsGadget(ToolBarExGadget) = 0
+    ToolBarExGadget = -1
     ProcedureReturn #False
   EndIf
 
@@ -157,6 +158,10 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, Height.i, WindowNum.i)
     ToolBarEx_DisableCommand(#MENU_SyntaxCheck, #True)
   EndIf
 
+  CompilerIf #SpiderBasic
+    ToolBarEx_UpdateGitHubState()
+  CompilerEndIf
+
   ProcedureReturn ToolBarExGadget
 EndProcedure
 
@@ -182,4 +187,16 @@ Procedure ToolBarEx_UpdateDebuggerState()
   If *ActiveSource
     ToolBarEx_SetCommandState(#MENU_Debugger, *ActiveSource\Debugger)
   EndIf
+EndProcedure
+
+Procedure ToolBarEx_UpdateGitHubState()
+  CompilerIf #SpiderBasic
+    CompilerIf #CompileWindows
+      ToolBarEx_DisableCommand(#MENU_GitHubManager, Bool(IsProject = 0))
+      ToolBarEx_DisableCommand(#MENU_GitHubSync, Bool(IsProject = 0 Or GitHub_Remote$ = ""))
+    CompilerElse
+      ToolBarEx_DisableCommand(#MENU_GitHubManager, #True)
+      ToolBarEx_DisableCommand(#MENU_GitHubSync, #True)
+    CompilerEndIf
+  CompilerEndIf
 EndProcedure
