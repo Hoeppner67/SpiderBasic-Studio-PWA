@@ -1,6 +1,9 @@
 ; ToolBarEx theme integration test
 ; Run from the repository root with PureBasic 6.50.
 ; This test is intentionally standalone: it does not change the IDE toolbar.
+;
+; The four SVG files are checked individually before they are passed to ToolBarEx.
+; The same images are also shown in ImageGadgets below the toolbar.
 
 XIncludeFile "../Modules/ToolBarExModule.pbi"
 XIncludeFile "../Modules/UseSVGImageModule.pbi"
@@ -26,28 +29,80 @@ Enumeration 1
   #IMG_Run
 EndEnumeration
 
+Enumeration 1
+  #Preview_Open
+  #Preview_Paste
+  #Preview_Debugger
+  #Preview_Run
+  #Status_Open
+  #Status_Paste
+  #Status_Debugger
+  #Status_Run
+EndEnumeration
+
 Define Event.i
+Define.i LoadedOpen, LoadedPaste, LoadedDebugger, LoadedRun
+Define.s BasePath, StatusText
 
-; Load the same SVG assets used by TablerTheme.
-SVG::Load(#IMG_Open,     "Source/PureBasicIDE/data/TablerTheme/file-open.svg", #False, #PB_Image_Transparent, 32, 32)
-SVG::Load(#IMG_Paste,    "Source/PureBasicIDE/data/TablerTheme/clipboard.svg", #False, #PB_Image_Transparent, 32, 32)
-SVG::Load(#IMG_Debugger, "Source/PureBasicIDE/data/TablerTheme/bug.svg", #False, #PB_Image_Transparent, 32, 32)
-SVG::Load(#IMG_Run,      "Source/PureBasicIDE/data/TablerTheme/play.svg", #False, #PB_Image_Transparent, 32, 32)
+BasePath = "Source/PureBasicIDE/data/TablerTheme/"
 
-If OpenWindow(#Window, 0, 0, 720, 180, "ToolBarEx – Tabler SVG test", #PB_Window_SystemMenu | #PB_Window_ScreenCentered | #PB_Window_SizeGadget)
+; Load and validate each SVG independently. A failed image is not added
+; to the toolbar, so the test cannot silently pass invalid image handles.
+LoadedOpen = SVG::Load(#IMG_Open, BasePath + "file-open.svg", #False, #PB_Image_Transparent, 32, 32)
+LoadedPaste = SVG::Load(#IMG_Paste, BasePath + "clipboard.svg", #False, #PB_Image_Transparent, 32, 32)
+LoadedDebugger = SVG::Load(#IMG_Debugger, BasePath + "bug.svg", #False, #PB_Image_Transparent, 32, 32)
+LoadedRun = SVG::Load(#IMG_Run, BasePath + "play.svg", #False, #PB_Image_Transparent, 32, 32)
+
+LoadedOpen = Bool(LoadedOpen <> 0 And IsImage(#IMG_Open))
+LoadedPaste = Bool(LoadedPaste <> 0 And IsImage(#IMG_Paste))
+LoadedDebugger = Bool(LoadedDebugger <> 0 And IsImage(#IMG_Debugger))
+LoadedRun = Bool(LoadedRun <> 0 And IsImage(#IMG_Run))
+
+Debug "ToolBarEx SVG test"
+Debug "Working directory: " + GetCurrentDirectory()
+Debug "file-open.svg: " + Str(LoadedOpen) + " (return=" + Str(IsImage(#IMG_Open)) + ")"
+Debug "clipboard.svg: " + Str(LoadedPaste) + " (return=" + Str(IsImage(#IMG_Paste)) + ")"
+Debug "bug.svg: " + Str(LoadedDebugger) + " (return=" + Str(IsImage(#IMG_Debugger)) + ")"
+Debug "play.svg: " + Str(LoadedRun) + " (return=" + Str(IsImage(#IMG_Run)) + ")"
+
+If OpenWindow(#Window, 0, 0, 760, 230, "ToolBarEx – Tabler SVG test", #PB_Window_SystemMenu | #PB_Window_ScreenCentered | #PB_Window_SizeGadget)
 
   ToolBar::Gadget(#ToolBar, 0, 0, WindowWidth(#Window), 52, ToolBar::#ImageSize_32 | ToolBar::#AutoResize | ToolBar::#ToolTips, #Window)
 
   ToolBar::DisableRedraw(#ToolBar, #True)
-  ToolBar::ImageButton(#ToolBar, #IMG_Open, #TB_Open, "Open", "open")
+  If LoadedOpen
+    ToolBar::ImageButton(#ToolBar, #IMG_Open, #TB_Open, "Open", "open")
+  EndIf
   ToolBar::Separator(#ToolBar)
-  ToolBar::ImageButton(#ToolBar, #IMG_Paste, #TB_Paste, "Paste", "paste")
+  If LoadedPaste
+    ToolBar::ImageButton(#ToolBar, #IMG_Paste, #TB_Paste, "Paste", "paste")
+  EndIf
   ToolBar::Separator(#ToolBar)
-  ToolBar::ImageButton(#ToolBar, #IMG_Debugger, #TB_Debugger, "Debugger", "debugger")
-  ToolBar::ImageButton(#ToolBar, #IMG_Run, #TB_Run, "Run", "run")
+  If LoadedDebugger
+    ToolBar::ImageButton(#ToolBar, #IMG_Debugger, #TB_Debugger, "Debugger", "debugger")
+  EndIf
+  If LoadedRun
+    ToolBar::ImageButton(#ToolBar, #IMG_Run, #TB_Run, "Run", "run")
+  EndIf
   ToolBar::DisableRedraw(#ToolBar, #False)
-
   ToolBar::SetPostEvent(#ToolBar, #PB_Event_Menu)
+
+  ; Independent image previews: if these are blank as well, the problem
+  ; is in SVG loading/rendering rather than in ToolBarEx drawing.
+  TextGadget(#Status_Open, 20, 72, 160, 20, "file-open.svg: " + Bool(LoadedOpen))
+  TextGadget(#Status_Paste, 205, 72, 160, 20, "clipboard.svg: " + Bool(LoadedPaste))
+  TextGadget(#Status_Debugger, 390, 72, 160, 20, "bug.svg: " + Bool(LoadedDebugger))
+  TextGadget(#Status_Run, 575, 72, 160, 20, "play.svg: " + Bool(LoadedRun))
+
+  ImageGadget(#Preview_Open, 20, 98, 120, 100, #PB_Image_Transparent)
+  ImageGadget(#Preview_Paste, 205, 98, 120, 100, #PB_Image_Transparent)
+  ImageGadget(#Preview_Debugger, 390, 98, 120, 100, #PB_Image_Transparent)
+  ImageGadget(#Preview_Run, 575, 98, 120, 100, #PB_Image_Transparent)
+
+  If LoadedOpen : SetGadgetState(#Preview_Open, ImageID(#IMG_Open)) : EndIf
+  If LoadedPaste : SetGadgetState(#Preview_Paste, ImageID(#IMG_Paste)) : EndIf
+  If LoadedDebugger : SetGadgetState(#Preview_Debugger, ImageID(#IMG_Debugger)) : EndIf
+  If LoadedRun : SetGadgetState(#Preview_Run, ImageID(#IMG_Run)) : EndIf
 
   Repeat
     Event = WaitWindowEvent()
