@@ -1,5 +1,5 @@
 ; ToolBarEx theme integration test
-; Run from the repository root with PureBasic 6.50.
+; Run from the Examples directory with PureBasic 6.50 (the IDE default working directory).
 ; This test is intentionally standalone: it does not change the IDE toolbar.
 ;
 ; The four SVG files are checked individually before they are passed to ToolBarEx.
@@ -44,7 +44,7 @@ Define Event.i
 Define.i LoadedOpen, LoadedPaste, LoadedDebugger, LoadedRun
 Define.s BasePath, StatusText
 
-BasePath = "Source/PureBasicIDE/data/TablerTheme/"
+BasePath = "../Source/PureBasicIDE/data/TablerTheme/"
 
 ; Load and validate each SVG independently. A failed image is not added
 ; to the toolbar, so the test cannot silently pass invalid image handles.
