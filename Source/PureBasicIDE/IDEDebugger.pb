@@ -194,6 +194,7 @@ Procedure SetDebuggerMenuStates()
   If IsToolBar(#TOOLBAR)
     SetToolBarButtonState(#TOOLBAR, #MENU_Debugger, IsEnabled)
   EndIf
+  ToolBarEx_SetCommandState(#MENU_Debugger, IsEnabled)
   
   SetMenuItemState(#MENU, #MENU_Debugger, IsEnabled)
   
