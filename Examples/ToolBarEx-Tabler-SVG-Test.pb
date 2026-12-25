@@ -44,7 +44,7 @@ Define Event.i
 Define.i LoadedOpen, LoadedPaste, LoadedDebugger, LoadedRun
 Define.s BasePath, StatusText
 
-BasePath = "../Source/PureBasicIDE/data/TablerTheme/"
+BasePath = "../Portable/Themes/TablerTheme/"
 
 ; Load and validate each SVG independently. A failed image is not added
 ; to the toolbar, so the test cannot silently pass invalid image handles.
