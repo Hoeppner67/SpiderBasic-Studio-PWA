@@ -15,6 +15,15 @@
 ; Changed: GetIndex() / GetIndexFromID() return -1 if not found
 ; Changed: Height() / GetAttribute() return unscaled values
 ; Changed: Free() also removes gadgets and canvas
+; Changed: An explicit height (or an existing canvas) is kept unless #AdjustHeight is set
+;
+; Fixed: internal icon procedures renamed (collided with WinAPI names)
+; Fixed: SpinBox() starts with the minimum value instead of an empty field
+; Fixed: SetItemText() also works for Image-/TextButtons
+; Fixed: GetIndex() / GetIndexFromID() ignore separators and spacers
+; Fixed: #AdjustButtons widths can shrink again
+; Fixed: SetAttribute(#ButtonHeight) is no longer overwritten
+; Fixed: Toolbar is reselected after a popup menu
 ;
 ; Added:   ToolBar::TextButton() [similar to ImageButton()]
 ; Renamed: ToolBar::TextButton() => ToolBar::Button() [ButtonGadget()]
@@ -99,7 +108,7 @@
 
 DeclareModule ToolBar
   
-  #Version  = 26122500
+  #Version  = 26122501
   #ModuleEx = 19112500
   
   #EnableToolBarGadgets = #True
@@ -192,6 +201,7 @@ DeclareModule ToolBar
   ;- ===========================================================================
   
   Declare   AttachPopupMenu(GNum.i, TB_Index.i, MenuNum.i)  
+  Declare   ButtonText(GNum.i, TB_Index.i, Text.s)
   Declare   ClearItems(GNum.i)
   Declare   DisableButton(GNum.i, TB_Index.i, State.i)
   Declare   DisableRedraw(GNum.i, State.i=#False)
@@ -228,7 +238,6 @@ DeclareModule ToolBar
   CompilerIf #EnableToolBarGadgets
     
     Declare   AddItem(GNum.i, TB_Index.i, Position.i, Text.s, ImageID.i=#False)
-    Declare   ButtonText(GNum.i, TB_Index.i, Text.s)
     Declare.i ComboBox(GNum.i, Width.i, Height.i, EventNum.i=#PB_Ignore, Text.s="", EventID.s="", Flags.i=#False)
     Declare.i GetItemState(GNum.i, TB_Index.i)
     Declare.s GetItemText(GNum.i, TB_Index.i)
@@ -326,6 +335,7 @@ Module ToolBar
     Spacing.i
     txtHeight.i
     Focus.i
+    FixedHeight.i ; set by SetAttribute(#ButtonHeight)
   EndStructure ;}
   
   Structure ToolBarEx_Structure      ;{ TBEx()\...
@@ -338,6 +348,7 @@ Module ToolBar
     ToolTip.i
     PostEvent.i
     Flags.i
+    AutoHeight.i  ; canvas height follows the content
     Event.TBEx_Event_Structure
     Color.TBEx_Color_Structure
     Window.TBEx_Window_Structure
@@ -454,9 +465,9 @@ Module ToolBar
     ProcedureReturn RGB(Red(Color1) * Blend + Red(Color2) * (1 - Blend), Green(Color1) * Blend + Green(Color2) * (1 - Blend), Blue(Color1) * Blend + Blue(Color2) * (1 - Blend))
   EndProcedure
   
-  Procedure.i AdjustHeight_()
-    ; Returns the unscaled toolbar height
-    Protected.i Height, ItemHeight
+  Procedure   UpdateHeight_()
+    ; Updates the button height and (with automatic height) the canvas height
+    Protected.i Height, ItemHeight, LabelHeight
     
     If StartDrawing(CanvasOutput(TBEx()\CanvasNum))
       
@@ -476,23 +487,26 @@ Module ToolBar
       Next
       PopListPosition(TBEx()\Items())
       
-      If Height = 0
-        Height = TBEx()\Buttons\Height
-      Else  
-        Height + DesktopScaledY(8)
-        TBEx()\Buttons\Height = Height
-      EndIf
-      
-      If TBEx()\Flags & #ButtonText : Height + TextHeight("Abc") : EndIf 
+      If TBEx()\Flags & #ButtonText : LabelHeight = TextHeight("Abc") : EndIf 
       
       StopDrawing()
+      
+      If TBEx()\Buttons\FixedHeight
+        If TBEx()\Buttons\Height > Height : Height = TBEx()\Buttons\Height : EndIf
+      ElseIf Height
+        Height + DesktopScaledY(8)
+        TBEx()\Buttons\Height = Height
+      Else
+        Height = TBEx()\Buttons\Height
+      EndIf
+      
+      If TBEx()\AutoHeight
+        TBEx()\Size\Height = DesktopUnscaledY(Height + LabelHeight) + TBEx()\Size\Spacing * 2
+        ResizeGadget(TBEx()\CanvasNum, #PB_Ignore, #PB_Ignore, #PB_Ignore, TBEx()\Size\Height)
+      EndIf
+      
     EndIf
     
-    Height = DesktopUnscaledY(Height) + TBEx()\Size\Spacing * 2
-    
-    ResizeGadget(TBEx()\CanvasNum, #PB_Ignore, #PB_Ignore, #PB_Ignore, Height)
-    
-    ProcedureReturn Height
   EndProcedure
   
   Procedure   AdjustWidths_()
@@ -504,12 +518,17 @@ Module ToolBar
     ForEach TBEx()\Items()
       Select TBEx()\Items()\Type
         Case #ImageButton, #TextButton
-          Width = TextWidth(TBEx()\Items()\Text)
-          If TBEx()\Items()\Type = #TextButton : Width + DesktopScaledX(6) : EndIf
-          If TBEx()\Flags & #AdjustButtons And Width > TBEx()\Items()\Width
-            TBEx()\Items()\Width = Width
+          Width = 0
+          If TBEx()\Items()\Type = #TextButton
+            Width = TextWidth(TBEx()\Items()\Text) + DesktopScaledX(6)
+          ElseIf TBEx()\Flags & #ButtonText
+            Width = TextWidth(TBEx()\Items()\Text)
           EndIf
           If Width > MaxWidth : MaxWidth = Width : EndIf
+          If TBEx()\Flags & #AdjustButtons
+            If Width < TBEx()\Buttons\Width : Width = TBEx()\Buttons\Width : EndIf
+            TBEx()\Items()\Width = Width
+          EndIf
       EndSelect
     Next
     
@@ -608,7 +627,7 @@ Module ToolBar
     
   EndProcedure
   
-  Procedure   DrawIcon_(Image.i, X.i, Y.i, Disabled.i)
+  Procedure   DrawItemImage_(Image.i, X.i, Y.i, Disabled.i)
     Protected.i Temp
     
     If IsImage(Image) = 0 : ProcedureReturn : EndIf
@@ -646,6 +665,7 @@ Module ToolBar
   
   Procedure   Draw_(Click.i=#NoIndex, PopupOpen.i=#False)
     Protected.i X, btY, btX, cbY, Disabled, TextInside, SpacerWidth, OutWidth, OutHeight
+    Protected.i gX, gY, gW, gH
     
     If TBEx()\Hide : ProcedureReturn : EndIf
     
@@ -698,7 +718,7 @@ Module ToolBar
             If TBEx()\Items()\Type = #TextButton
               Label_(TBEx()\Items()\Text, X, btY, TBEx()\Items()\Width, TBEx()\Buttons\Height, Disabled)
             Else
-              DrawIcon_(TBEx()\Items()\ImageNum, X + (TBEx()\Items()\Width - TBEx()\Images\Width) / 2, btY + (TBEx()\Buttons\Height - TBEx()\Images\Height) / 2, Disabled)
+              DrawItemImage_(TBEx()\Items()\ImageNum, X + (TBEx()\Items()\Width - TBEx()\Images\Width) / 2, btY + (TBEx()\Buttons\Height - TBEx()\Images\Height) / 2, Disabled)
               If TBEx()\Flags & #ButtonText
                 Label_(TBEx()\Items()\Text, X, btY + TBEx()\Buttons\Height, TBEx()\Items()\Width, TBEx()\Buttons\txtHeight, Disabled)
               EndIf
@@ -725,7 +745,16 @@ Module ToolBar
                 cbY = (OutHeight - TBEx()\Items()\Height - TBEx()\Buttons\txtHeight) / 2
               EndIf
               
-              ResizeGadget(TBEx()\Items()\Num, DesktopUnscaledX(X), DesktopUnscaledY(cbY), DesktopUnscaledX(TBEx()\Items()\Width), DesktopUnscaledY(TBEx()\Items()\Height))
+              gX = DesktopUnscaledX(X)
+              gY = DesktopUnscaledY(cbY)
+              gW = DesktopUnscaledX(TBEx()\Items()\Width)
+              gH = DesktopUnscaledY(TBEx()\Items()\Height)
+              
+              With TBEx()\Items()
+                If GadgetX(\Num) <> gX Or GadgetY(\Num) <> gY Or GadgetWidth(\Num) <> gW Or GadgetHeight(\Num) <> gH
+                  ResizeGadget(\Num, gX, gY, gW, gH)   ; avoids flickering on mouse move
+                EndIf
+              EndWith
               
               X + TBEx()\Items()\Width + DesktopScaledX(4) + TBEx()\Buttons\Spacing
             EndIf
@@ -782,7 +811,8 @@ Module ToolBar
         TBEx()\Color\Separator = ModuleEx::ThemeGUI\Button\BorderColor
         TBEx()\Color\Focus     = ModuleEx::ThemeGUI\Focus\BackColor
         TBEx()\Color\Border    = ModuleEx::ThemeGUI\BorderColor
-        Draw_()
+        UpdateHeight_()
+        ReDraw_()
       Next
       PopMapPosition(TBEx())
     EndProcedure
@@ -830,7 +860,9 @@ Module ToolBar
             Case #ComboBox
               PostGadgetEvent_(#EventType_ComboBox, State)
             Case #SpinGadget
-              SetGadgetText(GadgetNum, Str(State))
+              If GetGadgetText(GadgetNum) <> Str(State)
+                SetGadgetText(GadgetNum, Str(State))
+              EndIf
               PostGadgetEvent_(#EventType_SpinBox, State)
             Case #Button
               PostGadgetEvent_(#EventType_Button, State)
@@ -914,6 +946,7 @@ Module ToolBar
   
   Procedure _LeftButtonUpHandler()
     Protected.i Index, Pressed, EvType, X, Y
+    Protected.s Key
     
     If FindMapElement(TBEx(), Str(EventGadget()))
       
@@ -960,8 +993,9 @@ Module ToolBar
         Y = DesktopScaledY(GadgetY(TBEx()\CanvasNum, #PB_Gadget_ScreenCoordinate)) + TBEx()\Items()\Y + TBEx()\Buttons\Height + TextInside_() + TBEx()\Buttons\Spacing
         
         TBEx()\Buttons\Focus = #NoIndex
+        Key = MapKey(TBEx())
         DisplayPopupMenu(TBEx()\Items()\PopupMenu, WindowID(TBEx()\Window\Num), X, Y)
-        Draw_()
+        If FindMapElement(TBEx(), Key) : Draw_() : EndIf
         
       EndIf
       
@@ -972,6 +1006,7 @@ Module ToolBar
   Procedure _ResizeHandler()
     PushMapPosition(TBEx())   ; may be called while another procedure iterates
     If FindMapElement(TBEx(), Str(EventGadget()))
+      TBEx()\Size\Height = GadgetHeight(TBEx()\CanvasNum)
       Draw_()
     EndIf
     PopMapPosition(TBEx())
@@ -1034,6 +1069,17 @@ Module ToolBar
   ;-   Module - Declared Procedures
   ;- ==========================================================================    
   
+  Procedure   ButtonText(GNum.i, TB_Index.i, Text.s)
+    If SelectItem_(GNum, TB_Index)
+      If TBEx()\Flags & #ToolTips And TBEx()\Items()\ToolTip = TBEx()\Items()\Text
+        TBEx()\Items()\ToolTip = Text   ; automatic tooltip follows the text
+      EndIf
+      TBEx()\Items()\Text = Text
+      UpdateHeight_()
+      ReDraw_()
+    EndIf
+  EndProcedure
+  
   CompilerIf #EnableToolBarGadgets
     
     Procedure.i RegisterGadget_(Num.i, Width.i, Height.i, EventNum.i, EventID.s, Text.s)
@@ -1060,7 +1106,7 @@ Module ToolBar
         BindGadgetEvent(Num, @_GadgetHandler())
       EndIf
       
-      TBEx()\Size\Height = AdjustHeight_()
+      UpdateHeight_()
       ReDraw_()
       
       ProcedureReturn Num
@@ -1076,10 +1122,14 @@ Module ToolBar
     EndProcedure
     
     Procedure.i SpinBox(GNum.i, Width.i, Height.i, Minimum.i, Maximum.i, EventNum.i=#PB_Ignore, Text.s="", EventID.s="", Flags.i=#False)
+      Protected.i Num
       If FindMapElement(TBEx(), Str(GNum))
         If NewItem_(#SpinGadget)
           OpenGadgetList(TBEx()\CanvasNum)
-          ProcedureReturn RegisterGadget_(SpinGadget(#PB_Any, 0, 0, Width, Height, Minimum, Maximum, Flags), Width, Height, EventNum, EventID, Text)
+          Num = SpinGadget(#PB_Any, 0, 0, Width, Height, Minimum, Maximum, Flags)
+          SetGadgetState(Num, Minimum)
+          SetGadgetText(Num, Str(Minimum))
+          ProcedureReturn RegisterGadget_(Num, Width, Height, EventNum, EventID, Text)
         EndIf
       EndIf
     EndProcedure
@@ -1161,6 +1211,8 @@ Module ToolBar
       If SelectItem_(GNum, TB_Index)
         If IsGadget(TBEx()\Items()\Num)
           SetGadgetText(TBEx()\Items()\Num, Text)
+        Else
+          ButtonText(GNum, TB_Index, Text)
         EndIf
       EndIf
     EndProcedure
@@ -1174,14 +1226,6 @@ Module ToolBar
     EndIf
   EndProcedure  
   
-  Procedure   ButtonText(GNum.i, TB_Index.i, Text.s)
-    If SelectItem_(GNum, TB_Index)
-      TBEx()\Items()\Text = Text
-      If TBEx()\Flags & #AdjustHeight : TBEx()\Size\Height = AdjustHeight_() : EndIf
-      ReDraw_()
-    EndIf
-  EndProcedure
-  
   Procedure   ClearItems(GNum.i)
     If FindMapElement(TBEx(), Str(GNum))
       ForEach TBEx()\Items()
@@ -1191,6 +1235,7 @@ Module ToolBar
       TBEx()\Buttons\Focus = #NoIndex
       TBEx()\Event\btIndex = #NoIndex
       DisableToolTip_()
+      UpdateHeight_()
       ReDraw_()
     EndIf
   EndProcedure
@@ -1247,6 +1292,7 @@ Module ToolBar
       Next
       
       If IsGadget(GNum)
+        DisableToolTip_()
         UnbindGadgetEvent(GNum, @_MouseMoveHandler(),      #PB_EventType_MouseMove)
         UnbindGadgetEvent(GNum, @_LeftButtonDownHandler(), #PB_EventType_LeftButtonDown)
         UnbindGadgetEvent(GNum, @_LeftButtonUpHandler(),   #PB_EventType_LeftButtonUp)
@@ -1306,7 +1352,9 @@ Module ToolBar
     
     If Flags & #UseExistingCanvas
       If GNum = #PB_Any Or IsGadget(GNum) = 0 : ProcedureReturn #False : EndIf
+      If GadgetType(GNum) <> #PB_GadgetType_Canvas : ProcedureReturn #False : EndIf
       Height = GadgetHeight(GNum)
+      AdjustHeight = #False
     Else
       Result = CanvasGadget(GNum, X, Y, Width, Height, #PB_Canvas_Container)
       If Result = 0 : ProcedureReturn #False : EndIf
@@ -1328,6 +1376,7 @@ Module ToolBar
       
       TBEx()\Size\Height  = Height
       TBEx()\Size\Spacing = 3
+      TBEx()\AutoHeight   = Bool(AdjustHeight Or Flags & #AdjustHeight)
       
       TBEx()\Event\btIndex   = #NoIndex
       TBEx()\Buttons\Focus   = #NoIndex
@@ -1373,7 +1422,7 @@ Module ToolBar
         BindEvent(#Event_Theme, @_ThemeHandler())
       CompilerEndIf
       
-      If AdjustHeight : TBEx()\Size\Height = AdjustHeight_() : EndIf 
+      UpdateHeight_()
       
       TBEx()\ReDraw = #True
       Draw_()
@@ -1425,6 +1474,7 @@ Module ToolBar
     ; -1 if not found
     If FindMapElement(TBEx(), Str(GNum))
       ForEach TBEx()\Items()
+        If TBEx()\Items()\Type = #Separator Or TBEx()\Items()\Type = #Spacer : Continue : EndIf
         If TBEx()\Items()\Event = EventNum
           ProcedureReturn ListIndex(TBEx()\Items())
         EndIf
@@ -1437,6 +1487,7 @@ Module ToolBar
     ; -1 if not found
     If FindMapElement(TBEx(), Str(GNum))
       ForEach TBEx()\Items()
+        If TBEx()\Items()\Type = #Separator Or TBEx()\Items()\Type = #Spacer : Continue : EndIf
         If TBEx()\Items()\EventID = EventID
           ProcedureReturn ListIndex(TBEx()\Items())
         EndIf
@@ -1480,7 +1531,7 @@ Module ToolBar
       TBEx()\Items()\Width    = TBEx()\Buttons\Width
       TBEx()\Items()\Flags    = Flags
       If TBEx()\Flags & #ToolTips : TBEx()\Items()\ToolTip = Text : EndIf
-      TBEx()\Size\Height = AdjustHeight_()
+      UpdateHeight_()
       ReDraw_()
     EndIf
   EndProcedure
@@ -1504,6 +1555,7 @@ Module ToolBar
       TBEx()\Buttons\Focus = #NoIndex
       TBEx()\Event\btIndex = #NoIndex
       DisableToolTip_()
+      UpdateHeight_()
       ReDraw_()
     EndIf
   EndProcedure
@@ -1528,12 +1580,16 @@ Module ToolBar
     If FindMapElement(TBEx(), Str(GNum))
       Select Attribute
         Case #Height
+          TBEx()\AutoHeight  = #False
           TBEx()\Size\Height = Value
           ResizeGadget(TBEx()\CanvasNum, #PB_Ignore, #PB_Ignore, #PB_Ignore, Value)
         Case #Spacing
           TBEx()\Size\Spacing    = Value
+          UpdateHeight_()
         Case #ButtonHeight
           TBEx()\Buttons\Height  = DesktopScaledY(Value)
+          TBEx()\Buttons\FixedHeight = #True
+          UpdateHeight_()
         Case #ButtonWidth
           TBEx()\Buttons\Width   = DesktopScaledX(Value)
         Case #ButtonSpacing
@@ -1569,14 +1625,18 @@ Module ToolBar
   
   Procedure   SetFont(GNum.i, FontID.i)
     If FindMapElement(TBEx(), Str(GNum))
-      TBEx()\FontID = FontID
+      If FontID = #PB_Default
+        TBEx()\FontID = 0          ; DrawingFont() needs a real font
+      Else
+        TBEx()\FontID = FontID
+      EndIf
       ForEach TBEx()\Items()
         Select TBEx()\Items()\Type
           Case #ComboBox, #SpinGadget, #Button
             If IsGadget(TBEx()\Items()\Num) : SetGadgetFont(TBEx()\Items()\Num, FontID) : EndIf
         EndSelect
       Next
-      If TBEx()\Flags & #AdjustHeight : TBEx()\Size\Height = AdjustHeight_() : EndIf
+      UpdateHeight_()
       ReDraw_()
     EndIf
   EndProcedure
@@ -1673,20 +1733,20 @@ CompilerIf #PB_Compiler_IsMainFile
     #TB_Help
   EndEnumeration
   
-  Procedure LoadIcon_(Image.i, File.s)
+  Procedure LoadDemoIcon_(Image.i, File.s)
     ; Placeholder if the file is missing
     If Not LoadImage(Image, File)
       CreateImage(Image, 16, 16, 32, RGBA(0, 128, 255, 255))
     EndIf
   EndProcedure
   
-  LoadIcon_(#IMG_Save,  "Save.png")
-  LoadIcon_(#IMG_Copy,  "Copy.png")
-  LoadIcon_(#IMG_Cut,   "Cut.png")
-  LoadIcon_(#IMG_Paste, "Paste.png")
-  LoadIcon_(#IMG_Help,  "Help.png")
-  LoadIcon_(#IMG_Star,  "Star16.png")
-  LoadIcon_(#IMG_World, "World16.png")
+  LoadDemoIcon_(#IMG_Save,  "Save.png")
+  LoadDemoIcon_(#IMG_Copy,  "Copy.png")
+  LoadDemoIcon_(#IMG_Cut,   "Cut.png")
+  LoadDemoIcon_(#IMG_Paste, "Paste.png")
+  LoadDemoIcon_(#IMG_Help,  "Help.png")
+  LoadDemoIcon_(#IMG_Star,  "Star16.png")
+  LoadDemoIcon_(#IMG_World, "World16.png")
   
   LoadFont(#Font, "Arial", 9)
   
