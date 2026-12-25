@@ -54,8 +54,12 @@ Die Prompt-Aufbereitung nimmt ausschließlich explizit übergebene Strings entge
 - `ChatGPT_BuildPrompt(Mode, SourceText$, ErrorText$, UserQuestion$)` – erzeugt einen vollständigen, provider-neutralen Prompt.
 - `ChatGPT_PromptModeName(Mode)` – liefert einen stabilen Modusschlüssel für die UI.
 - `ChatGPT_PromptPreview(Mode, SourceLength, ErrorLength)` – erzeugt eine kompakte Vorschau mit Zeichenumfang.
+- `ChatGPT_LimitPromptText(Text$, MaxChars)` – begrenzt Textlängen mit einem sichtbaren Kürzungshinweis.
+- `ChatGPT_ClampPromptLimit(MaxChars)` – begrenzt den konfigurierbaren Umfang auf einen sicheren Wertebereich.
+- `ChatGPT_ProviderName(Provider)` – zentrale Anzeigenamen der vorbereiteten Anbieter.
+- `ChatGPT_ProviderPreferenceKey()` und `ChatGPT_PromptLimitPreferenceKey()` – stabile Schlüssel für die spätere Speicherung in den vorhandenen IDE-Einstellungen.
 
-Die Datei enthält keine Editor-Abhängigkeiten und führt keine Datei-, Netzwerk- oder Clipboard-Aktionen aus. Sie kann daher später kontrolliert in die Integration aufgenommen werden. Der Aufrufer muss den Inhalt bewusst bereitstellen.
+Der Standardumfang für übernommene Textdaten beträgt 24.000 Zeichen; der spätere Einstellungsbereich ist auf 2.000 bis 100.000 Zeichen begrenzt. Kürzungen werden im Prompt sichtbar markiert. Die Datei enthält keine Editor-Abhängigkeiten und führt keine Datei-, Netzwerk- oder Clipboard-Aktionen aus. Sie kann daher später kontrolliert in die Integration aufgenommen werden. Der Aufrufer muss den Inhalt bewusst bereitstellen.
 
 ## Noch offene technische Punkte vor der Aktivierung
 
