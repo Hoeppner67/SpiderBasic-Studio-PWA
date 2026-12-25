@@ -76,3 +76,54 @@ Procedure.s ChatGPT_PromptPreview(Mode.i, SourceLength.i, ErrorLength.i)
   Result$ + "Diagnostic characters: " + Str(ErrorLength)
   ProcedureReturn Result$
 EndProcedure
+
+
+; Central defaults for later UI/preferences integration.
+#CHATGPT_PromptDefaultMaxChars = 24000
+#CHATGPT_PromptMinimumMaxChars = 2000
+#CHATGPT_PromptMaximumMaxChars = 100000
+
+Procedure.i ChatGPT_ClampPromptLimit(MaxChars.i)
+  If MaxChars < #CHATGPT_PromptMinimumMaxChars
+    ProcedureReturn #CHATGPT_PromptMinimumMaxChars
+  ElseIf MaxChars > #CHATGPT_PromptMaximumMaxChars
+    ProcedureReturn #CHATGPT_PromptMaximumMaxChars
+  EndIf
+  ProcedureReturn MaxChars
+EndProcedure
+
+; Truncates only at a character boundary and makes the omission explicit.
+; The caller should show the preview before copying the resulting prompt.
+Procedure.s ChatGPT_LimitPromptText(SourceText$, MaxChars.i)
+  Protected Marker$, Available.i
+  MaxChars = ChatGPT_ClampPromptLimit(MaxChars)
+  If Len(SourceText$) <= MaxChars
+    ProcedureReturn SourceText$
+  EndIf
+
+  Marker$ = #CRLF$ + "[... source text truncated by the IDE ...]"
+  Available = MaxChars - Len(Marker$)
+  If Available < 0 : Available = 0 : EndIf
+  ProcedureReturn Left(SourceText$, Available) + Marker$
+EndProcedure
+
+; Stable provider metadata, shared by settings UI and browser integration.
+; Provider IDs match the enumeration in ChatGPTIntegration.pb.
+Procedure.s ChatGPT_ProviderName(Provider.i)
+  Select Provider
+    Case 0 : ProcedureReturn "ChatGPT"
+    Case 1 : ProcedureReturn "Claude"
+    Case 2 : ProcedureReturn "Google Gemini"
+    Case 3 : ProcedureReturn "DeepSeek"
+    Case 4 : ProcedureReturn "Qwen"
+  EndSelect
+  ProcedureReturn "ChatGPT"
+EndProcedure
+
+Procedure.s ChatGPT_ProviderPreferenceKey()
+  ProcedureReturn "AIProvider"
+EndProcedure
+
+Procedure.s ChatGPT_PromptLimitPreferenceKey()
+  ProcedureReturn "AIPromptMaxChars"
+EndProcedure
