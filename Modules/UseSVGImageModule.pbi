@@ -495,6 +495,7 @@ Module SVG
     Protected Hex.s, Factor.d
     
     String = Trim(String)
+    If LCase(String) = "none" : ProcedureReturn #PB_Default : EndIf ; keine Füllung / keine Kontur
     If Left(LCase(String), 4) = "url(" : ProcedureReturn #PB_Default : EndIf ; Verläufe: nicht unterstützt
     
     If ExamineRegularExpression(RegEx_Color, String) And NextRegularExpressionMatch(RegEx_Color)
