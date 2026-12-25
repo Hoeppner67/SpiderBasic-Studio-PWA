@@ -140,7 +140,6 @@ CompilerEndIf
 XIncludeFile "Issues.pb"
 CompilerIf #SpiderBasic
   XIncludeFile "WebView.pb"
-  XIncludeFile "ChatGPTIntegration.pb"
 CompilerEndIf
 CompilerIf #SpiderBasic And #CompileWindows
   XIncludeFile "../../Modules/sbWebViewDiagnostics.pbi"
