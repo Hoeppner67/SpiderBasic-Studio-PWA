@@ -13,6 +13,7 @@ Die aktuelle Implementierung liegt in `Source/PureBasicIDE/ChatGPTIntegration.pb
 - Zurück, Vorwärts, Neu laden und Startseite.
 - Öffnen der aktuellen Anbieter-URL im externen Standardbrowser.
 - ToolsPanel-Create-, Destroy-, Resize- und Event-Handler.
+- Provider-unabhängige Prompt-Aufbereitung in `Source/PureBasicIDE/ChatGPTPromptSupport.pb` (Erklärung, Fehlersuche, Review, Refactoring und Kompatibilität).
 - Browser-Fallback bei späterer WebView-Erstellung; die bestehende IDE-WebView bleibt davon unabhängig.
 
 ## Integrationsschritte (noch nicht ausführen)
@@ -22,7 +23,7 @@ Die aktuelle Implementierung liegt in `Source/PureBasicIDE/ChatGPTIntegration.pb
 3. Den Tab über die vorhandene ToolsPanel-Auswahl verfügbar machen; keine separate Hauptfenster- oder Menü-Infrastruktur parallel aufbauen.
 4. Provider-Auswahl dauerhaft in den IDE-Einstellungen speichern. Dafür die bestehenden Preference-Lese-/Schreibstellen verwenden, nicht beim Öffnen des Tabs eine eigene Preferences-Datei erzeugen.
 5. Die vorhandene WebView-Instanz bei Tab-Wechseln sauber zerstören und beim erneuten Öffnen mit dem zuletzt gewählten Anbieter wiederherstellen.
-6. Erst nach einem erfolgreichen Build die Option zur Übergabe von Quelltext/Fehlerkontext ergänzen.
+6. Die Prompt-Aufbereitung aus `ChatGPTPromptSupport.pb` bei der späteren UI-Anbindung verwenden; die Funktionen sind absichtlich noch nicht in den IDE-Build eingebunden.
 
 ## Geplante Quelltext- und Prompt-Übergabe
 
@@ -35,7 +36,7 @@ Vorgesehene Bausteine:
 - **Prompt-Vorlagen:** Erklärung, Fehlersuche, Refactoring, Code-Review und SpiderBasic/PureBasic-Kompatibilität.
 - **Zwischenablage:** zunächst explizite Kopierfunktion. Kein automatisches Einfügen in eine fremde Webseite und keine Annahme, dass Anbieter-Webseiten eine stabile DOM-/JavaScript-Schnittstelle anbieten.
 
-Die Übergabe an einen KI-Dienst erfolgt im ersten Ausbauschritt über die Zwischenablage. Dadurch bleibt sie unabhängig von Änderungen an den Webseiten und erfordert keine API-Schlüssel.
+Die Prompt-Aufbereitung nimmt ausschließlich explizit übergebene Strings entgegen und greift nicht selbst auf Editor, Dateien oder Zwischenablage zu. Die Übergabe an einen KI-Dienst erfolgt im ersten Ausbauschritt über die Zwischenablage. Dadurch bleibt sie unabhängig von Änderungen an den Webseiten und erfordert keine API-Schlüssel.
 
 ## Datenschutz und Sicherheit
 
@@ -45,6 +46,16 @@ Die Übergabe an einen KI-Dienst erfolgt im ersten Ausbauschritt über die Zwisc
 - Projektdateien, lokale Pfade und vertrauliche Daten nicht automatisch ergänzen.
 - Externe Anbieter werden ausschließlich über deren offizielle HTTPS-Webseiten geöffnet.
 - Die IDE soll nicht versuchen, Login, Cookies oder Anbieter-Sitzungen auszulesen oder zu verwalten.
+
+## Vorbereitete, noch nicht integrierte Prompt-Bausteine
+
+`ChatGPTPromptSupport.pb` stellt bereit:
+
+- `ChatGPT_BuildPrompt(Mode, SourceText$, ErrorText$, UserQuestion$)` – erzeugt einen vollständigen, provider-neutralen Prompt.
+- `ChatGPT_PromptModeName(Mode)` – liefert einen stabilen Modusschlüssel für die UI.
+- `ChatGPT_PromptPreview(Mode, SourceLength, ErrorLength)` – erzeugt eine kompakte Vorschau mit Zeichenumfang.
+
+Die Datei enthält keine Editor-Abhängigkeiten und führt keine Datei-, Netzwerk- oder Clipboard-Aktionen aus. Sie kann daher später kontrolliert in die Integration aufgenommen werden. Der Aufrufer muss den Inhalt bewusst bereitstellen.
 
 ## Noch offene technische Punkte vor der Aktivierung
 
