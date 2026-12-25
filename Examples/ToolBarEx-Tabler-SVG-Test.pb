@@ -44,7 +44,7 @@ Define Event.i
 Define.i LoadedOpen, LoadedPaste, LoadedDebugger, LoadedRun
 Define.s BasePath, StatusText
 
-BasePath = "../Source/PureBasicIDE/data/TablerTheme/"
+BasePath = "../Portable/Themes/TablerTheme/"
 
 ; Load and validate each SVG independently. A failed image is not added
 ; to the toolbar, so the test cannot silently pass invalid image handles.
@@ -85,7 +85,8 @@ If OpenWindow(#Window, 0, 0, 760, 230, "ToolBarEx – Tabler SVG test", #PB_Wind
     ToolBar::ImageButton(#ToolBar, #IMG_Run, #TB_Run, "Run", "run")
   EndIf
   ToolBar::DisableRedraw(#ToolBar, #False)
-  ToolBar::SetPostEvent(#ToolBar, #PB_Event_Menu)
+  ; Use ToolBarEx custom gadget events in this standalone test.
+  ; This avoids routing the test through the IDE/menu event mechanism.
   ; Debugger button is item index 4 (Open, Separator, Paste, Separator, Debugger).
   ToolBar::SetButtonState(#ToolBar, 4, #False)
 
@@ -110,8 +111,9 @@ If OpenWindow(#Window, 0, 0, 760, 230, "ToolBarEx – Tabler SVG test", #PB_Wind
     Event = WaitWindowEvent()
 
     Select Event
-      Case #PB_Event_Menu
-        Select EventMenu()
+      Case ToolBar::#Event_Gadget
+        Debug "ToolBarEx event: index=" + Str(EventData())
+        Select ToolBar::EventNumber(#ToolBar)
           Case #TB_Open
             Debug "ToolBarEx: Open"
           Case #TB_Paste
