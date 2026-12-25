@@ -290,10 +290,24 @@ Procedure Theme_LoadImage(Image, ImageName$)
   ProcedureReturn Result
 EndProcedure
 
+Procedure ThemePreviewLog(Message$)
+  Protected File, Filename$
+  
+  Filename$ = GetTemporaryDirectory() + "SpiderBasicStudio_ThemePreview.log"
+  If OpenFile(File, Filename$)
+    FileSeek(File, Lof(File))
+  ElseIf CreateFile(File, Filename$) = 0
+    ProcedureReturn
+  EndIf
+  
+  WriteStringN(File, FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + " " + Message$)
+  CloseFile(File)
+EndProcedure
+
 Procedure Theme_AddToPrefslist(Filename$)
   Protected PreviewWidth, PreviewHeight, index, count, i, Text$
   
-  Debug "Theme preview: opening '" + Filename$ + "'"
+  ThemePreviewLog("Opening theme: " + Filename$)
   If Theme_Open(Filename$)
     AddElement(PrefsThemeList())
     PrefsThemeList()\Filename$ = GetFilePart(Filename$)
@@ -301,7 +315,7 @@ Procedure Theme_AddToPrefslist(Filename$)
     PreviewWidth  = DesktopScaledX(#MAX_ThemePreview*19+3)
     PreviewHeight = DesktopScaledY(22)
     PrefsThemeList()\Preview   = CreateImage(#PB_Any, PreviewWidth, PreviewHeight)
-    Debug "Theme preview: canvas=" + Str(PrefsThemeList()\Preview) + " size=" + Str(PreviewWidth) + "x" + Str(PreviewHeight)
+    ThemePreviewLog("Preview image=" + Str(PrefsThemeList()\Preview) + " size=" + Str(PreviewWidth) + "x" + Str(PreviewHeight))
     
     ; Load the icons for preview
     ; This must be done outside the StartDrawing() as it seems to mess up the StartDrawing() on OSX else
@@ -314,7 +328,7 @@ Procedure Theme_AddToPrefslist(Filename$)
       EndIf
       index + 1
     Wend
-    Debug "Theme preview: loaded icons=" + Str(count) + " of " + Str(#MAX_ThemePreview)
+    ThemePreviewLog("Loaded icons=" + Str(count) + " of " + Str(#MAX_ThemePreview))
     
     If PrefsThemeList()\Preview And StartDrawing(ImageOutput(PrefsThemeList()\Preview))
       Box(0, 0, PreviewWidth  , PreviewHeight  , $000000)
@@ -341,7 +355,7 @@ Procedure Theme_AddToPrefslist(Filename$)
     Next i
     
     PrefsThemeList()\ImageGadget = ImageGadget(#PB_Any, 0, 0, 0, 0, ImageID(PrefsThemeList()\Preview))
-    Debug "Theme preview: image gadget=" + Str(PrefsThemeList()\ImageGadget)
+    ThemePreviewLog("Image gadget=" + Str(PrefsThemeList()\ImageGadget))
     
     Text$ = ThemeInfo1$
     If ThemeInfo2$ <> "" Or ThemeInfo3$ <> ""
@@ -354,7 +368,7 @@ Procedure Theme_AddToPrefslist(Filename$)
     
     Theme_Close()
   Else
-    Debug "Theme preview: Theme_Open failed for '" + Filename$ + "'"
+    ThemePreviewLog("Theme_Open failed: " + Filename$)
   EndIf
 EndProcedure
 
