@@ -7,6 +7,8 @@ XIncludeFile "../../Modules/ToolBarExModule.pbi"
 
 Global ToolBarExGadget = -1
 
+Declare ToolBarEx_Free()
+
 Procedure.i ToolBarEx_FindCommandIndex(CommandID.i)
   If ToolBarExGadget >= 0
     ProcedureReturn ToolBar::GetIndex(ToolBarExGadget, CommandID)
