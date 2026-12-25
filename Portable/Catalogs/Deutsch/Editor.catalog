@@ -198,6 +198,15 @@ AllIssues             = Alle Probleme
 SingleFile            = Zeige nur Probleme des aktuellen Quellcodes
 MultiFile             = Zeige Probleme aller offenen Dateien/Projekt-Dateien
 Export                = Problemliste exportieren
+HideModuleNames       = Modulnamen ausblenden
+HighlightProcedure    = Aktuelle Prozedur automatisch ermitteln und hervorheben
+ScrollProcedure       = Automatisch zur aktuellen Prozedur scrollen
+EnableFolding         = Prozedur nach dem Anklicken automatisch aufklappen
+FrontColor            = Schriftfarbe eines Eintrags ändern
+BackColor             = Hintergrundfarbe eines Eintrags ändern
+RestoreColor          = Farbeinstellungen eines Eintrags wiederherstellen
+CopyClipboard         = Prozedurnamen in die Zwischenablage kopieren. Optionen: Strg = Alle, Umschalt = Argumente
+SwitchButtons         = Zwischen Prozeduroptionen und Farbeinstellungen wechseln
 
 [FileStuff]
 NewSource          = <Neu>

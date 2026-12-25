@@ -199,6 +199,16 @@ SingleFile            = Afficher les Notes du code source en cours
 MultiFile             = Afficher les Notes de tous les fichiers code source/Projet ouverts
 Export                = Exporter la liste des Notes
 
+HideModuleNames       = Masquer les noms des modules
+HighlightProcedure    = Détecter et mettre automatiquement en surbrillance la procédure actuelle
+ScrollProcedure       = Faire défiler automatiquement jusqu'à la procédure actuelle
+EnableFolding         = Déplier automatiquement la procédure après un clic
+FrontColor            = Modifier la couleur du texte d'une entrée
+BackColor             = Modifier la couleur d'arrière-plan d'une entrée
+RestoreColor          = Restaurer les couleurs d'une entrée
+CopyClipboard         = Copier les noms des procédures dans le presse-papiers. Options : Ctrl = tout, Maj = arguments
+SwitchButtons         = Basculer entre les options de procédure et de couleur
+
 [FileStuff]
 NewSource       = <Nouveau>
 NewForm         = <Nouveau Form>

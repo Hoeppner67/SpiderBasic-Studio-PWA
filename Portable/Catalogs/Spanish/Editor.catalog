@@ -178,6 +178,15 @@ AllSources            = Mostrar los elementos de todos los códigos
 ScanFor               = Escanear
 TemplatesLong         = Plantillas de codigo
 TemplatesShort        = Plantillas
+HideModuleNames       = Ocultar los nombres de los modulos
+HighlightProcedure    = Detectar y resaltar automaticamente el procedimiento actual
+ScrollProcedure       = Desplazarse automaticamente al procedimiento actual
+EnableFolding         = Desplegar automaticamente el procedimiento al hacer clic
+FrontColor            = Cambiar el color del texto de una entrada
+BackColor             = Cambiar el color de fondo de una entrada
+RestoreColor          = Restaurar los colores de una entrada
+CopyClipboard         = Copiar los nombres de los procedimientos al portapapeles. Opciones: Ctrl = todos, Mayus = argumentos
+SwitchButtons         = Alternar entre las opciones de procedimiento y de color
 
 [FileStuff]
 NewSource       = <Nuevo>

@@ -633,7 +633,7 @@ DataSection
   Data$ "BackColor",				"Changing the background color of an entry"
   Data$ "RestoreColor",			"Restore color settings of an entry"
   Data$ "CopyClipboard",		"Copies the procedure names to the clipboard.  Options: Ctrl = All, Shift = Arguments"
-  Data$ "SwitchButtons",		"Switches the functions"
+  Data$ "SwitchButtons",		"Switch between procedure and color controls"
   
   ; ===================================================
   ;- Group - FileStuff
