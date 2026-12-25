@@ -33,7 +33,7 @@ Procedure ToolBarEx_SetCommandState(CommandID.i, State.i)
 EndProcedure
 
 Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, Height.i, WindowNum.i)
-  Protected i, a, MenuID, ButtonFlags, ImageNum, Found, ToolTip$, Index
+  Protected i, a, MenuID, ButtonFlags, ImageNum, Found, ToolTip$, Index, GitHubManagerIndex, GitHubSyncIndex
 
   If ToolBarExGadget >= 0
     ToolBarEx_Free()
@@ -133,7 +133,6 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, Height.i, WindowNum.i)
   Next i
 
   CompilerIf #SpiderBasic
-    Protected GitHubManagerIndex, GitHubSyncIndex
     GitHubManagerIndex = -1
     GitHubSyncIndex = -1
     For i = 1 To #NB_ToolbarMenuItems
