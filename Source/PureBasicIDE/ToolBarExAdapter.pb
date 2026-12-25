@@ -212,13 +212,64 @@ Procedure ToolBarEx_UpdateDebuggerState()
 EndProcedure
 
 Procedure ToolBarEx_UpdateGitHubState()
+  Protected ManagerIndex, SyncIndex, ManagerTip$, SyncTip$
+
   CompilerIf #SpiderBasic
-    CompilerIf #CompileWindows
-      ToolBarEx_DisableCommand(#MENU_GitHubManager, Bool(IsProject = 0))
-      ToolBarEx_DisableCommand(#MENU_GitHubSync, Bool(IsProject = 0 Or GitHub_Remote$ = ""))
-    CompilerElse
-      ToolBarEx_DisableCommand(#MENU_GitHubManager, #True)
-      ToolBarEx_DisableCommand(#MENU_GitHubSync, #True)
-    CompilerEndIf
+    If ToolBarExGadget >= 0
+      ManagerIndex = ToolBarEx_FindCommandIndex(#MENU_GitHubManager)
+      SyncIndex = ToolBarEx_FindCommandIndex(#MENU_GitHubSync)
+
+      CompilerIf #CompileWindows
+        ToolBarEx_DisableCommand(#MENU_GitHubManager, Bool(IsProject = 0 Or ProjectFile$ = ""))
+        ToolBarEx_DisableCommand(#MENU_GitHubSync, Bool(GitHub_SyncEnabled = #False))
+
+        If IsProject = 0 Or ProjectFile$ = ""
+          ManagerTip$ = "Öffnet die GitHub-Verwaltung für ein SpiderBasic-Projekt."
+          SyncTip$ = "Zum Synchronisieren zuerst ein SpiderBasic-Projekt öffnen."
+        Else
+          If GitHub_GitExe$ = ""
+            ManagerTip$ = "Git fehlt. Öffnen, um die Installationsseite von Git for Windows aufzurufen."
+          Else
+            ManagerTip$ = "GitHub-Repository verwalten."
+          EndIf
+
+          If GitHub_GitExe$ = ""
+            SyncTip$ = "Git for Windows ist nicht installiert."
+          ElseIf GitHub_RepositoryValid = #False
+            SyncTip$ = "Kein lokales Git-Repository. Zuerst in der GitHub-Verwaltung initialisieren oder auswählen."
+          ElseIf GitHub_AssociationPending
+            SyncTip$ = "Ein anderer lokaler Repository-Ordner ist ausgewählt. Zuerst die Zuordnung speichern."
+          ElseIf GitHub_Remote$ = ""
+            SyncTip$ = "Kein GitHub-Remote zugeordnet. Zuerst die Zuordnung speichern."
+          ElseIf GitHub_RepositoryNameIsValid(GitHub_RepositoryName$) = #False
+            SyncTip$ = "Der Repository-Name fehlt oder ist ungültig."
+          ElseIf GitHub_BranchValid = #False
+            SyncTip$ = "Der bevorzugte Branchname ist ungültig."
+          ElseIf GitHub_ActiveBranch$ <> GitHub_Branch$
+            SyncTip$ = "Der aktive Branch weicht vom bevorzugten Branch ab."
+          ElseIf GitHub_SyncEnabled = #False
+            SyncTip$ = "Das lokale origin-Remote stimmt nicht mit der gespeicherten Zuordnung überein."
+          Else
+            SyncTip$ = "Änderungen sicher abrufen und per Fast-Forward synchronisieren."
+          EndIf
+        EndIf
+
+        If ManagerIndex >= 0
+          ToolBar::ToolTip(ToolBarExGadget, ManagerIndex, ManagerTip$)
+        EndIf
+        If SyncIndex >= 0
+          ToolBar::ToolTip(ToolBarExGadget, SyncIndex, SyncTip$)
+        EndIf
+      CompilerElse
+        ToolBarEx_DisableCommand(#MENU_GitHubManager, #True)
+        ToolBarEx_DisableCommand(#MENU_GitHubSync, #True)
+        If ManagerIndex >= 0
+          ToolBar::ToolTip(ToolBarExGadget, ManagerIndex, "GitHub-Integration ist nur unter Windows verfügbar.")
+        EndIf
+        If SyncIndex >= 0
+          ToolBar::ToolTip(ToolBarExGadget, SyncIndex, "GitHub-Integration ist nur unter Windows verfügbar.")
+        EndIf
+      CompilerEndIf
+    EndIf
   CompilerEndIf
 EndProcedure
