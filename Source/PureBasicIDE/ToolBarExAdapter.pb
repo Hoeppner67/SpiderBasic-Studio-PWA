@@ -173,21 +173,22 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, Height.i, WindowNum.i)
 EndProcedure
 
 Procedure ToolBarEx_Free()
-  Protected i
+  Protected i, WasActive
 
-  If ToolBarExGadget >= 0
+  WasActive = Bool(ToolBarExGadget >= 0)
+  If WasActive
     ToolBar::Free(ToolBarExGadget)
     ToolBarExGadget = -1
-  EndIf
 
-  ; Only external images are owned by this adapter. Theme images remain owned
-  ; by ThemeManagement.pb and GitHubIntegration.pbi.
-  For i = 1 To ToolbarItemCount
-    If IsImage(Toolbar(i)\Image)
-      FreeImage(Toolbar(i)\Image)
-    EndIf
-    Toolbar(i)\Image = 0
-  Next i
+    ; Only external images created by this adapter are owned here.
+    ; Theme images remain owned by ThemeManagement.pb.
+    For i = 1 To ToolbarItemCount
+      If Left(Toolbar(i)\Name$, 8) = "External" And IsImage(Toolbar(i)\Image)
+        FreeImage(Toolbar(i)\Image)
+      EndIf
+      Toolbar(i)\Image = 0
+    Next i
+  EndIf
 EndProcedure
 
 Procedure ToolBarEx_UpdateDebuggerState()
