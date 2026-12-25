@@ -270,7 +270,7 @@ EndProcedure
 Procedure GitHub_Initialize()
   Protected Output.String
 
-  If GitHub_Initialized And GitHub_GitExe$ <> ""
+  If GitHub_Initialized
     ProcedureReturn
   EndIf
 
@@ -297,19 +297,16 @@ EndProcedure
 
 Procedure.i GitHub_RequireGit()
   If GitHub_IsSupported() = #False
-    MessageRequester("GitHub-Integration",
-                     "Die GitHub-Integration ist nur unter Windows verfügbar.",
+    MessageRequester(Language("GitHub", "Title"),
+                     Language("GitHub", "WindowsOnly"),
                      #FLAG_Info)
     ProcedureReturn #False
   EndIf
 
   GitHub_Initialize()
   If GitHub_GitExe$ = ""
-    If MessageRequester("GitHub-Integration",
-                        "Git für Windows wurde nicht gefunden." + #NewLine + #NewLine +
-                        "Bitte installiere Git for Windows:" + #NewLine +
-                        "https://git-scm.com/download/win" + #NewLine + #NewLine +
-                        "Soll die Downloadseite jetzt geöffnet werden?",
+    If MessageRequester(Language("GitHub", "Title"),
+                        Language("GitHub", "GitNotFoundPrompt"),
                         #PB_MessageRequester_YesNo | #FLAG_Info) = #PB_MessageRequester_Yes
       CompilerIf #CompileWindows
         RunProgram("cmd.exe", "/c start " + Chr(34) + Chr(34) + " " +
@@ -326,11 +323,11 @@ Procedure.i GitHub_RunGit(Parameters$, Directory$, *Output.String)
   Protected Result
 
   If GitHub_GitExe$ = ""
-    *Output\s = "Git for Windows ist nicht verfügbar."
+    *Output\s = Language("GitHub", "GitUnavailable")
     ProcedureReturn -1000
   EndIf
   If GitHub_OperationActive
-    *Output\s = "Ein anderer Git-Vorgang wird bereits ausgeführt."
+    *Output\s = Language("GitHub", "OperationInProgress")
     ProcedureReturn -1003
   EndIf
 
@@ -371,9 +368,8 @@ Procedure.i GitHub_EnsureSourcesSaved()
     ProcedureReturn #True
   EndIf
 
-  If MessageRequester("GitHub-Integration",
-                      "Es gibt ungespeicherte Änderungen in IDE-Editoren." + #NewLine + #NewLine +
-                      "Sollen alle geänderten Quelltexte vor diesem Git-Vorgang gespeichert werden?",
+  If MessageRequester(Language("GitHub", "Title"),
+                      Language("GitHub", "SaveSourcesPrompt"),
                       #PB_MessageRequester_YesNo | #FLAG_Question) <> #PB_MessageRequester_Yes
     ProcedureReturn #False
   EndIf
@@ -381,8 +377,8 @@ Procedure.i GitHub_EnsureSourcesSaved()
   SaveAll()
   ForEach FileList()
     If @FileList() <> *ProjectInfo And GetSourceModified(@FileList())
-      MessageRequester("GitHub-Integration",
-                       "Mindestens eine IDE-Änderung konnte nicht gespeichert werden. Der Git-Vorgang wurde abgebrochen.",
+      MessageRequester(Language("GitHub", "Title"),
+                       Language("GitHub", "SaveSourcesFailed"),
                        #FLAG_Error)
       ProcedureReturn #False
     EndIf
@@ -393,9 +389,11 @@ EndProcedure
 
 Procedure GitHub_ShowActionError(Title$, Action$, Output$)
   If Trim(Output$) = ""
-    Output$ = "Git konnte den Vorgang nicht erfolgreich ausführen."
+    Output$ = Language("GitHub", "GenericGitFailure")
   EndIf
-  MessageRequester(Title$, Action$ + " fehlgeschlagen:" + #NewLine + #NewLine + Trim(Output$), #FLAG_Error)
+  MessageRequester(Title$,
+                   LanguagePattern("GitHub", "ActionFailed", "%ACTION%", Action$) + #NewLine + #NewLine + Trim(Output$),
+                   #FLAG_Error)
 EndProcedure
 
 Procedure GitHub_ManagerStatus(Message$, IsError = #False)
@@ -461,22 +459,22 @@ Procedure GitHub_RefreshStatus()
     If Result = 0
       Details$ = Trim(Output\s)
       If Details$ = ""
-        Details$ = "Arbeitsverzeichnis sauber."
+        Details$ = Language("GitHub", "WorkingTreeClean")
       EndIf
     Else
-      Details$ = "Git-Status konnte nicht gelesen werden:" + #NewLine + Trim(Output\s)
+      Details$ = LanguagePattern("GitHub", "StatusReadFailed", "%OUTPUT%", Trim(Output\s))
     EndIf
   Else
-    Details$ = "Kein lokales Git-Repository verfügbar."
+    Details$ = Language("GitHub", "NoLocalRepository")
   EndIf
 
-  Details$ = "Aktiver Branch: " + GitHub_ActiveBranch$ + #NewLine +
-             "Zuordnungsbranch: " + GitHub_Branch$ + #NewLine +
-             "Änderungen:" + #NewLine + Details$
+  Details$ = Language("GitHub", "ActiveBranchLabel") + GitHub_ActiveBranch$ + #NewLine +
+             Language("GitHub", "ConfiguredBranchLabel") + GitHub_Branch$ + #NewLine +
+             Language("GitHub", "ChangesLabel") + #NewLine + Details$
   If GitHub_LastSync$ <> ""
-    Details$ + #NewLine + #NewLine + "Letzter Synchronisierungsstatus: " + GitHub_LastSync$
+    Details$ + #NewLine + #NewLine + Language("GitHub", "LastSyncLabel") + GitHub_LastSync$
   Else
-    Details$ + #NewLine + #NewLine + "Letzter Synchronisierungsstatus: noch keine Aktion in dieser Sitzung."
+    Details$ + #NewLine + #NewLine + Language("GitHub", "LastSyncLabel") + Language("GitHub", "NoSyncYet")
   EndIf
 
   If GitHub_StatusDetailsGadget And IsGadget(GitHub_StatusDetailsGadget)
@@ -486,21 +484,21 @@ Procedure GitHub_RefreshStatus()
   If GitHub_ConfigWarning$ <> ""
     GitHub_ManagerStatus(GitHub_ConfigWarning$, #True)
   ElseIf GitHub_AssociationPending
-    GitHub_ManagerStatus("Ein anderer lokaler Repository-Ordner ist ausgewählt. Speichere die Zuordnung, bevor du synchronisierst.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "AssociationPending"), #True)
   ElseIf GitHub_RepositoryValid = #False
-    GitHub_ManagerStatus("Kein lokales Git-Repository erkannt. Ein Repository kann im Projektordner initialisiert werden.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "NoRepositoryStatus"), #True)
   ElseIf GitHub_Remote$ = ""
-    GitHub_ManagerStatus("Lokales Repository erkannt; es ist kein GitHub-Remote zugeordnet.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "NoRemoteStatus"), #True)
   ElseIf GitHub_RepositoryNameIsValid(GitHub_RepositoryName$) = #False
-    GitHub_ManagerStatus("Der Repository-Name fehlt oder ist ungültig.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "InvalidRepositoryName"), #True)
   ElseIf GitHub_BranchValid = #False
-    GitHub_ManagerStatus("Der bevorzugte Branchname ist ungültig.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "InvalidBranch"), #True)
   ElseIf GitHub_ActiveBranch$ <> GitHub_Branch$
-    GitHub_ManagerStatus("Repository erkannt, aber der aktive Branch weicht vom Zuordnungsbranch ab.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "BranchMismatchStatus"), #True)
   ElseIf GitHub_SyncEnabled
-    GitHub_ManagerStatus("Repository und Remote sind synchronisierbar.")
+    GitHub_ManagerStatus(Language("GitHub", "SyncStatusReady"))
   Else
-    GitHub_ManagerStatus("Das lokale origin-Remote stimmt nicht mit der gespeicherten Projektzuordnung überein.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "RemoteMismatch"), #True)
   EndIf
 
   GitHub_UpdateManagerControls()
@@ -526,18 +524,18 @@ Procedure.i GitHub_OriginMatches(*Output.String)
   Protected Result
 
   If GitHub_Remote$ = "" Or GitHub_RemoteIsSafe(GitHub_Remote$) = #False
-    *Output\s = "Eine gültige, zugangsdatensichere Remote-URL ist nicht zugeordnet."
+    *Output\s = Language("GitHub", "SafeRemoteRequired")
     ProcedureReturn #False
   EndIf
 
   Result = GitHub_RunGit("remote get-url origin", GitHub_RepoRoot$, *Output)
   If Result <> 0
-    *Output\s = "Im lokalen Repository ist kein origin-Remote konfiguriert."
+    *Output\s = Language("GitHub", "OriginNotConfigured")
     ProcedureReturn #False
   EndIf
 
   If Trim(*Output\s) <> GitHub_Remote$
-    *Output\s = "Das lokale origin-Remote stimmt nicht mit der Projektzuordnung überein. Bitte Zuordnung prüfen und speichern."
+    *Output\s = Language("GitHub", "OriginProjectMismatch")
     ProcedureReturn #False
   EndIf
 
@@ -588,7 +586,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
         GitHub_Remote$ = ""
         GitHub_RepositoryName$ = ""
       ElseIf GitHub_Remote$ <> "" And GitHub_RemoteIsSafe(GitHub_Remote$) = #False
-        GitHub_ConfigWarning$ = "Die gespeicherte Remote-URL enthält möglicherweise Zugangsdaten und wird nicht verwendet. Bitte ordne eine URL ohne eingebettete Zugangsdaten zu."
+        GitHub_ConfigWarning$ = Language("GitHub", "SavedRemoteCredentialsWarning")
         GitHub_Remote$ = ""
         GitHub_RepositoryName$ = ""
         GitHub_AssociationDisabled = #True
@@ -598,7 +596,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
       EndIf
       If GitHub_AssociationDisabled = #False And GitHub_Remote$ <> "" And
          GitHub_RepositoryNameIsValid(GitHub_RepositoryName$) = #False
-        GitHub_ConfigWarning$ = "Der gespeicherten GitHub-Zuordnung fehlt ein gültiger Repository-Name."
+        GitHub_ConfigWarning$ = Language("GitHub", "SavedRepositoryNameMissing")
       EndIf
     EndIf
   EndIf
@@ -627,7 +625,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
             GitHub_RepositoryName$ = GitHub_RepositoryNameFromRemote(GitHub_Remote$)
             GitHub_AssociationConfigured = #True
           ElseIf Trim(Output\s) <> ""
-            GitHub_ConfigWarning$ = "Das vorhandene origin-Remote enthält möglicherweise Zugangsdaten und wird nicht übernommen. Verwende Git Credential Manager oder SSH."
+            GitHub_ConfigWarning$ = Language("GitHub", "OriginCredentialsWarning")
             GitHub_AssociationDisabled = #True
             GitHub_AssociationConfigured = #False
           EndIf
@@ -697,22 +695,24 @@ Procedure GitHub_UpdateToolbarState()
   GitHub_SyncEnabled = #False
   GitHub_ActiveBranch$ = ""
 
-  If GitHub_IsSupported() And IsProject And ProjectFile$ <> ""
+  If GitHub_IsSupported()
     GitHub_Initialize()
-    If GitHub_GitExe$ <> "" And GitHub_CheckRepository()
-      GitHub_RepositoryValid = #True
-      GitHub_ActiveBranch$ = GitHub_CurrentBranch()
-      If GitHub_Branch$ <> "" And
-         GitHub_RunGit("check-ref-format --branch " + GitHub_Quote(GitHub_Branch$), GitHub_RepoRoot$, @Output) = 0
-        GitHub_BranchValid = #True
-      EndIf
-      If GitHub_AssociationDisabled = #False And GitHub_AssociationPending = #False And
-         GitHub_Remote$ <> "" And GitHub_BranchValid And
-         GitHub_RepositoryNameIsValid(GitHub_RepositoryName$) And GitHub_ConfigWarning$ = ""
-        If GitHub_OriginMatches(@Output)
-          GitHub_RemoteValid = #True
-          If GitHub_ActiveBranch$ = GitHub_Branch$
-            GitHub_SyncEnabled = #True
+    If IsProject And ProjectFile$ <> ""
+      If GitHub_GitExe$ <> "" And GitHub_CheckRepository()
+        GitHub_RepositoryValid = #True
+        GitHub_ActiveBranch$ = GitHub_CurrentBranch()
+        If GitHub_Branch$ <> "" And
+           GitHub_RunGit("check-ref-format --branch " + GitHub_Quote(GitHub_Branch$), GitHub_RepoRoot$, @Output) = 0
+          GitHub_BranchValid = #True
+        EndIf
+        If GitHub_AssociationDisabled = #False And GitHub_AssociationPending = #False And
+           GitHub_Remote$ <> "" And GitHub_BranchValid And
+           GitHub_RepositoryNameIsValid(GitHub_RepositoryName$) And GitHub_ConfigWarning$ = ""
+          If GitHub_OriginMatches(@Output)
+            GitHub_RemoteValid = #True
+            If GitHub_ActiveBranch$ = GitHub_Branch$
+              GitHub_SyncEnabled = #True
+            EndIf
           EndIf
         EndIf
       EndIf
@@ -724,7 +724,7 @@ EndProcedure
 
 Procedure GitHub_OpenManager()
   If IsProject = 0 Or ProjectFile$ = ""
-    MessageRequester("GitHub-Integration", "Bitte zuerst ein SpiderBasic-Projekt öffnen.", #FLAG_Info)
+    MessageRequester(Language("GitHub", "Title"), Language("GitHub", "ProjectRequired"), #FLAG_Info)
     ProcedureReturn
   EndIf
 
@@ -746,41 +746,42 @@ Procedure GitHub_OpenManager()
     GitHub_RepoRoot$ = GitHub_ProjectDir$
   EndIf
 
-  GitHub_ManagerWindow = OpenWindow(#PB_Any, 0, 0, 760, 430, "GitHub – " + ProjectName(ProjectFile$),
+  GitHub_ManagerWindow = OpenWindow(#PB_Any, 0, 0, 760, 430,
+                                    LanguagePattern("GitHub", "WindowTitle", "%PROJECT%", ProjectName(ProjectFile$)),
                                     #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
   If GitHub_ManagerWindow = 0
     ProcedureReturn
   EndIf
 
-  TextGadget(#PB_Any, 12, 12, 108, 22, "Repository:")
+  TextGadget(#PB_Any, 12, 12, 108, 22, Language("GitHub", "RepositoryLabel"))
   GitHub_RepositoryGadget = StringGadget(#PB_Any, 126, 8, 300, 26, GitHub_RepositoryName$)
-  TextGadget(#PB_Any, 12, 46, 108, 22, "Lokaler Ordner:")
+  TextGadget(#PB_Any, 12, 46, 108, 22, Language("GitHub", "LocalFolderLabel"))
   GitHub_RootGadget = StringGadget(#PB_Any, 126, 42, 540, 26, GitHub_RepoRoot$)
-  GitHub_BrowseButton = ButtonGadget(#PB_Any, 674, 42, 74, 26, "Ordner...")
+  GitHub_BrowseButton = ButtonGadget(#PB_Any, 674, 42, 74, 26, Language("GitHub", "BrowseButton"))
 
-  TextGadget(#PB_Any, 12, 80, 108, 22, "GitHub-Remote:")
+  TextGadget(#PB_Any, 12, 80, 108, 22, Language("GitHub", "RemoteLabel"))
   GitHub_RemoteGadget = StringGadget(#PB_Any, 126, 76, 622, 26, GitHub_Remote$)
 
-  TextGadget(#PB_Any, 12, 114, 108, 22, "Branch:")
+  TextGadget(#PB_Any, 12, 114, 108, 22, Language("GitHub", "BranchLabel"))
   GitHub_BranchGadget = StringGadget(#PB_Any, 126, 110, 190, 26, GitHub_Branch$)
-  GitHub_SwitchBranchButton = ButtonGadget(#PB_Any, 326, 110, 144, 26, "Branch wechseln")
-  TextGadget(#PB_Any, 484, 114, 264, 22, "Git " + GitHub_GitVersion$)
+  GitHub_SwitchBranchButton = ButtonGadget(#PB_Any, 326, 110, 144, 26, Language("GitHub", "SwitchBranchButton"))
+  TextGadget(#PB_Any, 484, 114, 264, 22, Language("GitHub", "GitVersionLabel") + GitHub_GitVersion$)
 
   GitHub_StatusGadget = TextGadget(#PB_Any, 12, 146, 736, 22, "")
   GitHub_StatusDetailsGadget = EditorGadget(#PB_Any, 12, 170, 736, 116, #PB_Editor_ReadOnly)
 
-  GitHub_InitButton = ButtonGadget(#PB_Any, 12, 296, 112, 30, "Repository init.")
-  GitHub_SaveButton = ButtonGadget(#PB_Any, 132, 296, 142, 30, "Zuordnung speichern")
-  GitHub_RemoveButton = ButtonGadget(#PB_Any, 282, 296, 138, 30, "Zuordnung entfernen")
-  GitHub_RefreshButton = ButtonGadget(#PB_Any, 428, 296, 120, 30, "Status aktualisieren")
-  GitHub_FetchButton = ButtonGadget(#PB_Any, 556, 296, 58, 30, "Fetch")
-  GitHub_PullButton = ButtonGadget(#PB_Any, 620, 296, 58, 30, "Pull")
-  GitHub_PushButton = ButtonGadget(#PB_Any, 684, 296, 64, 30, "Push")
+  GitHub_InitButton = ButtonGadget(#PB_Any, 12, 296, 112, 30, Language("GitHub", "InitializeButton"))
+  GitHub_SaveButton = ButtonGadget(#PB_Any, 132, 296, 142, 30, Language("GitHub", "SaveAssociationButton"))
+  GitHub_RemoveButton = ButtonGadget(#PB_Any, 282, 296, 138, 30, Language("GitHub", "RemoveAssociationButton"))
+  GitHub_RefreshButton = ButtonGadget(#PB_Any, 428, 296, 120, 30, Language("GitHub", "RefreshStatusButton"))
+  GitHub_FetchButton = ButtonGadget(#PB_Any, 556, 296, 58, 30, Language("GitHub", "FetchButton"))
+  GitHub_PullButton = ButtonGadget(#PB_Any, 620, 296, 58, 30, Language("GitHub", "PullButton"))
+  GitHub_PushButton = ButtonGadget(#PB_Any, 684, 296, 64, 30, Language("GitHub", "PushButton"))
 
-  TextGadget(#PB_Any, 12, 342, 108, 22, "Commit-Nachricht:")
+  TextGadget(#PB_Any, 12, 342, 108, 22, Language("GitHub", "CommitMessageLabel"))
   GitHub_CommitMessageGadget = StringGadget(#PB_Any, 126, 338, 496, 26, "")
-  GitHub_CommitButton = ButtonGadget(#PB_Any, 632, 338, 116, 30, "Commit erstellen")
-  GitHub_CloseButton = ButtonGadget(#PB_Any, 658, 384, 90, 28, "Schließen")
+  GitHub_CommitButton = ButtonGadget(#PB_Any, 632, 338, 116, 30, Language("GitHub", "CommitButton"))
+  GitHub_CloseButton = ButtonGadget(#PB_Any, 658, 384, 90, 28, Language("GitHub", "CloseButton"))
 
   GitHub_RefreshStatus()
 EndProcedure
@@ -807,12 +808,12 @@ Procedure.i GitHub_SaveAssociation()
   OldAssociationPending = GitHub_AssociationPending
 
   If SelectedRoot$ = "" Or Remote$ = "" Or Branch$ = ""
-    GitHub_ManagerStatus("Lokaler Ordner, Remote und Branch müssen angegeben werden.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "AssociationFieldsRequired"), #True)
     ProcedureReturn #False
   EndIf
 
   If GitHub_RemoteIsSafe(Remote$) = #False
-    GitHub_ManagerStatus("Remote-URL ungültig oder enthält möglicherweise Zugangsdaten. Verwende HTTPS ohne Benutzerinfo oder SSH mit dem Benutzer git.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "UnsafeRemote"), #True)
     ProcedureReturn #False
   EndIf
 
@@ -820,25 +821,25 @@ Procedure.i GitHub_SaveAssociation()
     RepositoryName$ = GitHub_RepositoryNameFromRemote(Remote$)
   EndIf
   If GitHub_RepositoryNameIsValid(RepositoryName$) = #False
-    GitHub_ManagerStatus("Ein gültiger Repository-Name muss angegeben werden.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "RepositoryNameRequired"), #True)
     ProcedureReturn #False
   EndIf
 
   If FileSize(SelectedRoot$) <> -2
-    GitHub_ManagerStatus("Das lokale Repository-Verzeichnis existiert nicht.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "LocalRepositoryDirectoryMissing"), #True)
     ProcedureReturn #False
   EndIf
 
   Result = GitHub_RunGit("rev-parse --show-toplevel", SelectedRoot$, @Output)
   If Result <> 0 Or Trim(Output\s) = ""
-    GitHub_ManagerStatus("Der ausgewählte Ordner ist kein vorhandenes Git-Repository.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "SelectedFolderNotRepository"), #True)
     ProcedureReturn #False
   EndIf
   SelectedRoot$ = Trim(Output\s)
 
   Result = GitHub_RunGit("check-ref-format --branch " + GitHub_Quote(Branch$), SelectedRoot$, @Output)
   If Result <> 0
-    GitHub_ManagerStatus("Der angegebene Branchname ist ungültig.", #True)
+    GitHub_ManagerStatus(Language("GitHub", "InvalidBranch"), #True)
     ProcedureReturn #False
   EndIf
 
@@ -846,11 +847,10 @@ Procedure.i GitHub_SaveAssociation()
   If Result = 0
     ExistingRemote$ = Trim(RemoteOutput\s)
     If ExistingRemote$ <> Remote$
-      If MessageRequester("GitHub-Integration",
-                          "Im lokalen Repository ist bereits ein anderes origin-Remote konfiguriert." + #NewLine + #NewLine +
-                          "Soll das bestehende origin-Remote durch die angegebene Remote-URL ersetzt werden?",
+      If MessageRequester(Language("GitHub", "Title"),
+                          Language("GitHub", "ReplaceOriginPrompt"),
                           #PB_MessageRequester_YesNo | #FLAG_Question) <> #PB_MessageRequester_Yes
-        GitHub_ManagerStatus("Zuordnung nicht gespeichert; das bestehende origin-Remote blieb unverändert.")
+        GitHub_ManagerStatus(Language("GitHub", "AssociationNotSaved"))
         ProcedureReturn #False
       EndIf
       Result = GitHub_RunGit("remote set-url origin " + GitHub_Quote(Remote$), SelectedRoot$, @Output)
@@ -863,7 +863,7 @@ Procedure.i GitHub_SaveAssociation()
   EndIf
 
   If Result <> 0
-    GitHub_ManagerStatus("Git-Remote konnte nicht gespeichert werden: " + Trim(Output\s), #True)
+    GitHub_ManagerStatus(LanguagePattern("GitHub", "RemoteSaveFailed", "%OUTPUT%", Trim(Output\s)), #True)
     ProcedureReturn #False
   EndIf
 
@@ -903,7 +903,7 @@ Procedure.i GitHub_SaveAssociation()
   GitHub_AssociationConfigured = OldAssociationConfigured
   GitHub_AssociationPending = OldAssociationPending
   GitHub_UpdateToolbarState()
-  GitHub_ManagerStatus("Die SpiderBasic-Projektdatei konnte nicht gespeichert werden.", #True)
+  GitHub_ManagerStatus(Language("GitHub", "ProjectFileSaveFailed"), #True)
   ProcedureReturn #False
 EndProcedure
 
@@ -930,7 +930,7 @@ Procedure.i GitHub_RemoveAssociation()
   If SaveProject(#True)
     GitHub_UpdateToolbarState()
     GitHub_RefreshStatus()
-    GitHub_ManagerStatus("IDE-Zuordnung entfernt. Das lokale Repository und dessen Git-Remote wurden nicht verändert.")
+    GitHub_ManagerStatus(Language("GitHub", "AssociationRemoved"))
     ProcedureReturn #True
   EndIf
 
@@ -944,7 +944,7 @@ Procedure.i GitHub_RemoveAssociation()
   SetGadgetText(GitHub_RepositoryGadget, OldName$)
   SetGadgetText(GitHub_RemoteGadget, OldRemote$)
   GitHub_RefreshStatus()
-  GitHub_ManagerStatus("Die Zuordnung konnte nicht aus der Projektdatei entfernt werden.", #True)
+  GitHub_ManagerStatus(Language("GitHub", "AssociationRemoveFailed"), #True)
   ProcedureReturn #False
 EndProcedure
 
@@ -954,7 +954,7 @@ Procedure.i GitHub_DoInitialize(*Output.String)
   SelectedRoot$ = Trim(GetGadgetText(GitHub_RootGadget))
   Branch$ = Trim(GetGadgetText(GitHub_BranchGadget))
   If SelectedRoot$ = "" Or FileSize(SelectedRoot$) <> -2
-    *Output\s = "Der lokale Projektordner existiert nicht."
+    *Output\s = Language("GitHub", "ProjectDirectoryMissing")
     ProcedureReturn #False
   EndIf
 
@@ -963,12 +963,12 @@ Procedure.i GitHub_DoInitialize(*Output.String)
   EndIf
   Result = GitHub_RunGit("check-ref-format --branch " + GitHub_Quote(Branch$), SelectedRoot$, *Output)
   If Result <> 0
-    *Output\s = "Der angegebene Branchname ist ungültig."
+    *Output\s = Language("GitHub", "InvalidBranch")
     ProcedureReturn #False
   EndIf
 
   If GitHub_RunGit("rev-parse --show-toplevel", SelectedRoot$, *Output) = 0
-    *Output\s = "Der ausgewählte Ordner gehört bereits zu einem Git-Repository."
+    *Output\s = Language("GitHub", "AlreadyRepository")
     ProcedureReturn #False
   EndIf
 
@@ -979,7 +979,7 @@ Procedure.i GitHub_DoInitialize(*Output.String)
 
   Result = GitHub_RunGit("symbolic-ref HEAD " + GitHub_Quote("refs/heads/" + Branch$), SelectedRoot$, *Output)
   If Result <> 0
-    *Output\s = "Repository wurde initialisiert, aber der gewünschte Branch konnte nicht gesetzt werden: " + Trim(*Output\s)
+    *Output\s = LanguagePattern("GitHub", "InitBranchFailed", "%OUTPUT%", Trim(*Output\s))
     ProcedureReturn #False
   EndIf
 
@@ -990,7 +990,7 @@ Procedure.i GitHub_DoInitialize(*Output.String)
   GitHub_RepositoryValid = #True
   GitHub_ActiveBranch$ = Branch$
   SetGadgetText(GitHub_BranchGadget, Branch$)
-  *Output\s = "Lokales Repository wurde initialisiert."
+  *Output\s = Language("GitHub", "RepositoryInitialized")
   ProcedureReturn #True
 EndProcedure
 
@@ -999,23 +999,23 @@ Procedure.i GitHub_DoSwitchBranch(*Output.String)
 
   Branch$ = Trim(GetGadgetText(GitHub_BranchGadget))
   If Branch$ = ""
-    *Output\s = "Ein Branchname muss angegeben werden."
+    *Output\s = Language("GitHub", "BranchNameRequired")
     ProcedureReturn #False
   EndIf
 
   Result = GitHub_RunGit("check-ref-format --branch " + GitHub_Quote(Branch$), GitHub_RepoRoot$, *Output)
   If Result <> 0
-    *Output\s = "Der angegebene Branchname ist ungültig."
+    *Output\s = Language("GitHub", "InvalidBranch")
     ProcedureReturn #False
   EndIf
 
   If GitHub_EnsureSourcesSaved() = #False
-    *Output\s = "Branchwechsel wegen ungespeicherter IDE-Änderungen abgebrochen."
+    *Output\s = Language("GitHub", "BranchSwitchUnsavedAborted")
     ProcedureReturn #False
   EndIf
 
   If GitHub_WorktreeClean(@Details) = #False
-    *Output\s = "Ungesicherte Änderungen müssen vor einem Branchwechsel committet oder anderweitig gesichert werden:" + #NewLine + Details\s
+    *Output\s = LanguagePattern("GitHub", "BranchSwitchLocalChanges", "%DETAILS%", Details\s)
     ProcedureReturn #False
   EndIf
 
@@ -1031,7 +1031,7 @@ Procedure.i GitHub_DoSwitchBranch(*Output.String)
                              GitHub_Quote("origin/" + Branch$), GitHub_RepoRoot$, *Output)
     EndIf
   Else
-    *Output\s = "Der Branch existiert nicht lokal. Speichere zuerst eine gültige Remote-Zuordnung oder verwende einen lokalen Branch."
+    *Output\s = Language("GitHub", "BranchNotAvailable")
     ProcedureReturn #False
   EndIf
   If Result <> 0
@@ -1041,14 +1041,14 @@ Procedure.i GitHub_DoSwitchBranch(*Output.String)
   If GitHub_AssociationPending = #False
     GitHub_Branch$ = Branch$
     If GitHub_Remote$ <> "" And SaveProject(#True) = #False
-      *Output\s = "Branch wurde gewechselt, aber die Projektdatei konnte nicht gespeichert werden."
+      *Output\s = Language("GitHub", "BranchChangedProjectSaveFailed")
       GitHub_UpdateToolbarState()
       ProcedureReturn #False
     EndIf
   EndIf
 
   GitHub_UpdateToolbarState()
-  *Output\s = "Aktiver Branch wurde auf '" + Branch$ + "' gewechselt."
+  *Output\s = LanguagePattern("GitHub", "BranchChanged", "%BRANCH%", Branch$)
   ProcedureReturn #True
 EndProcedure
 
@@ -1056,29 +1056,29 @@ Procedure.i GitHub_DoCommit(*Output.String)
   Protected Message$, Details.String, Result, CurrentBranch$
 
   If GitHub_CheckRepository() = #False
-    *Output\s = "Das lokale Repository ist nicht verfügbar."
+    *Output\s = Language("GitHub", "RepositoryUnavailable")
     ProcedureReturn -1
   EndIf
 
   CurrentBranch$ = GitHub_CurrentBranch()
   If GitHub_Branch$ <> "" And CurrentBranch$ <> GitHub_Branch$
-    *Output\s = "Der aktive Branch weicht vom bevorzugten Branch ab. Wechsle zuerst den Branch oder passe die Zuordnung an."
+    *Output\s = Language("GitHub", "ActiveBranchPreferredMismatch")
     ProcedureReturn -2
   EndIf
 
   Message$ = Trim(GetGadgetText(GitHub_CommitMessageGadget))
   If Message$ = ""
-    *Output\s = "Eine Commit-Nachricht muss angegeben werden."
+    *Output\s = Language("GitHub", "CommitMessageRequired")
     ProcedureReturn -3
   EndIf
 
   Result = GitHub_RunGit("status --porcelain", GitHub_RepoRoot$, @Details)
   If Result <> 0
-    *Output\s = "Repository-Status konnte nicht gelesen werden: " + Trim(Details\s)
+    *Output\s = LanguagePattern("GitHub", "RepositoryStatusReadFailed", "%OUTPUT%", Trim(Details\s))
     ProcedureReturn Result
   EndIf
   If Trim(Details\s) = ""
-    *Output\s = "Es gibt keine Änderungen zu committen."
+    *Output\s = Language("GitHub", "NoChangesToCommit")
     ProcedureReturn -4
   EndIf
 
@@ -1097,7 +1097,7 @@ EndProcedure
 
 Procedure.i GitHub_DoFetch(*Output.String)
   If GitHub_Remote$ = "" Or GitHub_Branch$ = "" Or GitHub_CheckRepository() = #False
-    *Output\s = "Repository-Zuordnung fehlt oder das lokale Repository ist nicht verfügbar."
+    *Output\s = Language("GitHub", "AssociationOrRepositoryUnavailable")
     ProcedureReturn -1
   EndIf
   If GitHub_OriginMatches(*Output) = #False
@@ -1110,18 +1110,18 @@ Procedure.i GitHub_DoPull(*Output.String)
   Protected CurrentBranch$, Details.String, Result
 
   If GitHub_Remote$ = "" Or GitHub_Branch$ = "" Or GitHub_CheckRepository() = #False
-    *Output\s = "Repository-Zuordnung fehlt oder das lokale Repository ist nicht verfügbar."
+    *Output\s = Language("GitHub", "AssociationOrRepositoryUnavailable")
     ProcedureReturn -1
   EndIf
 
   CurrentBranch$ = GitHub_CurrentBranch()
   If CurrentBranch$ <> GitHub_Branch$
-    *Output\s = "Der lokale Branch '" + CurrentBranch$ + "' stimmt nicht mit dem zugeordneten Branch '" + GitHub_Branch$ + "' überein."
+    *Output\s = ReplaceString(ReplaceString(Language("GitHub", "BranchAssociationMismatch"), "%ACTIVE%", CurrentBranch$), "%PREFERRED%", GitHub_Branch$)
     ProcedureReturn -2
   EndIf
 
   If GitHub_EnsureSourcesSaved() = #False
-    *Output\s = "Pull wegen ungespeicherter IDE-Änderungen abgebrochen."
+    *Output\s = Language("GitHub", "PullUnsavedAborted")
     ProcedureReturn -3
   EndIf
 
@@ -1130,7 +1130,7 @@ Procedure.i GitHub_DoPull(*Output.String)
   EndIf
 
   If GitHub_WorktreeClean(@Details) = #False
-    *Output\s = "Lokale Änderungen vorhanden. Pull wurde zum Schutz der Dateien abgebrochen:" + #NewLine + Details\s
+    *Output\s = LanguagePattern("GitHub", "PullLocalChanges", "%DETAILS%", Details\s)
     ProcedureReturn -5
   EndIf
 
@@ -1142,13 +1142,13 @@ Procedure.i GitHub_DoPush(*Output.String)
   Protected CurrentBranch$, Details.String
 
   If GitHub_Remote$ = "" Or GitHub_Branch$ = "" Or GitHub_CheckRepository() = #False
-    *Output\s = "Repository-Zuordnung fehlt oder das lokale Repository ist nicht verfügbar."
+    *Output\s = Language("GitHub", "AssociationOrRepositoryUnavailable")
     ProcedureReturn -1
   EndIf
 
   CurrentBranch$ = GitHub_CurrentBranch()
   If CurrentBranch$ <> GitHub_Branch$
-    *Output\s = "Der lokale Branch '" + CurrentBranch$ + "' stimmt nicht mit dem zugeordneten Branch '" + GitHub_Branch$ + "' überein."
+    *Output\s = ReplaceString(ReplaceString(Language("GitHub", "BranchAssociationMismatch"), "%ACTIVE%", CurrentBranch$), "%PREFERRED%", GitHub_Branch$)
     ProcedureReturn -2
   EndIf
 
@@ -1157,7 +1157,7 @@ Procedure.i GitHub_DoPush(*Output.String)
   EndIf
 
   If GitHub_WorktreeClean(@Details) = #False
-    *Output\s = "Lokale Änderungen müssen zuerst gezielt committet werden:" + #NewLine + Details\s
+    *Output\s = LanguagePattern("GitHub", "PushLocalChanges", "%DETAILS%", Details\s)
     ProcedureReturn -4
   EndIf
 
@@ -1165,7 +1165,7 @@ Procedure.i GitHub_DoPush(*Output.String)
 EndProcedure
 
 Procedure GitHub_ManagerAction(Action$)
-  Protected Output.String, Result
+  Protected Output.String, Result, ActionName$
 
   Select Action$
     Case "Fetch"
@@ -1176,25 +1176,30 @@ Procedure GitHub_ManagerAction(Action$)
       Result = GitHub_DoPush(@Output)
   EndSelect
 
+  ActionName$ = Language("GitHub", Action$)
   If Result = 0
-    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + " – " + Action$ + ": erfolgreich"
+    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) +
+                       LanguagePattern("GitHub", "LastActionSuccess", "%ACTION%", ActionName$)
   Else
-    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + " – " + Action$ + ": fehlgeschlagen"
+    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) +
+                       LanguagePattern("GitHub", "LastActionFailed", "%ACTION%", ActionName$)
   EndIf
 
   If Trim(Output\s) = ""
     If Result = 0
-      Output\s = "Git-Vorgang wurde erfolgreich beendet."
+      Output\s = Language("GitHub", "GitOperationSucceeded")
     Else
-      Output\s = "Git konnte den Vorgang nicht erfolgreich ausführen. Fehlercode: " + Str(Result)
+      Output\s = LanguagePattern("GitHub", "GitOperationFailedCode", "%CODE%", Str(Result))
     EndIf
   EndIf
 
   GitHub_RefreshStatus()
   If Result = 0
-    GitHub_ManagerStatus(Action$ + " erfolgreich. " + Trim(Output\s))
+    GitHub_ManagerStatus(ReplaceString(LanguagePattern("GitHub", "ActionSuccessStatus", "%ACTION%", ActionName$),
+                                       "%OUTPUT%", Trim(Output\s)))
   Else
-    GitHub_ManagerStatus(Action$ + " fehlgeschlagen: " + Trim(Output\s), #True)
+    GitHub_ManagerStatus(ReplaceString(LanguagePattern("GitHub", "ActionFailureStatus", "%ACTION%", ActionName$),
+                                       "%OUTPUT%", Trim(Output\s)), #True)
   EndIf
 EndProcedure
 
@@ -1202,7 +1207,7 @@ Procedure GitHub_Synchronize()
   Protected Output.String, Details.String, Result
 
   If IsProject = 0 Or ProjectFile$ = ""
-    MessageRequester("GitHub", "Bitte zuerst ein SpiderBasic-Projekt öffnen.", #FLAG_Info)
+    MessageRequester(Language("GitHub", "Title"), Language("GitHub", "ProjectRequired"), #FLAG_Info)
     ProcedureReturn
   EndIf
 
@@ -1217,65 +1222,67 @@ Procedure GitHub_Synchronize()
 
   GitHub_UpdateToolbarState()
   If GitHub_SyncEnabled = #False
-    GitHub_ShowActionError("GitHub", "Synchronisation", "Repository, Remote oder Branchzuordnung ist nicht synchronisierbar. Bitte die Verwaltung prüfen.")
+    GitHub_ShowActionError(Language("GitHub", "Title"), Language("GitHub", "SyncAction"),
+                           Language("GitHub", "SyncNotPossible"))
     ProcedureReturn
   EndIf
 
   If GitHub_EnsureSourcesSaved() = #False
-    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + " – Synchronisation wegen ungespeicherter IDE-Änderungen abgebrochen"
+    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + Language("GitHub", "LastSyncUnsavedAborted")
     If GitHub_ManagerWindow And IsWindow(GitHub_ManagerWindow)
       GitHub_RefreshStatus()
-      GitHub_ManagerStatus("Synchronisation wegen ungespeicherter IDE-Änderungen abgebrochen.", #True)
+      GitHub_ManagerStatus(Language("GitHub", "SyncUnsavedAborted"), #True)
     EndIf
     ProcedureReturn
   EndIf
 
   If GitHub_WorktreeClean(@Details) = #False
-    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + " – Synchronisation abgebrochen: lokale Änderungen"
-    GitHub_ShowActionError("GitHub", "Synchronisation", "Lokale Änderungen müssen vor dem Synchronisieren gesichert oder committet werden:" + #NewLine + Details\s)
+    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + Language("GitHub", "LastSyncLocalChangesAborted")
+    GitHub_ShowActionError(Language("GitHub", "Title"), Language("GitHub", "SyncAction"),
+                           LanguagePattern("GitHub", "SyncLocalChanges", "%DETAILS%", Details\s))
     If GitHub_ManagerWindow And IsWindow(GitHub_ManagerWindow)
       GitHub_RefreshStatus()
-      GitHub_ManagerStatus("Synchronisation wegen lokaler Änderungen abgebrochen.", #True)
+      GitHub_ManagerStatus(Language("GitHub", "SyncLocalChangesAborted"), #True)
     EndIf
     ProcedureReturn
   EndIf
 
   Result = GitHub_DoFetch(@Output)
   If Result <> 0
-    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + " – Fetch fehlgeschlagen"
+    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + Language("GitHub", "LastFetchFailed")
     GitHub_RefreshStatus()
-    GitHub_ShowActionError("GitHub", "Fetch", Output\s)
+    GitHub_ShowActionError(Language("GitHub", "Title"), Language("GitHub", "FetchButton"), Output\s)
     ProcedureReturn
   EndIf
 
   Result = GitHub_DoPull(@Output)
   If Result <> 0
-    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + " – Synchronisation fehlgeschlagen"
+    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + Language("GitHub", "LastSyncFailed")
     GitHub_RefreshStatus()
-    GitHub_ShowActionError("GitHub", "Synchronisation", Output\s)
+    GitHub_ShowActionError(Language("GitHub", "Title"), Language("GitHub", "SyncAction"), Output\s)
     ProcedureReturn
   EndIf
 
   Result = GitHub_DoPush(@Output)
   If Result <> 0
-    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + " – Pull erfolgreich, Push fehlgeschlagen"
+    GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + Language("GitHub", "LastPushFailed")
     GitHub_RefreshStatus()
     If GitHub_ManagerWindow And IsWindow(GitHub_ManagerWindow)
-      GitHub_ManagerStatus("Pull erfolgreich, Push fehlgeschlagen: " + Trim(Output\s), #True)
+      GitHub_ManagerStatus(LanguagePattern("GitHub", "PullSucceededPushFailed", "%OUTPUT%", Trim(Output\s)), #True)
     EndIf
-    GitHub_ShowActionError("GitHub", "Push", Output\s)
+    GitHub_ShowActionError(Language("GitHub", "Title"), Language("GitHub", "PushButton"), Output\s)
     ProcedureReturn
   EndIf
 
-  GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + " – Synchronisation erfolgreich"
+  GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + Language("GitHub", "LastSyncSucceeded")
   GitHub_RefreshStatus()
-  MessageRequester("GitHub", "Synchronisation erfolgreich.", #FLAG_Info)
+  MessageRequester(Language("GitHub", "Title"), Language("GitHub", "SyncSucceeded"), #FLAG_Info)
 EndProcedure
 
 Procedure GitHub_OpenManagerFolder()
   Protected Selected$, SavedRoot$, Output.String, Result, IsRepository
 
-  Selected$ = PathRequester("Lokales Git-Arbeitsverzeichnis auswählen", GetGadgetText(GitHub_RootGadget))
+  Selected$ = PathRequester(Language("GitHub", "SelectWorkingDirectory"), GetGadgetText(GitHub_RootGadget))
   If Selected$ <> ""
     SavedRoot$ = GitHub_ProjectDir$
     If GitHub_RepoRelative$ <> ""
@@ -1315,13 +1322,13 @@ Procedure GitHub_OpenManagerFolder()
           SetGadgetText(GitHub_RemoteGadget, Trim(Output\s))
           SetGadgetText(GitHub_RepositoryGadget, GitHub_RepositoryNameFromRemote(Trim(Output\s)))
         Else
-          GitHub_ConfigWarning$ = "Das origin-Remote enthält möglicherweise Zugangsdaten und wurde nicht übernommen."
+          GitHub_ConfigWarning$ = Language("GitHub", "OriginCredentialsWarning")
           SetGadgetText(GitHub_RemoteGadget, "")
           SetGadgetText(GitHub_RepositoryGadget, "")
         EndIf
       EndIf
 
-      GitHub_ManagerStatus("Lokales Repository erkannt.")
+      GitHub_ManagerStatus(Language("GitHub", "LocalRepositoryDetected"))
     Else
       GitHub_AssociationPending = Bool(LCase(SavedRoot$) <> LCase(Selected$))
       If GitHub_AssociationPending
@@ -1332,7 +1339,7 @@ Procedure GitHub_OpenManagerFolder()
 
     GitHub_RefreshStatus()
     If IsRepository = #False
-      GitHub_ManagerStatus("Der ausgewählte Ordner ist kein Git-Repository.", #True)
+      GitHub_ManagerStatus(Language("GitHub", "SelectedFolderNotRepository"), #True)
     EndIf
   EndIf
 EndProcedure
@@ -1360,7 +1367,7 @@ Procedure.i GitHub_HandleEvent(EventID)
             GitHub_ManagerStatus(Trim(Output\s))
           Else
             If Trim(Output\s) = ""
-              Output\s = "Repository konnte nicht initialisiert werden."
+              Output\s = Language("GitHub", "RepositoryInitializationFailed")
             EndIf
             GitHub_ManagerStatus(Trim(Output\s), #True)
           EndIf
@@ -1375,7 +1382,7 @@ Procedure.i GitHub_HandleEvent(EventID)
             GitHub_ManagerStatus(Trim(Output\s))
           Else
             If Trim(Output\s) = ""
-              Output\s = "Branch konnte nicht gewechselt werden."
+              Output\s = Language("GitHub", "BranchSwitchFailed")
             EndIf
             GitHub_ManagerStatus(Trim(Output\s), #True)
           EndIf
@@ -1385,12 +1392,12 @@ Procedure.i GitHub_HandleEvent(EventID)
           Result = GitHub_DoCommit(@Output)
           GitHub_RefreshStatus()
           If Result = 0
-            GitHub_ManagerStatus("Commit erfolgreich. " + Trim(Output\s))
+            GitHub_ManagerStatus(ReplaceString(Language("GitHub", "CommitSuccessStatus"), "%OUTPUT%", Trim(Output\s)))
           Else
             If Trim(Output\s) = ""
-              Output\s = "Git konnte den Commit nicht erstellen. Fehlercode: " + Str(Result)
+              Output\s = LanguagePattern("GitHub", "CommitFailedCode", "%CODE%", Str(Result))
             EndIf
-            GitHub_ManagerStatus("Commit fehlgeschlagen: " + Trim(Output\s), #True)
+            GitHub_ManagerStatus(ReplaceString(Language("GitHub", "CommitFailedStatus"), "%OUTPUT%", Trim(Output\s)), #True)
           EndIf
         Case GitHub_FetchButton
           GitHub_ManagerAction("Fetch")

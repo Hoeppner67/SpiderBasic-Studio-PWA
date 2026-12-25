@@ -879,8 +879,8 @@ Module ToolBar
     
   EndProcedure
   
-  Procedure.i HitTest_()
-    ; Index of the enabled button under the mouse
+  Procedure.i HitTest_(IncludeDisabled.i=#False)
+    ; Include disabled buttons only for hover detection, never for click events.
     Protected.i X, Y, Index = #NoIndex
     
     X = GetGadgetAttribute(TBEx()\CanvasNum, #PB_Canvas_MouseX)
@@ -888,7 +888,8 @@ Module ToolBar
     
     PushListPosition(TBEx()\Items())
     ForEach TBEx()\Items()
-      If TBEx()\Items()\Flags & (#Hide | #Disable) : Continue : EndIf
+      If TBEx()\Items()\Flags & #Hide : Continue : EndIf
+      If IncludeDisabled = #False And (TBEx()\Items()\Flags & #Disable) : Continue : EndIf
       Select TBEx()\Items()\Type
         Case #ImageButton, #TextButton
           If X >= TBEx()\Items()\X And X < TBEx()\Items()\X + TBEx()\Items()\Width
@@ -909,7 +910,7 @@ Module ToolBar
     
     If FindMapElement(TBEx(), Str(EventGadget()))
       
-      Index = HitTest_()
+      Index = HitTest_(#True)
       If Index = TBEx()\Buttons\Focus : ProcedureReturn : EndIf
       
       TBEx()\Buttons\Focus = Index
