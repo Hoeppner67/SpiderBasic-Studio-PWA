@@ -5,7 +5,7 @@
 ; --------------------------------------------------------------------------------------------
 
 CompilerIf #SpiderBasic
-  #NB_ToolbarMenuItems = 101-22 ; menu items specified in the datasection
+  #NB_ToolbarMenuItems = 101-20 ; menu items specified in the datasection
 CompilerElse
   #NB_ToolbarMenuItems = 101 ; menu items specified in the datasection
 CompilerEndIf
@@ -590,6 +590,8 @@ DataSection
   Data.l #MENU_Diff:                Data$ "Menu:Diff"
   CompilerIf #SpiderBasic
     Data.l #MENU_WebView:             Data$ "Menu:WebView"
+    Data.l #MENU_GitHubManager:       Data$ "Menu:GitHubManager"
+    Data.l #MENU_GitHubSync:          Data$ "Menu:GitHubSync"
   CompilerEndIf
   Data.l #MENU_AddTools:            Data$ "Menu:AddTools"
   
