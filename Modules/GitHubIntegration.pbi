@@ -320,23 +320,6 @@ Procedure GitHub_ProjectClosed()
   GitHub_UpdateToolbarState()
 EndProcedure
 
-Procedure GitHub_LoadToolbarImages()
-  ; These images belong to the active theme and are recreated whenever the toolbar is built.
-  If IsImage(GitHub_ManagerImage)
-    FreeImage(GitHub_ManagerImage)
-  EndIf
-  If IsImage(GitHub_SyncImage)
-    FreeImage(GitHub_SyncImage)
-  EndIf
-  GitHub_ManagerImage = Theme_LoadImage(#PB_Any, "Menu:GitHubManager")
-  GitHub_SyncImage    = Theme_LoadImage(#PB_Any, "Menu:GitHubSync")
-
-  ; Keep diagnostics until both icons have been confirmed in the packaged theme.
-  Debug "GitHub toolbar theme images:"
-  Debug "  Manager handle=" + Str(GitHub_ManagerImage) + ", valid=" + Str(Bool(IsImage(GitHub_ManagerImage)))
-  Debug "  Sync handle=" + Str(GitHub_SyncImage) + ", valid=" + Str(Bool(IsImage(GitHub_SyncImage)))
-EndProcedure
-
 Procedure GitHub_UpdateToolbarState()
   ToolBarEx_UpdateGitHubState()
   If IsToolBar(#TOOLBAR)
@@ -351,17 +334,22 @@ Procedure GitHub_UpdateToolbarState()
 EndProcedure
 
 Procedure GitHub_AddToolbarButtons()
-  GitHub_LoadToolbarImages()
+  Protected ManagerImage, SyncImage
+
+  ; Use the same theme-loaded image handles as all other toolbar menu icons.
+  ManagerImage = ToolbarMenuImage(#MENU_GitHubManager)
+  SyncImage    = ToolbarMenuImage(#MENU_GitHubSync)
+
   ToolBarSeparator()
-  If GitHub_ManagerImage
-    ToolBarImageButton(#MENU_GitHubManager, ImageID(GitHub_ManagerImage))
+  If ManagerImage
+    ToolBarImageButton(#MENU_GitHubManager, ManagerImage)
   Else
     ToolBarImageButton(#MENU_GitHubManager, ImageID(#IMAGE_ToolBar_Missing))
   EndIf
   ToolBarToolTip(#TOOLBAR, #MENU_GitHubManager, "GitHub-Verwaltung")
 
-  If GitHub_SyncImage
-    ToolBarImageButton(#MENU_GitHubSync, ImageID(GitHub_SyncImage))
+  If SyncImage
+    ToolBarImageButton(#MENU_GitHubSync, SyncImage)
   Else
     ToolBarImageButton(#MENU_GitHubSync, ImageID(#IMAGE_ToolBar_Missing))
   EndIf
