@@ -540,7 +540,11 @@ Module ToolBar
         Case #Button, #ComboBox, #SpinGadget, #TrackBar
           Space + TBEx()\Items()\Width + TBEx()\Buttons\Spacing + DesktopScaledX(8)
         Case #Spacer
-          Spacers + 1
+          If TBEx()\Items()\Width = 0
+            Spacers + 1
+          Else
+            Space + TBEx()\Items()\Width
+          EndIf
       EndSelect
     Next
     PopListPosition(TBEx()\Items())
@@ -738,7 +742,11 @@ Module ToolBar
             X + TBEx()\Items()\Width + TBEx()\Buttons\Spacing
             ;}
           Case #Spacer
-            X + SpacerWidth
+            If TBEx()\Items()\Width > 0
+              X + TBEx()\Items()\Width
+            Else
+              X + SpacerWidth
+            EndIf
         EndSelect
         
       Next
@@ -1603,9 +1611,13 @@ Module ToolBar
     EndIf
   EndProcedure
 
-  Procedure   Spacer(GNum.i)
+  ; Adds flexible space when Width is omitted, or a fixed blank gap when Width is supplied.
+  Procedure   Spacer(GNum.i, Width.i=#PB_Default)
     If FindMapElement(TBEx(), Str(GNum))
       If NewItem_(#Spacer)
+        If Width <> #PB_Default
+          TBEx()\Items()\Width = DesktopScaledX(Width)
+        EndIf
         ReDraw_()
       EndIf
     EndIf
