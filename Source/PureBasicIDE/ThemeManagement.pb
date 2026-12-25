@@ -229,24 +229,32 @@ EndProcedure
 Procedure Theme_LoadImage(Image, ImageName$)
   Protected tmpImage
   Protected Result, IsAnyImage, *Buffer
-  Protected IsSVG
+  Protected IsSVG, Matched, EntryName$
   
   Result = 0
+  Matched = #False
   ImageName$ = LCase(ImageName$)
   IsAnyImage = #False
+  ThemePreviewLog("Load request: " + ImageName$)
   
   ForEach ThemeEntries()
     If ImageName$ = ThemeEntries()\IconName$
+      Matched = #True
+      EntryName$ = ThemeEntries()\ZipEntry\Name$
+      ThemePreviewLog("Matched " + ImageName$ + " -> " + EntryName$)
       
       *Buffer = ExtractThemeEntry(ThemeEntries()\ZipEntry)
+      ThemePreviewLog("Extracted buffer=" + Str(Bool(*Buffer)) + " bytes=" + Str(ThemeEntries()\ZipEntry\Uncompressed))
       If *Buffer
         ; SVG theme assets are rasterized through the existing SVG module.
         ; PNG remains supported for legacy themes and mixed theme archives.
         IsSVG = Bool(LCase(GetExtensionPart(ThemeEntries()\ZipEntry\Name$)) = "svg")
         If IsSVG
           Result = SVG::CatchMemory(Image, *Buffer, ThemeEntries()\ZipEntry\Uncompressed, SVG::#Proportional, #PB_Image_Transparent)
+          ThemePreviewLog("SVG CatchMemory result=" + Str(Result) + " valid=" + Str(Bool(IsImage(Result))))
           If Result
             Result = SVG::Resize(Result, 32, 32)
+            ThemePreviewLog("SVG Resize result=" + Str(Result) + " valid=" + Str(Bool(IsImage(Result))))
           EndIf
         Else
           Result = CatchImage(Image, *Buffer, ThemeEntries()\ZipEntry\Uncompressed)
@@ -289,6 +297,11 @@ Procedure Theme_LoadImage(Image, ImageName$)
     EndIf
   Next ThemeEntries()
   
+  If Matched = #False
+    ThemePreviewLog("No theme entry for " + ImageName$)
+  ElseIf Result = 0
+    ThemePreviewLog("Image load failed for " + ImageName$)
+  EndIf
   ProcedureReturn Result
 EndProcedure
 
