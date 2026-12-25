@@ -51,15 +51,21 @@ Procedure.i LoadTestIcon(Image.i, File.s)
 EndProcedure
 
 Loaded = #True
-Loaded & LoadTestIcon(#IMG_New,   "file-plus.svg")
-Loaded & LoadTestIcon(#IMG_Open,  "file-open.svg")
-Loaded & LoadTestIcon(#IMG_Save,  "save.svg")
-Loaded & LoadTestIcon(#IMG_Undo,  "undo.svg")
-Loaded & LoadTestIcon(#IMG_Redo,  "redo.svg")
-Loaded & LoadTestIcon(#IMG_Play,  "play.svg")
-Loaded & LoadTestIcon(#IMG_Bug,   "bug.svg")
-Loaded & LoadTestIcon(#IMG_Stop,  "close.svg")
-Loaded & LoadTestIcon(#IMG_Paste, "clipboard.svg")
+; SVG::Load() returns the image handle, not a Boolean.
+; Therefore do not combine its return value with bitwise AND.
+If LoadTestIcon(#IMG_New, "file-plus.svg") = 0 : Loaded = #False : EndIf
+If LoadTestIcon(#IMG_Open, "file-open.svg") = 0 : Loaded = #False : EndIf
+If LoadTestIcon(#IMG_Save, "save.svg") = 0 : Loaded = #False : EndIf
+If LoadTestIcon(#IMG_Undo, "undo.svg") = 0 : Loaded = #False : EndIf
+If LoadTestIcon(#IMG_Redo, "redo.svg") = 0 : Loaded = #False : EndIf
+If LoadTestIcon(#IMG_Play, "play.svg") = 0 : Loaded = #False : EndIf
+If LoadTestIcon(#IMG_Bug, "bug.svg") = 0 : Loaded = #False : EndIf
+If LoadTestIcon(#IMG_Stop, "close.svg") = 0 : Loaded = #False : EndIf
+If LoadTestIcon(#IMG_Paste, "clipboard.svg") = 0 : Loaded = #False : EndIf
+
+For i = #IMG_New To #IMG_Paste
+  Debug "SVG image " + Str(i) + ": " + Str(IsImage(i))
+Next i
 
 Debug "ToolBarEx IDE-like layout / DPI test"
 Debug "Working directory: " + GetCurrentDirectory()
