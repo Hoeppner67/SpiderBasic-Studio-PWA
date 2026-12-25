@@ -30,6 +30,7 @@ Global GitHub_ManagerImage
 Global GitHub_SyncImage
 
 Declare GitHub_UpdateToolbarState()
+Declare ToolBarEx_UpdateGitHubState()
 
 Procedure.s GitHub_Quote(Value$)
   Value$ = ReplaceString(Value$, Chr(34), Chr(92) + Chr(34))
@@ -320,6 +321,7 @@ Procedure GitHub_ProjectClosed()
 EndProcedure
 
 Procedure GitHub_UpdateToolbarState()
+  ToolBarEx_UpdateGitHubState()
   If IsToolBar(#TOOLBAR)
     CompilerIf #CompileWindows
       DisableToolBarButton(#TOOLBAR, #MENU_GitHubManager, Bool(IsProject = 0))
