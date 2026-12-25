@@ -111,6 +111,7 @@ DeclareModule ToolBar
   ;{ ____ Constants_____
   #Top    = 1
   #Bottom = 2
+  #Toggle = 16 ; persistent pressed state for ImageButton / TextButton
   
   ; Own bit values: independent of the OS specific #PB_ToolBar_xxx values
   EnumerationBinary Gadget
@@ -217,7 +218,9 @@ DeclareModule ToolBar
   Declare   SetData(GNum.i, Value.q)
   Declare   SetFont(GNum.i, FontID.i)
   Declare   SetID(GNum.i, String.s)
-  Declare   SetPostEvent(GNum.i, Event.i=#Event_Gadget) 
+  Declare   SetPostEvent(GNum.i, Event.i=#Event_Gadget)
+  Declare.i GetButtonState(GNum.i, TB_Index.i)
+  Declare   SetButtonState(GNum.i, TB_Index.i, State.i)
   Declare   Spacer(GNum.i)
   Declare   TextButton(GNum.i, Text.s="", EventNum.i=#False, EventID.s="", Flags.i=#False)
   Declare   ToolTip(GNum.i, TB_Index.i, Text.s)
@@ -682,6 +685,8 @@ Module ToolBar
             
             If ListIndex(TBEx()\Items()) = Click
               Frame_(X, btY, TBEx()\Items()\Width, TBEx()\Buttons\Height + TextInside, 32)
+            ElseIf TBEx()\Items()\Flags & #Toggle And TBEx()\Items()\State
+              Frame_(X, btY, TBEx()\Items()\Width, TBEx()\Buttons\Height + TextInside, 32)
             ElseIf ListIndex(TBEx()\Items()) = TBEx()\Buttons\Focus
               Frame_(X, btY, TBEx()\Items()\Width, TBEx()\Buttons\Height + TextInside, 20)
             EndIf
@@ -914,6 +919,11 @@ Module ToolBar
       EndIf
       
       If TBEx()\Items()\PopupMenu = #NoIndex
+
+        If TBEx()\Items()\Flags & #Toggle
+          TBEx()\Items()\State ! #True
+        EndIf
+        TBEx()\Event\State = TBEx()\Items()\State
         
         If TBEx()\Items()\Type = #TextButton
           EvType = #EventType_TextButton
@@ -1575,6 +1585,24 @@ Module ToolBar
     EndIf
   EndProcedure
   
+  Procedure.i GetButtonState(GNum.i, TB_Index.i)
+    If SelectItem_(GNum, TB_Index)
+      If TBEx()\Items()\Flags & #Toggle
+        ProcedureReturn TBEx()\Items()\State
+      EndIf
+    EndIf
+    ProcedureReturn -1
+  EndProcedure
+
+  Procedure   SetButtonState(GNum.i, TB_Index.i, State.i)
+    If SelectItem_(GNum, TB_Index)
+      If TBEx()\Items()\Flags & #Toggle
+        TBEx()\Items()\State = Bool(State <> 0)
+        ReDraw_()
+      EndIf
+    EndIf
+  EndProcedure
+
   Procedure   Spacer(GNum.i)
     If FindMapElement(TBEx(), Str(GNum))
       If NewItem_(#Spacer)
