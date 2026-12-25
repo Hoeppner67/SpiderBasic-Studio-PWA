@@ -328,8 +328,8 @@ Procedure GitHub_LoadToolbarImages()
   If IsImage(GitHub_SyncImage)
     FreeImage(GitHub_SyncImage)
   EndIf
-  GitHub_ManagerImage = Theme_LoadImage(#PB_Any, "GitHub:Manager")
-  GitHub_SyncImage    = Theme_LoadImage(#PB_Any, "GitHub:Sync")
+  GitHub_ManagerImage = Theme_LoadImage(#PB_Any, "Menu:GitHubManager")
+  GitHub_SyncImage    = Theme_LoadImage(#PB_Any, "Menu:GitHubSync")
 
   ; Keep diagnostics until both icons have been confirmed in the packaged theme.
   Debug "GitHub toolbar theme images:"
