@@ -94,10 +94,10 @@ If OpenWindow(#Window, 0, 0, 760, 230, "ToolBarEx – Tabler SVG test", #PB_Wind
   TextGadget(#Status_Debugger, 390, 72, 160, 20, "bug.svg: " + Bool(LoadedDebugger))
   TextGadget(#Status_Run, 575, 72, 160, 20, "play.svg: " + Bool(LoadedRun))
 
-  ImageGadget(#Preview_Open, 20, 98, 120, 100, #PB_Image_Transparent)
-  ImageGadget(#Preview_Paste, 205, 98, 120, 100, #PB_Image_Transparent)
-  ImageGadget(#Preview_Debugger, 390, 98, 120, 100, #PB_Image_Transparent)
-  ImageGadget(#Preview_Run, 575, 98, 120, 100, #PB_Image_Transparent)
+  ImageGadget(#Preview_Open, 20, 98, 120, 100, 0)
+  ImageGadget(#Preview_Paste, 205, 98, 120, 100, 0)
+  ImageGadget(#Preview_Debugger, 390, 98, 120, 100, 0)
+  ImageGadget(#Preview_Run, 575, 98, 120, 100, 0)
 
   If LoadedOpen : SetGadgetState(#Preview_Open, ImageID(#IMG_Open)) : EndIf
   If LoadedPaste : SetGadgetState(#Preview_Paste, ImageID(#IMG_Paste)) : EndIf
