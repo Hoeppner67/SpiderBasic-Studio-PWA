@@ -133,18 +133,25 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, Height.i, WindowNum.i)
   Next i
 
   CompilerIf #SpiderBasic
-    GitHub_LoadToolbarImages()
+    Protected GitHubManagerIndex, GitHubSyncIndex
+    GitHubManagerIndex = -1
+    GitHubSyncIndex = -1
+    For i = 1 To #NB_ToolbarMenuItems
+      If ToolbarMenuID(i) = #MENU_GitHubManager : GitHubManagerIndex = i : EndIf
+      If ToolbarMenuID(i) = #MENU_GitHubSync : GitHubSyncIndex = i : EndIf
+    Next i
+
     ToolBar::Separator(ToolBarExGadget)
-    If GitHub_ManagerImage
-      ToolBar::ImageButton(ToolBarExGadget, GitHub_ManagerImage, #MENU_GitHubManager)
+    If GitHubManagerIndex > 0 And ToolbarMenuIcon(GitHubManagerIndex)
+      ToolBar::ImageButton(ToolBarExGadget, ToolbarMenuIcon(GitHubManagerIndex), #MENU_GitHubManager)
     Else
       ToolBar::ImageButton(ToolBarExGadget, #IMAGE_ToolBar_Missing, #MENU_GitHubManager)
     EndIf
     Index = ToolBar::GetIndex(ToolBarExGadget, #MENU_GitHubManager)
     ToolBar::ToolTip(ToolBarExGadget, Index, "GitHub-Verwaltung")
 
-    If GitHub_SyncImage
-      ToolBar::ImageButton(ToolBarExGadget, GitHub_SyncImage, #MENU_GitHubSync)
+    If GitHubSyncIndex > 0 And ToolbarMenuIcon(GitHubSyncIndex)
+      ToolBar::ImageButton(ToolBarExGadget, ToolbarMenuIcon(GitHubSyncIndex), #MENU_GitHubSync)
     Else
       ToolBar::ImageButton(ToolBarExGadget, #IMAGE_ToolBar_Missing, #MENU_GitHubSync)
     EndIf
