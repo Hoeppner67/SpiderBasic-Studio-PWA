@@ -74,6 +74,9 @@ If Not Loaded
   Debug "ERROR: At least one Tabler SVG could not be loaded."
 Else
   Debug "All nine SVG icons loaded successfully."
+  Debug "DesktopScaledX: 16=" + Str(DesktopScaledX(16)) + ", 24=" + Str(DesktopScaledX(24)) + ", 32=" + Str(DesktopScaledX(32))
+  Debug "DesktopScaledY: 16=" + Str(DesktopScaledY(16)) + ", 24=" + Str(DesktopScaledY(24)) + ", 32=" + Str(DesktopScaledY(32))
+  Debug "Loaded SVG dimensions (first icon): " + Str(ImageWidth(#IMG_New)) + " x " + Str(ImageHeight(#IMG_New))
 
   If OpenWindow(#Window, 0, 0, 900, 330, "ToolBarEx - IDE layout / DPI test", #PB_Window_SystemMenu | #PB_Window_SizeGadget | #PB_Window_ScreenCentered)
 
@@ -123,7 +126,9 @@ Else
     ToolBar::SetPostEvent(#Toolbar16, #PB_Event_Menu)
 
     Debug "Toolbar heights: 32px=" + Str(ToolBar::Height(#Toolbar32)) + ", 24px=" + Str(ToolBar::Height(#Toolbar24)) + ", 16px=" + Str(ToolBar::Height(#Toolbar16))
-    Debug "Resize the window: all three toolbars should track the window width."
+    Debug "Toolbar width before resize: 32px=" + Str(GadgetWidth(#Toolbar32)) + ", 24px=" + Str(GadgetWidth(#Toolbar24)) + ", 16px=" + Str(GadgetWidth(#Toolbar16))
+    Debug "DPI check: compare DesktopScaled values and image dimensions at 100%, 125%, 150% Windows scaling."
+    Debug "Window resize changes toolbar width, not the fixed icon size."
 
     Repeat
       Event = WaitWindowEvent()
