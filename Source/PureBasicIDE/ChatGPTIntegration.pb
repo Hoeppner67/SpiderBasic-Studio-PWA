@@ -223,7 +223,7 @@ EndProcedure
 Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
 
   Protected WebViewHeight, ProviderWidth, X, ButtonY, WebViewY, FunctionY, PromptY
-  Protected NavX, NavY, ProviderX, BrowserX
+  Protected NavX, NavY, ProviderX, BrowserX, DiagnosticWidth
 
   ; Wide layout: navigation, provider selector and external-browser button share one row.
   ; Narrow layout: navigation remains on row one; provider selector moves to row two.
@@ -254,12 +254,12 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
     ResizeGadget(ChatGPT_HomeGadget, NavX, NavY, 27, 25)
   EndIf
   NavX + 29
-  If ChatGPT_ForwardGadget > 0 And IsGadget(ChatGPT_ForwardGadget)
-    ResizeGadget(ChatGPT_ForwardGadget, NavX, NavY, 27, 25)
-  EndIf
-  NavX + 29
   If ChatGPT_BackGadget > 0 And IsGadget(ChatGPT_BackGadget)
     ResizeGadget(ChatGPT_BackGadget, NavX, NavY, 27, 25)
+  EndIf
+  NavX + 29
+  If ChatGPT_ForwardGadget > 0 And IsGadget(ChatGPT_ForwardGadget)
+    ResizeGadget(ChatGPT_ForwardGadget, NavX, NavY, 27, 25)
   EndIf
   NavX + 29
   If ChatGPT_ReloadGadget > 0 And IsGadget(ChatGPT_ReloadGadget)
@@ -286,11 +286,13 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   If ChatGPT_PromptModeGadget > 0 And IsGadget(ChatGPT_PromptModeGadget)
     ResizeGadget(ChatGPT_PromptModeGadget, 4, PromptY, 180, 25)
   EndIf
+  DiagnosticWidth = PanelWidth - 306
+  If DiagnosticWidth < 40 : DiagnosticWidth = 40 : EndIf
   If ChatGPT_DiagnosticGadget > 0 And IsGadget(ChatGPT_DiagnosticGadget)
-    ResizeGadget(ChatGPT_DiagnosticGadget, 192, PromptY, PanelWidth - 306, 25)
+    ResizeGadget(ChatGPT_DiagnosticGadget, 192, PromptY, DiagnosticWidth, 25)
   EndIf
   If ChatGPT_DiagnosticButton > 0 And IsGadget(ChatGPT_DiagnosticButton)
-    ResizeGadget(ChatGPT_DiagnosticButton, PanelWidth - 110, PromptY, 106, 25)
+    ResizeGadget(ChatGPT_DiagnosticButton, 196 + DiagnosticWidth, PromptY, 106, 25)
   EndIf
 
   If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
