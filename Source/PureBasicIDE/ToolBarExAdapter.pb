@@ -28,7 +28,7 @@ Procedure ToolBarEx_SetCommandState(CommandID.i, State.i)
 EndProcedure
 
 Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, WindowNum.i, IconSize.i)
-  Protected i, a, MenuID, ButtonFlags, GadgetFlags, ImageNum, Found, ToolTip$, Index, GitHubManagerIndex, GitHubSyncIndex, ChatGPTIndex, OldGadgetList
+  Protected i, a, MenuID, ButtonFlags, GadgetFlags, ImageNum, Found, ToolTip$, Index, GitHubManagerIndex, GitHubSyncIndex, ChatGPTIndex, OldGadgetList, ChatGPTSeparatorAdded
 
   If ToolBarExGadget >= 0
     ToolBarEx_Free()
@@ -53,6 +53,8 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, WindowNum.i, IconSize.i)
 
   ToolbarHeight = ToolBar::Height(ToolBarExGadget)
   ToolbarTopOffset = ToolbarHeight
+
+  ChatGPTSeparatorAdded = #False
 
   ToolBar::DisableRedraw(ToolBarExGadget, #True)
   ToolBar::SetPostEvent(ToolBarExGadget, #PB_Event_Menu)
@@ -99,6 +101,12 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, WindowNum.i, IconSize.i)
 
     If MenuID = -1
       Continue
+    EndIf
+
+    ; Keep the AI assistant visually separated from the GitHub command group.
+    If MenuID = #MENU_ChatGPT And ChatGPTSeparatorAdded = #False
+      ToolBar::Separator(ToolBarExGadget)
+      ChatGPTSeparatorAdded = #True
     EndIf
 
     ImageNum = 0
@@ -182,6 +190,10 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, WindowNum.i, IconSize.i)
 
     CompilerIf #CompileLinuxGtk2 = 0
       If ToolBarEx_FindCommandIndex(#MENU_ChatGPT) < 0
+        If ChatGPTSeparatorAdded = #False
+          ToolBar::Separator(ToolBarExGadget)
+          ChatGPTSeparatorAdded = #True
+        EndIf
         If ChatGPTIndex > 0 And ToolbarMenuIcon(ChatGPTIndex)
           ToolBar::ImageButton(ToolBarExGadget, ToolbarMenuIcon(ChatGPTIndex), #MENU_ChatGPT)
         Else
