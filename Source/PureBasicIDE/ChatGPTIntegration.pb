@@ -97,12 +97,12 @@ Procedure.i ChatGPT_InsertPrompt(Prompt$)
   ; execCommand('insertText') preserves the caret/selection and raises the editor input event.
   Script$ = "(function(p){" +
             "var selectors=[" +
-            "'[data-testid=""composer""] [contenteditable=""true""]'," +
+            "'[data-testid=composer] [contenteditable=true]'," +
             "'[data-testid=""chat-input""]'," +
             "'textarea[placeholder]'," +
-            "'[contenteditable=""true""][role=""textbox""]'," +
+            "'[contenteditable=true][role=textbox]'," +
             "'textarea'," +
-            "'[contenteditable=""true""]'];" +
+            "'[contenteditable=true]'];" +
             "var e=null;" +
             "for(var i=0;i<selectors.length&&!e;i++){" +
             "var a=document.querySelectorAll(selectors[i]);" +
