@@ -14,19 +14,21 @@ function Assert-Check([bool]$Condition, [string]$Message) {
 }
 
 $htmlFiles = @(Get-ChildItem -LiteralPath $HelpRoot -Filter "*.html" -File -Recurse)
-Assert-Check ($htmlFiles.Count -gt 0) "Keine HTML-Seiten im Hilfeordner gefunden."
+Assert-Check ($htmlFiles.Count -eq 19) "Erwartet werden 19 HTML-Seiten, gefunden wurden $($htmlFiles.Count)."
 
 foreach ($file in $htmlFiles) {
   $content = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
   $relative = $file.FullName.Substring($HelpRoot.Length).TrimStart('\')
   Assert-Check ($content -match '(?i)<html[^>]+lang=["'']de["'']') "${relative}: lang=""de"" fehlt."
   Assert-Check ($content -match '(?i)<meta[^>]+charset=["'']utf-8["'']') "${relative}: UTF-8-Kennzeichnung fehlt."
+  Assert-Check ($content -match '(?is)<head>.*?</head>') "${relative}: HEAD-Abschnitt fehlt oder ist nicht geschlossen."
+  Assert-Check ($content -match '(?is)<body>.*?</body>') "${relative}: BODY-Abschnitt fehlt oder ist nicht geschlossen."
 
   $ids = [regex]::Matches($content, '(?i)\bid\s*=\s*["'']([^"'']+)["'']') | ForEach-Object { $_.Groups[1].Value }
   $duplicates = @($ids | Group-Object | Where-Object Count -gt 1)
   Assert-Check ($duplicates.Count -eq 0) "${relative}: doppelte IDs: $($duplicates.Name -join ', ')"
 
-  $remoteAsset = $content -match '(?is)<(?:script|link|img|iframe)[^>]+(?:src|href)\s*=\s*["'']https?://'
+  $remoteAsset = ($content -match '(?is)<(?:script|link|img|iframe)[^>]+(?:src|href)\s*=\s*["'']https?://') -or ($content -match '(?is)@import\s+["'']https?://') -or ($content -match '(?i)url\(\s*["'']?https?://')
   Assert-Check (-not $remoteAsset) "${relative}: externe Ressource wird eingebunden."
 
   foreach ($match in [regex]::Matches($content, '(?i)\b(?:href|src)\s*=\s*["'']([^"'']+)["'']')) {
@@ -57,6 +59,14 @@ foreach ($file in $htmlFiles) {
       $anchor = [uri]::UnescapeDataString($fragment)
       Assert-Check ($targetIds -contains $anchor) "${relative}: Linkziel '$target' enthält die Sprungmarke nicht."
     }
+  }
+}
+
+$indexPath = Join-Path $HelpRoot "index.html"
+if (Test-Path -LiteralPath $indexPath) {
+  $indexContent = Get-Content -LiteralPath $indexPath -Raw -Encoding UTF8
+  foreach ($page in @("sprachreferenz.html", "kontrollstrukturen.html", "prozeduren_strukturen.html", "container.html", "strings.html", "mathematik.html", "datum_zeit.html", "dateisystem.html", "dateien.html", "json.html", "datenbank.html", "regulaere_ausdruecke.html", "http.html", "websocket.html", "zwischenablage.html", "sortierung.html", "runtime.html", "system.html")) {
+    Assert-Check ($indexContent.Contains($page)) "index.html: '$page' ist nicht verlinkt."
   }
 }
 
