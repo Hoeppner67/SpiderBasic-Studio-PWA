@@ -212,7 +212,7 @@
 
     DiagUrlGadget = StringGadget(#PB_Any, 4, 4, 1048, 25, "", #PB_String_ReadOnly)
     ; Use the image handle loaded by the IDE theme manager.
-    DiagBrowserImage = ImageID(#IMAGE_WebView_OpenBrowser)
+    DiagBrowserImage = ImageID(#IMAGE_PWADiagnostics_OpenBrowser)
     If DiagBrowserImage
       DiagBrowserButton = ButtonImageGadget(#PB_Any, 1058, 4, 34, 25, DiagBrowserImage)
     Else

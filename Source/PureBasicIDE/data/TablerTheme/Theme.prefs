@@ -43,6 +43,9 @@ Help              = help.svg
 GitHubManager     = brand-github.svg
 GitHubSync        = arrows-exchange.svg
 
+[WebView]
+OpenBrowser       = external-link.svg
+
 [Template]
 Add               = file-plus.svg
 Directory         = folder.svg
