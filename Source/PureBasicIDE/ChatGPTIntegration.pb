@@ -71,6 +71,81 @@ Procedure.i ChatGPT_CreateButton(Image.i, Width.i, Fallback$)
 EndProcedure
 
 
+; Escapes prompt text as a JavaScript string literal.
+Procedure.s ChatGPT_JavaScriptString(Text$)
+  Text$ = ReplaceString(Text$, "\\", "\\\\")
+  Text$ = ReplaceString(Text$, Chr(34), "\\" + Chr(34))
+  Text$ = ReplaceString(Text$, #CRLF$, "\\n")
+  Text$ = ReplaceString(Text$, #CR$, "\\n")
+  Text$ = ReplaceString(Text$, #LF$, "\\n")
+  Text$ = ReplaceString(Text$, #TAB$, "\\t")
+  ProcedureReturn Chr(34) + Text$ + Chr(34)
+EndProcedure
+
+; Inserts the prepared prompt into the provider's message editor without
+; submitting it. The provider page may change its DOM; clipboard is fallback.
+Procedure.i ChatGPT_InsertPrompt(Prompt$)
+  Protected Script$, JSValue$
+  If ChatGPT_WebView <= 0 Or IsGadget(ChatGPT_WebView)
+    SetClipboardText(Prompt$)
+    MessageRequester("AI Assistant", "The WebView is not available. The prompt was copied to the clipboard; paste it manually with Ctrl+V.", #FLAG_Info)
+    ProcedureReturn #False
+  EndIf
+
+  JSValue$ = ChatGPT_JavaScriptString(Prompt$)
+  Script$ = "(function(p){" +
+            "var e=document.querySelector('textarea,[contenteditable=true],[role=textbox]');" +
+            "if(!e)return 'not-found';" +
+            "e.focus();" +
+            "if(e.tagName==='TEXTAREA'||e.tagName==='INPUT'){" +
+            "var d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value');" +
+            "if(d&&d.set)d.set.call(e,p);else e.value=p;" +
+            "}else{e.textContent=p;}" +
+            "e.dispatchEvent(new Event('input',{bubbles:true}));" +
+            "e.dispatchEvent(new Event('change',{bubbles:true}));" +
+            "return 'inserted';})(" + JSValue$ + ");"
+  WebViewExecuteScript(ChatGPT_WebView, Script$)
+  ProcedureReturn #True
+EndProcedure
+
+; Shows the complete prompt before insertion. Cancel leaves the provider untouched.
+Procedure.i ChatGPT_ShowPromptDialog(Prompt$)
+  Protected Dialog, Preview, InsertButton, CancelButton, Event, Result=#False
+  Protected DialogWidth=760, DialogHeight=560
+  Dialog = OpenWindow(#PB_Any, 0, 0, DialogWidth, DialogHeight, "Prepared AI prompt", #PB_Window_SystemMenu | #PB_Window_WindowCentered, WindowID(#WINDOW_Main))
+  If Dialog = 0
+    SetClipboardText(Prompt$)
+    MessageRequester("AI Assistant", "The preview dialog could not be opened. The prompt was copied to the clipboard.", #FLAG_Info)
+    ProcedureReturn #False
+  EndIf
+
+  TextGadget(#PB_Any, 12, 10, DialogWidth-24, 22, "Review the complete prompt. Insert places it in the current AI input field; it does not send the message.")
+  Preview = EditorGadget(#PB_Any, 12, 38, DialogWidth-24, DialogHeight-92, #PB_Editor_WordWrap | #PB_Editor_ReadOnly)
+  SetGadgetText(Preview, Prompt$)
+  InsertButton = ButtonGadget(#PB_Any, DialogWidth-190, DialogHeight-42, 82, 28, "Einfügen")
+  CancelButton = ButtonGadget(#PB_Any, DialogWidth-98, DialogHeight-42, 86, 28, "Abbrechen")
+  SetActiveGadget(Preview)
+
+  Repeat
+    Event = WaitWindowEvent()
+    Select Event
+      Case #PB_Event_CloseWindow
+        If EventWindow() = Dialog : Break : EndIf
+      Case #PB_Event_Gadget
+        If EventGadget() = InsertButton
+          Result = ChatGPT_InsertPrompt(Prompt$)
+          Break
+        ElseIf EventGadget() = CancelButton
+          Break
+        EndIf
+    EndSelect
+  ForEver
+
+  CloseWindow(Dialog)
+  ProcedureReturn Result
+EndProcedure
+
+
 Procedure.i ChatGPT_CopyIDEContext(SelectionOnly.i)
   Protected SourceData.String, Prompt$, Preview$, Result
 
@@ -89,13 +164,7 @@ Procedure.i ChatGPT_CopyIDEContext(SelectionOnly.i)
   EndIf
 
   Prompt$ = ChatGPT_IDE_BuildPrompt(ChatGPT_SelectedPromptMode, SourceData\s, "", "")
-  Preview$ = ChatGPT_PromptPreviewDetails(ChatGPT_SelectedPromptMode, SourceData\s, "", "") + #CRLF$ + #CRLF$ +
-             "The prepared prompt will be copied to the clipboard. No data is sent automatically." + #CRLF$ + #CRLF$ + "Continue?"
-  If MessageRequester("AI Assistant", Preview$, #PB_MessageRequester_YesNo | #FLAG_Info) = #PB_MessageRequester_Yes
-    SetClipboardText(Prompt$)
-    ProcedureReturn #True
-  EndIf
-  ProcedureReturn #False
+  ProcedureReturn ChatGPT_ShowPromptDialog(Prompt$)
 EndProcedure
 
 Procedure.i ChatGPT_CopyProcedureContext()
@@ -109,11 +178,7 @@ Procedure.i ChatGPT_CopyProcedureContext()
   CursorLine = ScintillaSendMessage(*ActiveSource\EditorGadget, #SCI_LINEFROMPOSITION, CursorPos) + 1
   Question$ = "Focus on the procedure containing the editor cursor. The cursor is on source line " + Str(CursorLine) + ". Use the complete source only to identify that procedure and its dependencies; do not propose unrelated changes."
   Prompt$ = ChatGPT_IDE_BuildPrompt(ChatGPT_SelectedPromptMode, SourceData\s, "", Question$)
-  If MessageRequester("AI Assistant", ChatGPT_PromptPreviewDetails(ChatGPT_SelectedPromptMode, SourceData\s, "", "") + #CRLF$ + "Context: procedure at line " + Str(CursorLine) + #CRLF$ + "Copy prompt to clipboard?", #PB_MessageRequester_YesNo | #FLAG_Info) = #PB_MessageRequester_Yes
-    SetClipboardText(Prompt$)
-    ProcedureReturn #True
-  EndIf
-  ProcedureReturn #False
+  ProcedureReturn ChatGPT_ShowPromptDialog(Prompt$)
 EndProcedure
 
 Procedure.i ChatGPT_CopyDiagnosticContext()
@@ -128,11 +193,7 @@ Procedure.i ChatGPT_CopyDiagnosticContext()
     SourceData\s = ""
   EndIf
   Prompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_Debug, SourceData\s, ErrorText$, "Analyze this diagnostic in the context of the supplied active source. If the source is insufficient, state what is missing.")
-  If MessageRequester("AI Assistant", ChatGPT_PromptPreviewDetails(#CHATGPT_Prompt_Debug, SourceData\s, ErrorText$, "") + #CRLF$ + "Copy diagnostic prompt to clipboard?", #PB_MessageRequester_YesNo | #FLAG_Info) = #PB_MessageRequester_Yes
-    SetClipboardText(Prompt$)
-    ProcedureReturn #True
-  EndIf
-  ProcedureReturn #False
+  ProcedureReturn ChatGPT_ShowPromptDialog(Prompt$)
 EndProcedure
 
 Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
