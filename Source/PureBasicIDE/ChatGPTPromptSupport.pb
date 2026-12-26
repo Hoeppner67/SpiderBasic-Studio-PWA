@@ -65,7 +65,7 @@ Procedure.s ChatGPT_BuildPrompt(Mode.i, SourceText$, ErrorText$, UserQuestion$)
   EndIf
 
   If ErrorText$ <> ""
-    Prompt$ + "Compiler or diagnostic message:" + #CRLF$ + "'''text" + #CRLF$ + ErrorText$ + #CRLF$ + "'''" + #CRLF$ + #CRLF$
+    Prompt$ + ErrorText$ + #CRLF$ + #CRLF$
   EndIf
 
   If SourceText$ <> ""

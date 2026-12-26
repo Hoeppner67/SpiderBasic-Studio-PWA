@@ -33,6 +33,7 @@ Global ChatGPT_ProcedureGadget = -1
 Global ChatGPT_PromptModeGadget = -1
 Global ChatGPT_DiagnosticGadget = -1
 Global ChatGPT_DiagnosticButton = -1
+Global ChatGPT_DiagnosticAlertButton = -1
 Global ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_Explain
 Global ChatGPT_SelectedProvider = #CHATGPT_ChatGPT
 Global ChatGPT_CurrentURL$ = "https://chatgpt.com/"
@@ -43,20 +44,27 @@ Global ChatGPT_CompilerPrompt$
 Global ChatGPT_CompilerPromptVersion = 0
 
 Procedure ChatGPT_DrawDiagnosticButton()
-  Protected Background, Foreground, Label$ = "Analyze error"
-  If ChatGPT_DiagnosticButton > 0 And IsGadget(ChatGPT_DiagnosticButton)
-    If ChatGPT_CompilerPrompt$ <> ""
-      Background = RGB(180, 35, 35)
-      Foreground = RGB(255, 255, 255)
-    Else
-      Background = ToolsPanelBackColor
-      Foreground = ToolsPanelFrontColor
+  Protected IsAlert, Focused, Label$ = "Analyze error", Width, Height
+  If ChatGPT_DiagnosticButton > 0 And IsGadget(ChatGPT_DiagnosticButton) And
+     ChatGPT_DiagnosticAlertButton > 0 And IsGadget(ChatGPT_DiagnosticAlertButton)
+    IsAlert = Bool(ChatGPT_CompilerPrompt$ <> "")
+    Focused = GetActiveGadget()
+    HideGadget(ChatGPT_DiagnosticButton, IsAlert)
+    HideGadget(ChatGPT_DiagnosticAlertButton, Bool(Not IsAlert))
+    If IsAlert And Focused = ChatGPT_DiagnosticButton
+      SetActiveGadget(ChatGPT_DiagnosticAlertButton)
+    ElseIf IsAlert = #False And Focused = ChatGPT_DiagnosticAlertButton
+      SetActiveGadget(ChatGPT_DiagnosticButton)
     EndIf
-    If StartDrawing(CanvasOutput(ChatGPT_DiagnosticButton))
-      Box(0, 0, OutputWidth(), OutputHeight(), Background)
+    If StartDrawing(CanvasOutput(ChatGPT_DiagnosticAlertButton))
+      Width = OutputWidth()
+      Height = OutputHeight()
+      Box(0, 0, Width, Height, ToolsPanelBackColor)
+      RoundBox(0, 0, Width, Height, DesktopScaledX(3), DesktopScaledY(3), RGB(105, 20, 20))
+      RoundBox(1, 1, Width - 2, Height - 3, DesktopScaledX(3), DesktopScaledY(3), RGB(180, 35, 35))
       DrawingMode(#PB_2DDrawing_Transparent)
-      DrawingFont(GetGadgetFont(ChatGPT_DiagnosticButton))
-      DrawText((OutputWidth() - TextWidth(Label$)) / 2, (OutputHeight() - TextHeight(Label$)) / 2, Label$, Foreground)
+      DrawingFont(GetGadgetFont(ChatGPT_DiagnosticAlertButton))
+      DrawText((Width - TextWidth(Label$)) / 2, (Height - TextHeight(Label$)) / 2, Label$, RGB(255, 255, 255))
       StopDrawing()
     EndIf
   EndIf
@@ -336,13 +344,15 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
     SetGadgetState(ChatGPT_PromptModeGadget, ChatGPT_SelectedPromptMode)
   EndIf
   ChatGPT_DiagnosticGadget = StringGadget(#PB_Any, 192, 0, 320, 25, "")
-  ChatGPT_DiagnosticButton = CanvasGadget(#PB_Any, 518, 0, 110, 25, #PB_Canvas_Border | #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
+  ChatGPT_DiagnosticButton = ButtonGadget(#PB_Any, 518, 0, 110, 25, "Analyze error")
+  ChatGPT_DiagnosticAlertButton = CanvasGadget(#PB_Any, 518, 0, 110, 25, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
   ChatGPT_DrawDiagnosticButton()
   If ChatGPT_SelectionGadget : GadgetToolTip(ChatGPT_SelectionGadget, "Prepare a prompt from selected source code") : EndIf
   If ChatGPT_FileGadget : GadgetToolTip(ChatGPT_FileGadget, "Prepare a prompt from the complete active source file") : EndIf
   If ChatGPT_ProcedureGadget : GadgetToolTip(ChatGPT_ProcedureGadget, "Prepare a prompt focused on the procedure at the cursor") : EndIf
   If ChatGPT_DiagnosticGadget : GadgetToolTip(ChatGPT_DiagnosticGadget, "Paste an error here, or leave empty to use the latest compiler output automatically") : EndIf
   If ChatGPT_DiagnosticButton : GadgetToolTip(ChatGPT_DiagnosticButton, "Analyze the error together with the active source file") : EndIf
+  If ChatGPT_DiagnosticAlertButton : GadgetToolTip(ChatGPT_DiagnosticAlertButton, "Analyze the error together with the active source file") : EndIf
 
   If ChatGPT_BackGadget : GadgetToolTip(ChatGPT_BackGadget, Language("ChatGPT", "Back")) : EndIf
   If ChatGPT_ForwardGadget : GadgetToolTip(ChatGPT_ForwardGadget, Language("ChatGPT", "Forward")) : EndIf
@@ -385,6 +395,7 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
   ChatGPT_PromptModeGadget = -1
   ChatGPT_DiagnosticGadget = -1
   ChatGPT_DiagnosticButton = -1
+  ChatGPT_DiagnosticAlertButton = -1
   ChatGPT_IsOpen = #False
   ChatGPT_CompilerPrompt$ = ""
 
@@ -465,6 +476,9 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   EndIf
   If ChatGPT_DiagnosticButton > 0 And IsGadget(ChatGPT_DiagnosticButton)
     ResizeGadget(ChatGPT_DiagnosticButton, 196 + DiagnosticWidth, PromptY, 106, 25)
+  EndIf
+  If ChatGPT_DiagnosticAlertButton > 0 And IsGadget(ChatGPT_DiagnosticAlertButton)
+    ResizeGadget(ChatGPT_DiagnosticAlertButton, 196 + DiagnosticWidth, PromptY, 106, 25)
     ChatGPT_DrawDiagnosticButton()
   EndIf
 
@@ -506,8 +520,10 @@ Procedure ChatGPT_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
   ElseIf ChatGPT_ProcedureGadget > 0 And EventGadgetID = ChatGPT_ProcedureGadget
     ChatGPT_CopyProcedureContext()
   ElseIf ChatGPT_DiagnosticButton > 0 And EventGadgetID = ChatGPT_DiagnosticButton
+    ChatGPT_CopyDiagnosticContext()
+  ElseIf ChatGPT_DiagnosticAlertButton > 0 And EventGadgetID = ChatGPT_DiagnosticAlertButton
     If EventType() = #PB_EventType_LeftClick Or
-       (EventType() = #PB_EventType_KeyDown And (GetGadgetAttribute(ChatGPT_DiagnosticButton, #PB_Canvas_Key) = #PB_Shortcut_Return Or GetGadgetAttribute(ChatGPT_DiagnosticButton, #PB_Canvas_Key) = #PB_Shortcut_Space))
+       (EventType() = #PB_EventType_KeyDown And (GetGadgetAttribute(ChatGPT_DiagnosticAlertButton, #PB_Canvas_Key) = #PB_Shortcut_Return Or GetGadgetAttribute(ChatGPT_DiagnosticAlertButton, #PB_Canvas_Key) = #PB_Shortcut_Space))
       ChatGPT_CopyDiagnosticContext()
     EndIf
   EndIf

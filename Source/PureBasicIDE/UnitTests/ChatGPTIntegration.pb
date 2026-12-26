@@ -7,13 +7,14 @@ XIncludeFile "TestEnvironment.pbi"
 
 ProcedureUnit ChatGPTCompilerErrorsPrepareAndClearPrompt()
   Protected Window, Editor, Source.SourceFile, *PreviousSource = *ActiveSource, *Bytes
-  Protected Version, Pixel, OldOpen = ChatGPT_IsOpen
+  Protected Version, Pixel, TopEdge, BottomEdge, OldOpen = ChatGPT_IsOpen
   Window = OpenWindow(#PB_Any, 0, 0, 400, 150, "", #PB_Window_Invisible)
   Assert(Window <> 0)
   Editor = ScintillaGadget(#PB_Any, 0, 30, 200, 80, 0)
   Assert(IsGadget(Editor))
   ChatGPT_DiagnosticGadget = StringGadget(#PB_Any, 0, 0, 200, 25, "")
-  ChatGPT_DiagnosticButton = CanvasGadget(#PB_Any, 210, 0, 120, 25, #PB_Canvas_Keyboard)
+  ChatGPT_DiagnosticButton = ButtonGadget(#PB_Any, 210, 0, 120, 25, "Analyze error")
+  ChatGPT_DiagnosticAlertButton = CanvasGadget(#PB_Any, 210, 0, 120, 25, #PB_Canvas_Keyboard)
   Source\EditorGadget = Editor
   Source\Parser\Encoding = 1
   Source\FileName$ = UnitTestDirectory$ + "test.sb"
@@ -29,13 +30,23 @@ ProcedureUnit ChatGPTCompilerErrorsPrepareAndClearPrompt()
   ChatGPT_IsOpen = #True
   ChatGPT_RecordCompilerError("line 4: actual syntax error", Source\FileName$)
   Assert(FindString(ChatGPT_CompilerPrompt$, "line 4: actual syntax error") > 0)
+  Assert(FindString(ChatGPT_CompilerPrompt$, "Compiler or diagnostic message:") = 0)
+  Assert(FindString(ChatGPT_CompilerPrompt$, "'''text") = 0)
   Assert(FindString(ChatGPT_CompilerPrompt$, "source-content") > 0)
   Assert(FindString(ChatGPT_CompilerPrompt$, "Analyze the reported problem") > 0)
   Assert(GetGadgetText(ChatGPT_DiagnosticGadget) = "line 4: actual syntax error")
-  Assert(StartDrawing(CanvasOutput(ChatGPT_DiagnosticButton)))
-  Pixel = Point(2, 2)
+  Assert(GadgetType(ChatGPT_DiagnosticButton) = #PB_GadgetType_Button, "Normal control is not a native button")
+  Assert(StartDrawing(CanvasOutput(ChatGPT_DiagnosticAlertButton)))
+  Pixel = Point(5, 5)
+  TopEdge = Point(6, 1)
+  BottomEdge = Point(6, OutputHeight() - 2)
   StopDrawing()
   Assert(Pixel = RGB(180, 35, 35), "Compiler error button is not red")
+  Assert(TopEdge = RGB(180, 35, 35) And BottomEdge = RGB(105, 20, 20), "Alert button does not have a raised lower edge")
+  CompilerIf #CompileWindows
+    Assert(GetWindowLongPtr_(GadgetID(ChatGPT_DiagnosticButton), #GWL_STYLE) & #WS_VISIBLE = 0)
+    Assert(GetWindowLongPtr_(GadgetID(ChatGPT_DiagnosticAlertButton), #GWL_STYLE) & #WS_VISIBLE)
+  CompilerEndIf
   Version = ChatGPT_CompilerPromptVersion
   ChatGPT_FinishCompilerPrompt(Version, -1)
   Assert(ChatGPT_CompilerPrompt$ <> "", "A dialog creation failure cleared the error")
@@ -46,16 +57,17 @@ ProcedureUnit ChatGPTCompilerErrorsPrepareAndClearPrompt()
   Assert(ChatGPT_CompilerPrompt$ <> "", "An older dialog cleared a newer error")
   ChatGPT_FinishCompilerPrompt(ChatGPT_CompilerPromptVersion, 0)
   Assert(ChatGPT_CompilerPrompt$ = "", "Cancel did not clear the pending error")
-  Assert(StartDrawing(CanvasOutput(ChatGPT_DiagnosticButton)))
-  Pixel = Point(2, 2)
-  StopDrawing()
-  Assert(Pixel <> RGB(180, 35, 35), "Cancel did not reset the button")
+  CompilerIf #CompileWindows
+    Assert(GetWindowLongPtr_(GadgetID(ChatGPT_DiagnosticButton), #GWL_STYLE) & #WS_VISIBLE)
+    Assert(GetWindowLongPtr_(GadgetID(ChatGPT_DiagnosticAlertButton), #GWL_STYLE) & #WS_VISIBLE = 0)
+  CompilerEndIf
   ChatGPT_RecordCompilerError("another error", Source\FileName$)
   ChatGPT_FinishCompilerPrompt(ChatGPT_CompilerPromptVersion, 1)
   Assert(ChatGPT_CompilerPrompt$ = "", "Insertion did not clear the pending error")
   *ActiveSource = *PreviousSource
   ChatGPT_DiagnosticGadget = -1
   ChatGPT_DiagnosticButton = -1
+  ChatGPT_DiagnosticAlertButton = -1
   ChatGPT_IsOpen = OldOpen
   CloseWindow(Window)
 EndProcedureUnit

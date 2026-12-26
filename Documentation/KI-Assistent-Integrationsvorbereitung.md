@@ -38,7 +38,7 @@ Vorhandene Bausteine:
 
 Die Prompt-Aufbereitung nimmt ausschließlich explizit übergebene Strings entgegen. Das Einfügen verwendet die Eingabefelder der Webseite, deren Aufbau sich ändern kann; bei fehlendem Feld oder ausbleibender Bestätigung bleibt die Vorschau geöffnet und zeigt eine Meldung. Vor einem erneuten Versuch das Eingabefeld prüfen. Es werden keine API-Schlüssel benötigt.
 
-Ist der KI-Assistent geöffnet, wird bei einem Compilerfehler automatisch ein Debug-Prompt mit der Fehlermeldung sowie gegebenenfalls dem zugehörigen aktiven Quelltext vorbereitet. **Analyze error** wird rot und öffnet die Vorschau dieses Prompts. Erst **Einfügen** überträgt ihn in das Eingabefeld; nach erfolgreichem Einfügen oder **Abbrechen** wird die Markierung zurückgesetzt. Ein neuer Compilerfehler ersetzt den zuvor vorbereiteten Prompt.
+Ist der KI-Assistent geöffnet, wird bei einem Compilerfehler automatisch ein Debug-Prompt mit der unveränderten Fehlermeldung ohne zusätzliche Diagnose-Markierungen sowie gegebenenfalls dem zugehörigen aktiven Quelltext vorbereitet. **Analyze error** wird rot und öffnet die Vorschau dieses Prompts. Erst **Einfügen** überträgt ihn in das Eingabefeld; nach erfolgreichem Einfügen oder **Abbrechen** wird die Markierung zurückgesetzt. Ein neuer Compilerfehler ersetzt den zuvor vorbereiteten Prompt.
 
 ## Datenschutz und Sicherheit
 
