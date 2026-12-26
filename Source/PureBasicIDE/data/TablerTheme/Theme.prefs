@@ -5,7 +5,7 @@ Info3 = SVG toolbar and menu icons
 
 [Menu]
 New               = file-plus.svg
-Open              = file-open.svg
+Open              = folder-open.svg
 Save              = save.svg
 Close             = close-file.svg
 Preferences       = preferences.svg
@@ -42,9 +42,10 @@ Explorer          = folder.svg
 Help              = help.svg
 GitHubManager     = brand-github.svg
 GitHubSync        = arrows-exchange.svg
+Quit              = logout.svg
 
 [WebView]
-OpenBrowser       = external-link.svg
+OpenBrowser       = browser.svg
 
 [Template]
 Add               = file-plus.svg
@@ -55,11 +56,11 @@ Up                = debug-step.svg
 Down              = debug-step-over.svg
 
 [FileViewer]
-Open              = file-open.svg
+Open              = folder-open.svg
 Close             = close-file.svg
 
 [Help]
-LoadCode          = file-open.svg
+LoadCode          = folder-open.svg
 RunCode           = play.svg
 Favorite          = bookmark.svg
 
@@ -95,7 +96,7 @@ File              = file.svg
 
 [History]
 EventCreate       = file-plus.svg
-EventOpen         = file-open.svg
+EventOpen         = folder-open.svg
 EventClose        = close-file.svg
 EventSave         = save.svg
 EventReload       = refresh.svg

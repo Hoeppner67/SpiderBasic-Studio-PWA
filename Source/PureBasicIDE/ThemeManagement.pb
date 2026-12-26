@@ -467,6 +467,7 @@ Procedure CreatePrefsThemeList()
     ForEach PrefsThemeList()
       If PrefsThemeList()\SizeGadget >= 0 And IsGadget(PrefsThemeList()\SizeGadget)
         GetRequiredSize(PrefsThemeList()\SizeGadget, @CheckWidth.l, @CheckHeight.l)
+        CheckWidth = Max(CheckWidth, 80)
         Break
       EndIf
     Next PrefsThemeList()
