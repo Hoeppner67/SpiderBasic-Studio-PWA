@@ -748,7 +748,8 @@ Procedure GitHub_OpenManager()
 
   GitHub_ManagerWindow = OpenWindow(#PB_Any, 0, 0, 760, 430,
                                     LanguagePattern("GitHub", "WindowTitle", "%PROJECT%", ProjectName(ProjectFile$)),
-                                    #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+                                    #PB_Window_SystemMenu | #PB_Window_ScreenCentered,
+                                    #WINDOW_Main)
   If GitHub_ManagerWindow = 0
     ProcedureReturn
   EndIf
