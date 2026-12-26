@@ -95,6 +95,11 @@ EndProcedure
 
 Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
 
+  ChatGPT_HomeGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Home, 27, "H")
+  ChatGPT_ForwardGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Forward, 27, ">")
+  ChatGPT_BackGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Back, 27, "<")
+  ChatGPT_ReloadGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Reload, 27, "R")
+
   ChatGPT_ProviderGadget = ComboBoxGadget(#PB_Any, 4, 4, 210, 25)
   If ChatGPT_ProviderGadget
     AddGadgetItem(ChatGPT_ProviderGadget, -1, "ChatGPT")
@@ -105,11 +110,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
     SetGadgetState(ChatGPT_ProviderGadget, ChatGPT_SelectedProvider)
   EndIf
 
-  ; Compact navigation controls for the embedded browser.
-  ChatGPT_BackGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Back, 27, "<")
-  ChatGPT_ForwardGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Forward, 27, ">")
-  ChatGPT_ReloadGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Reload, 27, "R")
-  ChatGPT_HomeGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Home, 27, "H")
+  ; The four navigation buttons are positioned before the provider selector.
   ChatGPT_OpenBrowserGadget = ChatGPT_CreateButton(#IMAGE_WebView_OpenBrowser, 25, "...")
 
   ; Explicit source-context actions; no automatic upload to the provider.
@@ -161,44 +162,52 @@ EndProcedure
 Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
 
   Protected WebViewHeight, ProviderWidth, X, ButtonY, WebViewY, FunctionY
+  Protected NavX, NavY, ProviderX, BrowserX
 
-  If PanelWidth < 285
-    ProviderWidth = PanelWidth - 8
-    If ProviderWidth < 0 : ProviderWidth = 0 : EndIf
-    X = 4
-    ButtonY = 33
-    WebViewY = 91
-  Else
+  ; Wide layout: navigation, provider selector and external-browser button share one row.
+  ; Narrow layout: navigation remains on row one; provider selector moves to row two.
+  NavX = 4
+  NavY = 4
+
+  If PanelWidth >= 500
+    ProviderX = 124
     ProviderWidth = PanelWidth - 165
-    X = ProviderWidth + 8
+    If ProviderWidth < 100 : ProviderWidth = 100 : EndIf
+    BrowserX = ProviderX + ProviderWidth + 4
     ButtonY = 4
+    FunctionY = 33
     WebViewY = 62
+  Else
+    ProviderX = 4
+    ProviderWidth = PanelWidth - 37
+    If ProviderWidth < 0 : ProviderWidth = 0 : EndIf
+    BrowserX = ProviderX + ProviderWidth + 4
+    ButtonY = 4
+    FunctionY = 62
+    WebViewY = 91
   EndIf
-  FunctionY = ButtonY + 29
+
+  If ChatGPT_HomeGadget > 0 And IsGadget(ChatGPT_HomeGadget)
+    ResizeGadget(ChatGPT_HomeGadget, NavX, NavY, 27, 25)
+  EndIf
+  NavX + 29
+  If ChatGPT_ForwardGadget > 0 And IsGadget(ChatGPT_ForwardGadget)
+    ResizeGadget(ChatGPT_ForwardGadget, NavX, NavY, 27, 25)
+  EndIf
+  NavX + 29
+  If ChatGPT_BackGadget > 0 And IsGadget(ChatGPT_BackGadget)
+    ResizeGadget(ChatGPT_BackGadget, NavX, NavY, 27, 25)
+  EndIf
+  NavX + 29
+  If ChatGPT_ReloadGadget > 0 And IsGadget(ChatGPT_ReloadGadget)
+    ResizeGadget(ChatGPT_ReloadGadget, NavX, NavY, 27, 25)
+  EndIf
 
   If ChatGPT_ProviderGadget > 0 And IsGadget(ChatGPT_ProviderGadget)
-    ResizeGadget(ChatGPT_ProviderGadget, 4, 4, ProviderWidth, 25)
+    ResizeGadget(ChatGPT_ProviderGadget, ProviderX, ButtonY, ProviderWidth, 25)
   EndIf
-
-  If ChatGPT_BackGadget > 0 And IsGadget(ChatGPT_BackGadget)
-    ResizeGadget(ChatGPT_BackGadget, X, ButtonY, 27, 25)
-  EndIf
-  X + 29
-  If ChatGPT_ForwardGadget > 0 And IsGadget(ChatGPT_ForwardGadget)
-    ResizeGadget(ChatGPT_ForwardGadget, X, ButtonY, 27, 25)
-  EndIf
-  X + 29
-  If ChatGPT_ReloadGadget > 0 And IsGadget(ChatGPT_ReloadGadget)
-    ResizeGadget(ChatGPT_ReloadGadget, X, ButtonY, 27, 25)
-  EndIf
-  X + 29
-  If ChatGPT_HomeGadget > 0 And IsGadget(ChatGPT_HomeGadget)
-    ResizeGadget(ChatGPT_HomeGadget, X, ButtonY, 27, 25)
-  EndIf
-
-  X + 29
   If ChatGPT_OpenBrowserGadget > 0 And IsGadget(ChatGPT_OpenBrowserGadget)
-    ResizeGadget(ChatGPT_OpenBrowserGadget, X, ButtonY, 25, 25)
+    ResizeGadget(ChatGPT_OpenBrowserGadget, BrowserX, ButtonY, 25, 25)
   EndIf
 
   If ChatGPT_SelectionGadget > 0 And IsGadget(ChatGPT_SelectionGadget)
