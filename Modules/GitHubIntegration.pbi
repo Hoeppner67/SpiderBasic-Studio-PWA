@@ -754,13 +754,22 @@ Procedure GitHub_OpenManager()
   EndIf
 
   TextGadget(#PB_Any, 12, 12, 108, 22, Language("GitHub", "RepositoryLabel"))
-  GitHub_RepositoryGadget = StringGadget(#PB_Any, 126, 8, 300, 26, GitHub_RepositoryName$)
+  ; Placeholder examples are shown only while the fields are empty; they are not saved as values.
+  GitHub_RepositoryGadget = StringGadget(#PB_Any, 126, 8, 300, 26, "SpiderBasic-Studio-PWA", #PB_String_PlaceHolder)
+  If GitHub_RepositoryName$ <> ""
+    SetGadgetText(GitHub_RepositoryGadget, GitHub_RepositoryName$)
+  EndIf
+  GadgetToolTip(GitHub_RepositoryGadget, "Repositoryname auf GitHub, ohne Benutzername oder URL." + #NewLine + "Beispiel: SpiderBasic-Studio-PWA")
   TextGadget(#PB_Any, 12, 46, 108, 22, Language("GitHub", "LocalFolderLabel"))
   GitHub_RootGadget = StringGadget(#PB_Any, 126, 42, 540, 26, GitHub_RepoRoot$)
   GitHub_BrowseButton = ButtonGadget(#PB_Any, 674, 42, 74, 26, Language("GitHub", "BrowseButton"))
 
   TextGadget(#PB_Any, 12, 80, 108, 22, Language("GitHub", "RemoteLabel"))
-  GitHub_RemoteGadget = StringGadget(#PB_Any, 126, 76, 622, 26, GitHub_Remote$)
+  GitHub_RemoteGadget = StringGadget(#PB_Any, 126, 76, 622, 26, "https://github.com/Hoeppner67/SpiderBasic-Studio-PWA.git", #PB_String_PlaceHolder)
+  If GitHub_Remote$ <> ""
+    SetGadgetText(GitHub_RemoteGadget, GitHub_Remote$)
+  EndIf
+  GadgetToolTip(GitHub_RemoteGadget, "Vollständige HTTPS-Adresse des GitHub-Repositorys." + #NewLine + "Beispiel: https://github.com/Hoeppner67/SpiderBasic-Studio-PWA.git" + #NewLine + "Benutzername und Repository müssen zu deinem GitHub-Projekt passen.")
 
   TextGadget(#PB_Any, 12, 114, 108, 22, Language("GitHub", "BranchLabel"))
   GitHub_BranchGadget = StringGadget(#PB_Any, 126, 110, 190, 26, GitHub_Branch$)
