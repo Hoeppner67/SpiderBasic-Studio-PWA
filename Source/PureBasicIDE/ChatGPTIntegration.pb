@@ -86,23 +86,53 @@ EndProcedure
 ; submitting it. The provider page may change its DOM; clipboard is fallback.
 Procedure.i ChatGPT_InsertPrompt(Prompt$)
   Protected Script$, JSValue$
-  If ChatGPT_WebView <= 0 Or IsGadget(ChatGPT_WebView) = 0
-    SetClipboardText(Prompt$)
-    MessageRequester("AI Assistant", "The WebView is not available. The prompt was copied to the clipboard; paste it manually with Ctrl+V.", #FLAG_Info)
+
+  If ChatGPT_WebView < 0 Or IsGadget(ChatGPT_WebView) = 0
+    MessageRequester("AI Assistant", "The WebView is not available. No prompt was inserted.", #FLAG_Warning)
     ProcedureReturn #False
   EndIf
 
   JSValue$ = ChatGPT_JavaScriptString(Prompt$)
+  ; Find the provider's visible message composer and insert at its current caret.
+  ; execCommand('insertText') preserves the caret/selection and raises the editor input event.
   Script$ = "(function(p){" +
-            "var e=document.querySelector('textarea,[contenteditable=true],[role=textbox]');" +
+            "var selectors=[" +
+            "'[data-testid=""composer""] [contenteditable=""true""]'," +
+            "'[data-testid=""chat-input""]'," +
+            "'textarea[placeholder]'," +
+            "'[contenteditable=""true""][role=""textbox""]'," +
+            "'textarea'," +
+            "'[contenteditable=""true""]'];" +
+            "var e=null;" +
+            "for(var i=0;i<selectors.length&&!e;i++){" +
+            "var a=document.querySelectorAll(selectors[i]);" +
+            "for(var j=a.length-1;j>=0;j--){" +
+            "if(a[j].offsetWidth>0&&a[j].offsetHeight>0&&!a[j].disabled&&!a[j].readOnly){e=a[j];break;}" +
+            "}" +
+            "}" +
             "if(!e)return 'not-found';" +
             "e.focus();" +
             "if(e.tagName==='TEXTAREA'||e.tagName==='INPUT'){" +
-            "var d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value');" +
-            "if(d&&d.set)d.set.call(e,p);else e.value=p;" +
-            "}else{e.textContent=p;}" +
-            "e.dispatchEvent(new Event('input',{bubbles:true}));" +
-            "e.dispatchEvent(new Event('change',{bubbles:true}));" +
+            "var start=(typeof e.selectionStart==='number')?e.selectionStart:e.value.length;" +
+            "var finish=(typeof e.selectionEnd==='number')?e.selectionEnd:e.value.length;" +
+            "var value=e.value;" +
+            "var next=value.slice(0,start)+p+value.slice(finish);" +
+            "var proto=Object.getPrototypeOf(e);" +
+            "var d=Object.getOwnPropertyDescriptor(proto,'value');" +
+            "if(d&&d.set)d.set.call(e,next);else e.value=next;" +
+            "var pos=start+p.length;" +
+            "if(e.setSelectionRange)e.setSelectionRange(pos,pos);" +
+            "e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:p}));" +
+            "}else{" +
+            "var sel=window.getSelection();" +
+            "if(!sel||!sel.rangeCount||!e.contains(sel.anchorNode)){" +
+            "var range=document.createRange();range.selectNodeContents(e);range.collapse(false);sel.removeAllRanges();sel.addRange(range);" +
+            "}" +
+            "if(!document.execCommand('insertText',false,p)){" +
+            "var range=sel.getRangeAt(0);range.deleteContents();range.insertNode(document.createTextNode(p));range.collapse(false);sel.removeAllRanges();sel.addRange(range);" +
+            "e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:p}));" +
+            "}" +
+            "}" +
             "return 'inserted';})(" + JSValue$ + ");"
   WebViewExecuteScript(ChatGPT_WebView, Script$)
   ProcedureReturn #True
