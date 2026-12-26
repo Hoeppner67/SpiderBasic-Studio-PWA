@@ -81,3 +81,27 @@ Nach dem IDE-Build:
 5. Fenster schließen und erneut öffnen. Die Anbieterauswahl bleibt während derselben IDE-Sitzung erhalten, wird aber noch nicht dauerhaft gespeichert.
 
 Der isolierte Adaptertest liegt in `Source/PureBasicIDE/UnitTests/ChatGPTPromptIDE.pb`. Für PureUnit muss der mitgelieferte Resident bereits in der verwendeten PureBasic-Umgebung eingerichtet sein.
+
+
+## Erweiterung der Prompt-Funktionen (26.12.2026)
+
+Die Prompt-Auswahl wurde um drei provider-neutrale Modi erweitert:
+
+- **Documentation** – technische Dokumentation aus bereitgestelltem Quellcode erstellen.
+- **Optimize** – gezielte Performance- und Wartbarkeitsverbesserungen vorschlagen, ohne Verhalten oder öffentliche Schnittstellen unnötig zu verändern.
+- **Generate** – eine angeforderte SpiderBasic-/PureBasic-Implementierung unter Berücksichtigung des gelieferten Kontexts erstellen.
+
+Die Bestätigungsdialoge verwenden nun eine ausführlichere Kontextvorschau mit Zeichenumfang und Hinweis, ob Quelltext bzw. Diagnose enthalten sind.
+
+ChatGPT_AppendContext() kann ausdrücklich übergebene Projektinformationen (Projektname, Zielversion, Includes/Module, Repository und Branch) in einen Prompt aufnehmen. Die Funktion greift absichtlich nicht selbst auf Projektdateien oder GitHub zu. Der aufrufende Code muss die Angaben bereitstellen.
+
+ChatGPT_PromptPreviewDetails() ergänzt die bisherige kompakte Vorschau um den Umfang des ausdrücklich bereitgestellten Kontexts.
+
+### Bewusst noch nicht automatisiert
+
+- Die letzte Compilerfehlermeldung wird noch nicht automatisch aus dem Compiler-Ausgabefenster ausgelesen. Bis zur sicheren Anbindung bleibt das Diagnosefeld manuell befüllbar.
+- Diff-Kontext benötigt eine verlässliche Quelle für den vorherigen Quelltextstand; ein Git-Diff wird nicht simuliert.
+- Projekt- und GitHub-Metadaten werden nicht ungefragt eingelesen. Die neue Kontextfunktion nimmt sie nur entgegen.
+- Eigene Prompt-Vorlagen und KI-Einstellungen benötigen eine separate, mit dem vorhandenen Preferences-System abgestimmte Oberfläche.
+
+Es wurden keine zusätzlichen automatischen Tests ausgeführt. Der abschließende Build und Funktionstest bleibt dem Anwender überlassen.
