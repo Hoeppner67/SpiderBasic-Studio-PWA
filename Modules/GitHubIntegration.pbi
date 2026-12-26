@@ -82,6 +82,14 @@ Procedure.s GitHub_Quote(Value$)
   ProcedureReturn Quoted$ + Chr(34)
 EndProcedure
 
+Procedure.s GitHub_NormalizePath(Path$)
+  Path$ = Trim(Path$)
+  CompilerIf #CompileWindows
+    Path$ = ReplaceString(Path$, "/", Chr(92))
+  CompilerEndIf
+  ProcedureReturn Path$
+EndProcedure
+
 Procedure.i GitHub_RemoteIsSafe(Remote$)
   Protected Lower$, Rest$, Authority$, Path$, SeparatorPosition, AtPosition
 
@@ -507,6 +515,7 @@ EndProcedure
 Procedure.i GitHub_CheckRepository()
   Protected Output.String, Result
 
+  GitHub_RepoRoot$ = GitHub_NormalizePath(GitHub_RepoRoot$)
   If GitHub_RepoRoot$ = "" Or FileSize(GitHub_RepoRoot$) <> -2
     ProcedureReturn #False
   EndIf
@@ -516,7 +525,7 @@ Procedure.i GitHub_CheckRepository()
     ProcedureReturn #False
   EndIf
 
-  GitHub_RepoRoot$ = Trim(Output\s)
+  GitHub_RepoRoot$ = GitHub_NormalizePath(Output\s)
   ProcedureReturn #True
 EndProcedure
 
@@ -547,7 +556,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
   Protected *Section, *Repository, Output.String, Result, HasSavedBranch, HasSavedAssociation
 
   GitHub_ProjectFile$ = Filename$
-  GitHub_ProjectDir$ = GetPathPart(Filename$)
+  GitHub_ProjectDir$ = GitHub_NormalizePath(GetPathPart(Filename$))
   GitHub_RepoRoot$ = GitHub_ProjectDir$
   GitHub_RepoRelative$ = ""
   GitHub_RepositoryName$ = ""
@@ -577,7 +586,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
       If GitHub_Branch$ <> ""
         HasSavedBranch = #True
       EndIf
-      GitHub_RepoRelative$ = Trim(GetXMLAttribute(*Repository, "localroot"))
+      GitHub_RepoRelative$ = GitHub_NormalizePath(GetXMLAttribute(*Repository, "localroot"))
       If GitHub_Branch$ = ""
         GitHub_Branch$ = "main"
       EndIf
@@ -603,9 +612,9 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
 
   If GitHub_RepoRelative$ <> ""
     If Mid(GitHub_RepoRelative$, 2, 1) = ":" Or Left(GitHub_RepoRelative$, 2) = "\\" Or Left(GitHub_RepoRelative$, 1) = "/"
-      GitHub_RepoRoot$ = GitHub_RepoRelative$
+      GitHub_RepoRoot$ = GitHub_NormalizePath(GitHub_RepoRelative$)
     Else
-      GitHub_RepoRoot$ = GitHub_ProjectDir$ + GitHub_RepoRelative$
+      GitHub_RepoRoot$ = GitHub_NormalizePath(GitHub_ProjectDir$ + GitHub_RepoRelative$)
     EndIf
   EndIf
 
@@ -613,8 +622,8 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
   If GitHub_GitExe$ <> "" And FileSize(GitHub_RepoRoot$) = -2
     Result = GitHub_RunGit("rev-parse --show-toplevel", GitHub_RepoRoot$, @Output)
     If Result = 0 And Trim(Output\s) <> ""
-      GitHub_RepoRoot$ = Trim(Output\s)
-      GitHub_RepoRelative$ = CreateRelativePath(GitHub_RepoRoot$, GitHub_ProjectDir$)
+      GitHub_RepoRoot$ = GitHub_NormalizePath(Output\s)
+      GitHub_RepoRelative$ = GitHub_NormalizePath(CreateRelativePath(GitHub_RepoRoot$, GitHub_ProjectDir$))
       GitHub_RepositoryValid = #True
       GitHub_ActiveBranch$ = GitHub_CurrentBranch()
 
@@ -739,7 +748,7 @@ Procedure GitHub_OpenManager()
 
   If GitHub_ProjectFile$ <> ProjectFile$ Or GitHub_ProjectDir$ = ""
     GitHub_ProjectFile$ = ProjectFile$
-    GitHub_ProjectDir$ = GetPathPart(ProjectFile$)
+    GitHub_ProjectDir$ = GitHub_NormalizePath(GetPathPart(ProjectFile$))
   EndIf
   
   If GitHub_RepoRoot$ = ""
@@ -803,7 +812,7 @@ Procedure.i GitHub_SaveAssociation()
   Protected OldRoot$, OldRelative$, OldRepositoryName$, OldRemote$, OldBranch$, OldWarning$
   Protected OldDisabled, OldAssociationConfigured, OldAssociationPending
 
-  SelectedRoot$ = Trim(GetGadgetText(GitHub_RootGadget))
+  SelectedRoot$ = GitHub_NormalizePath(GetGadgetText(GitHub_RootGadget))
   RepositoryName$ = Trim(GetGadgetText(GitHub_RepositoryGadget))
   Remote$ = Trim(GetGadgetText(GitHub_RemoteGadget))
   Branch$ = Trim(GetGadgetText(GitHub_BranchGadget))
@@ -849,7 +858,7 @@ Procedure.i GitHub_SaveAssociation()
   Result = GitHub_RunGit("rev-parse --show-toplevel", SelectedRoot$, @Output)
   HasRepository = Bool(Result = 0 And Trim(Output\s) <> "")
   If HasRepository
-    SelectedRoot$ = Trim(Output\s)
+    SelectedRoot$ = GitHub_NormalizePath(Output\s)
 
     Result = GitHub_RunGit("remote get-url origin", SelectedRoot$, @RemoteOutput)
     If Result = 0
@@ -887,11 +896,12 @@ Procedure.i GitHub_SaveAssociation()
   GitHub_ConfigWarning$ = ""
   GitHub_AssociationConfigured = #True
   GitHub_AssociationPending = #False
-  GitHub_ProjectDir$ = GetPathPart(ProjectFile$)
-  GitHub_RepoRelative$ = CreateRelativePath(GitHub_RepoRoot$, GitHub_ProjectDir$)
+  GitHub_ProjectDir$ = GitHub_NormalizePath(GetPathPart(ProjectFile$))
+  GitHub_RepoRelative$ = GitHub_NormalizePath(CreateRelativePath(GitHub_RepoRoot$, GitHub_ProjectDir$))
 
   If SaveProject(#True)
     SetGadgetText(GitHub_RepositoryGadget, GitHub_RepositoryName$)
+    SetGadgetText(GitHub_RootGadget, GitHub_RepoRoot$)
     GitHub_RefreshStatus()
     GitHub_UpdateToolbarState()
     If RemoteFailure$ <> ""
@@ -968,7 +978,7 @@ EndProcedure
 Procedure.i GitHub_DoInitialize(*Output.String)
   Protected SelectedRoot$, Branch$, Result
 
-  SelectedRoot$ = Trim(GetGadgetText(GitHub_RootGadget))
+  SelectedRoot$ = GitHub_NormalizePath(GetGadgetText(GitHub_RootGadget))
   Branch$ = Trim(GetGadgetText(GitHub_BranchGadget))
   If SelectedRoot$ = "" Or FileSize(SelectedRoot$) <> -2
     *Output\s = Language("GitHub", "ProjectDirectoryMissing")
@@ -1311,19 +1321,19 @@ EndProcedure
 Procedure GitHub_OpenManagerFolder()
   Protected Selected$, SavedRoot$, Output.String, Result, IsRepository
 
-  Selected$ = PathRequester(Language("GitHub", "SelectWorkingDirectory"), GetGadgetText(GitHub_RootGadget))
+  Selected$ = GitHub_NormalizePath(PathRequester(Language("GitHub", "SelectWorkingDirectory"), GetGadgetText(GitHub_RootGadget)))
   If Selected$ <> ""
-    SavedRoot$ = GitHub_ProjectDir$
+    SavedRoot$ = GitHub_NormalizePath(GitHub_ProjectDir$)
     If GitHub_RepoRelative$ <> ""
       If Mid(GitHub_RepoRelative$, 2, 1) = ":" Or Left(GitHub_RepoRelative$, 2) = "\\" Or Left(GitHub_RepoRelative$, 1) = "/"
-        SavedRoot$ = GitHub_RepoRelative$
+        SavedRoot$ = GitHub_NormalizePath(GitHub_RepoRelative$)
       Else
-        SavedRoot$ + GitHub_RepoRelative$
+        SavedRoot$ = GitHub_NormalizePath(SavedRoot$ + GitHub_RepoRelative$)
       EndIf
     EndIf
     If FileSize(SavedRoot$) = -2 And
        GitHub_RunGit("rev-parse --show-toplevel", SavedRoot$, @Output) = 0 And Trim(Output\s) <> ""
-      SavedRoot$ = Trim(Output\s)
+      SavedRoot$ = GitHub_NormalizePath(Output\s)
     EndIf
 
     SetGadgetText(GitHub_RootGadget, Selected$)
@@ -1333,7 +1343,7 @@ Procedure GitHub_OpenManagerFolder()
     Result = GitHub_RunGit("rev-parse --show-toplevel", Selected$, @Output)
     If Result = 0 And Trim(Output\s) <> ""
       IsRepository = #True
-      GitHub_RepoRoot$ = Trim(Output\s)
+      GitHub_RepoRoot$ = GitHub_NormalizePath(Output\s)
       SetGadgetText(GitHub_RootGadget, GitHub_RepoRoot$)
       GitHub_AssociationPending = Bool(LCase(SavedRoot$) <> LCase(GitHub_RepoRoot$))
       If GitHub_AssociationPending
