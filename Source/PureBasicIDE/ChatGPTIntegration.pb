@@ -29,6 +29,11 @@ Global ChatGPT_ReloadGadget = -1
 Global ChatGPT_HomeGadget = -1
 Global ChatGPT_SelectionGadget = -1
 Global ChatGPT_FileGadget = -1
+Global ChatGPT_ProcedureGadget = -1
+Global ChatGPT_PromptModeGadget = -1
+Global ChatGPT_DiagnosticGadget = -1
+Global ChatGPT_DiagnosticButton = -1
+Global ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_Explain
 Global ChatGPT_SelectedProvider = #CHATGPT_ChatGPT
 Global ChatGPT_CurrentURL$ = "https://chatgpt.com/"
 Global ChatGPT_IsOpen = #False
@@ -96,8 +101,8 @@ EndProcedure
 Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
 
   ChatGPT_HomeGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Home, 27, "H")
-  ChatGPT_ForwardGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Forward, 27, ">")
   ChatGPT_BackGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Back, 27, "<")
+  ChatGPT_ForwardGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Forward, 27, ">")
   ChatGPT_ReloadGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Reload, 27, "R")
 
   ChatGPT_ProviderGadget = ComboBoxGadget(#PB_Any, 4, 4, 210, 25)
@@ -116,8 +121,23 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ; Explicit source-context actions; no automatic upload to the provider.
   ChatGPT_SelectionGadget = ButtonGadget(#PB_Any, 4, 33, 94, 25, "Selection")
   ChatGPT_FileGadget = ButtonGadget(#PB_Any, 102, 33, 94, 25, "Current file")
+  ChatGPT_ProcedureGadget = ButtonGadget(#PB_Any, 200, 33, 94, 25, "Procedure")
+  ChatGPT_PromptModeGadget = ComboBoxGadget(#PB_Any, 4, 62, 180, 25)
+  If ChatGPT_PromptModeGadget
+    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Explain")
+    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Debug")
+    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Review")
+    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Refactor")
+    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Compatibility")
+    SetGadgetState(ChatGPT_PromptModeGadget, ChatGPT_SelectedPromptMode)
+  EndIf
+  ChatGPT_DiagnosticGadget = StringGadget(#PB_Any, 192, 62, 320, 25, "")
+  ChatGPT_DiagnosticButton = ButtonGadget(#PB_Any, 518, 62, 110, 25, "Analyze error")
   If ChatGPT_SelectionGadget : GadgetToolTip(ChatGPT_SelectionGadget, "Prepare a prompt from selected source code") : EndIf
   If ChatGPT_FileGadget : GadgetToolTip(ChatGPT_FileGadget, "Prepare a prompt from the complete active source file") : EndIf
+  If ChatGPT_ProcedureGadget : GadgetToolTip(ChatGPT_ProcedureGadget, "Prepare a prompt focused on the procedure at the cursor") : EndIf
+  If ChatGPT_DiagnosticGadget : GadgetToolTip(ChatGPT_DiagnosticGadget, "Paste a compiler or runtime error message here") : EndIf
+  If ChatGPT_DiagnosticButton : GadgetToolTip(ChatGPT_DiagnosticButton, "Analyze the error together with the active source file") : EndIf
 
   If ChatGPT_BackGadget : GadgetToolTip(ChatGPT_BackGadget, Language("ChatGPT", "Back")) : EndIf
   If ChatGPT_ForwardGadget : GadgetToolTip(ChatGPT_ForwardGadget, Language("ChatGPT", "Forward")) : EndIf
@@ -126,7 +146,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   If ChatGPT_OpenBrowserGadget : GadgetToolTip(ChatGPT_OpenBrowserGadget, Language("ChatGPT", "OpenBrowser")) : EndIf
 
   ; Independent from the SpiderBasic debugger WebView and its callbacks.
-  ChatGPT_WebView = WebViewGadget(#PB_Any, 0, 62, 0, 0)
+  ChatGPT_WebView = WebViewGadget(#PB_Any, 0, 91, 0, 0)
   If ChatGPT_WebView
     ChatGPT_IsOpen = #True
     SetGadgetText(ChatGPT_WebView, ChatGPT_CurrentURL$)
@@ -154,6 +174,10 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
   ChatGPT_HomeGadget = -1
   ChatGPT_SelectionGadget = -1
   ChatGPT_FileGadget = -1
+  ChatGPT_ProcedureGadget = -1
+  ChatGPT_PromptModeGadget = -1
+  ChatGPT_DiagnosticGadget = -1
+  ChatGPT_DiagnosticButton = -1
   ChatGPT_IsOpen = #False
 
 EndProcedure
@@ -161,7 +185,7 @@ EndProcedure
 
 Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
 
-  Protected WebViewHeight, ProviderWidth, X, ButtonY, WebViewY, FunctionY
+  Protected WebViewHeight, ProviderWidth, X, ButtonY, WebViewY, FunctionY, PromptY
   Protected NavX, NavY, ProviderX, BrowserX
 
   ; Wide layout: navigation, provider selector and external-browser button share one row.
@@ -176,7 +200,8 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
     BrowserX = ProviderX + ProviderWidth + 4
     ButtonY = 4
     FunctionY = 33
-    WebViewY = 62
+    PromptY = 62
+    WebViewY = 91
   Else
     ProviderX = 4
     ProviderWidth = PanelWidth - 37
@@ -184,7 +209,8 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
     BrowserX = ProviderX + ProviderWidth + 4
     ButtonY = 4
     FunctionY = 62
-    WebViewY = 91
+    PromptY = 91
+    WebViewY = 120
   EndIf
 
   If ChatGPT_HomeGadget > 0 And IsGadget(ChatGPT_HomeGadget)
@@ -215,6 +241,19 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   EndIf
   If ChatGPT_FileGadget > 0 And IsGadget(ChatGPT_FileGadget)
     ResizeGadget(ChatGPT_FileGadget, 102, FunctionY, 94, 25)
+  EndIf
+
+  If ChatGPT_ProcedureGadget > 0 And IsGadget(ChatGPT_ProcedureGadget)
+    ResizeGadget(ChatGPT_ProcedureGadget, 200, FunctionY, 94, 25)
+  EndIf
+  If ChatGPT_PromptModeGadget > 0 And IsGadget(ChatGPT_PromptModeGadget)
+    ResizeGadget(ChatGPT_PromptModeGadget, 4, PromptY, 180, 25)
+  EndIf
+  If ChatGPT_DiagnosticGadget > 0 And IsGadget(ChatGPT_DiagnosticGadget)
+    ResizeGadget(ChatGPT_DiagnosticGadget, 192, PromptY, PanelWidth - 306, 25)
+  EndIf
+  If ChatGPT_DiagnosticButton > 0 And IsGadget(ChatGPT_DiagnosticButton)
+    ResizeGadget(ChatGPT_DiagnosticButton, PanelWidth - 110, PromptY, 106, 25)
   EndIf
 
   If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
@@ -250,6 +289,12 @@ Procedure ChatGPT_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
     ChatGPT_CopyIDEContext(#True)
   ElseIf ChatGPT_FileGadget > 0 And EventGadgetID = ChatGPT_FileGadget
     ChatGPT_CopyIDEContext(#False)
+  ElseIf ChatGPT_PromptModeGadget > 0 And EventGadgetID = ChatGPT_PromptModeGadget
+    ChatGPT_SelectedPromptMode = GetGadgetState(ChatGPT_PromptModeGadget)
+  ElseIf ChatGPT_ProcedureGadget > 0 And EventGadgetID = ChatGPT_ProcedureGadget
+    ChatGPT_CopyProcedureContext()
+  ElseIf ChatGPT_DiagnosticButton > 0 And EventGadgetID = ChatGPT_DiagnosticButton
+    ChatGPT_CopyDiagnosticContext()
   EndIf
 
 EndProcedure
