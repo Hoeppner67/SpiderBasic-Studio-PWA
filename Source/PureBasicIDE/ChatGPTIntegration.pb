@@ -98,7 +98,7 @@ Procedure.i ChatGPT_InsertPrompt(Prompt$)
   Script$ = "(function(p){" +
             "var selectors=[" +
             "'[data-testid=composer] [contenteditable=true]'," +
-            "'[data-testid=""chat-input""]'," +
+            "'[data-testid=chat-input]'," +
             "'textarea[placeholder]'," +
             "'[contenteditable=true][role=textbox]'," +
             "'textarea'," +
