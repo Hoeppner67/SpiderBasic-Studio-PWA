@@ -72,3 +72,37 @@ Das Archiv muss die vollständige Microsoft-MIT-Lizenzdatei unter `LICENSE-Fluen
 4. Farbige Darstellung bleibt bei 16/24/32-Pixel-Toolbargrößen erkennbar.
 5. Theme-Archiv enthält `Theme.prefs`, SVGs, Lizenz und Attribution.
 6. Erst danach wird FluentTheme in die Theme-Auswahl aufgenommen. Unvollständige bestehende Themes werden erst nach ausdrücklicher Freigabe aus der Auswahl entfernt.
+
+
+## Zwischenstand: Prüfung der offiziellen Farb-SVGs (26.12.2026)
+
+Die offizielle Repository-Struktur wurde anhand des rekursiven Git-Baums geprüft. Dabei zeigt sich eine wichtige Einschränkung: Die Farbvarianten sind **nicht für alle Fluent-Symbole vorhanden**. Die bloße Existenz eines Symbols im Fluent-Katalog bedeutet nicht, dass auch eine originale `*_color.svg`-Datei existiert. Die erste Symboltabelle oben ist daher nur eine Kandidatenliste und noch keine freigegebene Zuordnung.
+
+### Direkt bestätigte Farb-SVGs
+
+| Funktion | Offizielles Symbol | Vorhandene Farbdatei | Status |
+|---|---|---|---|
+| Neu | Document Add | `ic_fluent_document_add_24_color.svg` | vorhanden, 24 px |
+| Lesezeichen | Bookmark | `ic_fluent_bookmark_32_color.svg` | vorhanden, 32 px |
+| Dokument / Ausgabe | Document | `ic_fluent_document_32_color.svg` | vorhanden, 32 px |
+| Variablen / Code | Code | `ic_fluent_code_24_color.svg` | vorhanden, 24 px |
+| GitHub-Synchronisierung | Arrow Sync | `ic_fluent_arrow_sync_24_color.svg` | vorhanden, 24 px |
+| Browser | Globe | `ic_fluent_globe_24_color.svg` | vorhanden, 24 px |
+
+Quelle aller Dateien: `microsoft/fluentui-system-icons/assets/<Symbol>/SVG/` auf dem offiziellen Repository-Hauptzweig. Die Dateinamen und Größen müssen beim späteren Abruf exakt beibehalten bzw. im Theme-Archiv eindeutig umbenannt werden.
+
+### Konsequenz für die Theme-Planung
+
+- Eine vollständige FluentTheme-Entsprechung zum TablerTheme ist mit ausschließlich originalen Farb-SVGs derzeit **nicht nachgewiesen**.
+- Für die vielen Toolbar-Aktionen (Speichern, Rückgängig, Wiederholen, Ausschneiden, Kopieren, Einfügen, Debugger, Einzelschritte, Einstellungen usw.) darf nicht stillschweigend auf monochrome SVGs zurückgegriffen werden. Das würde das Ziel eines durchgehend farbigen Themes verwässern.
+- Auch die Größen 16/24/32 px sind pro Symbol nicht einheitlich verfügbar. Eine vorhandene 24-px-Datei kann technisch skaliert werden, aber das ist keine separate 32-px-Originalvariante.
+- Bevorzugte Lösung bleibt: ausschließlich originale Farb-SVGs. Fehlende Funktionen müssen entweder mit einem semantisch passenden vorhandenen Farbsymbol abgedeckt oder ausdrücklich als nicht verfügbar dokumentiert werden.
+- Falls die Abdeckung zu gering bleibt, sollten wir vor dem Archivbau entscheiden, ob ein anderes vollständiges farbiges SVG-Iconset besser geeignet ist. Keine Mischlösung ohne ausdrückliche Freigabe.
+
+### Lizenz
+
+Die offizielle `LICENSE`-Datei des Fluent-Repositorys wurde geprüft. Sie enthält die MIT-Lizenz mit Copyright-Hinweis © 2020 Microsoft Corporation. Für das spätere Archiv wird diese Datei unverändert als `LICENSE-Fluent-UI-System-Icons.txt` übernommen; zusätzlich kommt eine Attribution mit Projekt-URL und Herkunftshinweis hinzu.
+
+### Nächster Arbeitsschritt
+
+Die Symbolzuordnung wird erst dann als vollständig markiert, wenn für **jeden Eintrag aus allen Gruppen der TablerTheme-Theme.prefs** ein tatsächlicher Farb-SVG-Dateipfad bestätigt ist. Bis dahin wird weder ein unvollständiges ZIP erzeugt noch die Theme-Auswahl verändert.
