@@ -144,7 +144,7 @@ Procedure ActivateTool(Name$, PanelOnly = #False)
             WindowHeight = AvailablePanelTools()\ToolMinWindowHeight
           EndIf
           
-          Window = OpenWindow(#PB_Any, AvailablePanelTools()\ToolWindowX, AvailablePanelTools()\ToolWindowY, WindowWidth, WindowHeight, Title$, Flags)
+          Window = OpenWindow(#PB_Any, AvailablePanelTools()\ToolWindowX, AvailablePanelTools()\ToolWindowY, WindowWidth, WindowHeight, Title$, Flags, WindowID(#WINDOW_Main))
           If Window
             EnsureWindowOnDesktop(Window)
             WindowBounds(Window, AvailablePanelTools()\ToolMinWindowWidth, AvailablePanelTools()\ToolMinWindowHeight, #PB_Ignore, #PB_Ignore)
