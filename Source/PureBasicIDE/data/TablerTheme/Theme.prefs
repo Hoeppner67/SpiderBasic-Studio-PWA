@@ -42,10 +42,17 @@ Explorer          = folder.svg
 Help              = help.svg
 GitHubManager     = brand-github.svg
 GitHubSync        = arrows-exchange.svg
+ChatGPT           = message-chatbot.svg
 Quit              = logout.svg
 
 [WebView]
 OpenBrowser       = world-www.svg
+
+[ChatGPT]
+Back              = arrow-left.svg
+Forward           = arrow-right.svg
+Reload            = refresh-tabler.svg
+Home              = home.svg
 
 [Template]
 Add               = file-plus.svg

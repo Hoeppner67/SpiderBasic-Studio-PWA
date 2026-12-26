@@ -56,6 +56,13 @@ Procedure ChatGPT_SelectProvider(Provider.i)
   EndIf
 EndProcedure
 
+Procedure.i ChatGPT_CreateButton(Image.i, Width.i, Fallback$)
+  If IsImage(Image)
+    ProcedureReturn ButtonImageGadget(#PB_Any, 0, 4, Width, 25, ImageID(Image))
+  EndIf
+  ProcedureReturn ButtonGadget(#PB_Any, 0, 4, Width, 25, Fallback$)
+EndProcedure
+
 
 Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
 
@@ -70,15 +77,11 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   EndIf
 
   ; Compact navigation controls for the embedded browser.
-  ChatGPT_BackGadget = ButtonGadget(#PB_Any, 0, 4, 27, 25, "<")
-  ChatGPT_ForwardGadget = ButtonGadget(#PB_Any, 0, 4, 27, 25, ">")
-  ChatGPT_ReloadGadget = ButtonGadget(#PB_Any, 0, 4, 27, 25, "R")
-  ChatGPT_HomeGadget = ButtonGadget(#PB_Any, 0, 4, 27, 25, "H")
-  If IsImage(#IMAGE_WebView_OpenBrowser)
-    ChatGPT_OpenBrowserGadget = ButtonImageGadget(#PB_Any, 0, 4, 25, 25, ImageID(#IMAGE_WebView_OpenBrowser))
-  Else
-    ChatGPT_OpenBrowserGadget = ButtonGadget(#PB_Any, 0, 4, 25, 25, "...")
-  EndIf
+  ChatGPT_BackGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Back, 27, "<")
+  ChatGPT_ForwardGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Forward, 27, ">")
+  ChatGPT_ReloadGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Reload, 27, "R")
+  ChatGPT_HomeGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Home, 27, "H")
+  ChatGPT_OpenBrowserGadget = ChatGPT_CreateButton(#IMAGE_WebView_OpenBrowser, 25, "...")
 
   If ChatGPT_BackGadget : GadgetToolTip(ChatGPT_BackGadget, Language("ChatGPT", "Back")) : EndIf
   If ChatGPT_ForwardGadget : GadgetToolTip(ChatGPT_ForwardGadget, Language("ChatGPT", "Forward")) : EndIf

@@ -5,6 +5,96 @@ CompilerIf Subsystem("Gtk2") = 0
 PureUnitOptions(MainCode, ThreadOnly)
 XIncludeFile "TestEnvironment.pbi"
 
+Procedure.i ChatGPTTestCountBluePixels(Gadget)
+  Protected X, Y, Color, Count
+  If StartDrawing(CanvasOutput(Gadget))
+    For Y = 0 To OutputHeight() - 1
+      For X = 0 To OutputWidth() - 1
+        Color = Point(X, Y)
+        If Blue(Color) > Red(Color) + 30 And Blue(Color) > Green(Color) + 15
+          Count + 1
+        EndIf
+      Next
+    Next
+    StopDrawing()
+  EndIf
+  ProcedureReturn Count
+EndProcedure
+
+ProcedureUnit ChatGPTTablerIconsAndThemeFallback()
+  Protected OldPath$ = PureBasicPath$, OldTheme$ = CurrentTheme$, OldURL$ = ChatGPT_CurrentURL$
+  Protected ThemePath$ = #PB_Compiler_FilePath + ".." + #Separator + ".." + #Separator + ".." + #Separator + "Portable" + #Separator + "Themes" + #Separator + "TablerTheme.zip"
+  Protected Window, Entry.ToolsPanelEntry, Image, Index, Size, Before, After, PreviousDelta, OldCount = ToolbarItemCount
+
+  Assert(FileSize(ThemePath$) > 0, "Tabler theme archive is missing")
+  Assert(CreateDirectory(UnitTestDirectory$ + #DEFAULT_ThemePath), "Could not create theme directory")
+  Assert(CopyFile(ThemePath$, UnitTestDirectory$ + #DEFAULT_ThemePath + "TablerTheme.zip"), "Could not copy Tabler theme")
+  PureBasicPath$ = UnitTestDirectory$
+  CurrentTheme$ = "TablerTheme.zip"
+  LoadTheme()
+  Assert(CurrentTheme$ = "TablerTheme.zip", "Tabler theme was not loaded")
+  For Image = #IMAGE_ChatGPT_Back To #IMAGE_ChatGPT_Home
+    Assert(IsImage(Image), "ChatGPT navigation image is missing")
+    Assert(ImageWidth(Image) = DesktopScaledX(16), "Unexpected navigation image width")
+    Assert(ImageHeight(Image) = DesktopScaledY(16), "Unexpected navigation image height")
+  Next
+  Assert(IsImage(#IMAGE_WebView_OpenBrowser), "External browser image is missing")
+  Assert(ImageWidth(#IMAGE_WebView_OpenBrowser) = DesktopScaledX(16))
+  Assert(ImageHeight(#IMAGE_WebView_OpenBrowser) = DesktopScaledY(16))
+
+  For Index = 1 To #NB_ToolbarMenuItems
+    If ToolbarMenuID(Index) = #MENU_ChatGPT : Break : EndIf
+  Next
+  Assert(Index <= #NB_ToolbarMenuItems And ToolbarMenuIcon(Index), "AI toolbar image is missing")
+  Window = OpenWindow(#PB_Any, 0, 0, 900, 200, "", #PB_Window_Invisible)
+  Assert(Window <> 0, "Could not create theme test window")
+  ToolbarItemCount = 0
+  For Size = 16 To 32 Step 8
+    Image = ToolbarMenuIcon(Index)
+    ToolbarMenuIcon(Index) = 0
+    Assert(ToolBarEx_Create(0, 0, 900, Window, Size))
+    Before = ChatGPTTestCountBluePixels(ToolBarExGadget)
+    ToolBarEx_Free()
+    ToolbarMenuIcon(Index) = Image
+    Assert(ToolBarEx_Create(0, 0, 900, Window, Size))
+    After = ChatGPTTestCountBluePixels(ToolBarExGadget)
+    Assert(After - Before > PreviousDelta, "The AI toolbar icon did not grow with the configured size")
+    PreviousDelta = After - Before
+    ToolBarEx_Free()
+  Next
+  ToolbarItemCount = OldCount
+
+  ChatGPT_CurrentURL$ = "about:blank"
+  ChatGPT_CreateFunction(@Entry)
+  Assert(GadgetType(ChatGPT_BackGadget) = #PB_GadgetType_ButtonImage)
+  Assert(GadgetType(ChatGPT_ForwardGadget) = #PB_GadgetType_ButtonImage)
+  Assert(GadgetType(ChatGPT_ReloadGadget) = #PB_GadgetType_ButtonImage)
+  Assert(GadgetType(ChatGPT_HomeGadget) = #PB_GadgetType_ButtonImage)
+  Assert(GadgetType(ChatGPT_OpenBrowserGadget) = #PB_GadgetType_ButtonImage)
+  ChatGPT_DestroyFunction(@Entry)
+  CloseWindow(Window)
+
+  CurrentTheme$ = ""
+  LoadTheme()
+  For Image = #IMAGE_ChatGPT_Back To #IMAGE_ChatGPT_Home
+    Assert(IsImage(Image) = 0, "Previous theme's navigation icon remained loaded")
+  Next
+  Window = OpenWindow(#PB_Any, 0, 0, 400, 200, "", #PB_Window_Invisible)
+  Assert(Window <> 0)
+  ChatGPT_CreateFunction(@Entry)
+  Assert(GadgetType(ChatGPT_BackGadget) = #PB_GadgetType_Button)
+  Assert(GetGadgetText(ChatGPT_BackGadget) = "<")
+  Assert(GetGadgetText(ChatGPT_ForwardGadget) = ">")
+  Assert(GetGadgetText(ChatGPT_ReloadGadget) = "R")
+  Assert(GetGadgetText(ChatGPT_HomeGadget) = "H")
+  ChatGPT_DestroyFunction(@Entry)
+  CloseWindow(Window)
+  ChatGPT_CurrentURL$ = OldURL$
+  PureBasicPath$ = OldPath$
+  CurrentTheme$ = OldTheme$
+  LoadTheme()
+EndProcedureUnit
+
 ProcedureUnit ChatGPTToolbarButtonIsAvailableOnce()
   Protected Window, Size, Index, PreviousCount = ToolbarItemCount
 

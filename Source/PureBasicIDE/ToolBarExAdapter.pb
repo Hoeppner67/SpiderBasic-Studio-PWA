@@ -28,7 +28,7 @@ Procedure ToolBarEx_SetCommandState(CommandID.i, State.i)
 EndProcedure
 
 Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, WindowNum.i, IconSize.i)
-  Protected i, a, MenuID, ButtonFlags, GadgetFlags, ImageNum, Found, ToolTip$, Index, GitHubManagerIndex, GitHubSyncIndex, OldGadgetList
+  Protected i, a, MenuID, ButtonFlags, GadgetFlags, ImageNum, Found, ToolTip$, Index, GitHubManagerIndex, GitHubSyncIndex, ChatGPTIndex, OldGadgetList
 
   If ToolBarExGadget >= 0
     ToolBarEx_Free()
@@ -149,9 +149,11 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, WindowNum.i, IconSize.i)
   CompilerIf #SpiderBasic
     GitHubManagerIndex = -1
     GitHubSyncIndex = -1
+    ChatGPTIndex = -1
     For i = 1 To #NB_ToolbarMenuItems
       If ToolbarMenuID(i) = #MENU_GitHubManager : GitHubManagerIndex = i : EndIf
       If ToolbarMenuID(i) = #MENU_GitHubSync : GitHubSyncIndex = i : EndIf
+      If ToolbarMenuID(i) = #MENU_ChatGPT : ChatGPTIndex = i : EndIf
     Next i
 
     If ToolBarEx_FindCommandIndex(#MENU_GitHubManager) < 0 Or ToolBarEx_FindCommandIndex(#MENU_GitHubSync) < 0
@@ -180,7 +182,11 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, WindowNum.i, IconSize.i)
 
     CompilerIf #CompileLinuxGtk2 = 0
       If ToolBarEx_FindCommandIndex(#MENU_ChatGPT) < 0
-        ToolBar::TextButton(ToolBarExGadget, Language("MenuItem", "ChatGPTButton"), #MENU_ChatGPT)
+        If ChatGPTIndex > 0 And ToolbarMenuIcon(ChatGPTIndex)
+          ToolBar::ImageButton(ToolBarExGadget, ToolbarMenuIcon(ChatGPTIndex), #MENU_ChatGPT)
+        Else
+          ToolBar::TextButton(ToolBarExGadget, Language("MenuItem", "ChatGPTButton"), #MENU_ChatGPT)
+        EndIf
         Index = ToolBar::GetIndex(ToolBarExGadget, #MENU_ChatGPT)
         ToolBar::ToolTip(ToolBarExGadget, Index, RemoveString(Language("MenuItem", "ChatGPT"), "&"))
       EndIf

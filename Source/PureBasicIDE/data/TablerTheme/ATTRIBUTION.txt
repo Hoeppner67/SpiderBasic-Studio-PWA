@@ -1,0 +1,3 @@
+The message-chatbot, arrow-left, arrow-right, home and refresh-tabler SVG icons
+are adapted from Tabler Icons: https://github.com/tabler/tabler-icons
+Their stroke color was changed to match this theme. See LICENSE-Tabler-Icons.txt.

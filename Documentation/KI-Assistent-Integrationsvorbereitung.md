@@ -4,7 +4,9 @@
 
 Ein zusätzlicher ToolsPanel-Tab stellt einen eingebetteten Browser für KI-Dienste bereit, die bei SpiderBasic-Entwicklung, Fehlersuche und Softwareentwicklung helfen. ChatGPT ist der Standardanbieter. Weitere vorbereitete Anbieter sind Claude, Google Gemini, DeepSeek und Qwen.
 
-Der Browser in `Source/PureBasicIDE/ChatGPTIntegration.pb` ist in die native SpiderBasic-IDE-Konfiguration eingebunden. Die Schaltfläche **KI** in der Werkzeugleiste und **Werkzeuge → KI-Assistent** öffnen ihn. Ohne ausdrückliche Aufnahme in die Seitenleiste öffnet sich der Assistent in einem eigenen IDE-Fenster; vorhandene Seitenleisten-Einstellungen werden nicht verändert. Unter GTK2 steht die WebView-Schaltfläche nicht zur Verfügung.
+Der Browser in `Source/PureBasicIDE/ChatGPTIntegration.pb` ist in die native SpiderBasic-IDE-Konfiguration eingebunden. Die KI-Schaltfläche in der Werkzeugleiste und **Werkzeuge → KI-Assistent** öffnen ihn. Ohne ausdrückliche Aufnahme in die Seitenleiste öffnet sich der Assistent in einem eigenen IDE-Fenster; vorhandene Seitenleisten-Einstellungen werden nicht verändert. Unter GTK2 steht die WebView-Schaltfläche nicht zur Verfügung.
+
+Mit TablerTheme zeigt die Werkzeugleiste ein KI-Symbol in der eingestellten Icongröße; die Navigation im Assistenten verwendet DPI-skalierte 16-px-Symbole. Themes ohne passende Symbole zeigen weiterhin Textschaltflächen. Die Herkunft und MIT-Lizenz der ergänzten Tabler-Icons liegen dem Theme bei.
 
 Die Prompt-Aufbereitung und ihr IDE-Adapter sind ebenfalls eingebunden. Ein Dialog zum Erstellen oder Kopieren von Prompts ist noch nicht vorhanden.
 
@@ -73,7 +75,7 @@ Der IDE-Adapter begrenzt beim Erstellen eines Prompts den ausdrücklich übergeb
 
 Nach dem IDE-Build:
 1. IDE kompilieren und starten; `Source/PureBasicIDE/ChatGPTPromptSupport.pb` in der IDE öffnen.
-2. **KI** in der Werkzeugleiste oder **Werkzeuge → KI-Assistent** wählen; ChatGPT wird angezeigt.
+2. Die KI-Schaltfläche in der Werkzeugleiste oder **Werkzeuge → KI-Assistent** wählen; ChatGPT wird angezeigt.
 3. Anbieter wechseln und Startseite erneut aufrufen.
 4. Zurück/Vorwärts/Neu laden und externes Öffnen kurz prüfen.
 5. Fenster schließen und erneut öffnen. Die Anbieterauswahl bleibt während derselben IDE-Sitzung erhalten, wird aber noch nicht dauerhaft gespeichert.

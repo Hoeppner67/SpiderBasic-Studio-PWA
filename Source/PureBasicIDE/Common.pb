@@ -1582,6 +1582,11 @@ Enumeration 1 ; 0 is reserved for uninitialized #PB_Any objects
   #IMAGE_History_File
   #IMAGE_History_First
   #IMAGE_History_Last = #IMAGE_History_First + #HISTORY_Last
+
+  #IMAGE_ChatGPT_Back
+  #IMAGE_ChatGPT_Forward
+  #IMAGE_ChatGPT_Reload
+  #IMAGE_ChatGPT_Home
   
   #IMAGE_FirstThemePreview ; for loading individual icons. the composed preview images are #PB_Any
   #IMAGE_LastThemePreview  = #IMAGE_FirstThemePreview + #MAX_ThemePreview
