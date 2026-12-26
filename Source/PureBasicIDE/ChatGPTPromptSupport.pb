@@ -148,8 +148,8 @@ Procedure.s ChatGPT_PromptLimitPreferenceKey()
 EndProcedure
 
 
-// Appends explicitly supplied project metadata. Empty fields are omitted; this
-// routine never reads project files, paths, repositories or IDE globals itself.
+; Appends explicitly supplied project metadata. Empty fields are omitted; this
+; routine never reads project files, paths, repositories or IDE globals itself.
 Procedure.s ChatGPT_AppendContext(Prompt$, ProjectName$, LanguageVersion$, Includes$, Repository$, Branch$)
   Protected Context$
   If ProjectName$ <> "" : Context$ + "Project: " + ProjectName$ + #CRLF$ : EndIf
@@ -163,7 +163,7 @@ Procedure.s ChatGPT_AppendContext(Prompt$, ProjectName$, LanguageVersion$, Inclu
   ProcedureReturn Prompt$
 EndProcedure
 
-// A concise preview suitable for the confirmation dialog before clipboard copy.
+; A concise preview suitable for the confirmation dialog before clipboard copy.
 Procedure.s ChatGPT_PromptPreviewDetails(Mode.i, SourceText$, ErrorText$, ContextText$)
   Protected Result$
   Result$ = ChatGPT_PromptPreview(Mode, Len(SourceText$), Len(ErrorText$))
