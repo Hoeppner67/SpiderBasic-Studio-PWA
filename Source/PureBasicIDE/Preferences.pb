@@ -164,7 +164,7 @@ Procedure LoadPreferences()
   Editor_RunOnce              = ReadPreferenceLong  ("RunOnce"           , 1)
   ShowMainToolbar             = ReadPreferenceLong  ("ShowToolbar"       , 1)
   MainToolbarIconSize         = ReadPreferenceLong  ("ToolbarIconSize"   , 32)
-  If MainToolbarIconSize <> 24 And MainToolbarIconSize <> 32
+  If MainToolbarIconSize <> 16 And MainToolbarIconSize <> 24 And MainToolbarIconSize <> 32
     MainToolbarIconSize = 32
   EndIf
 
@@ -175,7 +175,7 @@ Procedure LoadPreferences()
   EndIf
   ThemeKey$ = ThemeToolbarIconSizeKey("TablerTheme.zip")
   ThemeIconSize = ReadPreferenceLong(ThemeKey$, ThemeIconSize)
-  If ThemeIconSize <> 24 And ThemeIconSize <> 32
+  If ThemeIconSize <> 16 And ThemeIconSize <> 24 And ThemeIconSize <> 32
     ThemeIconSize = 32
   EndIf
   SetThemeToolbarIconSize("TablerTheme.zip", ThemeIconSize)
