@@ -2181,6 +2181,7 @@ DataSection
   Data$ "LastSyncLabel",          "Last synchronization status: "
   Data$ "NoSyncYet",              "No action in this session yet."
   Data$ "NoRepositoryStatus",     "No local Git repository detected. A repository can be initialized in the project folder."
+  Data$ "AssociationSavedNoRepository", "GitHub association saved. Initialize the local repository to enable Git operations."
   Data$ "NoRemoteStatus",         "Local repository detected; no GitHub remote is associated."
   Data$ "BranchMismatchStatus",   "Repository detected, but the active branch differs from the associated branch."
   Data$ "SyncStatusReady",        "Repository and remote are ready to synchronize."

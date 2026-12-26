@@ -1453,6 +1453,7 @@ ChangesLabel           = Änderungen:
 LastSyncLabel          = Letzter Synchronisierungsstatus: 
 NoSyncYet              = Noch keine Aktion in dieser Sitzung.
 NoRepositoryStatus     = Kein lokales Git-Repository erkannt. Ein Repository kann im Projektordner initialisiert werden.
+AssociationSavedNoRepository = GitHub-Zuordnung gespeichert. Initialisieren Sie das lokale Repository, um die Git-Funktionen zu aktivieren.
 NoRemoteStatus         = Lokales Repository erkannt; es ist kein GitHub-Remote zugeordnet.
 BranchMismatchStatus   = Repository erkannt, aber der aktive Branch weicht vom Zuordnungsbranch ab.
 SyncStatusReady        = Repository und Remote sind synchronisierbar.

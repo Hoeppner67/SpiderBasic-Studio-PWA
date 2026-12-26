@@ -439,7 +439,7 @@ Procedure GitHub_UpdateManagerControls()
   EndIf
 
   DisableGadget(GitHub_InitButton, GitHub_RepositoryValid)
-  DisableGadget(GitHub_SaveButton, Bool(GitHub_RepositoryValid = #False))
+  DisableGadget(GitHub_SaveButton, Bool(GitHub_GitExe$ = ""))
   DisableGadget(GitHub_RemoveButton, Bool(GitHub_Remote$ = "" And GitHub_AssociationDisabled))
   DisableGadget(GitHub_SwitchBranchButton, Bool(GitHub_RepositoryValid = #False))
   DisableGadget(GitHub_RefreshButton, Bool(GitHub_RepositoryValid = #False))
@@ -798,7 +798,7 @@ EndProcedure
 Procedure.i GitHub_SaveAssociation()
   Protected Output.String, Result, RemoteOutput.String
   Protected SelectedRoot$, Remote$, Branch$, RepositoryName$, ExistingRemote$
-  Protected RemoteAdded, RemoteChanged
+  Protected RemoteAdded, RemoteChanged, HasRepository
   Protected OldRoot$, OldRelative$, OldRepositoryName$, OldRemote$, OldBranch$, OldWarning$
   Protected OldDisabled, OldAssociationConfigured, OldAssociationPending
 
@@ -839,41 +839,40 @@ Procedure.i GitHub_SaveAssociation()
     ProcedureReturn #False
   EndIf
 
-  Result = GitHub_RunGit("rev-parse --show-toplevel", SelectedRoot$, @Output)
-  If Result <> 0 Or Trim(Output\s) = ""
-    GitHub_ManagerStatus(Language("GitHub", "SelectedFolderNotRepository"), #True)
-    ProcedureReturn #False
-  EndIf
-  SelectedRoot$ = Trim(Output\s)
-
   Result = GitHub_RunGit("check-ref-format --branch " + GitHub_Quote(Branch$), SelectedRoot$, @Output)
   If Result <> 0
     GitHub_ManagerStatus(Language("GitHub", "InvalidBranch"), #True)
     ProcedureReturn #False
   EndIf
 
-  Result = GitHub_RunGit("remote get-url origin", SelectedRoot$, @RemoteOutput)
-  If Result = 0
-    ExistingRemote$ = Trim(RemoteOutput\s)
-    If ExistingRemote$ <> Remote$
-      If MessageRequester(Language("GitHub", "Title"),
-                          Language("GitHub", "ReplaceOriginPrompt"),
-                          #PB_MessageRequester_YesNo | #FLAG_Question) <> #PB_MessageRequester_Yes
-        GitHub_ManagerStatus(Language("GitHub", "AssociationNotSaved"))
-        ProcedureReturn #False
-      EndIf
-      Result = GitHub_RunGit("remote set-url origin " + GitHub_Quote(Remote$), SelectedRoot$, @Output)
-      RemoteChanged = Bool(Result = 0)
-    EndIf
-  Else
-    Result = GitHub_RunGit("remote add origin " + GitHub_Quote(Remote$), SelectedRoot$, @Output)
-    RemoteChanged = Bool(Result = 0)
-    RemoteAdded = Bool(Result = 0)
-  EndIf
+  Result = GitHub_RunGit("rev-parse --show-toplevel", SelectedRoot$, @Output)
+  HasRepository = Bool(Result = 0 And Trim(Output\s) <> "")
+  If HasRepository
+    SelectedRoot$ = Trim(Output\s)
 
-  If Result <> 0
-    GitHub_ManagerStatus(LanguagePattern("GitHub", "RemoteSaveFailed", "%OUTPUT%", Trim(Output\s)), #True)
-    ProcedureReturn #False
+    Result = GitHub_RunGit("remote get-url origin", SelectedRoot$, @RemoteOutput)
+    If Result = 0
+      ExistingRemote$ = Trim(RemoteOutput\s)
+      If ExistingRemote$ <> Remote$
+        If MessageRequester(Language("GitHub", "Title"),
+                            Language("GitHub", "ReplaceOriginPrompt"),
+                            #PB_MessageRequester_YesNo | #FLAG_Question) <> #PB_MessageRequester_Yes
+          GitHub_ManagerStatus(Language("GitHub", "AssociationNotSaved"))
+          ProcedureReturn #False
+        EndIf
+        Result = GitHub_RunGit("remote set-url origin " + GitHub_Quote(Remote$), SelectedRoot$, @Output)
+        RemoteChanged = Bool(Result = 0)
+      EndIf
+    Else
+      Result = GitHub_RunGit("remote add origin " + GitHub_Quote(Remote$), SelectedRoot$, @Output)
+      RemoteChanged = Bool(Result = 0)
+      RemoteAdded = Bool(Result = 0)
+    EndIf
+
+    If Result <> 0
+      GitHub_ManagerStatus(LanguagePattern("GitHub", "RemoteSaveFailed", "%OUTPUT%", Trim(Output\s)), #True)
+      ProcedureReturn #False
+    EndIf
   EndIf
 
   GitHub_RepoRoot$ = SelectedRoot$
@@ -891,6 +890,9 @@ Procedure.i GitHub_SaveAssociation()
     SetGadgetText(GitHub_RepositoryGadget, GitHub_RepositoryName$)
     GitHub_RefreshStatus()
     GitHub_UpdateToolbarState()
+    If HasRepository = #False
+      GitHub_ManagerStatus(Language("GitHub", "AssociationSavedNoRepository"))
+    EndIf
     ProcedureReturn #True
   EndIf
 
@@ -990,6 +992,18 @@ Procedure.i GitHub_DoInitialize(*Output.String)
   If Result <> 0
     *Output\s = LanguagePattern("GitHub", "InitBranchFailed", "%OUTPUT%", Trim(*Output\s))
     ProcedureReturn #False
+  EndIf
+
+  If GitHub_AssociationConfigured And GitHub_Remote$ <> ""
+    If GitHub_RemoteIsSafe(GitHub_Remote$) = #False
+      *Output\s = Language("GitHub", "UnsafeRemote")
+      ProcedureReturn #False
+    EndIf
+    Result = GitHub_RunGit("remote add origin " + GitHub_Quote(GitHub_Remote$), SelectedRoot$, *Output)
+    If Result <> 0
+      *Output\s = LanguagePattern("GitHub", "RemoteSaveFailed", "%OUTPUT%", Trim(*Output\s))
+      ProcedureReturn #False
+    EndIf
   EndIf
 
   GitHub_RepoRoot$ = SelectedRoot$
