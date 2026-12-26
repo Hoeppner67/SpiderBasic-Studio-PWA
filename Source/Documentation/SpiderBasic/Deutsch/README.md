@@ -17,7 +17,7 @@ Die Hilfe liegt als statische HTML-Ausgabe unter diesem Ordner. Für einen WebVi
 
 ## Umfang der Testfassung
 
-Derzeit sind 18 HTML-Seiten einschließlich Startseite vorhanden. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
+Derzeit sind 19 HTML-Seiten einschließlich Startseite vorhanden. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
 
 - String, Mathematik, Datum/Zeit
 - Dateisystem, Dateien, JSON, Datenbank
