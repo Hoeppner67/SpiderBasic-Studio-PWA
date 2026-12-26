@@ -92,3 +92,18 @@ Builds sollen auf der jeweiligen Zielplattform mit den dort installierten, lizen
 ## 5. Release-Grundsatz
 
 Die beiden Pakete werden aus derselben Git-Revision und derselben Release-Version erzeugt. Das Setup enthält nur das fertige Windows-Programm und freigegebene Laufzeit-Ergänzungen. Das Source-Paket enthält nur weitergabefähige Studio-Quellen und Build-Hilfen. Das Verzeichnis `Portable` ist in beiden Paketen vollständig ausgeschlossen.
+
+
+## Verbindliche Präzisierung des Anwenderpakets
+
+Das Anwenderpaket muss **alle Sprachkataloge** aus dem Studio-Repository enthalten, nicht nur eine Auswahl der vermeintlich geänderten Kataloge. Die Kataloge werden im Release-Paket unter einem separaten Verzeichnis `Catalogs/` abgelegt. Das Paket enthält weiterhin keinen Ordner namens `Portable` und keine Compiler-, SDK-, Residents-, Libraries- oder sonstigen SpiderBasic-Laufzeitbestandteile.
+
+Das Anwenderpaket enthält verbindlich:
+- die fertige Windows-Anwendung `sbStudioPWA.exe`;
+- sämtliche Sprachkataloge aus der vorgesehenen Katalogsammlung, einschließlich aller Sprachunterverzeichnisse und der Basis-/Root-Kataloge;
+- `TablerTheme.zip`;
+- das Installationsskript, Manifest und die Anleitung.
+
+Der Installer kopiert die Katalogdateien einzeln in das bereits vorhandene Zielverzeichnis `Portable/Catalogs/` der SpiderBasic-Installation und `TablerTheme.zip` einzeln in deren vorhandenes Theme-Verzeichnis. Das vorhandene `Portable`-Verzeichnis wird weder mitgeliefert noch als Ganzes ersetzt. Die Original-EXE bleibt erhalten; die Studio-EXE wird zusätzlich als `sbStudioPWA.exe` installiert.
+
+Diese Vorgabe ersetzt die frühere Annahme, dass nur geänderte Katalogdateien oder nur ausgewählte Sprachen in das Setup gehören.
