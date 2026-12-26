@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpiderBasic Studio – PWA-Funktionstest</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1rem; color: #20232a; background: #f6f7f9; }
+    main { background: white; padding: 1.5rem; border: 1px solid #dfe2e7; border-radius: 12px; }
+    h1 { font-size: 1.5rem; }
+    button { font: inherit; margin: .25rem .25rem .25rem 0; padding: .6rem .8rem; cursor: pointer; }
+    li { margin: .5rem 0; overflow-wrap: anywhere; }
+    .pass { color: #16783b; } .fail { color: #b22020; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>PWA-Funktionstest</h1>
+  <p>Für die lokale Vorschau in SpiderBasic Studio. Der automatisch gewählte Loopback-Port wird übernommen. Keine echten Anwendungsdaten.</p>
+  <button id="run">Online-Test starten</button>
+  <button id="offline" disabled>Cache-Test starten</button>
+  
+  <button id="diagnose">Diagnose aktualisieren</button>
+  <p id="status" role="status">Bereit.</p>
+  <ul id="results"></ul>
+  <h2>Technische Diagnose</h2>
+  <p>Die Diagnose zeigt Browser- und PWA-Rahmenbedingungen sowie verfügbare Speicher- und Service-Worker-Informationen.</p>
+  <pre id="diagnostics" aria-live="polite">Noch nicht ermittelt.</pre>
+</main>
+<script>
+"use strict";
+const origin = location.origin;
+const scopeURL = new URL("./", location.href).href;
+const run = document.getElementById("run");
+const offline = document.getElementById("offline");
+const status = document.getElementById("status");
+const results = document.getElementById("results");
+const diagnostics = document.getElementById("diagnostics");
+const diagnoseButton = document.getElementById("diagnose");
+let ready = false;
+
+
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function report(label, pass, detail = "") {
+  const item = document.createElement("li");
+  item.className = pass ? "pass" : "fail";
+  item.textContent = (pass ? "PASS: " : "FAIL: ") + label + (detail ? " – " + detail : "");
+  results.append(item);
+}
+async function step(label, action) {
+  try { await action(); report(label, true); return true; }
+  catch (error) { report(label, false, error.message); return false; }
+}
+async function timed(promise, message, ms = 10000) {
+  let timer;
+  try {
+    return await Promise.race([promise, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(message)), ms);
+    })]);
+  } finally { clearTimeout(timer); }
+}
+async function ensureScope() {
+  check(location.protocol === "http:" && (location.hostname === "127.0.0.1" || location.hostname === "localhost") && location.pathname === new URL("./index.html", location.href).pathname, "Der Test muss über die lokale SpiderBasic-Studio-WebView mit index.html gestartet werden.");
+  check(window.isSecureContext && "serviceWorker" in navigator && "caches" in window, "Secure Context oder Browser-API fehlt.");
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  check(registrations.length > 0, "Kein Service Worker registriert. Öffne eine generierte PWA mit aktiviertem Service Worker.");
+  const controller = navigator.serviceWorker.controller;
+  check(!!controller, "Kein aktiver Service-Worker-Controller. Seite neu laden und erneut testen.");
+  const matching = registrations.find(reg => reg.scope === scopeURL && reg.active && reg.active.scriptURL === controller.scriptURL);
+  check(!!matching, "Aktiver Controller und Service-Worker-Scope stimmen nicht überein.");
+  check(controller.scriptURL.startsWith(origin + "/"), "Der Service Worker liegt nicht auf derselben lokalen Origin.");
+}
+async function cachedProbe() {
+  const names = await caches.keys();
+  check(names.length > 0, "Der Service Worker hat noch keinen Cache angelegt.");
+  let totalEntries = 0;
+  for (const name of names) {
+    const cache = await caches.open(name);
+    totalEntries += (await cache.keys()).length;
+  }
+  check(totalEntries > 0, "Die vorhandenen Caches enthalten noch keine Einträge.");
+  const response = await timed(fetch("./index.html", {cache: "no-store"}), "PWA-Seite nicht erreichbar.");
+  check(response.ok, "PWA-Seite liefert keinen erfolgreichen HTTP-Status.");
+}
+async function updateDiagnostics() {
+  const lines = [];
+  const add = (label, value) => lines.push(label.padEnd(25) + String(value));
+  add("Zeitpunkt:", new Date().toLocaleString());
+  add("Browser / User-Agent:", navigator.userAgent);
+  add("Plattform:", navigator.platform || "nicht gemeldet");
+  add("Sprache:", navigator.language || "unbekannt");
+  add("Online laut Browser:", navigator.onLine);
+  add("URL:", location.href);
+  add("Origin:", location.origin);
+  add("Protokoll:", location.protocol);
+  add("Secure Context:", window.isSecureContext);
+  add("Standalone-Modus:", window.matchMedia("(display-mode: standalone)").matches);
+  add("Manifest-Link:", document.querySelector('link[rel="manifest"]')?.href || "fehlt");
+  add("Service-Worker-API:", "serviceWorker" in navigator);
+  add("Cache-API:", "caches" in window);
+  add("WebAssembly:", "WebAssembly" in window);
+  add("Aktiver Controller:", navigator.serviceWorker?.controller?.scriptURL || "keiner");
+  if ("serviceWorker" in navigator) {
+    try {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      add("SW-Registrierungen:", registrations.length);
+      registrations.forEach((reg, index) => {
+        const worker = reg.active || reg.waiting || reg.installing;
+        add("SW " + (index + 1) + " Scope:", reg.scope);
+        add("SW " + (index + 1) + " Zustand:", worker?.state || "kein Worker");
+        add("SW " + (index + 1) + " Script:", worker?.scriptURL || "unbekannt");
+        add("SW " + (index + 1) + " Update:", reg.updateViaCache || "Standard");
+      });
+    } catch (error) { add("SW-Abfragefehler:", error.message); }
+  }
+  if ("caches" in window) {
+    try {
+      const names = await caches.keys();
+      add("Cache-Anzahl:", names.length);
+      add("Cache-Namen:", names.join(", ") || "keine");
+      let totalEntries = 0;
+      for (const name of names) totalEntries += (await (await caches.open(name)).keys()).length;
+      add("Cache-Einträge gesamt:", totalEntries);
+    } catch (error) { add("Cache-Abfragefehler:", error.message); }
+  }
+  if (navigator.storage?.estimate) {
+    try {
+      const estimate = await navigator.storage.estimate();
+      add("Speicher belegt:", estimate.usage == null ? "unbekannt" : Math.round(estimate.usage / 1024) + " KiB");
+      add("Speicherbudget:", estimate.quota == null ? "unbekannt" : Math.round(estimate.quota / 1024 / 1024) + " MiB");
+    } catch (error) { add("Speicherabfrage:", error.message); }
+  } else add("Speicherabfrage:", "nicht unterstützt");
+  try {
+    const response = await fetch("./manifest.webmanifest", {cache: "no-store"});
+    add("Manifest-HTTP-Status:", response.status);
+    if (response.ok) {
+      const manifest = await response.json();
+      add("Manifest-Name:", manifest.name || "fehlt");
+      add("Manifest-Start-URL:", manifest.start_url || "fehlt");
+      add("Manifest-Scope:", manifest.scope || "Browser-Standard");
+      add("Manifest-Display:", manifest.display || "Browser-Standard");
+      add("Manifest-Icons:", Array.isArray(manifest.icons) ? manifest.icons.length : 0);
+      if (Array.isArray(manifest.icons)) {
+        for (const icon of manifest.icons) {
+          const iconURL = new URL(icon.src, response.url);
+          try {
+            const iconResponse = await fetch(iconURL, {method: "HEAD", cache: "no-store"});
+            add("Icon " + (icon.sizes || icon.src) + ":", iconResponse.status + " " + iconURL.pathname);
+          } catch (error) { add("Icon " + icon.src + ":", "Fehler: " + error.message); }
+        }
+      }
+    }
+  } catch (error) { add("Manifest-Abfrage:", error.message); }
+  diagnostics.textContent = lines.join("\n");
+}
+function setButtons(busy) {
+  run.disabled = busy || ready || cleaned;
+  offline.disabled = busy || !ready;
+}
+diagnoseButton.addEventListener("click", updateDiagnostics);
+updateDiagnostics();
+run.addEventListener("click", async () => {
+  results.replaceChildren();
+  status.textContent = "Online-Test läuft …";
+  setButtons(true);
+  try {
+    if (!await step("Isolierte sichere Test-Origin", ensureScope)) return;
+    const manifestOK = await step("WebManifest und MIME", async () => {
+      const response = await timed(fetch("./manifest.webmanifest", {cache: "no-store"}), "Manifest nicht erreichbar.");
+      check(response.ok && response.headers.get("Content-Type")?.split(";")[0].trim() === "application/manifest+json", "Manifest-MIME oder Status falsch.");
+      const data = await response.json();
+      check(data.name === "SB Studio PWA Test" && data.start_url === "./index.html", "Manifest-Inhalt falsch.");
+    });
+    const wasmOK = await step("WASM-Streaming und Ausführung", async () => {
+      const result = await timed(WebAssembly.instantiateStreaming(fetch("./probe.wasm", {cache: "no-store"})), "WASM-Timeout.");
+      check(result.instance.exports.answer() === 42, "WASM-Funktion liefert falsches Ergebnis.");
+    });
+    const swOK = await step("Vorhandener PWA-Service-Worker und Cache Storage", async () => {
+      check(!!navigator.serviceWorker.controller, "Kein aktiver Service-Worker-Controller.");
+      await cachedProbe();
+    });
+    ready = manifestOK && wasmOK && swOK;
+  } finally {
+    status.textContent = ready ? "Online-Test bestanden. Der Cache-Test kann jetzt ausgeführt werden." : "Online-Test nicht vollständig bestanden.";
+    setButtons(false);
+  }
+});
+offline.addEventListener("click", async () => {
+  setButtons(true);
+  status.textContent = "Cache-Test läuft …";
+  try {
+    const ok = await step("Vorhandener PWA-Cache und Seitenabruf funktionieren", async () => {
+      await cachedProbe();
+    });
+    status.textContent = ok ? "Cache-Test bestanden. Der bestehende PWA-Service-Worker wurde nicht verändert." : "Cache-Test nicht bestanden.";
+  } finally { setButtons(false); }
+});
+</script>
+</body>
+</html>

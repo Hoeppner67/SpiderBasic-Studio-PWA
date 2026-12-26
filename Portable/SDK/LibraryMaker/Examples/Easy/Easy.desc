@@ -1,0 +1,61 @@
+; For SpiderBasic, always C
+C
+
+; Number of cordova plugins to use
+;
+0
+
+; For SpiderBasic, always LIB
+;
+LIB
+
+; SpiderBasic libraries needed by the library
+;
+0
+
+; Help directory name
+;
+Easy
+
+; Library functions (FunctionName, Arg1, Arg2, ...)
+;
+
+; Fonction without any argument which returns a string
+;
+Easy42 () - Returns the number 42
+Long
+
+; Function without any argument which returns a double
+;
+EasyPI () - Returns the number PI
+Double
+
+; Function without any argument which returns a string
+;
+EasyString () - Returns the string "Hello World"
+String
+
+; Function with 1 argument which returns string
+;
+EasyConcatString, String, (Text$) - Returns the string "Hello " + Text$
+String
+
+; Function with 2 arguments which returns the sum of 2 integer parameters
+;
+EasyAdd, Long, Long, (Number1, Number2) - Returns the sum of the 2 numbers
+Long
+
+; Function without argument which increase a persistent value
+;
+EasyIncrease () - Returns the current increased value
+Long
+
+; Function with 3 optional parameters
+;
+EasyAddOptional, Long, [Long], [Long, Long], (Number1 [Number2, [Number3, Number4]) - Returns the sum of the specified numbers
+Long
+
+; Function without argument which increase a persistent value
+;
+EasyFillArray, Array, (Array()) - Fill the array with random numbers
+None

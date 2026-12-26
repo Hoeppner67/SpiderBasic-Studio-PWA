@@ -1,0 +1,387 @@
+﻿;
+; Array library documentation
+;
+; (c) Fantaisie Software
+;
+
+@Library Array
+
+@Overview
+
+  Un tableau permet de stocker des éléments  de manière indexée. Contrairement à une 
+  @LibraryLink "List" "liste" ou à une @LibraryLink "Map" "map", les éléments
+  sont alloués de façon contiguë en mémoire. 
+  C'est pourquoi il n'est pas possible d'insérer ou de supprimer un élément. 
+  D'un autre côté, il permet d'accéder à n'importe quel élément quasiment 
+  instantanément.
+@LineBreak
+@LineBreak
+  Pour manipuler un tableau, il doit d'abord être déclaré avec le mot clé 
+  @ReferenceLink "dim" "Dim" et peuvent être redimensionnés avec 
+  @ReferenceLink "dim" "ReDim".
+@LineBreak
+@LineBreak
+  Les tableaux peuvent être triés avec @@sortArray ou @@SortStructuredArray 
+  Il est également possible de réordonner les éléments d'un tableau dans un ordre 
+  aléatoire avec la fonction @@RandomizeArray.
+@LineBreak
+@LineBreak
+  Note: Ces tableaux sont dit dynamiques car ils peuvent changer de taille. Ils existent 
+  toutefois des tableaux dit statiques, non redimensionnables et utilisés seulement dans 
+  les structures. Ces tableaux s'écrivent avec des crochets. Par exemple: TabStatic[2].
+  Voir @ReferenceLink "structures" "ici". Les fonctions de cette bibliothèque Array ne peuvent 
+  pas être utilisées avec ce type de tableaux.
+  
+@CommandList
+
+@Section &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Tri & divers
+  @@sortArray @LineBreak
+  @@SortStructuredArray @LineBreak
+  @@RandomizeArray @LineBreak
+  
+@Section &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Conversion texte
+  @@ExtractArray @LineBreak
+  @@JoinArray @LineBreak
+
+@ExampleFile All Array.pb
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function Resultat = ArraySize(Tableau() [, Dimension])
+
+@Description
+  Renvoie la taille d'un tableau.
+  
+@Parameter "Tableau()"  
+  Le tableau à tester.
+  
+@OptionalParameter "Dimension"  
+  Pour les tableaux multidimensionnels, permet de renvoyer la taille d'une dimension donnée. 
+@LineBreak
+@LineBreak
+  La première dimension commence à 1. 
+
+@ReturnValue
+  Renvoie la taille de la dimension du tableau telle qu'elle a été spécifiée 
+  lors de sa déclaration avec @ReferenceLink "dim" "Dim" ou @ReferenceLink "dim" "ReDim". 
+@LineBreak
+@LineBreak
+  Renvoie -1 si le tableau n'est pas déclaré, (par exemple après @FastLink "FreeArray()" ou si son initialisation 
+  a échoué).
+
+@Remarks
+  Attention, le nombre d'éléments est égale à la taille plus 1.@LineBreak
+  Par exemple: Dim a(2) contient 3 éléments de a(0) à a(2) pour une taille de 2.
+@LineBreak
+@LineBreak  
+  Ne fonctionne pas avec les tableaux statiques déclarés dans les 
+  @ReferenceLink "structures" "Structures".@LineBreak
+  Utilisez @ReferenceLink "compilerfunctions" "SizeOf" à la place.
+    
+@Example 
+@Code
+  Dim Tableau.l(10)
+  Debug ArraySize(Tableau()) ; affichera '10'
+
+  Dim Tableau3Dimensions.l(10, 20, 30)
+  Debug ArraySize(Tableau3Dimensions(), 2) ; affichera '20'
+  
+  Dim MultiArray2.l(2,2,2)
+    For n = 0 To ArraySize(MultiArray2(),2)
+  MultiArray2(0,n,0) = n+1
+  Next n
+  Debug MultiArray2(0,0,0) ; affichera '1'
+  Debug MultiArray2(0,1,0) ; affichera '2'
+  Debug MultiArray2(0,2,0) ; affichera '3' (Nous avons bien 3 éléments)
+  Debug ArraySize(MultiArray2(),2) ; affichera '2' (Et pourtant la taille est de 2)
+@EndCode
+
+@Example 
+@Code
+  Dim Test.q(99999999999999999)
+  
+  If ArraySize(Test()) <> -1
+    Test(12345) = 123  ; tout se passe bien
+  Else
+    Debug "Le tableau 'Test()' ne peut pas être initialisé."
+  EndIf
+@EndCode
+ 
+@Example 
+@Code
+Structure MaStructure
+  TabStatic.l[3]        ; Tableau statique, uniquement dans les structures
+                        ; (Standard C) avec 3 valeurs de Ex\TabStatic[0] à Ex\TabStatic[2], non redimensionnable
+  Array TabDynamic.l(4) ; Tableau dynamique avec 5 valeurs de TabDynamic.i(0) à TabDynamic.i(4), redimensionnable 
+EndStructure
+
+Debug SizeOf(MaStructure\TabStatic) ; Affiche 12
+Debug SizeOf(MaStructure\TabDynamic) ; Affiche 8
+
+Ex.MaStructure
+Debug ArraySize(Ex\TabDynamic()) ; Affiche 4
+@EndCode
+
+@SeeAlso
+  @@ListSize, @@MapSize
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function Resultat = CompareArray(Tableau1(), Tableau2() [, Options])
+
+@Description
+  Compare chaque élément des deux tableaux pour vérifier leur égalité. 
+
+@Parameter "Tableau1(), Tableau2()"
+  Les tableaux à comparer.
+  
+@OptionalParameter "Options"
+  Peut être une combinaison des valeurs suivantes :
+@FixedFont
+  @#PB_String_CaseSensitive : La comparaison de chaînes est sensible à la casse (a=a). (Par défaut)
+  @#PB_String_NoCase        : La comparaison de chaînes n'est pas sensible à la casse (A=a).
+  @#PB_Memory_FollowPointers: Si un élément de structure est un pointeur qui n'est pas 0, comparez récursivement la cible du pointeur. 
+                             La valeur par défaut consiste à comparer uniquement la valeur (existante) du pointeur elle-même.
+@EndFixedFont
+
+@ReturnValue
+  Renvoie une valeur non nulle si les deux tableaux sont identiques, zéro sinon.
+
+@Remarks
+  Compare également de manière récursive le contenu des tableaux structurés contenant des éléments 
+  dynamiques (tels que des tableaux intégrés, des listes ou des maps).@LineBreak 
+  Les deux tableaux sont considérés comme égaux s’ils ont le même type et les mêmes dimensions et si
+  chaque paire d’éléments est égale.
+@LineBreak
+@LineBreak
+   L'option @#PB_Memory_FollowPointers est destinée aux utilisateurs avancés et nécessite une attention 
+   particulière pour éviter les plantages. Si cette option est utilisée, alors toutes les valeurs de 
+   pointeur doivent pointer vers une mémoire valide et initialisée ou avoir la valeur 0. Il n'est 
+   pas non plus autorisé d'avoir des boucles dans les éléments pointés (une chaîne de pointeurs qui 
+   se renvoie à elle-même).
+   
+@Example
+@Code
+  Dim A(4)
+  A(0) = 10
+  A(1) = 20
+  A(2) = 30
+  A(3) = 40
+
+  Dim B(4)
+  B(0) = 10
+  B(1) = 20
+  B(2) = 50 ; Pas égal à A(2)
+  B(3) = 40
+
+  Debug CompareArray(A(), B()) ; Différent
+@EndCode
+
+@SeeAlso
+  @@CompareList, @@CompareMap
+
+@SupportedOS
+
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function Resultat = CopyArray(TableauSource(), TableauDestination())
+
+@Description
+  Copie un tableau. 
+  
+@Parameter "TableauSource()"
+  Le tableau à copier.
+  
+@Parameter "TableauDestination()"
+  La copie du tableau source. 
+@LineBreak
+@LineBreak
+  Tous les éléments qui se trouvaient 
+  auparavant dans ce tableau seront supprimés. 
+@LineBreak
+@LineBreak
+  Ce tableau doit être du même type (natif ou 
+  structuré) et avoir le même nombre de 
+  dimensions que TableauSource().
+   
+@ReturnValue
+  Renvoie une valeur non nulle en cas de 
+  succès, zéro sinon.
+
+@Example 
+@Code
+  Dim Nombres(5)
+  Dim NombresCopie(10)
+  
+  Nombres(0) = 128
+  Nombres(5) = 256
+  
+  Debug "Taille du tableau avant copie: "+Str(ArraySize(NombresCopie())) ; affichera 10
+  
+  CopyArray(Nombres(), NombresCopie())
+  
+  Debug "Taille du tableau après copie: "+Str(ArraySize(NombresCopie())) ; affichera 5
+  Debug NombresCopie(0)
+  Debug NombresCopie(5)
+@EndCode
+
+@SeeAlso
+  @@CopyList, @@CopyMap
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function Resultat = ExtractArray(Tableau(), Texte$ [, Separateur$ [, Debut [, Max]]])
+
+@Description
+  Sépare le Texte$ en éléments distincts dans le Tableau() en utilisant Separateur$ comme délimiteur.
+
+@Parameter "Tableau()"
+  Le tableau de destination. 
+@LineBreak
+@LineBreak  
+  Il doit être de type chaîne de caractères, entier ou nombre à virgule flottante et avoir une seule
+dimension.
+
+@Parameter "Texte$"
+  Le texte à diviser.
+
+@OptionalParameter "Separateur$"
+  Le séparateur à utiliser entre chaque élément. 
+@LineBreak
+@LineBreak    
+  Par défaut, il s'agit de la virgule (",") et peut contenir plusieurs caractères.@LineBreak 
+  Si c'est une chaîne vide, Texte$ n'est pas divisé et est copié comme seul élément dans Tableau().
+
+@OptionalParameter "Debut"
+  Position du premier élément à extraire. 
+@LineBreak
+@LineBreak
+  Le premier élément de "Texte$" se trouve à la position 1.@LineBreak
+  Si cette valeur est omise ou inférieure à 1, l’extraction commence au premier élément.@LineBreak 
+  Si cette valeur est supérieur au nombre d’éléments dans "Texte$", aucun élément n’est extrait.
+
+@OptionalParameter "Max"
+  Nombre maximal d’éléments à extraire, à partir de "Debut". 
+@LineBreak
+@LineBreak
+  Si cette valeur est omise, nulle ou négative, tous les éléments de "Debut" à la fin de "Texte$" 
+  sont extraits.
+
+@ReturnValue
+  Renvoie le nombre d'éléments extraits et stockés dans Tableau().
+
+@Remarks
+  Tableau() est dimensionné pour contenir exactement le nombre d'éléments trouvés.
+
+@Example
+@Code
+  Dim Tab.s(0)
+
+  Resultat = ExtractArray(Tab(), "Pomme,Orange,Cerise")
+
+  Debug Resultat ; affiche '3'
+  Debug Tab(0)   ; affiche 'Pomme'
+  Debug Tab(1)   ; affiche 'Orange'
+  Debug Tab(2)   ; affiche 'Cerise'
+@EndCode
+
+@Example
+@Code
+; Un tableau numérique peut également être utilisé.
+
+  Dim Nombres.i(0)
+  ExtractArray(Nombres(), "10|20|30", "|")
+  Debug Nombres(0) + Nombres(1) + Nombres(2) ; affiche '60'
+@EndCode
+
+@Example
+@Code
+  ; Extraire seulement une partie des éléments
+  
+  Dim Fruits.s(0)
+
+  Resultat = ExtractArray(Fruits(), "Pomme,Orange,Cerise,Banane,Poire", ",", 2, 3)
+
+  Debug Resultat   ;  '3'
+  Debug Fruits(0)  ;  'Orange'
+  Debug Fruits(1)  ;  'Cerise'
+  Debug Fruits(2)  ;  'Banane'
+@EndCode
+
+@SeeAlso
+  @@JoinArray, @@ExtractList, @@ExtractRegularExpression, @@StringField
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+@Function FreeArray(Tableau())
+
+@Description
+  Détruit un tableau et libère toutes 
+  les ressources associées. 
+
+@Parameter "Tableau()"
+  Le tableau à libérer.
+
+@NoReturnValue
+
+@Remarks
+ Pour continuer à l'utiliser, 
+ @ReferenceLink "dim" "Dim" doit être appelé.
+
+@SeeAlso
+  @@FreeList, @@FreeMap
+  
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function Resultat$ = JoinArray(Tableau() [, Separateur$ [, Limite]])
+
+@Description
+  Concatène tous les éléments du Tableau() en une chaîne de caractères unique et en ajoutant 
+  le Separateur$ entre chaque élément.
+
+@Parameter "Tableau()"
+  Le tableau source. 
+@LineBreak
+@LineBreak  
+  Il doit être de type chaîne de caractères, entier ou nombre à virgule flottante et avoir une 
+  seule dimension.
+
+@OptionalParameter "Separateur$"
+  Le séparateur à insérer entre chaque élément. 
+@LineBreak
+@LineBreak 
+  Par défaut, il s'agit de la virgule (",") et peut contenir plusieurs caractères.
+
+@OptionalParameter "Limite"
+  Le nombre maximum d'éléments concaténés.
+
+@ReturnValue
+  Renvoie la chaîne de caractères résultante.
+
+@Example
+@Code
+
+Dim MyArray.s(2)
+
+MyArray(0) = "Pomme"
+MyArray(1) = "Orange"
+MyArray(2) = "Cerise"
+
+Debug JoinArray(MyArray())        ; affiche 'Pomme,Orange,Cerise'
+Debug JoinArray(MyArray(), " - ") ; affiche 'Pomme - Orange - Cerise'
+@EndCode
+
+@SeeAlso
+  @@ExtractArray, @@JoinList
+
+@SupportedOS

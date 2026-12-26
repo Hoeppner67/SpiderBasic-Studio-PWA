@@ -1,0 +1,421 @@
+﻿;
+; ImagePlugin library documentation
+;
+; (c) Fantaisie Software
+;
+
+@Library ImagePlugin
+
+@Overview
+
+  PureBasic supporte différents formats d'images 
+  grâce à un système de plugins dynamiques. Seul 
+  l'encodeur ou le décodeur nécessaire sera 
+  intégré au fichier exécutable, réduisant ainsi 
+  considérablement sa taille. 
+  @LineBreak
+  @LineBreak  
+  Par exemple, si vous avez seulement besoin du 
+  format JPEG, seule la routine concernant ce 
+  format sera utilisée. 
+  @LineBreak
+  @LineBreak  
+  Une autre caractéristique intéressante est 
+  l'auto-détection du format de fichier, si 
+  plusieurs décodeurs sont utilisés. 
+  @LineBreak
+  @LineBreak  
+  Les commandes suivantes supportent les plugins 
+  d'images: @@LoadImage, @@CatchImage, 
+  @@SaveImage, @@LoadSprite @@CatchSprite,
+  et @@SaveSprite.
+    
+@CommandList
+
+@ExampleFile All ImagePlugin.pb
+@ExampleFile All ImagePlugin_GIF.pb
+@ExampleFile All MDI_ImageViewer.pb
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function UseGIFImageDecoder()
+
+@Description
+  Active le support du format GIF (Graphics Interchange Format) pour les commandes 
+  @@CatchImage, @@LoadImage, @@CatchSprite et @@LoadSprite. @LineBreak
+  Les fonctions @@LoadImage() et @@CatchImage sont les seules a prendre en charge 
+  les GIF multi-trames (Comprenant plusieurs images).
+
+@NoParameters
+@NoReturnValue
+
+@Remarks
+  Tous les formats sont pris en charge, y compris le format progressif et entrelacé. 
+
+@SeeAlso 
+  @@LoadImage, @@CatchImage,
+  @@LoadSprite, @@CatchSprite
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function UseJPEGImageDecoder()
+
+@Description
+  Active le support du format JPEG (Join Picture 
+  Expert Group) pour les commandes @@CatchImage, 
+  @@LoadImage, @@CatchSprite et @@LoadSprite. 
+
+@NoParameters
+
+@NoReturnValue
+
+@Remarks  
+  Toutes les variantes du JPEG sont supportées,
+  y compris la forme progressive. Le format de 
+  compression JPEG est dit 'destructif', ce qui 
+  veut dire que de l'information (plus ou moins 
+  essentielle) est perdue lors du processus de 
+  compression, permettant par la même occasion 
+  de diminuer considérablement la taille du 
+  fichier. 
+
+@SeeAlso 
+  @@UseJPEGImageEncoder,
+  @@LoadImage, @@CatchImage,
+  @@LoadSprite, @@CatchSprite
+  
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function UseJPEGImageEncoder()
+
+@Description
+  Active le support du format JPEG (Join 
+  Picture Expert Group) pour les commandes 
+  @@SaveImage et @@SaveSprite. 
+  
+@NoParameters
+
+@NoReturnValue
+
+@Remarks  
+  Le format de compression JPEG est dit 
+  'destructif', ce qui veut dire que de 
+  l'information (plus ou moins essentielle) 
+  est perdue lors du processus de compression, 
+  permettant par la même occasion de diminuer 
+  considérablement la taille du fichier. 
+
+@SeeAlso 
+  @@UseJPEGImageDecoder,
+  @@SaveImage, @@SaveSprite
+  
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function UseJPEG2000ImageDecoder()
+
+@Description
+  Active le support du format JPEG 2000 pour 
+  les commandes @@CatchImage, @@LoadImage, 
+  @@CatchSprite et @@LoadSprite. 
+  
+@NoParameters
+
+@NoReturnValue
+
+@Remarks  
+  Le format de compression JPEG 2000 est dit 
+  'destructif', ce qui veut dire que de 
+  l'information (plus ou moins essentielle) 
+  est perdue lors du processus de compression, 
+  permettant par la même occasion de diminuer 
+  considérablement la taille du fichier.
+
+@SeeAlso 
+  @@UseJPEG2000ImageEncoder,
+  @@LoadImage, @@CatchImage,
+  @@LoadSprite, @@CatchSprite
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function UseJPEG2000ImageEncoder()
+
+@Description
+  Active le support du format JPEG 2000 pour 
+  les commandes @@SaveImage et @@SaveSprite. 
+  
+@NoParameters
+
+@NoReturnValue
+
+@Remarks
+  Le format de compression JPEG 2000 est dit 
+  'destructif', ce qui veut dire que de 
+  l'information (plus ou moins essentielle) 
+  est perdue lors du processus de compression, 
+  permettant par la même occasion de diminuer 
+  considérablement la taille du fichier. 
+@LineBreak
+@LineBreak
+  Cet encodeur supporte les images 32-bit avec 
+  canal aplha (transparence).
+
+@SeeAlso 
+  @@UseJPEG2000ImageDecoder,
+  @@SaveImage, @@SaveSprite
+  
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+@Function UseOSImageDecoder()
+
+@Description
+  Active le chargement d'images via la bibliothèque d'imagerie fournie par le système d'exploitation 
+  pour les fonctions @@CatchImage, @@LoadImage, @@CatchSprite et @@LoadSprite.
+
+@NoParameters
+
+@NoReturnValue
+
+@Remarks
+  Les bibliothèques système suivantes sont utilisées : GDI+ sous Windows, ImageIO sous macOS et GdkPixbuf
+  (ou Qt) sous Linux. Comme aucun décodeur n'est intégré à l'exécutable, ce plugin n'ajoute quasiment 
+  aucun code au programme final, et la liste des formats pris en charge ainsi que leurs correctifs de 
+  sécurité sont automatiquement mis à jour avec le système d'exploitation.
+@LineBreak
+@LineBreak
+  Un simple appel à cette fonction remplace @@UseJPEGImageDecoder, @@UsePNGImageDecoder,
+  @@UseGIFImageDecoder et les autres décodeurs individuels. Il peut toutefois être combiné avec eux :
+  La détection automatique du format d'image choisira le décodeur approprié pour chaque fichier.
+@LineBreak
+@LineBreak
+  La liste exacte des formats pris en charge dépend du système d'exploitation et des codecs installés
+  sur la machine. JPEG, PNG et GIF sont disponibles sur toutes les plateformes prises en charge (BMP 
+  est toujours pris en charge nativement par PureBasic). D'autres formats tels que TIFF, ICO, WebP 
+  ou HEIC peuvent être disponibles selon le système.
+@LineBreak
+@LineBreak
+  Les images contenant un canal alpha sont chargées en 32 bits, les autres en 24 bits.
+  Pour les fichiers multi-images (GIF animé, TIFF multipage), seule la première image est décodée.
+
+@SeeAlso
+  @@UseOSImageEncoder, @@LoadImage, @@CatchImage, @@LoadSprite, @@CatchSprite
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function UseOSImageEncoder()
+
+@Description
+  Active l'enregistrement d'images via la bibliothèque d'imagerie fournie par le système d'exploitation 
+  pour les fonctions @@SaveImage et @@SaveSprite.
+
+@NoParameters
+
+@NoReturnValue
+
+@Remarks
+  Les bibliothèques système suivantes sont utilisées : GDI+ sous Windows, ImageIO sous macOS et GdkPixbuf
+  (ou Qt) sous Linux. Comme aucun encodeur n'est intégré à l'exécutable, ce plugin n'ajoute quasiment 
+  aucun code au programme final.
+@LineBreak
+@LineBreak
+  Cet appel unique fournit les encodeurs pour les constantes @#PB_ImagePlugin_JPEG, @#PB_ImagePlugin_PNG,
+  @#PB_ImagePlugin_BMP, @#PB_ImagePlugin_TIFF et @#PB_ImagePlugin_GIF de @@SaveImage.
+  Ainsi, par exemple, @@SaveImage avec @#PB_ImagePlugin_JPEG fonctionne sans @@UseJPEGImageEncoder. Si un
+  encodeur dédié (tel que @@UseJPEGImageEncoder) est également utilisé, ce dernier est prioritaire.
+@LineBreak
+@LineBreak
+  L'enregistrement JPEG et PNG est disponible sur toutes les plateformes prises en charge. Les formats BMP 
+  et TIFF sont disponibles sur presque tous les systèmes, tandis que l'enregistrement GIF n'est pas pris 
+  en charge par tous les systèmes d'exploitation (par exemple, il n'est pas disponible avec GdkPixbuf 
+  sous Linux) ; dans ce cas, @@SaveImage renvoie zéro. 
+@LineBreak
+@LineBreak
+  Les images 32 bits avec canal alpha sont conservées lors de l'enregistrement aux formats PNG, BMP ou 
+  TIFF. Le format JPEG est toujours enregistré en 24 bits. Le paramètre de qualité d'image de @@SaveImage 
+  est pris en compte pour le format JPEG.
+
+@SeeAlso
+  @@UseOSImageDecoder, @@SaveImage, @@SaveSprite
+
+@SupportedOS 
+
+;--------------------------------------------------------------------------------------------------------
+@Function UsePNGImageDecoder()
+
+@Description
+  Active le support du format PNG (Portable 
+  Network Graphic) pour les commandes 
+  @@CatchImage, @@LoadImage,
+  @@CatchSprite et @@LoadSprite. 
+
+@NoParameters
+
+@NoReturnValue
+
+@Remarks
+  Toutes les variantes du PNG sont supportées,
+  y compris la forme progressive. Le format PNG 
+  utilise un algorithme de compression 
+  non-destructif, ce qui veut dire que 
+  l'intégralité de l'information est conservée. 
+  C'est actuellement le meilleur des formats 
+  non-destructif.  
+
+@SeeAlso 
+  @@UsePNGImageEncoder,
+  @@LoadImage, @@CatchImage,
+  @@LoadSprite, @@CatchSprite
+  
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function UsePNGImageEncoder()
+
+@Description
+  Active le support du format PNG (Portable 
+  Network Graphic) pour les commandes  
+  @@SaveImage et @@SaveSprite. 
+  
+@NoParameters
+
+@NoReturnValue
+
+@Remarks
+  Le format PNG utilise un algorithme de 
+  compression non-destructif, ce qui veut dire 
+  que l'intégralité de l'information est 
+  conservée.   C'est actuellement le meilleur des formats 
+  non-destructif. 
+@LineBreak
+@LineBreak
+  Cet encodeur supporte les images 32-bit avec 
+  canal aplha (transparence).  
+
+@SeeAlso 
+  @@UsePNGImageDecoder,
+  @@SaveImage, @@SaveSprite
+  
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function UseTGAImageDecoder()
+
+@Description
+  Active le support du format TGA (Targa) pour 
+  les commandes @@CatchImage, @@LoadImage, 
+  @@CatchSprite et @@LoadSprite. 
+
+@NoParameters
+
+@NoReturnValue
+
+@Remarks
+  Le format TGA utilise un algorithme de 
+  compression non-destructif, ce qui veut dire 
+  que l'intégralité de  l'information est 
+  conservée. La taille des images TGA est 
+  souvent très élévée car l'algorithme de 
+  compression (quand il est utilisé) est peu 
+  performant (RLE). 
+@LineBreak
+@LineBreak
+  Si une couche alpha (transparence) est 
+  présente dans l'image, elle ne sera pas 
+  prise en compte (pour l'instant).  
+
+@SeeAlso 
+  @@LoadImage, @@CatchImage,
+  @@LoadSprite, @@CatchSprite
+  
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function UseTIFFImageDecoder()
+
+@Description
+  Active le support du format TIFF pour les 
+  commandes @@CatchImage, @@LoadImage, 
+  @@CatchSprite et @@LoadSprite. 
+  
+@NoParameters
+
+@NoReturnValue
+
+@Remarks
+  Le format TIFF est très complexe et regroupe 
+  différents algorithmes de compressions tels 
+  que le JPEG, LZW, etc...
+  Toutes les variantes du TIFF sont supportées. 
+  La taille des images est relativement 
+  importante.
+
+@SeeAlso 
+  @@LoadImage, @@CatchImage,
+  @@LoadSprite, @@CatchSprite
+  
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function UseWebPImageDecoder()
+
+@Description
+  Active le support du format WebP pour les fonctions @@CatchImage, @@LoadImage, @@CatchSprite et @@LoadSprite.
+
+@NoParameters
+
+@NoReturnValue
+
+@Remarks
+  Les variantes avec et sans perte du format WebP sont décodées automatiquement, sans qu'il soit 
+  nécessaire de spécifier laquelle utiliser. @LineBreak
+  Les images avec canal alpha sont chargées en 32 bits, les autres en 24 bits.
+
+@SeeAlso
+@@UseWebPImageEncoder,
+@@LoadImage, @@CatchImage,
+@@LoadSprite, @@CatchSprite
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function UseWebPImageEncoder()
+
+@Description
+  Active le support du format WebP pour les fonctions @@SaveImage et @@SaveSprite.
+
+@NoParameters
+
+@NoReturnValue
+
+@Remarks
+  Cet encodeur produit toujours la variante avec perte (compression destructive) du format WebP : 
+  l’image perd une certaine quantité d’informations originales lors de la compression, en échange 
+  d’une taille de fichier plus petite.
+@LineBreak
+@LineBreak
+  Le paramètre de qualité d’image de @@SaveImage est pris en compte. Cet encodeur peut encoder des images
+  32 bits avec canal alpha. 
+
+@SeeAlso
+
+@@UseWebPImageDecoder,
+@@SaveImage, @@SaveSprite
+
+@SupportedOS

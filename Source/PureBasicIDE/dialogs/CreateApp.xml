@@ -1,0 +1,108 @@
+<?xml version="1.0"?>
+
+<!-- Create App App dialog for the SpiderBasic IDE -->
+
+<window flags="#PB_Window_SystemMenu" margin="10" name="Dialog_CreateApp" id="#WINDOW_CreateApp" lang="App:CreateAppTitle" invisible="yes">
+  <vbox spacing="10" expand="item:1">
+
+
+    <panel width="450" id="#GADGET_App_Panel">
+       <!-- <panel multiline="yes"> -->
+        <tab lang="App:Web">
+          <vbox spacing="10" expand="item:3">
+
+            <frame lang="WebApp:Settings" text=": ">
+              <gridbox colexpand="item:2" colspacing="10">
+                <text lang="WebApp:Name"  text=": " />
+                <string id="#GADGET_WebApp_Name" />
+
+                <text lang="WebApp:Icon"  text=": " />
+                <hbox expand="item:1">
+                  <string id="#GADGET_WebApp_Icon" width="150" />
+                  <button id="#GADGET_WebApp_SelectIcon" text="..." width="30" height="ignore" />
+                </hbox>
+                
+                <text lang="WebApp:HtmlFilename"  text=": " />
+                <hbox expand="item:1">
+                  <string id="#GADGET_WebApp_HtmlFilename" width="150" />
+                  <button id="#GADGET_WebApp_SelectHtmlFilename" text="..." width="30" height="ignore" />
+                </hbox>
+                
+                <text lang="WebApp:JavaScriptFilename"  text=": " />
+                <string id="#GADGET_WebApp_JavaScriptFilename" />
+                
+                <text lang="WebApp:JavaScriptPath"  text=": " />
+                <string id="#GADGET_WebApp_JavaScriptPath" />
+              
+                <checkbox id="#GADGET_WebApp_EnableResourceDirectory" lang="WebApp:ResourceDirectory" text=": " />
+                <hbox expand="item:1">
+                  <string id="#GADGET_WebApp_ResourceDirectory" width="150" />
+                  <button id="#GADGET_WebApp_SelectResourceDirectory" text="..." width="30" height="ignore" />
+                </hbox>
+                
+                <checkbox id="#GADGET_WebApp_CopyJavaScriptLibrary" lang="WebApp:CopyJavaScriptLibrary" colspan="2" />
+
+                <checkbox id="#GADGET_WebApp_EnableDebugger" lang="App:EnableDebugger" colspan="2" />
+
+              </gridbox>`
+            </frame>
+            
+            <frame lang="WebApp:PostProcessing" text=": ">
+              <gridbox colexpand="item:2" colspacing="10">
+                <text lang="WebApp:Script" />
+                <string id="#GADGET_WebApp_ExportCommandLine" />
+                
+                <text lang="WebApp:ScriptParameter" />
+                <string id="#GADGET_WebApp_ExportArguments" />
+              </gridbox>`
+            </frame>
+          
+          </vbox>
+        </tab>
+
+        <tab lang="WebApp:PWATab">
+          <vbox spacing="8" expand="item:3">
+            <frame lang="WebApp:PWASettings">
+              <gridbox colexpand="item:2" colspacing="10">
+                <checkbox id="#GADGET_PWA_Enabled" lang="WebApp:PWAEnabled" colspan="2" />
+                <text lang="WebApp:PWAShortName" />
+                <string id="#GADGET_PWA_ShortName" />
+                <text lang="WebApp:PWAManifestFilename" />
+                <string id="#GADGET_PWA_ManifestFilename" />
+                <text lang="WebApp:PWAStartURL" />
+                <string id="#GADGET_PWA_StartURL" />
+                <text lang="WebApp:PWADisplayMode" />
+                <string id="#GADGET_PWA_DisplayMode" />
+                <text lang="WebApp:PWAThemeColor" />
+                <string id="#GADGET_PWA_ThemeColor" />
+                <text lang="WebApp:PWABackgroundColor" />
+                <string id="#GADGET_PWA_BackgroundColor" />
+                <text lang="WebApp:PWAIcon192" />
+                <hbox expand="item:1">
+                  <string id="#GADGET_PWA_Icon192" width="150" />
+                  <button id="#GADGET_PWA_SelectIcon192" text="..." width="30" height="ignore" />
+                </hbox>
+                <text lang="WebApp:PWAIcon512" />
+                <hbox expand="item:1">
+                  <string id="#GADGET_PWA_Icon512" width="150" />
+                  <button id="#GADGET_PWA_SelectIcon512" text="..." width="30" height="ignore" />
+                </hbox>
+              </gridbox>
+            </frame>
+            <text lang="WebApp:PWADisplayModeHint" />
+          </vbox>
+        </tab>
+      
+    </panel>
+      
+    <hbox spacing="10">
+      <button id="#GADGET_App_OK" lang="App:OK" width="90" />
+      <button id="#GADGET_App_Create" lang="App:Create" width="90" />
+      <!-- <button id="#GADGET_App_CreateAll" lang="App:CreateAll" width="90" /> -->
+      <button id="#GADGET_App_Cancel" lang="App:Cancel" width="90" />
+    </hbox>
+  </vbox>
+
+  <shortcut key="#PB_Shortcut_Return" id="#GADGET_App_Create" />
+  <shortcut key="#PB_Shortcut_Escape" id="#GADGET_App_Cancel" />
+</window>

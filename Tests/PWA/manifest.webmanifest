@@ -1,0 +1,9 @@
+{
+  "name": "SB Studio PWA Test",
+  "short_name": "SB Test",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#16783b"
+}

@@ -1,0 +1,23 @@
+﻿Debug Easy42()
+Debug EasyPI()
+Debug EasyString()
+Debug EasyConcatString("Timo")
+Debug EasyAdd(2, 20)
+
+Debug "Increase internal value 3 times:"
+Debug EasyIncrease()
+Debug EasyIncrease()
+Debug EasyIncrease()
+
+Debug "Display randomized array:"
+
+Dim Numbers(3)
+EasyFillArray(Numbers())
+
+For i = 0 To 3
+  Debug Numbers(i)
+Next
+
+Debug "EasyAddOptional: " + EasyAddOptional(1)
+Debug "EasyAddOptional: " + EasyAddOptional(1, 2)
+Debug "EasyAddOptional: " + EasyAddOptional(1, 2, 3, 4)

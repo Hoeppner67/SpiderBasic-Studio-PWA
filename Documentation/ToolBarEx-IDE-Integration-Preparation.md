@@ -1,0 +1,55 @@
+# ToolBarEx integration preparation
+
+Branch: develop  
+Status: ToolBarEx replaces the native main IDE toolbar. Native toolbars in the File Viewer and Diff window remain unchanged.
+
+## Findings from the current IDE source
+
+- `Source/PureBasicIDE/ToolbarManagement.pb` owns the configured main toolbar lifecycle:
+  - `InitToolbar()` reads the configurable toolbar entries and theme images.
+  - `CreateIDEToolBar()` builds ToolBarEx items using the existing menu command IDs.
+  - `FreeIDEToolbar()` destroys the ToolBarEx gadget and releases adapter-owned external images.
+- The toolbar is configurable through the existing Preferences list. Entries include Menu actions, Tools, separators, spaces and external image files.
+- Toolbar actions retain their existing menu IDs; ToolBarEx posts `#PB_Event_Menu` through the existing command routing.
+- The ToolBarEx adapter ensures both SpiderBasic GitHub buttons are available and uses active-theme image handles.
+- ToolBarEx uses a CanvasGadget and is freed before its parent window is destroyed; it is rebuilt after toolbar preferences or theme changes.
+
+## Implemented integration
+
+- Menu buttons retain their existing IDs and post one normal `#PB_Event_Menu` event.
+- Tool entries resolve through the existing `ToolsList()` configuration; external image files are loaded and owned by the adapter.
+- Separators and fixed-width spacers are distinct ToolBarEx items. Missing theme icons use the existing fallback image.
+- Theme images are borrowed, not freed by the adapter. The toolbar is released before preference-driven theme reloads.
+- Debugger state is represented by a persistent toggle; compiler and GitHub enabled states are forwarded to ToolBarEx.
+- Only the TablerTheme preview has a text-sized 24 px checkbox beside it; its unchecked size is 32 px. The choice is stored with TablerTheme and restored on startup. Other themes always use 32 px. Existing Tabler SVG icons are reused; no duplicate icon assets are needed.
+- The main toolbar is explicitly freed before closing the IDE window. File Viewer and Diff native toolbar metrics remain independent.
+
+## Manual verification checklist
+
+- Compare 24/32 logical icon sizes at 100%, 125%, 150%.
+- Compare Tabler and a non-SVG theme.
+- Verify separators and spaces are distinguishable.
+- Verify disabled Compile/SyntaxCheck and Debugger toggle states.
+- Verify all toolbar preference arrangements, including external images and Tools.
+- Verify resize, maximize/restore, theme switch, preferences rebuild and shutdown.
+- Verify clicks dispatch the original menu IDs exactly once.
+
+
+## Adapter implementation
+
+- `Source/PureBasicIDE/ToolBarExAdapter.pb` builds ToolBarEx from the existing toolbar preference entries.
+- Existing menu IDs are used as ToolBarEx event numbers, and the adapter posts `#PB_Event_Menu` so the existing command dispatcher can remain in use.
+- Theme image handles are borrowed from `ThemeManagement.pb`; only external images loaded by the adapter are released by the adapter.
+- The debugger entry is created as a persistent toggle.
+- `Space` is mapped to a fixed blank spacer; `Separator` remains a visible separator.
+- SpiderBasic GitHub manager/sync buttons are included and their enabled state is forwarded to the adapter.
+- Command enabled/disabled updates and debugger toggle updates are forwarded to ToolBarEx when it exists.
+- The adapter is included after `ThemeManagement.pb`, where the theme image services and toolbar configuration are available.
+- The SpiderBasic GitHub manager derives the repository name from a valid credential-free remote URL and stores it with the URL, preferred branch and project-relative local repository path in the `.sbp` file. Removing the IDE association leaves the local repository and its `origin` unchanged.
+- Git initialization, status, commit and branch switching are explicit manager actions. Direct synchronization fetches, performs a fast-forward-only pull, then pushes; local changes block pull/push, and push failures are reported as failures. No force-push or automatic conflict resolution is used.
+- The GitHub manager shows the newest Git operation results and output in its status pane, including the individual synchronization steps. Up to 100 entries are kept while the project remains open.
+- Before pull, direct synchronization or branch switching, the manager offers to save modified IDE buffers; declining or any remaining unsaved buffer aborts the operation.
+- Replacing an existing, different `origin` requires explicit confirmation before the remote or project association is changed.
+- Authentication is delegated to Git Credential Manager or SSH; credentials are not stored in the project configuration. Git integration is available only on Windows, with toolbar actions disabled on unsupported platforms.
+- Automated test runs were not performed; the checklist is for the user's manual verification.
+
