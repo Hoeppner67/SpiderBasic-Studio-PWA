@@ -105,3 +105,14 @@ Als nächstes sollten wir einen exakten Upstream-Vergleich erstellen. Dafür wir
 3. die zugehörigen Lizenzbedingungen.
 
 Erst mit diesem Referenzstand können wir automatisiert eine präzise Liste geänderter IDE-Dateien und Sprachkataloge erstellen. Bis dahin bleibt die Freigabe der Kandidaten vorläufig.
+
+
+## Verbindliche Präzisierung des Setup-Inhalts
+
+Das Setup enthält zwingend:
+- `sbStudioPWA.exe`;
+- **alle Sprachkataloge** der Studio-Katalogsammlung, unabhängig davon, ob einzelne Dateien gegenüber der SpiderBasic-Basis geändert wurden;
+- `TablerTheme.zip`;
+- Installer, Manifest und Anleitung.
+
+Die Katalogdateien werden im Setup außerhalb eines `Portable`-Verzeichnisses unter `Catalogs/` gesammelt und bei der Installation einzeln in die vorhandene SpiderBasic-Struktur unter `Portable/Catalogs/` kopiert. Das Verzeichnis `Portable` selbst und sämtliche übrigen Inhalte daraus bleiben vollständig ausgeschlossen.
