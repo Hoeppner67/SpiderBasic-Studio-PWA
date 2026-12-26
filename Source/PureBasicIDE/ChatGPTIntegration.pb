@@ -37,6 +37,8 @@ Global ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_Explain
 Global ChatGPT_SelectedProvider = #CHATGPT_ChatGPT
 Global ChatGPT_CurrentURL$ = "https://chatgpt.com/"
 Global ChatGPT_IsOpen = #False
+Global ChatGPT_InsertResult = 0
+Global ChatGPT_InsertRequest = 0
 
 Procedure.s ChatGPT_ProviderURL(Provider.i)
   Select Provider
@@ -71,76 +73,61 @@ Procedure.i ChatGPT_CreateButton(Image.i, Width.i, Fallback$)
 EndProcedure
 
 
-; Escapes prompt text as a JavaScript string literal.
-Procedure.s ChatGPT_JavaScriptString(Text$)
-  Text$ = ReplaceString(Text$, "\\", "\\\\")
-  Text$ = ReplaceString(Text$, Chr(34), "\\" + Chr(34))
-  Text$ = ReplaceString(Text$, #CRLF$, "\\n")
-  Text$ = ReplaceString(Text$, #CR$, "\\n")
-  Text$ = ReplaceString(Text$, #LF$, "\\n")
-  Text$ = ReplaceString(Text$, #TAB$, "\\t")
-  ProcedureReturn Chr(34) + Text$ + Chr(34)
+Procedure ChatGPT_InsertCallback(Parameters$)
+  Protected Json = ParseJSON(#PB_Any, Parameters$), Value
+  If Json
+    Value = JSONValue(Json)
+    If JSONType(Value) = #PB_JSON_Array And JSONArraySize(Value) = 2
+      If JSONType(GetJSONElement(Value, 0)) = #PB_JSON_String And JSONType(GetJSONElement(Value, 1)) = #PB_JSON_Number And GetJSONInteger(GetJSONElement(Value, 1)) = ChatGPT_InsertRequest
+        If GetJSONString(GetJSONElement(Value, 0)) = "inserted"
+          ChatGPT_InsertResult = 1
+        Else
+          ChatGPT_InsertResult = -1
+        EndIf
+      EndIf
+    EndIf
+    FreeJSON(Json)
+  EndIf
+  ProcedureReturn UTF8("")
 EndProcedure
 
-; Inserts the prepared prompt into the provider's message editor without
-; submitting it. The provider page may change its DOM; clipboard is fallback.
-Procedure.i ChatGPT_InsertPrompt(Prompt$)
-  Protected Script$, JSValue$
-
-  If ChatGPT_WebView < 0 Or IsGadget(ChatGPT_WebView) = 0
-    MessageRequester("AI Assistant", "The WebView is not available. No prompt was inserted.", #FLAG_Warning)
-    ProcedureReturn #False
-  EndIf
-
-  JSValue$ = ChatGPT_JavaScriptString(Prompt$)
-  ; Find the provider's visible message composer and insert at its current caret.
-  ; execCommand('insertText') preserves the caret/selection and raises the editor input event.
-  Script$ = "(function(p){" +
-            "var selectors=[" +
-            "'[data-testid=composer] [contenteditable=true]'," +
-            "'[data-testid=chat-input]'," +
-            "'textarea[placeholder]'," +
-            "'[contenteditable=true][role=textbox]'," +
-            "'textarea'," +
-            "'[contenteditable=true]'];" +
-            "var e=null;" +
-            "for(var i=0;i<selectors.length&&!e;i++){" +
-            "var a=document.querySelectorAll(selectors[i]);" +
-            "for(var j=a.length-1;j>=0;j--){" +
-            "if(a[j].offsetWidth>0&&a[j].offsetHeight>0&&!a[j].disabled&&!a[j].readOnly){e=a[j];break;}" +
-            "}" +
-            "}" +
-            "if(!e)return 'not-found';" +
-            "e.focus();" +
-            "if(e.tagName==='TEXTAREA'||e.tagName==='INPUT'){" +
-            "var start=(typeof e.selectionStart==='number')?e.selectionStart:e.value.length;" +
-            "var finish=(typeof e.selectionEnd==='number')?e.selectionEnd:e.value.length;" +
-            "var value=e.value;" +
-            "var next=value.slice(0,start)+p+value.slice(finish);" +
-            "var proto=Object.getPrototypeOf(e);" +
-            "var d=Object.getOwnPropertyDescriptor(proto,'value');" +
-            "if(d&&d.set)d.set.call(e,next);else e.value=next;" +
-            "var pos=start+p.length;" +
-            "if(e.setSelectionRange)e.setSelectionRange(pos,pos);" +
-            "e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:p}));" +
-            "}else{" +
-            "var sel=window.getSelection();" +
-            "if(!sel||!sel.rangeCount||!e.contains(sel.anchorNode)){" +
-            "var range=document.createRange();range.selectNodeContents(e);range.collapse(false);sel.removeAllRanges();sel.addRange(range);" +
-            "}" +
-            "if(!document.execCommand('insertText',false,p)){" +
-            "var range=sel.getRangeAt(0);range.deleteContents();range.insertNode(document.createTextNode(p));range.collapse(false);sel.removeAllRanges();sel.addRange(range);" +
-            "e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:p}));" +
-            "}" +
-            "}" +
-            "return 'inserted';})(" + JSValue$ + ");"
-  WebViewExecuteScript(ChatGPT_WebView, Script$)
-  ProcedureReturn #True
+Procedure.s ChatGPT_InsertScript(Prompt$, Request.i)
+  Protected Json = CreateJSON(#PB_Any), JSValue$
+  If Json = 0 : ProcedureReturn "" : EndIf
+  SetJSONString(JSONValue(Json), Prompt$)
+  JSValue$ = ComposeJSON(Json)
+  FreeJSON(Json)
+  ProcedureReturn "(function(p){" +
+    "var result='not-found';try{" +
+    "var selectors=['#prompt-textarea','[data-testid=composer] [contenteditable=true]'," +
+    "'[data-testid=chat-input]','[contenteditable=true][role=textbox]','textarea:not([readonly]):not([disabled])'];" +
+    "var e=null,active=document.activeElement;" +
+    "function usable(x){return x&&x.getClientRects().length&&!x.disabled&&!x.readOnly&&(x.tagName==='TEXTAREA'||x.isContentEditable);}" +
+    "if(usable(active))e=active;" +
+    "for(var i=0;i<selectors.length&&!e;i++){var a=document.querySelectorAll(selectors[i]);" +
+    "for(var j=a.length-1;j>=0;j--){if(usable(a[j])){e=a[j];break;}}}" +
+    "if(e){" +
+    "if(e.tagName==='TEXTAREA'){" +
+    "p=p.replace(/\r\n?/g,'\n');var start=e.selectionStart,end=e.selectionEnd,next=e.value.slice(0,start)+p+e.value.slice(end);" +
+    "e.focus();var d=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');" +
+    "if(d&&d.set)d.set.call(e,next);else e.value=next;" +
+    "e.setSelectionRange(start+p.length,start+p.length);" +
+    "e.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:p}));result='inserted';" +
+    "}else{" +
+    "var sel=window.getSelection(),range=null;" +
+    "if(sel&&sel.rangeCount&&e.contains(sel.anchorNode)&&e.contains(sel.focusNode))range=sel.getRangeAt(0).cloneRange();" +
+    "e.focus();if(!range){range=document.createRange();range.selectNodeContents(e);range.collapse(false);}" +
+    "sel.removeAllRanges();sel.addRange(range);" +
+    "if(document.execCommand('insertText',false,p))result='inserted';" +
+    "}" +
+    "}" +
+    "}catch(err){result='error';}window.spiderAIInsertResult(result," + Str(Request) + ");" +
+    "})(" + JSValue$ + ");"
 EndProcedure
 
 ; Shows the complete prompt before insertion. Cancel leaves the provider untouched.
 Procedure.i ChatGPT_ShowPromptDialog(Prompt$)
-  Protected Dialog, Preview, InsertButton, CancelButton, Event, Result=#False
+  Protected Dialog, Preview, InsertButton, CancelButton, Event, Result=#False, Pending=#False, Started.q, Script$
   Protected DialogWidth=760, DialogHeight=560
   Dialog = OpenWindow(#PB_Any, 0, 0, DialogWidth, DialogHeight, "Prepared AI prompt", #PB_Window_SystemMenu | #PB_Window_WindowCentered, WindowID(#WINDOW_Main))
   If Dialog = 0
@@ -157,18 +144,47 @@ Procedure.i ChatGPT_ShowPromptDialog(Prompt$)
   SetActiveGadget(Preview)
 
   Repeat
-    Event = WaitWindowEvent()
+    Event = WaitWindowEvent(100)
     Select Event
       Case #PB_Event_CloseWindow
-        If EventWindow() = Dialog : Break : EndIf
+        If EventWindow() = Dialog And Pending = #False : Break : EndIf
       Case #PB_Event_Gadget
-        If EventGadget() = InsertButton
-          Result = ChatGPT_InsertPrompt(Prompt$)
-          Break
-        ElseIf EventGadget() = CancelButton
+        If EventGadget() = InsertButton And Pending = #False
+          If ChatGPT_WebView < 0 Or IsGadget(ChatGPT_WebView) = 0
+            MessageRequester("AI Assistant", "The AI WebView is not available. No prompt was inserted.", #FLAG_Warning)
+          Else
+            ChatGPT_InsertRequest + 1
+            Script$ = ChatGPT_InsertScript(Prompt$, ChatGPT_InsertRequest)
+            If Script$ = ""
+              MessageRequester("AI Assistant", "The prompt could not be prepared for insertion.", #FLAG_Warning)
+            Else
+              ChatGPT_InsertResult = 0
+              Pending = #True
+              DisableGadget(InsertButton, #True)
+              DisableGadget(CancelButton, #True)
+              Started = ElapsedMilliseconds()
+              WebViewExecuteScript(ChatGPT_WebView, Script$)
+            EndIf
+          EndIf
+        ElseIf EventGadget() = CancelButton And Pending = #False
           Break
         EndIf
     EndSelect
+    If Pending
+      If ChatGPT_InsertResult = 1
+        Result = #True
+        Break
+      ElseIf ChatGPT_InsertResult = -1 Or ElapsedMilliseconds() - Started > 10000
+        If ChatGPT_InsertResult = -1
+          MessageRequester("AI Assistant", "The input field could not be found or does not support insertion. The prompt was not submitted.", #FLAG_Warning)
+        Else
+          MessageRequester("AI Assistant", "The AI page did not confirm insertion. Check its input field before trying again.", #FLAG_Warning)
+        EndIf
+        Pending = #False
+        DisableGadget(InsertButton, #False)
+        DisableGadget(CancelButton, #False)
+      EndIf
+    EndIf
   ForEver
 
   CloseWindow(Dialog)
@@ -279,6 +295,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ; Independent from the SpiderBasic debugger WebView and its callbacks.
   ChatGPT_WebView = WebViewGadget(#PB_Any, 0, 62, 0, 0)
   If ChatGPT_WebView
+    BindWebViewCallback(ChatGPT_WebView, "spiderAIInsertResult", @ChatGPT_InsertCallback())
     ChatGPT_IsOpen = #True
     SetGadgetText(ChatGPT_WebView, ChatGPT_CurrentURL$)
   Else
@@ -293,6 +310,7 @@ EndProcedure
 Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
 
   If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
+    UnbindWebViewCallback(ChatGPT_WebView, "spiderAIInsertResult")
     FreeGadget(ChatGPT_WebView)
   EndIf
 

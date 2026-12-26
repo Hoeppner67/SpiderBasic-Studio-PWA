@@ -5,6 +5,78 @@ CompilerIf Subsystem("Gtk2") = 0
 PureUnitOptions(MainCode, ThreadOnly)
 XIncludeFile "TestEnvironment.pbi"
 
+ProcedureUnit ChatGPTPromptScriptPreservesSpecialCharacters()
+  Protected Text$ = "quote " + Chr(34) + " slash \ CRLF" + #CRLF$ + "tab" + #TAB$ + " end"
+  Protected Script$ = ChatGPT_InsertScript(Text$, 7), Start, Json, Value
+  Start = FindString(Script$, "})(", 1)
+  Assert(Start > 0, "Insertion script has no JSON argument")
+  Json = ParseJSON(#PB_Any, Mid(Script$, Start + 3, Len(Script$) - Start - 4))
+  Assert(Json <> 0, "Prompt is not a valid JSON string")
+  Value = JSONValue(Json)
+  Assert(JSONType(Value) = #PB_JSON_String)
+  Assert(GetJSONString(Value) = Text$, "Prompt changed during JavaScript serialization")
+  FreeJSON(Json)
+  ChatGPT_InsertRequest = 7
+  ChatGPT_InsertResult = 0
+  ChatGPT_InsertCallback("[ " + Chr(34) + "inserted" + Chr(34) + ", 6 ]")
+  Assert(ChatGPT_InsertResult = 0, "A stale insertion response was accepted")
+  ChatGPT_InsertCallback("[ " + Chr(34) + "inserted" + Chr(34) + ", 7 ]")
+  Assert(ChatGPT_InsertResult = 1)
+  ChatGPT_InsertCallback("[ " + Chr(34) + "not-found" + Chr(34) + ", 7 ]")
+  Assert(ChatGPT_InsertResult = -1)
+  ChatGPT_InsertResult = 0
+EndProcedureUnit
+
+Global ChatGPTTestWebValue$, ChatGPTTestWebReady
+
+Procedure ChatGPTTestWebCallback(Parameters$)
+  Protected Json = ParseJSON(#PB_Any, Parameters$), Value
+  If Json
+    Value = JSONValue(Json)
+    If JSONType(Value) = #PB_JSON_Array And JSONArraySize(Value) = 1
+      ChatGPTTestWebValue$ = GetJSONString(GetJSONElement(Value, 0))
+      ChatGPTTestWebReady = #True
+    EndIf
+    FreeJSON(Json)
+  EndIf
+  ProcedureReturn UTF8("")
+EndProcedure
+
+ProcedureUnit ChatGPTInsertsIntoWebViewOffline()
+  Protected Window, Entry.ToolsPanelEntry, Deadline.q, File$, OldURL$ = ChatGPT_CurrentURL$
+  Protected Prompt$ = "quote " + Chr(34) + " slash \ CRLF" + #CRLF$ + "tab" + #TAB$ + " end"
+  File$ = WriteTestSource("<!doctype html><meta charset='utf-8'><textarea id='prompt-textarea'>beforeAFTER</textarea><script>window.onload=function(){window.spiderAIUnitResult('ready');}</script>", "chatgpt-insert-test.html")
+  Window = OpenWindow(#PB_Any, 0, 0, 500, 300, "", #PB_Window_Invisible)
+  Assert(Window <> 0)
+  ChatGPT_CurrentURL$ = "about:blank"
+  ChatGPT_CreateFunction(@Entry)
+  Assert(ChatGPT_IsOpen)
+  BindWebViewCallback(ChatGPT_WebView, "spiderAIUnitResult", @ChatGPTTestWebCallback())
+  ChatGPTTestWebReady = #False
+  SetGadgetText(ChatGPT_WebView, "file:///" + ReplaceString(ReplaceString(File$, "\", "/"), " ", "%20"))
+  Deadline = ElapsedMilliseconds() + 10000
+  While ChatGPTTestWebReady = #False And ElapsedMilliseconds() < Deadline
+    WaitWindowEvent(50)
+  Wend
+  Assert(ChatGPTTestWebReady And ChatGPTTestWebValue$ = "ready", "Offline WebView page did not load")
+  ChatGPT_InsertResult = 0
+  ChatGPT_InsertRequest + 1
+  ChatGPTTestWebReady = #False
+  WebViewExecuteScript(ChatGPT_WebView, "var e=document.querySelector('textarea');e.focus();e.setSelectionRange(6,6);" + ChatGPT_InsertScript(Prompt$, ChatGPT_InsertRequest) + "window.spiderAIUnitResult(e.value);")
+  Deadline = ElapsedMilliseconds() + 10000
+  While (ChatGPT_InsertResult = 0 Or ChatGPTTestWebReady = #False) And ElapsedMilliseconds() < Deadline
+    WaitWindowEvent(50)
+  Wend
+  Assert(ChatGPT_InsertResult = 1, "WebView did not confirm insertion")
+  Assert(ChatGPTTestWebReady, "WebView did not return the input value")
+  Assert(ChatGPTTestWebValue$ = "before" + ReplaceString(Prompt$, #CRLF$, #LF$) + "AFTER", "Prompt was not inserted at the caret")
+  UnbindWebViewCallback(ChatGPT_WebView, "spiderAIUnitResult")
+  ChatGPT_DestroyFunction(@Entry)
+  CloseWindow(Window)
+  ChatGPT_CurrentURL$ = OldURL$
+  ChatGPT_InsertResult = 0
+EndProcedureUnit
+
 Procedure.i ChatGPTTestCountBluePixels(Gadget)
   Protected X, Y, Color, Count
   If StartDrawing(CanvasOutput(Gadget))

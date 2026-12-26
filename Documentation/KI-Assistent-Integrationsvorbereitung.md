@@ -8,7 +8,7 @@ Der Browser in `Source/PureBasicIDE/ChatGPTIntegration.pb` ist in die native Spi
 
 Mit TablerTheme zeigt die Werkzeugleiste ein KI-Symbol in der eingestellten Icongröße; die Navigation im Assistenten verwendet DPI-skalierte 16-px-Symbole. Themes ohne passende Symbole zeigen weiterhin Textschaltflächen. Die Herkunft und MIT-Lizenz der ergänzten Tabler-Icons liegen dem Theme bei.
 
-Die Prompt-Aufbereitung und ihr IDE-Adapter sind ebenfalls eingebunden. Ein Dialog zum Erstellen oder Kopieren von Prompts ist noch nicht vorhanden.
+Die Prompt-Aufbereitung und ihr IDE-Adapter sind ebenfalls eingebunden. Ein Vorschaufenster zeigt den erzeugten Prompt vor dem Einfügen vollständig an.
 
 ## Bereits vorbereitete Funktionen
 
@@ -23,26 +23,26 @@ Die Prompt-Aufbereitung und ihr IDE-Adapter sind ebenfalls eingebunden. Ein Dial
 ## Noch offene Integrationsschritte für den Browser
 
 1. Die Provider-Auswahl gegebenenfalls dauerhaft in den vorhandenen IDE-Einstellungen speichern; derzeit gilt sie nur für die laufende Sitzung.
-2. Die bereits eingebundene Prompt-Aufbereitung bei der späteren UI-Anbindung über `ChatGPTPromptIDE.pb` verwenden.
+2. Die Kompatibilität der Eingabefelder der einzelnen Anbieter bei Änderungen ihrer Webseiten prüfen.
 
-## Geplante Quelltext- und Prompt-Übergabe
+## Quelltext- und Prompt-Übergabe
 
 Die Übergabe soll ausdrücklich durch den Benutzer ausgelöst werden. Es darf keine automatische Übertragung bei Compile, Speichern, Fehlern oder Tab-Wechsel erfolgen.
 
-Vorgesehene Bausteine:
+Vorhandene Bausteine:
 - **Auswahl übernehmen:** nur den markierten Code bereitstellen.
 - **Aktuelle Datei übernehmen:** Inhalt der aktiven Datei bereitstellen.
 - **Fehlerkontext übernehmen:** vom Benutzer ausgewählte Compiler-/Diagnosemeldung plus optionaler Quelltextausschnitt.
 - **Prompt-Vorlagen:** Erklärung, Fehlersuche, Refactoring, Code-Review und SpiderBasic/PureBasic-Kompatibilität.
-- **Zwischenablage:** zunächst explizite Kopierfunktion. Kein automatisches Einfügen in eine fremde Webseite und keine Annahme, dass Anbieter-Webseiten eine stabile DOM-/JavaScript-Schnittstelle anbieten.
+- **Einfügen:** Nach Prüfung im Vorschaufenster fügt **Einfügen** den Prompt an der Cursorposition im Eingabefeld der eingebetteten Anbieter-Webseite ein. Eine markierte Textstelle wird ersetzt; ohne verfügbare Cursorposition wird am Ende eingefügt. Der Prompt wird nicht abgesendet.
 
-Die Prompt-Aufbereitung nimmt ausschließlich explizit übergebene Strings entgegen und greift nicht selbst auf Editor, Dateien oder Zwischenablage zu. Die Übergabe an einen KI-Dienst erfolgt im ersten Ausbauschritt über die Zwischenablage. Dadurch bleibt sie unabhängig von Änderungen an den Webseiten und erfordert keine API-Schlüssel.
+Die Prompt-Aufbereitung nimmt ausschließlich explizit übergebene Strings entgegen. Das Einfügen verwendet die Eingabefelder der Webseite, deren Aufbau sich ändern kann; bei fehlendem Feld oder ausbleibender Bestätigung bleibt die Vorschau geöffnet und zeigt eine Meldung. Vor einem erneuten Versuch das Eingabefeld prüfen. Es werden keine API-Schlüssel benötigt.
 
 ## Datenschutz und Sicherheit
 
 - Keine Zugangsdaten oder API-Schlüssel in der IDE speichern.
 - Keine Hintergrundübertragung von Quelltext.
-- Vor jeder Übernahme in die Zwischenablage klar anzeigen, was kopiert wird.
+- Vor dem Einfügen den vollständigen Prompt anzeigen.
 - Projektdateien, lokale Pfade und vertrauliche Daten nicht automatisch ergänzen.
 - Externe Anbieter werden ausschließlich über deren offizielle HTTPS-Webseiten geöffnet.
 - Die IDE soll nicht versuchen, Login, Cookies oder Anbieter-Sitzungen auszulesen oder zu verwalten.
@@ -69,7 +69,7 @@ Der IDE-Adapter begrenzt beim Erstellen eines Prompts den ausdrücklich übergeb
 - Prüfen, ob WebViewGadget auf allen unterstützten SpiderBasic-IDE-Plattformen verfügbar ist; die bestehende GTK2-Bedingung für WebView beachten.
 - Provider-Präferenz in die bestehende Einstellungslogik aufnehmen.
 - Login- und Sitzungsverhalten der einzelnen Anbieter auf den unterstützten Plattformen prüfen.
-- Keine Provider-spezifischen DOM-Skripte oder automatischen Chat-Eingaben verwenden.
+- Das Einfügen hängt vom DOM der jeweiligen Anbieter-Webseite ab und kann nach deren Änderungen eine Anpassung benötigen.
 
 ## Manueller Funktionstest
 
