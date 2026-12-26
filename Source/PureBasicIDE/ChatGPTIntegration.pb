@@ -159,7 +159,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ChatGPT_SelectionGadget = ButtonGadget(#PB_Any, 4, 33, 94, 25, "Selection")
   ChatGPT_FileGadget = ButtonGadget(#PB_Any, 102, 33, 94, 25, "Current file")
   ChatGPT_ProcedureGadget = ButtonGadget(#PB_Any, 200, 33, 94, 25, "Procedure")
-  ChatGPT_PromptModeGadget = ComboBoxGadget(#PB_Any, 4, 62, 180, 25)
+  ChatGPT_PromptModeGadget = ComboBoxGadget(#PB_Any, 4, 0, 180, 25)
   If ChatGPT_PromptModeGadget
     AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Explain")
     AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Debug")
@@ -168,8 +168,8 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
     AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Compatibility")
     SetGadgetState(ChatGPT_PromptModeGadget, ChatGPT_SelectedPromptMode)
   EndIf
-  ChatGPT_DiagnosticGadget = StringGadget(#PB_Any, 192, 62, 320, 25, "")
-  ChatGPT_DiagnosticButton = ButtonGadget(#PB_Any, 518, 62, 110, 25, "Analyze error")
+  ChatGPT_DiagnosticGadget = StringGadget(#PB_Any, 192, 0, 320, 25, "")
+  ChatGPT_DiagnosticButton = ButtonGadget(#PB_Any, 518, 0, 110, 25, "Analyze error")
   If ChatGPT_SelectionGadget : GadgetToolTip(ChatGPT_SelectionGadget, "Prepare a prompt from selected source code") : EndIf
   If ChatGPT_FileGadget : GadgetToolTip(ChatGPT_FileGadget, "Prepare a prompt from the complete active source file") : EndIf
   If ChatGPT_ProcedureGadget : GadgetToolTip(ChatGPT_ProcedureGadget, "Prepare a prompt focused on the procedure at the cursor") : EndIf
@@ -183,7 +183,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   If ChatGPT_OpenBrowserGadget : GadgetToolTip(ChatGPT_OpenBrowserGadget, Language("ChatGPT", "OpenBrowser")) : EndIf
 
   ; Independent from the SpiderBasic debugger WebView and its callbacks.
-  ChatGPT_WebView = WebViewGadget(#PB_Any, 0, 91, 0, 0)
+  ChatGPT_WebView = WebViewGadget(#PB_Any, 0, 62, 0, 0)
   If ChatGPT_WebView
     ChatGPT_IsOpen = #True
     SetGadgetText(ChatGPT_WebView, ChatGPT_CurrentURL$)
@@ -237,8 +237,7 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
     BrowserX = ProviderX + ProviderWidth + 4
     ButtonY = 4
     FunctionY = 33
-    PromptY = 62
-    WebViewY = 91
+    WebViewY = 62
   Else
     ProviderX = 4
     ProviderWidth = PanelWidth - 37
@@ -246,8 +245,7 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
     BrowserX = ProviderX + ProviderWidth + 4
     ButtonY = 33
     FunctionY = 62
-    PromptY = 91
-    WebViewY = 120
+    WebViewY = 91
   EndIf
 
   If ChatGPT_HomeGadget > 0 And IsGadget(ChatGPT_HomeGadget)
@@ -286,7 +284,7 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   If ChatGPT_PromptModeGadget > 0 And IsGadget(ChatGPT_PromptModeGadget)
     ResizeGadget(ChatGPT_PromptModeGadget, 4, PromptY, 180, 25)
   EndIf
-  DiagnosticWidth = PanelWidth - 306
+  ; Prompt controls form a fixed bottom row, leaving the WebView maximum space.\n  PromptY = PanelHeight - 29\n  If PromptY < WebViewY + 25 : PromptY = WebViewY + 25 : EndIf\n  DiagnosticWidth = PanelWidth - 306
   If DiagnosticWidth < 40 : DiagnosticWidth = 40 : EndIf
   If ChatGPT_DiagnosticGadget > 0 And IsGadget(ChatGPT_DiagnosticGadget)
     ResizeGadget(ChatGPT_DiagnosticGadget, 192, PromptY, DiagnosticWidth, 25)
@@ -296,7 +294,7 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   EndIf
 
   If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
-    WebViewHeight = PanelHeight - WebViewY
+    WebViewHeight = PromptY - WebViewY - 4
     If WebViewHeight < 0 : WebViewHeight = 0 : EndIf
     ResizeGadget(ChatGPT_WebView, 0, WebViewY, PanelWidth, WebViewHeight)
   EndIf
