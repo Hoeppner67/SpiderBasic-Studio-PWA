@@ -339,7 +339,7 @@ Procedure.i GetThemeToolbarIconSize(Filename$, DefaultSize=32)
 
   Key$ = ThemeToolbarIconSizeKey(Filename$)
   If FindMapElement(ThemeToolbarIconSizes(), Key$)
-    If ThemeToolbarIconSizes() = 24 Or ThemeToolbarIconSizes() = 32
+    If ThemeToolbarIconSizes() = 16 Or ThemeToolbarIconSizes() = 24 Or ThemeToolbarIconSizes() = 32
       ProcedureReturn ThemeToolbarIconSizes()
     EndIf
   EndIf
@@ -445,8 +445,15 @@ Procedure CreatePrefsThemeList()
 
   ForEach PrefsThemeList()
     If IsTablerTheme(PrefsThemeList()\Filename$)
-      PrefsThemeList()\SizeGadget = CheckBoxGadget(#PB_Any, 0, 0, 0, 0, Language("Preferences", "ToolbarIconSize24"))
-      SetGadgetState(PrefsThemeList()\SizeGadget, Bool(PrefsThemeList()\IconSize = 24))
+      PrefsThemeList()\SizeGadget = ComboBoxGadget(#PB_Any, 0, 0, 0, 0)
+      AddGadgetItem(PrefsThemeList()\SizeGadget, -1, "16 px")
+      AddGadgetItem(PrefsThemeList()\SizeGadget, -1, "24 px")
+      AddGadgetItem(PrefsThemeList()\SizeGadget, -1, "32 px")
+      Select PrefsThemeList()\IconSize
+        Case 16 : SetGadgetState(PrefsThemeList()\SizeGadget, 0)
+        Case 24 : SetGadgetState(PrefsThemeList()\SizeGadget, 1)
+        Default : SetGadgetState(PrefsThemeList()\SizeGadget, 2)
+      EndSelect
     EndIf
   Next PrefsThemeList()
   
@@ -508,13 +515,11 @@ Procedure PrefsThemeChanged()
   
   ForEach PrefsThemeList()
     If IsTablerTheme(PrefsThemeList()\Filename$) And PrefsThemeList()\SizeGadget >= 0 And IsGadget(PrefsThemeList()\SizeGadget)
-      If GetGadgetState(PrefsThemeList()\SizeGadget)
-        If GetThemeToolbarIconSize(PrefsThemeList()\Filename$) <> 24
-          ProcedureReturn 1
-        EndIf
-      ElseIf GetThemeToolbarIconSize(PrefsThemeList()\Filename$) <> 32
-        ProcedureReturn 1
-      EndIf
+      Select GetGadgetState(PrefsThemeList()\SizeGadget)
+        Case 0 : If GetThemeToolbarIconSize(PrefsThemeList()\Filename$) <> 16 : ProcedureReturn 1 : EndIf
+        Case 1 : If GetThemeToolbarIconSize(PrefsThemeList()\Filename$) <> 24 : ProcedureReturn 1 : EndIf
+        Default : If GetThemeToolbarIconSize(PrefsThemeList()\Filename$) <> 32 : ProcedureReturn 1 : EndIf
+      EndSelect
     EndIf
 
     If GetGadgetState(PrefsThemeList()\OptionGadget)
@@ -532,11 +537,11 @@ Procedure ApplyPrefsTheme()
   
   ForEach PrefsThemeList()
     If IsTablerTheme(PrefsThemeList()\Filename$) And PrefsThemeList()\SizeGadget >= 0 And IsGadget(PrefsThemeList()\SizeGadget)
-      If GetGadgetState(PrefsThemeList()\SizeGadget)
-        PrefsThemeList()\IconSize = 24
-      Else
-        PrefsThemeList()\IconSize = 32
-      EndIf
+      Select GetGadgetState(PrefsThemeList()\SizeGadget)
+        Case 0 : PrefsThemeList()\IconSize = 16
+        Case 1 : PrefsThemeList()\IconSize = 24
+        Default : PrefsThemeList()\IconSize = 32
+      EndSelect
       SetThemeToolbarIconSize(PrefsThemeList()\Filename$, PrefsThemeList()\IconSize)
     EndIf
   Next PrefsThemeList()
