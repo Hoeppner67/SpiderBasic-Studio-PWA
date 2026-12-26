@@ -44,7 +44,7 @@ $Log = Join-Path $PackageRoot ("Install-" + (Get-Date -Format 'yyyyMMdd-HHmmss')
 $InstalledExe = Join-Path $SpiderBasicPath 'sbStudioPWA.exe'
 Copy-Item -LiteralPath $StudioExe -Destination $InstalledExe -Force
 
-$CatalogFiles = Get-ChildItem -LiteralPath $CatalogSource -Recurse -File
+$CatalogFiles = Get-ChildItem -LiteralPath $CatalogSource -Recurse -File -Filter '*.catalog'
 foreach ($File in $CatalogFiles) {
   $Relative = $File.FullName.Substring($CatalogSource.Length).TrimStart('\','/')
   $Destination = Join-Path $CatalogTarget $Relative
