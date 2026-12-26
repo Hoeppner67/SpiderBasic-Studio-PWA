@@ -14,7 +14,7 @@ function Assert-Check([bool]$Condition, [string]$Message) {
 }
 
 $htmlFiles = @(Get-ChildItem -LiteralPath $HelpRoot -Filter "*.html" -File -Recurse)
-Assert-Check (${htmlFiles.Count} -eq 25) "Erwartet werden 25 HTML-Seiten, gefunden wurden $($htmlFiles.Count)."
+Assert-Check ($htmlFiles.Count -eq 25) "Erwartet werden 25 HTML-Seiten, gefunden wurden $($htmlFiles.Count)."
 
 foreach ($file in $htmlFiles) {
   $content = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
