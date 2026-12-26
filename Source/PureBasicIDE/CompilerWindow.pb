@@ -169,14 +169,20 @@ EndProcedure
 
 
 Global CompilerWindowSmall, CompilerWindowBig
+Global CompilerWindow_RecentOutput$
 
 Procedure AddCompilerWindowItem(Text$)
+  CompilerWindow_RecentOutput$ + Text$ + #CRLF$
+  If Len(CompilerWindow_RecentOutput$) > 16000
+    CompilerWindow_RecentOutput$ = Right(CompilerWindow_RecentOutput$, 16000)
+  EndIf
   AddGadgetItem(#GADGET_Compiler_List, -1, Text$)
   ScrollEditorGadgetToEnd(#GADGET_Compiler_List)
 EndProcedure
 
 
 Procedure DisplayCompilerWindow()
+  CompilerWindow_RecentOutput$ = ""
   Protected Container, TextHeight, TextWidth, ButtonHeight, ButtonWidth, AbortWidth
   Protected ContainerBorderWidth, ContainerBorderHeight, ContainerOffsetX, ContainerOffsetY
   Protected MinButtonHeight, Width, Height, NewHeight
@@ -1716,3 +1722,9 @@ DataSection
   IncludeBinary "dialogs/Build.xml"
   DialogXml_Build_End:
 EndDataSection
+
+
+; Returns the bounded output of the most recent compile operation.
+Procedure.s CompilerWindow_GetRecentOutput()
+  ProcedureReturn CompilerWindow_RecentOutput$
+EndProcedure
