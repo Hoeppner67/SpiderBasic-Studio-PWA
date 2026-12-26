@@ -231,8 +231,13 @@ Procedure.i ChatGPT_CopyDiagnosticContext()
   Protected SourceData.String, Prompt$, ErrorText$, Result
   ErrorText$ = GetGadgetText(ChatGPT_DiagnosticGadget)
   If Trim(ErrorText$) = ""
-    MessageRequester("AI Assistant", "Enter a compiler or runtime error message first.", #FLAG_Info)
-    ProcedureReturn #False
+    ErrorText$ = Trim(CompilerWindow_GetRecentOutput())
+    If ErrorText$ <> ""
+      SetGadgetText(ChatGPT_DiagnosticGadget, ErrorText$)
+    Else
+      MessageRequester("AI Assistant", "No compiler output is available yet. Run a compile or paste an error message into the field.", #FLAG_Info)
+      ProcedureReturn #False
+    EndIf
   EndIf
   Result = ChatGPT_IDE_ReadSource(*ActiveSource, #False, @SourceData)
   If Result <> #CHATGPT_IDE_Ok
@@ -283,7 +288,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   If ChatGPT_SelectionGadget : GadgetToolTip(ChatGPT_SelectionGadget, "Prepare a prompt from selected source code") : EndIf
   If ChatGPT_FileGadget : GadgetToolTip(ChatGPT_FileGadget, "Prepare a prompt from the complete active source file") : EndIf
   If ChatGPT_ProcedureGadget : GadgetToolTip(ChatGPT_ProcedureGadget, "Prepare a prompt focused on the procedure at the cursor") : EndIf
-  If ChatGPT_DiagnosticGadget : GadgetToolTip(ChatGPT_DiagnosticGadget, "Paste a compiler or runtime error message here") : EndIf
+  If ChatGPT_DiagnosticGadget : GadgetToolTip(ChatGPT_DiagnosticGadget, "Paste an error here, or leave empty to use the latest compiler output automatically") : EndIf
   If ChatGPT_DiagnosticButton : GadgetToolTip(ChatGPT_DiagnosticButton, "Analyze the error together with the active source file") : EndIf
 
   If ChatGPT_BackGadget : GadgetToolTip(ChatGPT_BackGadget, Language("ChatGPT", "Back")) : EndIf
