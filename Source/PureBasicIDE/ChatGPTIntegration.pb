@@ -44,7 +44,7 @@ Global ChatGPT_CompilerPrompt$
 Global ChatGPT_CompilerPromptVersion = 0
 
 Procedure ChatGPT_DrawDiagnosticButton()
-  Protected IsAlert, Focused, Label$ = "Analyze error", Width, Height
+  Protected IsAlert, Focused, Label$ = Language("ChatGPT", "AnalyzeError"), Width, Height
   If ChatGPT_DiagnosticButton > 0 And IsGadget(ChatGPT_DiagnosticButton) And
      ChatGPT_DiagnosticAlertButton > 0 And IsGadget(ChatGPT_DiagnosticAlertButton)
     IsAlert = Bool(ChatGPT_CompilerPrompt$ <> "")
@@ -182,18 +182,18 @@ EndProcedure
 Procedure.i ChatGPT_ShowPromptDialog(Prompt$)
   Protected Dialog, Preview, InsertButton, CancelButton, Event, Result=#False, Pending=#False, Started.q, Script$
   Protected DialogWidth=760, DialogHeight=560
-  Dialog = OpenWindow(#PB_Any, 0, 0, DialogWidth, DialogHeight, "Prepared AI prompt", #PB_Window_SystemMenu | #PB_Window_WindowCentered, WindowID(#WINDOW_Main))
+  Dialog = OpenWindow(#PB_Any, 0, 0, DialogWidth, DialogHeight, Language("ChatGPT", "PreviewTitle"), #PB_Window_SystemMenu | #PB_Window_WindowCentered, WindowID(#WINDOW_Main))
   If Dialog = 0
     SetClipboardText(Prompt$)
-    MessageRequester("AI Assistant", "The preview dialog could not be opened. The prompt was copied to the clipboard.", #FLAG_Info)
+    MessageRequester(Language("ChatGPT", "Title"), Language("ChatGPT", "PreviewFailed"), #FLAG_Info)
     ProcedureReturn -1
   EndIf
 
-  TextGadget(#PB_Any, 12, 10, DialogWidth-24, 22, "Review the complete prompt. Insert places it in the current AI input field; it does not send the message.")
+  TextGadget(#PB_Any, 12, 10, DialogWidth-24, 22, Language("ChatGPT", "PreviewInstructions"))
   Preview = EditorGadget(#PB_Any, 12, 38, DialogWidth-24, DialogHeight-92, #PB_Editor_WordWrap | #PB_Editor_ReadOnly)
   SetGadgetText(Preview, Prompt$)
-  InsertButton = ButtonGadget(#PB_Any, DialogWidth-190, DialogHeight-42, 82, 28, "Einfügen")
-  CancelButton = ButtonGadget(#PB_Any, DialogWidth-98, DialogHeight-42, 86, 28, "Abbrechen")
+  InsertButton = ButtonGadget(#PB_Any, DialogWidth-190, DialogHeight-42, 82, 28, Language("ChatGPT", "Insert"))
+  CancelButton = ButtonGadget(#PB_Any, DialogWidth-98, DialogHeight-42, 86, 28, Language("ChatGPT", "Cancel"))
   SetActiveGadget(Preview)
 
   Repeat
@@ -204,12 +204,12 @@ Procedure.i ChatGPT_ShowPromptDialog(Prompt$)
       Case #PB_Event_Gadget
         If EventGadget() = InsertButton And Pending = #False
           If ChatGPT_WebView < 0 Or IsGadget(ChatGPT_WebView) = 0
-            MessageRequester("AI Assistant", "The AI WebView is not available. No prompt was inserted.", #FLAG_Warning)
+            MessageRequester(Language("ChatGPT", "Title"), Language("ChatGPT", "WebViewUnavailable"), #FLAG_Warning)
           Else
             ChatGPT_InsertRequest + 1
             Script$ = ChatGPT_InsertScript(Prompt$, ChatGPT_InsertRequest)
             If Script$ = ""
-              MessageRequester("AI Assistant", "The prompt could not be prepared for insertion.", #FLAG_Warning)
+              MessageRequester(Language("ChatGPT", "Title"), Language("ChatGPT", "PrepareFailed"), #FLAG_Warning)
             Else
               ChatGPT_InsertResult = 0
               Pending = #True
@@ -229,9 +229,9 @@ Procedure.i ChatGPT_ShowPromptDialog(Prompt$)
         Break
       ElseIf ChatGPT_InsertResult = -1 Or ElapsedMilliseconds() - Started > 10000
         If ChatGPT_InsertResult = -1
-          MessageRequester("AI Assistant", "The input field could not be found or does not support insertion. The prompt was not submitted.", #FLAG_Warning)
+          MessageRequester(Language("ChatGPT", "Title"), Language("ChatGPT", "InsertFailed"), #FLAG_Warning)
         Else
-          MessageRequester("AI Assistant", "The AI page did not confirm insertion. Check its input field before trying again.", #FLAG_Warning)
+          MessageRequester(Language("ChatGPT", "Title"), Language("ChatGPT", "InsertTimeout"), #FLAG_Warning)
         EndIf
         Pending = #False
         DisableGadget(InsertButton, #False)
@@ -251,14 +251,14 @@ Procedure.i ChatGPT_CopyIDEContext(SelectionOnly.i)
   Result = ChatGPT_IDE_ReadSource(*ActiveSource, SelectionOnly, @SourceData)
   If Result <> #CHATGPT_IDE_Ok
     Select Result
-      Case #CHATGPT_IDE_NoSource : Preview$ = "There is no active source file."
-      Case #CHATGPT_IDE_NoEditor : Preview$ = "The active source has no editor."
-      Case #CHATGPT_IDE_FormDesign : Preview$ = "Switch the form to code view before preparing an AI prompt."
-      Case #CHATGPT_IDE_NoSelection : Preview$ = "Select a section of source code first."
-      Case #CHATGPT_IDE_OutOfMemory : Preview$ = "Not enough memory to prepare the source context."
-      Default : Preview$ = "The source context could not be read."
+      Case #CHATGPT_IDE_NoSource : Preview$ = Language("ChatGPT", "NoSource")
+      Case #CHATGPT_IDE_NoEditor : Preview$ = Language("ChatGPT", "NoEditor")
+      Case #CHATGPT_IDE_FormDesign : Preview$ = Language("ChatGPT", "FormDesign")
+      Case #CHATGPT_IDE_NoSelection : Preview$ = Language("ChatGPT", "NoSelection")
+      Case #CHATGPT_IDE_OutOfMemory : Preview$ = Language("ChatGPT", "OutOfMemory")
+      Default : Preview$ = Language("ChatGPT", "ReadFailed")
     EndSelect
-    MessageRequester("AI Assistant", Preview$, #FLAG_Info)
+    MessageRequester(Language("ChatGPT", "Title"), Preview$, #FLAG_Info)
     ProcedureReturn #False
   EndIf
 
@@ -270,7 +270,7 @@ Procedure.i ChatGPT_CopyProcedureContext()
   Protected SourceData.String, Prompt$, Question$, CursorPos, CursorLine, Result
   Result = ChatGPT_IDE_ReadSource(*ActiveSource, #False, @SourceData)
   If Result <> #CHATGPT_IDE_Ok
-    MessageRequester("AI Assistant", "The active source file is not available in code view.", #FLAG_Info)
+    MessageRequester(Language("ChatGPT", "Title"), Language("ChatGPT", "NoCodeView"), #FLAG_Info)
     ProcedureReturn #False
   EndIf
   CursorPos = ScintillaSendMessage(*ActiveSource\EditorGadget, #SCI_GETCURRENTPOS)
@@ -295,7 +295,7 @@ Procedure.i ChatGPT_CopyDiagnosticContext()
     If ErrorText$ <> ""
       SetGadgetText(ChatGPT_DiagnosticGadget, ErrorText$)
     Else
-      MessageRequester("AI Assistant", "No compiler output is available yet. Run a compile or paste an error message into the field.", #FLAG_Info)
+      MessageRequester(Language("ChatGPT", "Title"), Language("ChatGPT", "NoCompilerOutput"), #FLAG_Info)
       ProcedureReturn #False
     EndIf
   EndIf
@@ -308,6 +308,7 @@ Procedure.i ChatGPT_CopyDiagnosticContext()
 EndProcedure
 
 Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
+  Protected Mode
 
   ChatGPT_HomeGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Home, 27, "H")
   ChatGPT_BackGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Back, 27, "<")
@@ -328,37 +329,39 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ChatGPT_OpenBrowserGadget = ChatGPT_CreateButton(#IMAGE_WebView_OpenBrowser, 25, "...")
 
   ; Explicit source-context actions; no automatic upload to the provider.
-  ChatGPT_SelectionGadget = ButtonGadget(#PB_Any, 4, 33, 94, 25, "Selection")
-  ChatGPT_FileGadget = ButtonGadget(#PB_Any, 102, 33, 94, 25, "Current file")
-  ChatGPT_ProcedureGadget = ButtonGadget(#PB_Any, 200, 33, 94, 25, "Procedure")
+  ChatGPT_SelectionGadget = ButtonGadget(#PB_Any, 4, 33, 94, 25, Language("ChatGPT", "Selection"))
+  ChatGPT_FileGadget = ButtonGadget(#PB_Any, 102, 33, 94, 25, Language("ChatGPT", "CurrentFile"))
+  ChatGPT_ProcedureGadget = ButtonGadget(#PB_Any, 200, 33, 94, 25, Language("ChatGPT", "Procedure"))
   ChatGPT_PromptModeGadget = ComboBoxGadget(#PB_Any, 4, 0, 180, 25)
   If ChatGPT_PromptModeGadget
-    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Explain")
-    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Debug")
-    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Review")
-    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Refactor")
-    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Compatibility")
-    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Documentation")
-    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Optimize")
-    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Generate")
+    For Mode = #CHATGPT_Prompt_Explain To #CHATGPT_Prompt_Generate
+      AddGadgetItem(ChatGPT_PromptModeGadget, -1, Language("ChatGPT", "Mode" + ChatGPT_PromptModeName(Mode)))
+    Next
     SetGadgetState(ChatGPT_PromptModeGadget, ChatGPT_SelectedPromptMode)
   EndIf
   ChatGPT_DiagnosticGadget = StringGadget(#PB_Any, 192, 0, 320, 25, "")
-  ChatGPT_DiagnosticButton = ButtonGadget(#PB_Any, 518, 0, 110, 25, "Analyze error")
+  ChatGPT_DiagnosticButton = ButtonGadget(#PB_Any, 518, 0, 110, 25, Language("ChatGPT", "AnalyzeError"))
   ChatGPT_DiagnosticAlertButton = CanvasGadget(#PB_Any, 518, 0, 110, 25, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
   ChatGPT_DrawDiagnosticButton()
-  If ChatGPT_SelectionGadget : GadgetToolTip(ChatGPT_SelectionGadget, "Prepare a prompt from selected source code") : EndIf
-  If ChatGPT_FileGadget : GadgetToolTip(ChatGPT_FileGadget, "Prepare a prompt from the complete active source file") : EndIf
-  If ChatGPT_ProcedureGadget : GadgetToolTip(ChatGPT_ProcedureGadget, "Prepare a prompt focused on the procedure at the cursor") : EndIf
-  If ChatGPT_DiagnosticGadget : GadgetToolTip(ChatGPT_DiagnosticGadget, "Paste an error here, or leave empty to use the latest compiler output automatically") : EndIf
-  If ChatGPT_DiagnosticButton : GadgetToolTip(ChatGPT_DiagnosticButton, "Analyze the error together with the active source file") : EndIf
-  If ChatGPT_DiagnosticAlertButton : GadgetToolTip(ChatGPT_DiagnosticAlertButton, "Analyze the error together with the active source file") : EndIf
+  If ChatGPT_SelectionGadget : GadgetToolTip(ChatGPT_SelectionGadget, Language("ChatGPT", "SelectionTip")) : EndIf
+  If ChatGPT_FileGadget : GadgetToolTip(ChatGPT_FileGadget, Language("ChatGPT", "CurrentFileTip")) : EndIf
+  If ChatGPT_ProcedureGadget : GadgetToolTip(ChatGPT_ProcedureGadget, Language("ChatGPT", "ProcedureTip")) : EndIf
+  If ChatGPT_DiagnosticGadget : GadgetToolTip(ChatGPT_DiagnosticGadget, Language("ChatGPT", "DiagnosticTip")) : EndIf
+  If ChatGPT_DiagnosticButton : GadgetToolTip(ChatGPT_DiagnosticButton, Language("ChatGPT", "AnalyzeErrorTip")) : EndIf
+  If ChatGPT_DiagnosticAlertButton : GadgetToolTip(ChatGPT_DiagnosticAlertButton, Language("ChatGPT", "AnalyzeErrorTip")) : EndIf
 
   If ChatGPT_BackGadget : GadgetToolTip(ChatGPT_BackGadget, Language("ChatGPT", "Back")) : EndIf
   If ChatGPT_ForwardGadget : GadgetToolTip(ChatGPT_ForwardGadget, Language("ChatGPT", "Forward")) : EndIf
   If ChatGPT_ReloadGadget : GadgetToolTip(ChatGPT_ReloadGadget, Language("ChatGPT", "Reload")) : EndIf
   If ChatGPT_HomeGadget : GadgetToolTip(ChatGPT_HomeGadget, Language("ChatGPT", "Home")) : EndIf
   If ChatGPT_OpenBrowserGadget : GadgetToolTip(ChatGPT_OpenBrowserGadget, Language("ChatGPT", "OpenBrowser")) : EndIf
+  CompilerIf #CompileWindows
+    If IsGadget(ChatGPT_BackGadget) And GadgetType(ChatGPT_BackGadget) = #PB_GadgetType_ButtonImage : SetGadgetText(ChatGPT_BackGadget, Language("ChatGPT", "Back")) : EndIf
+    If IsGadget(ChatGPT_ForwardGadget) And GadgetType(ChatGPT_ForwardGadget) = #PB_GadgetType_ButtonImage : SetGadgetText(ChatGPT_ForwardGadget, Language("ChatGPT", "Forward")) : EndIf
+    If IsGadget(ChatGPT_ReloadGadget) And GadgetType(ChatGPT_ReloadGadget) = #PB_GadgetType_ButtonImage : SetGadgetText(ChatGPT_ReloadGadget, Language("ChatGPT", "Reload")) : EndIf
+    If IsGadget(ChatGPT_HomeGadget) And GadgetType(ChatGPT_HomeGadget) = #PB_GadgetType_ButtonImage : SetGadgetText(ChatGPT_HomeGadget, Language("ChatGPT", "Home")) : EndIf
+    If IsGadget(ChatGPT_OpenBrowserGadget) And GadgetType(ChatGPT_OpenBrowserGadget) = #PB_GadgetType_ButtonImage : SetGadgetText(ChatGPT_OpenBrowserGadget, Language("ChatGPT", "OpenBrowser")) : EndIf
+  CompilerEndIf
 
   ; Independent from the SpiderBasic debugger WebView and its callbacks.
   ChatGPT_WebView = WebViewGadget(#PB_Any, 0, 62, 0, 0)
@@ -369,7 +372,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   Else
     ChatGPT_WebView = -1
     ChatGPT_IsOpen = #False
-    MessageRequester(Language("Misc", "Error"), Language("Misc", "WebViewCreateFailed"), #FLAG_Error)
+    MessageRequester(Language("Misc", "Error"), Language("ChatGPT", "WebViewCreateFailed"), #FLAG_Error)
   EndIf
 
 EndProcedure
@@ -402,10 +405,23 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
 EndProcedure
 
 
+Procedure.i ChatGPT_ControlWidth(Gadget, Label$, Minimum, Padding)
+  Protected Width = Minimum, Font
+  If IsGadget(ChatGPT_DiagnosticAlertButton) And StartDrawing(CanvasOutput(ChatGPT_DiagnosticAlertButton))
+    Font = GetGadgetFont(Gadget)
+    If Font : DrawingFont(Font) : EndIf
+    Width = Max(Width, DesktopUnscaledX(TextWidth(Label$)) + Padding)
+    StopDrawing()
+  EndIf
+  ProcedureReturn Width
+EndProcedure
+
 Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
 
-  Protected WebViewHeight, ProviderWidth, X, ButtonY, WebViewY, FunctionY, PromptY
-  Protected NavX, NavY, ProviderX, BrowserX, DiagnosticWidth
+  Protected WebViewHeight, ProviderWidth, X, ButtonY, WebViewY, FunctionY, PromptY, Index, Width
+  Protected NavX, NavY, ProviderX, BrowserX, DiagnosticWidth, DiagnosticButtonWidth, ModeWidth, Rows
+  Protected DiagnosticY, DiagnosticX, ButtonX, ButtonRowY, Mode, AvailableWidth
+  Protected Dim ActionGadgets(2)
 
   ; Wide layout: navigation, provider selector and external-browser button share one row.
   ; Narrow layout: navigation remains on row one; provider selector moves to row two.
@@ -419,7 +435,6 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
     BrowserX = ProviderX + ProviderWidth + 4
     ButtonY = 4
     FunctionY = 33
-    WebViewY = 62
   Else
     ProviderX = 4
     ProviderWidth = PanelWidth - 37
@@ -427,7 +442,6 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
     BrowserX = ProviderX + ProviderWidth + 4
     ButtonY = 33
     FunctionY = 62
-    WebViewY = 91
   EndIf
 
   If ChatGPT_HomeGadget > 0 And IsGadget(ChatGPT_HomeGadget)
@@ -453,32 +467,67 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
     ResizeGadget(ChatGPT_OpenBrowserGadget, BrowserX, ButtonY, 25, 25)
   EndIf
 
-  If ChatGPT_SelectionGadget > 0 And IsGadget(ChatGPT_SelectionGadget)
-    ResizeGadget(ChatGPT_SelectionGadget, 4, FunctionY, 94, 25)
-  EndIf
-  If ChatGPT_FileGadget > 0 And IsGadget(ChatGPT_FileGadget)
-    ResizeGadget(ChatGPT_FileGadget, 102, FunctionY, 94, 25)
-  EndIf
+  AvailableWidth = Max(0, PanelWidth - 8)
+  ActionGadgets(0) = ChatGPT_SelectionGadget
+  ActionGadgets(1) = ChatGPT_FileGadget
+  ActionGadgets(2) = ChatGPT_ProcedureGadget
+  X = 4
+  For Index = 0 To 2
+    If ActionGadgets(Index) > 0 And IsGadget(ActionGadgets(Index))
+      Width = ChatGPT_ControlWidth(ActionGadgets(Index), GetGadgetText(ActionGadgets(Index)), 94, 24)
+      Width = Min(Width, AvailableWidth)
+      If X > 4 And X + Width > PanelWidth - 4
+        X = 4
+        FunctionY + 29
+      EndIf
+      ResizeGadget(ActionGadgets(Index), X, FunctionY, Width, 25)
+      X + Width + 4
+    EndIf
+  Next
+  WebViewY = FunctionY + 29
 
-  If ChatGPT_ProcedureGadget > 0 And IsGadget(ChatGPT_ProcedureGadget)
-    ResizeGadget(ChatGPT_ProcedureGadget, 200, FunctionY, 94, 25)
+  ModeWidth = 180
+  If ChatGPT_PromptModeGadget > 0 And IsGadget(ChatGPT_PromptModeGadget)
+    For Mode = #CHATGPT_Prompt_Explain To #CHATGPT_Prompt_Generate
+      ModeWidth = ChatGPT_ControlWidth(ChatGPT_PromptModeGadget, GetGadgetItemText(ChatGPT_PromptModeGadget, Mode), ModeWidth, 42)
+    Next
   EndIf
-  ; Keep the prompt controls in a dedicated row below the WebView.
-  PromptY = PanelHeight - 29
+  ModeWidth = Min(ModeWidth, AvailableWidth)
+  DiagnosticButtonWidth = Min(ChatGPT_ControlWidth(ChatGPT_DiagnosticButton, Language("ChatGPT", "AnalyzeError"), 106, 24), AvailableWidth)
+  Rows = 1
+  If ModeWidth + DiagnosticButtonWidth + 56 > AvailableWidth
+    Rows = 2
+    If DiagnosticButtonWidth + 44 > AvailableWidth : Rows = 3 : EndIf
+  EndIf
+  PromptY = PanelHeight - Rows * 29
   If PromptY < WebViewY + 25 : PromptY = WebViewY + 25 : EndIf
   If ChatGPT_PromptModeGadget > 0 And IsGadget(ChatGPT_PromptModeGadget)
-    ResizeGadget(ChatGPT_PromptModeGadget, 4, PromptY, 180, 25)
+    ResizeGadget(ChatGPT_PromptModeGadget, 4, PromptY, ModeWidth, 25)
   EndIf
-  DiagnosticWidth = PanelWidth - 306
-  If DiagnosticWidth < 40 : DiagnosticWidth = 40 : EndIf
+  DiagnosticX = 4
+  DiagnosticY = PromptY
+  If Rows = 1
+    DiagnosticX = 4 + ModeWidth + 8
+  Else
+    DiagnosticY + 29
+  EndIf
+  ButtonRowY = DiagnosticY
+  If Rows = 3
+    DiagnosticWidth = AvailableWidth
+    ButtonX = 4
+    ButtonRowY + 29
+  Else
+    DiagnosticWidth = Max(0, PanelWidth - 4 - DiagnosticX - DiagnosticButtonWidth - 4)
+    ButtonX = DiagnosticX + DiagnosticWidth + 4
+  EndIf
   If ChatGPT_DiagnosticGadget > 0 And IsGadget(ChatGPT_DiagnosticGadget)
-    ResizeGadget(ChatGPT_DiagnosticGadget, 192, PromptY, DiagnosticWidth, 25)
+    ResizeGadget(ChatGPT_DiagnosticGadget, DiagnosticX, DiagnosticY, DiagnosticWidth, 25)
   EndIf
   If ChatGPT_DiagnosticButton > 0 And IsGadget(ChatGPT_DiagnosticButton)
-    ResizeGadget(ChatGPT_DiagnosticButton, 196 + DiagnosticWidth, PromptY, 106, 25)
+    ResizeGadget(ChatGPT_DiagnosticButton, ButtonX, ButtonRowY, DiagnosticButtonWidth, 25)
   EndIf
   If ChatGPT_DiagnosticAlertButton > 0 And IsGadget(ChatGPT_DiagnosticAlertButton)
-    ResizeGadget(ChatGPT_DiagnosticAlertButton, 196 + DiagnosticWidth, PromptY, 106, 25)
+    ResizeGadget(ChatGPT_DiagnosticAlertButton, ButtonX, ButtonRowY, DiagnosticButtonWidth, 25)
     ChatGPT_DrawDiagnosticButton()
   EndIf
 

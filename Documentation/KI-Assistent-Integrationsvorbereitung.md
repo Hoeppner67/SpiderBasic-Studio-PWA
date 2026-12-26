@@ -10,6 +10,8 @@ Mit TablerTheme zeigt die Werkzeugleiste ein KI-Symbol in der eingestellten Icon
 
 Die Prompt-Aufbereitung und ihr IDE-Adapter sind ebenfalls eingebunden. Ein Vorschaufenster zeigt den erzeugten Prompt vor dem Einfügen vollständig an.
 
+Die Beschriftungen, Hilfetexte und Meldungen des KI-Assistenten folgen der IDE-Sprache (Deutsch, Englisch, Französisch und Spanisch; bei fehlenden Katalogeinträgen Englisch). Die provider-neutralen Arbeitsanweisungen im generierten Prompt bleiben Englisch; eingefügter Quelltext und Compiler-Meldungen werden nicht übersetzt. In einer schmalen Seitenleiste werden die Bedienelemente auf mehrere Zeilen verteilt.
+
 ## Bereits vorbereitete Funktionen
 
 - Eigenständiger `WebViewGadget`, getrennt von der bestehenden WebView/PWA-Diagnose und deren `spiderDebug`-Callback.
@@ -38,7 +40,7 @@ Vorhandene Bausteine:
 
 Die Prompt-Aufbereitung nimmt ausschließlich explizit übergebene Strings entgegen. Das Einfügen verwendet die Eingabefelder der Webseite, deren Aufbau sich ändern kann; bei fehlendem Feld oder ausbleibender Bestätigung bleibt die Vorschau geöffnet und zeigt eine Meldung. Vor einem erneuten Versuch das Eingabefeld prüfen. Es werden keine API-Schlüssel benötigt.
 
-Ist der KI-Assistent geöffnet, wird bei einem Compilerfehler automatisch ein Debug-Prompt mit der unveränderten Fehlermeldung ohne zusätzliche Diagnose-Markierungen sowie gegebenenfalls dem zugehörigen aktiven Quelltext vorbereitet. **Analyze error** wird rot und öffnet die Vorschau dieses Prompts. Erst **Einfügen** überträgt ihn in das Eingabefeld; nach erfolgreichem Einfügen oder **Abbrechen** wird die Markierung zurückgesetzt. Ein neuer Compilerfehler ersetzt den zuvor vorbereiteten Prompt.
+Ist der KI-Assistent geöffnet, wird bei einem Compilerfehler automatisch ein Debug-Prompt mit der unveränderten Fehlermeldung ohne zusätzliche Diagnose-Markierungen sowie gegebenenfalls dem zugehörigen aktiven Quelltext vorbereitet. **Fehler analysieren** wird rot und öffnet die Vorschau dieses Prompts. Erst **Einfügen** überträgt ihn in das Eingabefeld; nach erfolgreichem Einfügen oder **Abbrechen** wird die Markierung zurückgesetzt. Ein neuer Compilerfehler ersetzt den zuvor vorbereiteten Prompt.
 
 ## Datenschutz und Sicherheit
 
