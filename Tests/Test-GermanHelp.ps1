@@ -33,7 +33,7 @@ foreach ($file in $htmlFiles) {
 
   foreach ($match in [regex]::Matches($content, '(?i)\b(?:href|src)\s*=\s*["'']([^"'']+)["'']')) {
     $target = $match.Groups[1].Value
-    if ($target -match '^(?i)(https?:|mailto:|javascript:|data:|tel:)' -or $target.StartsWith('#')) {
+    if ($target -match '^(https?:|mailto:|javascript:|data:|tel:)' -or $target.StartsWith('#')) {
       if ($target.StartsWith('#')) {
         $anchor = [uri]::UnescapeDataString($target.Substring(1))
         Assert-Check ($ids -contains $anchor) "${relative}: Sprungmarke '$anchor' fehlt."
