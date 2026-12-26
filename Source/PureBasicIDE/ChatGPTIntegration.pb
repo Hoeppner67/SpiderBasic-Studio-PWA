@@ -27,6 +27,8 @@ Global ChatGPT_BackGadget = -1
 Global ChatGPT_ForwardGadget = -1
 Global ChatGPT_ReloadGadget = -1
 Global ChatGPT_HomeGadget = -1
+Global ChatGPT_SelectionGadget = -1
+Global ChatGPT_FileGadget = -1
 Global ChatGPT_SelectedProvider = #CHATGPT_ChatGPT
 Global ChatGPT_CurrentURL$ = "https://chatgpt.com/"
 Global ChatGPT_IsOpen = #False
@@ -64,6 +66,33 @@ Procedure.i ChatGPT_CreateButton(Image.i, Width.i, Fallback$)
 EndProcedure
 
 
+Procedure.i ChatGPT_CopyIDEContext(SelectionOnly.i)
+  Protected SourceData.String, Prompt$, Preview$, Result
+
+  Result = ChatGPT_IDE_ReadSource(*ActiveSource, SelectionOnly, @SourceData)
+  If Result <> #CHATGPT_IDE_Ok
+    Select Result
+      Case #CHATGPT_IDE_NoSource : Preview$ = "There is no active source file."
+      Case #CHATGPT_IDE_NoEditor : Preview$ = "The active source has no editor."
+      Case #CHATGPT_IDE_FormDesign : Preview$ = "Switch the form to code view before preparing an AI prompt."
+      Case #CHATGPT_IDE_NoSelection : Preview$ = "Select a section of source code first."
+      Case #CHATGPT_IDE_OutOfMemory : Preview$ = "Not enough memory to prepare the source context."
+      Default : Preview$ = "The source context could not be read."
+    EndSelect
+    MessageRequester("AI Assistant", Preview$, #FLAG_Info)
+    ProcedureReturn #False
+  EndIf
+
+  Prompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_Explain, SourceData\s, "", "")
+  Preview$ = ChatGPT_PromptPreview(#CHATGPT_Prompt_Explain, Len(SourceData\s), 0) + #CRLF$ + #CRLF$ +
+             "The prepared prompt will be copied to the clipboard. No data is sent automatically." + #CRLF$ + #CRLF$ + "Continue?"
+  If MessageRequester("AI Assistant", Preview$, #PB_MessageRequester_YesNo | #FLAG_Info) = #PB_MessageRequester_Yes
+    SetClipboardText(Prompt$)
+    ProcedureReturn #True
+  EndIf
+  ProcedureReturn #False
+EndProcedure
+
 Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
 
   ChatGPT_ProviderGadget = ComboBoxGadget(#PB_Any, 4, 4, 210, 25)
@@ -83,6 +112,12 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ChatGPT_HomeGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Home, 27, "H")
   ChatGPT_OpenBrowserGadget = ChatGPT_CreateButton(#IMAGE_WebView_OpenBrowser, 25, "...")
 
+  ; Explicit source-context actions; no automatic upload to the provider.
+  ChatGPT_SelectionGadget = ButtonGadget(#PB_Any, 4, 33, 94, 25, "Selection")
+  ChatGPT_FileGadget = ButtonGadget(#PB_Any, 102, 33, 94, 25, "Current file")
+  If ChatGPT_SelectionGadget : GadgetToolTip(ChatGPT_SelectionGadget, "Prepare a prompt from selected source code") : EndIf
+  If ChatGPT_FileGadget : GadgetToolTip(ChatGPT_FileGadget, "Prepare a prompt from the complete active source file") : EndIf
+
   If ChatGPT_BackGadget : GadgetToolTip(ChatGPT_BackGadget, Language("ChatGPT", "Back")) : EndIf
   If ChatGPT_ForwardGadget : GadgetToolTip(ChatGPT_ForwardGadget, Language("ChatGPT", "Forward")) : EndIf
   If ChatGPT_ReloadGadget : GadgetToolTip(ChatGPT_ReloadGadget, Language("ChatGPT", "Reload")) : EndIf
@@ -90,7 +125,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   If ChatGPT_OpenBrowserGadget : GadgetToolTip(ChatGPT_OpenBrowserGadget, Language("ChatGPT", "OpenBrowser")) : EndIf
 
   ; Independent from the SpiderBasic debugger WebView and its callbacks.
-  ChatGPT_WebView = WebViewGadget(#PB_Any, 0, 33, 0, 0)
+  ChatGPT_WebView = WebViewGadget(#PB_Any, 0, 62, 0, 0)
   If ChatGPT_WebView
     ChatGPT_IsOpen = #True
     SetGadgetText(ChatGPT_WebView, ChatGPT_CurrentURL$)
@@ -116,6 +151,8 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
   ChatGPT_ForwardGadget = -1
   ChatGPT_ReloadGadget = -1
   ChatGPT_HomeGadget = -1
+  ChatGPT_SelectionGadget = -1
+  ChatGPT_FileGadget = -1
   ChatGPT_IsOpen = #False
 
 EndProcedure
@@ -123,20 +160,21 @@ EndProcedure
 
 Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
 
-  Protected WebViewHeight, ProviderWidth, X, ButtonY, WebViewY
+  Protected WebViewHeight, ProviderWidth, X, ButtonY, WebViewY, FunctionY
 
   If PanelWidth < 285
     ProviderWidth = PanelWidth - 8
     If ProviderWidth < 0 : ProviderWidth = 0 : EndIf
     X = 4
     ButtonY = 33
-    WebViewY = 62
+    WebViewY = 91
   Else
     ProviderWidth = PanelWidth - 165
     X = ProviderWidth + 8
     ButtonY = 4
-    WebViewY = 33
+    WebViewY = 62
   EndIf
+  FunctionY = ButtonY + 29
 
   If ChatGPT_ProviderGadget > 0 And IsGadget(ChatGPT_ProviderGadget)
     ResizeGadget(ChatGPT_ProviderGadget, 4, 4, ProviderWidth, 25)
@@ -161,6 +199,13 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   X + 29
   If ChatGPT_OpenBrowserGadget > 0 And IsGadget(ChatGPT_OpenBrowserGadget)
     ResizeGadget(ChatGPT_OpenBrowserGadget, X, ButtonY, 25, 25)
+  EndIf
+
+  If ChatGPT_SelectionGadget > 0 And IsGadget(ChatGPT_SelectionGadget)
+    ResizeGadget(ChatGPT_SelectionGadget, 4, FunctionY, 94, 25)
+  EndIf
+  If ChatGPT_FileGadget > 0 And IsGadget(ChatGPT_FileGadget)
+    ResizeGadget(ChatGPT_FileGadget, 102, FunctionY, 94, 25)
   EndIf
 
   If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
@@ -192,6 +237,10 @@ Procedure ChatGPT_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
     ChatGPT_SelectProvider(ChatGPT_SelectedProvider)
   ElseIf ChatGPT_OpenBrowserGadget > 0 And EventGadgetID = ChatGPT_OpenBrowserGadget
     OpenSpiderWebBrowser(ChatGPT_CurrentURL$)
+  ElseIf ChatGPT_SelectionGadget > 0 And EventGadgetID = ChatGPT_SelectionGadget
+    ChatGPT_CopyIDEContext(#True)
+  ElseIf ChatGPT_FileGadget > 0 And EventGadgetID = ChatGPT_FileGadget
+    ChatGPT_CopyIDEContext(#False)
   EndIf
 
 EndProcedure
