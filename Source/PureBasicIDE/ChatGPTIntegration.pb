@@ -89,7 +89,7 @@ Procedure.i ChatGPT_CopyIDEContext(SelectionOnly.i)
   EndIf
 
   Prompt$ = ChatGPT_IDE_BuildPrompt(ChatGPT_SelectedPromptMode, SourceData\s, "", "")
-  Preview$ = ChatGPT_PromptPreview(ChatGPT_SelectedPromptMode, Len(SourceData\s), 0) + #CRLF$ + #CRLF$ +
+  Preview$ = ChatGPT_PromptPreviewDetails(ChatGPT_SelectedPromptMode, SourceData\s, "", "") + #CRLF$ + #CRLF$ +
              "The prepared prompt will be copied to the clipboard. No data is sent automatically." + #CRLF$ + #CRLF$ + "Continue?"
   If MessageRequester("AI Assistant", Preview$, #PB_MessageRequester_YesNo | #FLAG_Info) = #PB_MessageRequester_Yes
     SetClipboardText(Prompt$)
@@ -109,7 +109,7 @@ Procedure.i ChatGPT_CopyProcedureContext()
   CursorLine = ScintillaSendMessage(*ActiveSource\EditorGadget, #SCI_LINEFROMPOSITION, CursorPos) + 1
   Question$ = "Focus on the procedure containing the editor cursor. The cursor is on source line " + Str(CursorLine) + ". Use the complete source only to identify that procedure and its dependencies; do not propose unrelated changes."
   Prompt$ = ChatGPT_IDE_BuildPrompt(ChatGPT_SelectedPromptMode, SourceData\s, "", Question$)
-  If MessageRequester("AI Assistant", ChatGPT_PromptPreview(ChatGPT_SelectedPromptMode, Len(SourceData\s), 0) + #CRLF$ + "Context: procedure at line " + Str(CursorLine) + #CRLF$ + "Copy prompt to clipboard?", #PB_MessageRequester_YesNo | #FLAG_Info) = #PB_MessageRequester_Yes
+  If MessageRequester("AI Assistant", ChatGPT_PromptPreviewDetails(ChatGPT_SelectedPromptMode, SourceData\s, "", "") + #CRLF$ + "Context: procedure at line " + Str(CursorLine) + #CRLF$ + "Copy prompt to clipboard?", #PB_MessageRequester_YesNo | #FLAG_Info) = #PB_MessageRequester_Yes
     SetClipboardText(Prompt$)
     ProcedureReturn #True
   EndIf
@@ -128,7 +128,7 @@ Procedure.i ChatGPT_CopyDiagnosticContext()
     SourceData\s = ""
   EndIf
   Prompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_Debug, SourceData\s, ErrorText$, "Analyze this diagnostic in the context of the supplied active source. If the source is insufficient, state what is missing.")
-  If MessageRequester("AI Assistant", ChatGPT_PromptPreview(#CHATGPT_Prompt_Debug, Len(SourceData\s), Len(ErrorText$)) + #CRLF$ + "Copy diagnostic prompt to clipboard?", #PB_MessageRequester_YesNo | #FLAG_Info) = #PB_MessageRequester_Yes
+  If MessageRequester("AI Assistant", ChatGPT_PromptPreviewDetails(#CHATGPT_Prompt_Debug, SourceData\s, ErrorText$, "") + #CRLF$ + "Copy diagnostic prompt to clipboard?", #PB_MessageRequester_YesNo | #FLAG_Info) = #PB_MessageRequester_Yes
     SetClipboardText(Prompt$)
     ProcedureReturn #True
   EndIf
@@ -166,6 +166,9 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
     AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Review")
     AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Refactor")
     AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Compatibility")
+    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Documentation")
+    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Optimize")
+    AddGadgetItem(ChatGPT_PromptModeGadget, -1, "Generate")
     SetGadgetState(ChatGPT_PromptModeGadget, ChatGPT_SelectedPromptMode)
   EndIf
   ChatGPT_DiagnosticGadget = StringGadget(#PB_Any, 192, 0, 320, 25, "")
