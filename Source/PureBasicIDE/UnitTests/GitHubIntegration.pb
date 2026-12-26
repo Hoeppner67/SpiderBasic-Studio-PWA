@@ -42,6 +42,30 @@ ProcedureUnit GitHubRemoteValidationRejectsCredentialsAndUrlDecorations()
   Assert(GitHub_RemoteIsSafe("https://github.com/owner/repository.git#fragment") = #False)
 EndProcedureUnit
 
+ProcedureUnit GitHubRepositoryNameFollowsValidRemote()
+  Protected Window
+
+  Window = OpenWindow(#PB_Any, 0, 0, 300, 80, "", #PB_Window_Invisible)
+  Assert(Window <> 0, "A temporary test window could not be created.")
+  GitHub_RepositoryGadget = StringGadget(#PB_Any, 0, 0, 290, 24, "old name")
+  GitHub_RemoteGadget = StringGadget(#PB_Any, 0, 30, 290, 24, "https://github.com/owner/")
+  AssertString(GitHub_UpdateRepositoryName(), "")
+  AssertString(GetGadgetText(GitHub_RepositoryGadget), "old name")
+
+  SetGadgetText(GitHub_RemoteGadget, "https://github.com/owner/SpiderBasic-Studio-PWA.git")
+  AssertString(GitHub_UpdateRepositoryName(), "SpiderBasic-Studio-PWA")
+  AssertString(GetGadgetText(GitHub_RepositoryGadget), "SpiderBasic-Studio-PWA")
+  SetGadgetText(GitHub_RemoteGadget, "git@github.com:owner/other.git")
+  AssertString(GitHub_UpdateRepositoryName(), "other")
+  AssertString(GetGadgetText(GitHub_RepositoryGadget), "other")
+  SetGadgetText(GitHub_RemoteGadget, "https://user@github.com/owner/unsafe.git")
+  AssertString(GitHub_UpdateRepositoryName(), "")
+  AssertString(GetGadgetText(GitHub_RepositoryGadget), "other")
+  CloseWindow(Window)
+  GitHub_RepositoryGadget = 0
+  GitHub_RemoteGadget = 0
+EndProcedureUnit
+
 ProcedureUnit GitHubRepositoryPathHasNoTrailingLineBreak()
   Protected Path$, Output.String
 

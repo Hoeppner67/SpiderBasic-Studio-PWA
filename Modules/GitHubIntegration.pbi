@@ -197,6 +197,20 @@ Procedure.i GitHub_RepositoryNameIsValid(RepositoryName$)
   ProcedureReturn #True
 EndProcedure
 
+Procedure.s GitHub_UpdateRepositoryName()
+  Protected Remote$, RepositoryName$
+
+  Remote$ = Trim(GetGadgetText(GitHub_RemoteGadget))
+  If GitHub_RemoteIsSafe(Remote$)
+    RepositoryName$ = GitHub_RepositoryNameFromRemote(Remote$)
+    If GitHub_RepositoryNameIsValid(RepositoryName$)
+      SetGadgetText(GitHub_RepositoryGadget, RepositoryName$)
+      ProcedureReturn RepositoryName$
+    EndIf
+  EndIf
+  ProcedureReturn ""
+EndProcedure
+
 Procedure.i GitHub_RunProcess(Executable$, Parameters$, Directory$, *Output.String)
   Protected Program, Result, Line$
   *Output\s = ""
@@ -791,6 +805,7 @@ Procedure GitHub_OpenManager()
   If GitHub_Remote$ <> ""
     SetGadgetText(GitHub_RemoteGadget, GitHub_Remote$)
   EndIf
+  GitHub_UpdateRepositoryName()
   GadgetToolTip(GitHub_RemoteGadget, "Vollständige HTTPS-Adresse des GitHub-Repositorys." + #NewLine + "Beispiel: https://github.com/benutzername/mein-projekt.git" + #NewLine + "Benutzername und Repository müssen zu deinem GitHub-Projekt passen.")
 
   TextGadget(#PB_Any, 12, 114, 108, 22, Language("GitHub", "BranchLabel"))
@@ -825,7 +840,6 @@ Procedure.i GitHub_SaveAssociation()
   Protected OldDisabled, OldAssociationConfigured, OldAssociationPending
 
   SelectedRoot$ = GitHub_NormalizePath(GetGadgetText(GitHub_RootGadget))
-  RepositoryName$ = Trim(GetGadgetText(GitHub_RepositoryGadget))
   Remote$ = Trim(GetGadgetText(GitHub_RemoteGadget))
   Branch$ = Trim(GetGadgetText(GitHub_BranchGadget))
   OldRoot$ = GitHub_RepoRoot$
@@ -848,9 +862,7 @@ Procedure.i GitHub_SaveAssociation()
     ProcedureReturn #False
   EndIf
 
-  If RepositoryName$ = ""
-    RepositoryName$ = GitHub_RepositoryNameFromRemote(Remote$)
-  EndIf
+  RepositoryName$ = GitHub_UpdateRepositoryName()
   If GitHub_RepositoryNameIsValid(RepositoryName$) = #False
     GitHub_ManagerStatus(Language("GitHub", "RepositoryNameRequired"), #True)
     ProcedureReturn #False
@@ -1409,6 +1421,10 @@ Procedure.i GitHub_HandleEvent(EventID)
 
     Case #PB_Event_Gadget
       Select EventGadget()
+        Case GitHub_RemoteGadget
+          If EventType() = #PB_EventType_Change
+            GitHub_UpdateRepositoryName()
+          EndIf
         Case GitHub_BrowseButton
           GitHub_OpenManagerFolder()
         Case GitHub_InitButton
