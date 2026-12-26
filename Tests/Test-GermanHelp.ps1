@@ -74,6 +74,10 @@ $commandIndex = Get-Content -LiteralPath (Join-Path $HelpRoot "befehlsindex.html
 $commandCount = [regex]::Matches($commandIndex, '<li data-search="').Count
 Assert-Check ($commandCount -eq 676) "befehlsindex.html: $commandCount Einträge gefunden, erwartet 676."
 
+$windowPage = Get-Content -LiteralPath (Join-Path $HelpRoot "window.html") -Raw -Encoding UTF8
+$windowCommandCount = [regex]::Matches($windowPage, '<article id="').Count
+Assert-Check ($windowCommandCount -eq 41) "window.html: $windowCommandCount Befehle gefunden, erwartet 41."
+
 $expected = @{
   "datenbank.html" = 30
   "regulaere_ausdruecke.html" = 7
@@ -83,7 +87,6 @@ $expected = @{
   "sortierung.html" = 4
   "runtime.html" = 7
   "system.html" = 14
-  "window.html" = 41
 }
 foreach ($entry in $expected.GetEnumerator()) {
   $filePath = Join-Path $HelpRoot $entry.Key
