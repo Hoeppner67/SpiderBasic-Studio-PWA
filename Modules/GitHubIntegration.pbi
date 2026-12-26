@@ -577,7 +577,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
       If GitHub_Branch$ <> ""
         HasSavedBranch = #True
       EndIf
-      GitHub_RepoRelative$ = GetXMLAttribute(*Repository, "localroot")
+      GitHub_RepoRelative$ = Trim(GetXMLAttribute(*Repository, "localroot"))
       If GitHub_Branch$ = ""
         GitHub_Branch$ = "main"
       EndIf
@@ -614,7 +614,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
     Result = GitHub_RunGit("rev-parse --show-toplevel", GitHub_RepoRoot$, @Output)
     If Result = 0 And Trim(Output\s) <> ""
       GitHub_RepoRoot$ = Trim(Output\s)
-      GitHub_RepoRelative$ = CreateRelativePath(GitHub_ProjectDir$, GitHub_RepoRoot$)
+      GitHub_RepoRelative$ = CreateRelativePath(GitHub_RepoRoot$, GitHub_ProjectDir$)
       GitHub_RepositoryValid = #True
       GitHub_ActiveBranch$ = GitHub_CurrentBranch()
 
@@ -651,7 +651,7 @@ Procedure GitHub_ProjectSave(*Main)
     *Repository = AppendNode(*Section, "repository")
     SetXMLAttribute(*Repository, "disabled", "1")
     If GitHub_RepoRelative$ <> ""
-      SetXMLAttribute(*Repository, "localroot", GitHub_RepoRelative$)
+      SetXMLAttribute(*Repository, "localroot", Trim(GitHub_RepoRelative$))
     EndIf
   ElseIf GitHub_AssociationConfigured
     *Section = NewSection(*Main, "github")
@@ -659,7 +659,7 @@ Procedure GitHub_ProjectSave(*Main)
     SetXMLAttribute(*Repository, "name", GitHub_RepositoryName$)
     SetXMLAttribute(*Repository, "remote", GitHub_Remote$)
     SetXMLAttribute(*Repository, "branch", GitHub_Branch$)
-    SetXMLAttribute(*Repository, "localroot", GitHub_RepoRelative$)
+    SetXMLAttribute(*Repository, "localroot", Trim(GitHub_RepoRelative$))
   EndIf
 EndProcedure
 
@@ -887,7 +887,7 @@ Procedure.i GitHub_SaveAssociation()
   GitHub_AssociationConfigured = #True
   GitHub_AssociationPending = #False
   GitHub_ProjectDir$ = GetPathPart(ProjectFile$)
-  GitHub_RepoRelative$ = CreateRelativePath(GitHub_ProjectDir$, GitHub_RepoRoot$)
+  GitHub_RepoRelative$ = CreateRelativePath(GitHub_RepoRoot$, GitHub_ProjectDir$)
 
   If SaveProject(#True)
     SetGadgetText(GitHub_RepositoryGadget, GitHub_RepositoryName$)
