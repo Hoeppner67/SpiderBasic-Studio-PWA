@@ -28,6 +28,7 @@ SaveAll           = Alles s&peichern
 Reload            = Datei ne&u laden
 Close             = S&chließen
 CloseAll          = A&lles schließen
+ShowInFolder      = Zeige den &Ordner
 DiffCurrent       = &Änderungen anzeigen
 FileFormat        = &Datei-Format
 EncodingPlain     = Codierung: &Reiner Text
