@@ -7,7 +7,7 @@ Eigenständige, lokal/offline nutzbare HTML-Testfassung der SpiderBasic-Hilfe.
 1. Repository auf den Branch `feature/spiderbasic-vollstaendiger-befehlsindex` wechseln bzw. diesen Branch auschecken.
 2. Den Ordner `Source/Documentation/SpiderBasic/Deutsch/` öffnen.
 3. Im Repository-Stammverzeichnis `Tests\\Start-GermanHelp.cmd` doppelklicken. Alternativ `index.html` direkt mit Chromium, Chrome oder Edge öffnen.
-4. Über das Inhaltsverzeichnis den Befehlsindex A–Z öffnen. Dort können alle 757 Funktionssignaturen nach Befehlsname, Bibliothek oder Signatur durchsucht und alphabetisch aufgerufen werden. Die Signaturen verweisen auf die zugehörigen Bibliothekslisten.
+4. Über das Inhaltsverzeichnis den Befehlsindex A–Z öffnen. Dort können alle 777 Funktionssignaturen nach Befehlsname, Bibliothek oder Signatur durchsucht und alphabetisch aufgerufen werden. Die Signaturen verweisen auf die zugehörigen Bibliothekslisten.
 
 Ein lokaler Webserver ist für den ersten Test nicht erforderlich. Alle HTML-Seiten verwenden relative Links, eingebettetes CSS und JavaScript. Es werden keine externen Skripte, Stylesheets, Schriftarten oder sonstigen Ressourcen nachgeladen.
 
@@ -17,14 +17,14 @@ Die Hilfe liegt als statische HTML-Ausgabe unter diesem Ordner. Für einen WebVi
 
 ## Umfang der Testfassung
 
-Derzeit sind 35 HTML-Seiten einschließlich Startseite und Befehlsindex vorhanden. Der alphabetische Befehlsindex umfasst 757 Funktionssignaturen aus allen 46 offiziellen Bibliotheksdateien. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
+Derzeit sind 38 HTML-Seiten einschließlich Startseite und Befehlsindex vorhanden. Der alphabetische Befehlsindex umfasst 777 Funktionssignaturen aus allen 46 offiziellen Bibliotheksdateien. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
 
-- Image (17), Gadget (73), Window (41), InAppPurchase (9), Accelerometer (6), Geolocation (8), Notification (8), Keyboard (5), Mouse (10), Joystick (7), TouchScreen (6), String, Mathematik, Datum/Zeit
+- Image (17), Gadget (73), Window (41), InAppPurchase (9), Accelerometer (6), Geolocation (8), Notification (8), Keyboard (5), Mouse (10), Joystick (7), TouchScreen (6), Desktop (16), Font (4), Packer (4), String, Mathematik, Datum/Zeit
 - Dateisystem, Dateien, JSON, Datenbank
 - Reguläre Ausdrücke, HTTP, WebSocket
 - Zwischenablage, Sortierung, Runtime, System und Window (41 detailliert erläuterte Befehle)
 
-Die deutsche Fassung ist eine Arbeits- und Testversion, noch keine vollständige Übersetzung sämtlicher englischer SpiderBasic-Dokumentationsdateien. Noch nicht übertragene Bibliotheken sind nicht als vollständig dokumentiert zu verstehen. Der vollständige Befehlsindex wurde aus den 46 offiziellen englischen Bibliotheksdateien unter `English/` erzeugt. Er enthält alle dort mit `@Function` definierten 757 Funktionssignaturen. Die zuvor fehlenden 73 Einträge der Gadget-Bibliothek wurden ergänzt. Für die Window-Bibliothek liegt eine eigenständige deutsche Detailreferenz mit Beschreibungen und Parametererläuterungen zu allen 41 Befehlen vor. Für die Image-Bibliothek sind alle 17 Befehle dokumentiert. Zusätzlich liegen Detailreferenzen für InAppPurchase (9), Accelerometer (6), Geolocation (8), Notification (8), Keyboard (5), Mouse (10), Joystick (7) und TouchScreen (6) vor. Die Detailbeschreibungen, Parametererläuterungen, Querverweise und Beispielprogramme sind für die übrigen Bibliotheken noch nicht vollständig übertragen; der Index ersetzt diese Detaildokumentation nicht.
+Die deutsche Fassung ist eine Arbeits- und Testversion, noch keine vollständige Übersetzung sämtlicher englischer SpiderBasic-Dokumentationsdateien. Noch nicht übertragene Bibliotheken sind nicht als vollständig dokumentiert zu verstehen. Der vollständige Befehlsindex wurde aus den 46 offiziellen englischen Bibliotheksdateien unter `English/` erzeugt. Er enthält alle dort mit `@Function` definierten 777 Funktionssignaturen. Die zuvor fehlenden 73 Einträge der Gadget-Bibliothek wurden ergänzt. Für die Window-Bibliothek liegt eine eigenständige deutsche Detailreferenz mit Beschreibungen und Parametererläuterungen zu allen 41 Befehlen vor. Für die Image-Bibliothek sind alle 17 Befehle dokumentiert. Zusätzlich liegen Detailreferenzen für InAppPurchase (9), Accelerometer (6), Geolocation (8), Notification (8), Keyboard (5), Mouse (10), Joystick (7) TouchScreen (6), Desktop (16), Font (4) und Packer (4) vor. Die Detailbeschreibungen, Parametererläuterungen, Querverweise und Beispielprogramme sind für die übrigen Bibliotheken noch nicht vollständig übertragen; der Index ersetzt diese Detaildokumentation nicht.
 
 ## Automatischer Strukturtest
 
