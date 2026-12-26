@@ -182,8 +182,8 @@ EndProcedure
 
 
 Procedure DisplayCompilerWindow()
-  CompilerWindow_RecentOutput$ = ""
   Protected Container, TextHeight, TextWidth, ButtonHeight, ButtonWidth, AbortWidth
+  CompilerWindow_RecentOutput$ = ""
   Protected ContainerBorderWidth, ContainerBorderHeight, ContainerOffsetX, ContainerOffsetY
   Protected MinButtonHeight, Width, Height, NewHeight
   
