@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Deutsche SpiderBasic-Hilfe – offlinefähige Referenz und Einführung.">
+<title>SpiderBasic – Deutsche Hilfe</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}
+@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Segoe UI",sans-serif}
+header{padding:24px clamp(18px,5vw,64px);background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:clamp(1.6rem,3vw,2.2rem);margin:0 0 4px}header p{margin:0;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,900px);gap:24px;max-width:1280px;margin:24px auto;padding:0 20px}
+nav,.content{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+nav{align-self:start;position:sticky;top:16px}nav h2{font-size:1rem;margin:0 0 12px}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;margin-bottom:14px}
+nav a{display:block;color:var(--accent);text-decoration:none;padding:5px 0}nav a:hover{text-decoration:underline}
+h2{font-size:1.35rem;margin-top:1.8em}h2:first-child{margin-top:0}h3{font-size:1.05rem}
+article{padding:4px 0 18px;border-bottom:1px solid var(--line);scroll-margin-top:18px}
+article:last-child{border:0}.tag{display:inline-block;font-size:.78rem;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 9px;margin:4px 0 10px}
+.notice{padding:12px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:4px;color:var(--muted)}
+footer{max-width:1280px;margin:0 auto;padding:10px 20px 30px;color:var(--muted);font-size:.85rem}
+@media(max-width:760px){main{grid-template-columns:1fr}nav{position:static}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>SpiderBasic – Deutsche Hilfe</h1><p>Einführung und Referenz · Offline-Ausgabe für Chromium/WebView</p></header>
+<main>
+<nav aria-label="Inhaltsverzeichnis">
+<h2>Inhaltsverzeichnis</h2>
+<input id="search" type="search" placeholder="Hilfe durchsuchen …" aria-label="Hilfe durchsuchen">
+<div id="navlinks">
+<a href="#intro">Einführung</a><a href="#features">Hauptmerkmale</a><a href="#install">Installation</a><a href="#system">Systemanforderungen</a><a href="#terms">Nutzungsbedingungen</a>
+</div>
+<p class="notice">Die deutsche Dokumentation wird schrittweise ergänzt. Die englischen Originalbezeichner und Codeelemente bleiben unverändert.</p>
+</nav>
+<section class="content" id="content">
+<article id="intro" data-search="einführung spiderbasic high level programming language basic compiler syntax">
+<h2>Einführung</h2><span class="tag">Überblick</span>
+<p>SpiderBasic ist eine Programmiersprache auf hohem Abstraktionsniveau, die auf den etablierten BASIC-Regeln basiert. Sie hat Gemeinsamkeiten mit anderen BASIC-Compilern, verfügt jedoch über eigene Syntaxerweiterungen. SpiderBasic ist sowohl für Einsteiger als auch für erfahrene Entwickler konzipiert und lässt sich leicht erlernen.</p>
+<p>Die Kompilierung erfolgt sehr schnell. Bei der Entwicklung wurde großer Wert auf eine schnelle, zuverlässige und systemschonende Sprache gelegt.</p>
+<p>Die Syntax ist einfach, während die Möglichkeiten durch erweiterte Sprachfunktionen wie Strukturen, Prozeduren und dynamische Listen sehr umfangreich sind. Erfahrene Entwickler können außerdem externe Bibliotheken von Drittanbietern einbinden.</p>
+</article>
+<article id="features" data-search="hauptmerkmale funktionen commands unicode namespace webgl javascript ide purebasic">
+<h2>Die Hauptmerkmale von SpiderBasic</h2>
+<ul>
+<li>Umfangreicher Satz integrierter Befehle (500+) zur schnellen und einfachen Entwicklung von Anwendungen und Spielen.</li>
+<li>Schlüsselwörter auf BASIC-Basis.</li>
+<li>Sehr schneller Compiler, der optimierte Anwendungen erzeugt.</li>
+<li>Unterstützung von Prozeduren und Strukturen für fortgeschrittene Programmierung.</li>
+<li>Integrierte Container wie Arrays, Listen und Maps.</li>
+<li>Strenge Typisierung und klare Syntax zur Vermeidung von Programmierfehlern.</li>
+<li>Vollständige Unicode-Unterstützung.</li>
+<li>Unterstützung von Namespaces zur einfachen Wiederverwendung von Code.</li>
+<li>Einfache und zugleich schnelle 2D-Spielentwicklung mit WebGL.</li>
+<li>Unterstützung für eingebettetes JavaScript (Inlined JavaScript) zur Erweiterung der Möglichkeiten.</li>
+<li>Eigener Editor und integrierte Entwicklungsumgebung.</li>
+<li>Verfügbar für Windows, macOS und Linux.</li>
+<li>Enge Verwandtschaft mit PureBasic, wodurch sich Anwendungen leichter auf den Desktop portieren lassen.</li>
+</ul>
+</article>
+<article id="install" data-search="installation windows linux macos compiler command line pbcompiler path">
+<h2>Installation</h2><span class="tag">Windows · Linux · macOS</span>
+<h3>Windows</h3>
+<p>Zum Installieren von SpiderBasic den Installationsassistenten starten und den angezeigten Schritten folgen. Anschließend SpiderBasic über das Symbol auf dem Desktop oder im Startmenü starten.</p>
+<p>Für den Kommandozeilen-Compiler ein normales Eingabeaufforderungsfenster (CMD) öffnen. Der Compiler befindet sich im Unterverzeichnis <code>Compilers\</code> und heißt <code>PBCompiler.exe</code>. Es empfiehlt sich, das Verzeichnis <code>SpiderBasic\Compilers\</code> zur Umgebungsvariable <code>PATH</code> hinzuzufügen, damit der Compiler aus beliebigen Verzeichnissen aufgerufen werden kann.</p>
+<p><strong>Wichtiger Hinweis:</strong> Um Konflikte mit vorhandenen SpiderBasic-Installationen – möglicherweise einschließlich benutzerspezifischer Bibliotheken – zu vermeiden, sollte jede neue SpiderBasic-Version in einem eigenen neuen Verzeichnis installiert werden. Siehe auch das Kapitel „Mehrere SpiderBasic-Versionen verwenden“.</p>
+<h3>Linux</h3><p>Zur Installation die mitgelieferte Datei <code>INSTALL</code> lesen.</p>
+<h3>macOS</h3><p>Zur Installation die mitgelieferte Datei <code>Install.txt</code> lesen.</p>
+</article>
+<article id="system" data-search="systemanforderungen windows xp vista 7 8 linux kernel macos">
+<h2>Systemanforderungen</h2>
+<p>Die ursprüngliche Dokumentation nennt Windows XP, Windows Vista, Windows 7 und Windows 8 (jeweils in der 32-Bit- und 64-Bit-Ausgabe), Linux (Kernel 2.2 oder höher) sowie macOS X (10.6 oder höher).</p>
+<p class="notice">Versionshinweis: Diese Angaben stammen aus dem englischen Originaltext und sind historisch. Sie sind keine bestätigte Aussage zur Kompatibilität aktueller SpiderBasic-Versionen.</p>
+</article>
+<article id="terms" data-search="nutzungsbedingungen lizenz haftung urheberrecht demo">
+<h2>Nutzungsbedingungen</h2>
+<p>Dieses Programm wird „wie besehen“ („AS IS“) bereitgestellt. Fantaisie Software übernimmt keine Verantwortung für Schäden, die SpiderBasic zugeschrieben werden. Die Nutzung erfolgt auf eigenes Risiko. Fantaisie Software und ihre Vertreter übernehmen keine ausdrücklichen oder stillschweigenden Garantien.</p>
+<p>Die Demoversion darf frei weitergegeben werden, sofern sämtliche Inhalte des ursprünglichen Archivs unverändert erhalten bleiben. Ohne ausdrückliche schriftliche Zustimmung von Fantaisie Software dürfen die Inhalte des Originalarchivs nicht verändert werden.</p>
+<p>SpiderBasic verwendet eine benutzerbezogene Lizenz. Das Programm darf auf allen benötigten Computern installiert werden, die Lizenz darf jedoch nicht von zwei oder mehr Personen gemeinsam genutzt werden.</p>
+<p>Alle Komponenten, Bibliotheken und Binärdateien sind urheberrechtlich durch Fantaisie Software geschützt. Fantaisie Software behält sich sämtliche Rechte am Programm sowie an den Originalarchiven und deren Inhalten vor.</p>
+</article>
+</section>
+</main>
+<footer>Deutsche Arbeitsfassung auf Grundlage der Dokumentation im Repository Hoeppner67/SpiderBasic-Studio-PWA. Originaldateien bleiben unverändert.</footer>
+<script>
+(()=>{const q=document.getElementById('search'),articles=[...document.querySelectorAll('article')],links=[...document.querySelectorAll('#navlinks a')];q.addEventListener('input',()=>{const s=q.value.trim().toLocaleLowerCase('de');articles.forEach((a,i)=>{const hit=!s||(a.innerText+' '+(a.dataset.search||'')).toLocaleLowerCase('de').includes(s);a.classList.toggle('hidden',!hit);links[i].classList.toggle('hidden',!hit);});});})();
+</script>
+</body></html>
