@@ -73,3 +73,10 @@ Wenn die Originalquellen nicht mit dem Source-Paket weitergegeben werden dürfen
 ## Ergebnis
 
 Die sichtbaren Studio-Sprachergänzungen sind in Deutsch, Französisch und Spanisch besonders umfangreich; Italienisch und der Root-Katalog enthalten ebenfalls PWA-/WebView-Ergänzungen. Eine endgültige Installations-Whitelist ist ohne den passenden Originalvergleich noch nicht seriös möglich. Die Studio-spezifischen Include-Einstiegspunkte sind dagegen bereits klar identifiziert.
+
+
+## Verbindliche Release-Entscheidung
+
+Für das Anwenderpaket werden **alle Sprachkataloge** der vorgesehenen Studio-Katalogsammlung übernommen. Eine Beschränkung auf nur geänderte Dateien oder ausgewählte Sprachen findet nicht statt. Im Release-Paket liegen sie unter `Catalogs/` und werden bei der Installation einzeln in das vorhandene `Portable/Catalogs/` kopiert.
+
+Damit wird nicht das Verzeichnis `Portable` mitgeliefert. Ausschließlich die benötigten Katalogdateien werden aus der Repository-Katalogsammlung in eine separate Paketstruktur übernommen. Die fertige `sbStudioPWA.exe` und `TablerTheme.zip` gehören ebenfalls verbindlich in das Anwenderpaket.
