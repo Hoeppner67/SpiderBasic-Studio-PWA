@@ -42,6 +42,34 @@ ProcedureUnit GitHubRemoteValidationRejectsCredentialsAndUrlDecorations()
   Assert(GitHub_RemoteIsSafe("https://github.com/owner/repository.git#fragment") = #False)
 EndProcedureUnit
 
+ProcedureUnit GitHubRepositoryPathHasNoTrailingLineBreak()
+  Protected Path$, Output.String
+
+  Path$ = UnitTestDirectory$ + "GitHubOutputPath"
+  Assert(CreateGitHubTestRepository(Path$), "A temporary local Git repository could not be created.")
+  Assert(GitHub_RunGit("rev-parse --show-toplevel --show-toplevel", Path$, @Output) = 0)
+  AssertString(Output\s, ReplaceString(Path$, "\", "/") + #NewLine + ReplaceString(Path$, "\", "/"))
+  GitHub_RepoRoot$ = Path$
+  Assert(GitHub_CheckRepository())
+  Assert(FileSize(GitHub_RepoRoot$) = -2, "The Git-reported repository root must be a valid directory.")
+  AssertString(GitHub_CurrentBranch(), "main")
+EndProcedureUnit
+
+ProcedureUnit GitHubLegacyPathRemovesTrailingLineBreak()
+  Protected Path$
+
+  Path$ = UnitTestDirectory$ + "Legacy Path"
+  AssertString(GitHub_NormalizePath(" " + Path$ + Chr(13) + Chr(10) + " "), Path$)
+EndProcedureUnit
+
+ProcedureUnit GitHubRelativeRootUsesProjectDirectoryAsBase()
+  CompilerIf #CompileWindows
+    AssertString(GitHub_RelativeRoot("C:\work\repo\project\", "C:\work\repo"), "..\")
+    AssertString(GitHub_RelativeRoot("C:\work\repo\", "C:\work\repo"), "")
+    AssertString(GitHub_RelativeRoot("C:\work\repo\", "C:\work\repo\sub"), "sub\")
+  CompilerEndIf
+EndProcedureUnit
+
 ProcedureUnit GitHubSwitchToCurrentBranchSucceeds()
   Protected Path$, Output.String, Window, Result
 

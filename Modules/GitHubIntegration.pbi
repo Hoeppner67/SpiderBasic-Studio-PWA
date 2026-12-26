@@ -83,11 +83,20 @@ Procedure.s GitHub_Quote(Value$)
 EndProcedure
 
 Procedure.s GitHub_NormalizePath(Path$)
-  Path$ = Trim(Path$)
+  Protected PreviousLength
+
+  Repeat
+    PreviousLength = Len(Path$)
+    Path$ = Trim(Trim(Trim(Trim(Path$), Chr(9)), Chr(10)), Chr(13))
+  Until Len(Path$) = PreviousLength
   CompilerIf #CompileWindows
     Path$ = ReplaceString(Path$, "/", Chr(92))
   CompilerEndIf
   ProcedureReturn Path$
+EndProcedure
+
+Procedure.s GitHub_RelativeRoot(ProjectDir$, RepoRoot$)
+  ProcedureReturn GitHub_NormalizePath(CreateRelativePath(ProjectDir$, RepoRoot$ + #Separator))
 EndProcedure
 
 Procedure.i GitHub_RemoteIsSafe(Remote$)
@@ -226,6 +235,9 @@ Procedure.i GitHub_RunProcess(Executable$, Parameters$, Directory$, *Output.Stri
       EndIf
     Until Line$ = ""
 
+    If Right(*Output\s, Len(#NewLine)) = #NewLine
+      *Output\s = Left(*Output\s, Len(*Output\s) - Len(#NewLine))
+    EndIf
     Result = ProgramExitCode(Program)
     CloseProgram(Program)
     ProcedureReturn Result
@@ -623,7 +635,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
     Result = GitHub_RunGit("rev-parse --show-toplevel", GitHub_RepoRoot$, @Output)
     If Result = 0 And Trim(Output\s) <> ""
       GitHub_RepoRoot$ = GitHub_NormalizePath(Output\s)
-      GitHub_RepoRelative$ = GitHub_NormalizePath(CreateRelativePath(GitHub_RepoRoot$, GitHub_ProjectDir$))
+      GitHub_RepoRelative$ = GitHub_RelativeRoot(GitHub_ProjectDir$, GitHub_RepoRoot$)
       GitHub_RepositoryValid = #True
       GitHub_ActiveBranch$ = GitHub_CurrentBranch()
 
@@ -897,7 +909,7 @@ Procedure.i GitHub_SaveAssociation()
   GitHub_AssociationConfigured = #True
   GitHub_AssociationPending = #False
   GitHub_ProjectDir$ = GitHub_NormalizePath(GetPathPart(ProjectFile$))
-  GitHub_RepoRelative$ = GitHub_NormalizePath(CreateRelativePath(GitHub_RepoRoot$, GitHub_ProjectDir$))
+  GitHub_RepoRelative$ = GitHub_RelativeRoot(GitHub_ProjectDir$, GitHub_RepoRoot$)
 
   If SaveProject(#True)
     SetGadgetText(GitHub_RepositoryGadget, GitHub_RepositoryName$)
