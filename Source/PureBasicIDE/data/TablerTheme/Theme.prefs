@@ -37,8 +37,8 @@ WatchList         = watch.svg
 VariableList      = variables.svg
 Memory            = memory.svg
 StructureViewer   = tools.svg
-FileViewer        = folder.svg
-Explorer          = folder.svg
+FileViewer        = folder-open.svg
+Explorer          = folder-open.svg
 Help              = help.svg
 GitHubManager     = brand-github.svg
 GitHubSync        = arrows-exchange.svg
@@ -56,7 +56,7 @@ Home              = home.svg
 
 [Template]
 Add               = file-plus.svg
-Directory         = folder.svg
+Directory         = folder-open.svg
 Edit              = target-edit.svg
 Remove            = target-remove.svg
 Up                = debug-step.svg
@@ -83,7 +83,7 @@ TargetError       = close.svg
 TargetWarning     = preferences.svg
 
 [ProjectPanel]
-Directory         = folder.svg
+Directory         = folder-open.svg
 File              = file.svg
 FileScanned       = file.svg
 
@@ -98,7 +98,7 @@ FileModify        = target-edit.svg
 [Explorer]
 AddFavorite       = target-add.svg
 RemoveFavorite    = target-remove.svg
-Directory         = folder.svg
+Directory         = folder-open.svg
 File              = file.svg
 
 [History]

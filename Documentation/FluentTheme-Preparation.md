@@ -51,7 +51,7 @@ Lizenz: MIT, Copyright © 2020 Microsoft Corporation. Die vollständige Original
 | variables.svg | Code |
 | memory.svg | Memory |
 | tools.svg | Wrench |
-| folder.svg / Directory | Folder |
+| folder-open.svg / Directory, FileViewer, Explorer | Folder |
 | file.svg / File | Document |
 | help.svg | Book Help |
 | arrows-exchange.svg / GitHubSync | Arrow Sync |
