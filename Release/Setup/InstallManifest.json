@@ -1,0 +1,13 @@
+{
+  "product": "sbStudioPWA",
+  "packageType": "setup",
+  "version": "0.1.0",
+  "executable": "Files/sbStudioPWA.exe",
+  "executablePresent": false,
+  "catalogsDirectory": "Files/Catalogs",
+  "catalogsIncludeAllLanguages": true,
+  "theme": "Files/Themes/TablerTheme.zip",
+  "portableDirectoryIncluded": false,
+  "sourcePackageIncluded": false,
+  "requiresExistingSpiderBasicInstallation": true
+}
