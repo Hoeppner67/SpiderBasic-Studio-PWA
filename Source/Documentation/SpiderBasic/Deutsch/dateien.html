@@ -1,0 +1,56 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Deutsche SpiderBasic-Referenz zur File-Bibliothek: Dateien öffnen, lesen, schreiben, streamen und exportieren."><title>Dateien – SpiderBasic Hilfe</title><style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Segoe UI",sans-serif}header{padding:24px clamp(18px,5vw,64px);background:var(--panel);border-bottom:1px solid var(--line)}h1{margin:0;font-size:clamp(1.6rem,3vw,2.2rem)}header p{margin:4px 0 0;color:var(--muted)}main{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,900px);gap:24px;max-width:1260px;margin:24px auto;padding:0 20px}nav,.content{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}nav{align-self:start;position:sticky;top:16px}nav a{display:block;color:var(--accent);text-decoration:none;padding:4px 0}h2{font-size:1.3rem;margin-top:1.8em}h2:first-child{margin-top:0}h3{font-size:1.02rem;margin:1.1em 0 .25em}article{padding:4px 0 16px;border-bottom:1px solid var(--line);scroll-margin-top:16px}code{font-family:ui-monospace,Consolas,monospace;background:var(--bg);padding:2px 5px;border-radius:4px}.sig{font-family:ui-monospace,Consolas,monospace;color:var(--accent);overflow-wrap:anywhere}.note{padding:12px 14px;background:var(--bg);border-left:3px solid var(--accent);border-radius:4px;color:var(--muted)}pre{overflow:auto;background:var(--bg);padding:14px;border-radius:8px}footer{max-width:1260px;margin:auto;padding:10px 20px 30px;color:var(--muted);font-size:.85rem}@media(max-width:760px){main{grid-template-columns:1fr}nav{position:static}}</style></head><body><header><h1>Dateibibliothek</h1><p>SpiderBasic – Deutsche Befehlsreferenz</p></header><main><nav><strong>Inhaltsverzeichnis</strong><a href="index.html">← Zur Hilfe-Startseite</a><a href="#grundlagen">Grundlagen</a><a href="#oeffnen">Öffnen und Erstellen</a><a href="#status">Status und Position</a><a href="#lesen">Lesen</a><a href="#schreiben">Schreiben</a><a href="#streaming">Streaming</a><a href="#export">Export und Abschluss</a></nav><section class="content">
+<article id="grundlagen"><h2>Grundlagen</h2><p>Die File-Bibliothek stellt Funktionen zum Erstellen, Öffnen, Lesen und Schreiben von Dateien bereit. In SpiderBasic werden Dateien zunächst im Speicher verarbeitet. Zum Speichern auf dem lokalen Gerät kann die Datei exportiert oder – abhängig vom Anwendungsfall – mit dem Flag <code>#PB_LocalStorage</code> im lokalen Speicher abgelegt werden.</p><p class="note">Dateizugriffe können asynchron erfolgen. Bei <code>OpenFile()</code> und <code>ReadFile()</code> wird deshalb eine Callback-Prozedur angegeben. Für den Zugriff auf lokale Dateien und Streaming gelten zusätzliche Flags und Ablaufregeln. Beachte die Plattform- und Sicherheitsbeschränkungen des Browsers.</p></article>
+<article id="oeffnen"><h2>Öffnen und Erstellen</h2>
+<h3><code>CreateFile(#File, Filename$ [, Flags])</code></h3><p>Erstellt eine neue, zunächst leere Datei. Die Datei wächst beim Schreiben automatisch. In SpiderBasic wird sie zunächst im Speicher angelegt; zum Herunterladen dient <code>ExportFile()</code>, alternativ kann <code>#PB_LocalStorage</code> verwendet werden. Gibt bei Erfolg einen Wert ungleich null oder bei Verwendung von <code>#PB_Any</code> die automatisch vergebene Kennung zurück.</p>
+<h3><code>OpenFile(#File, Filename$, Callback [, Flags])</code></h3><p>Öffnet eine vorhandene Datei zum Lesen und Schreiben. Das Ergebnis wird über die Callback-Prozedur gemeldet. Bei Erfolg liefert die Funktion eine gültige Dateikennung beziehungsweise bei <code>#PB_Any</code> die automatisch vergebene Kennung.</p>
+<h3><code>ReadFile(#File, Filename$, Callback [, Flags])</code></h3><p>Öffnet eine vorhandene Datei ausschließlich zum Lesen. Der Ladefortschritt und der Abschluss werden über die Callback-Prozedur gemeldet. Ohne Streaming-Flag kann der Fortschritt mit <code>FileProgress()</code> abgefragt werden.</p>
+<h3><code>IsFile(#File)</code></h3><p>Prüft, ob die Dateikennung gültig und korrekt initialisiert ist. Ein Wert ungleich null kennzeichnet eine gültige Datei.</p>
+</article>
+<article id="status"><h2>Status, Dateigröße und Position</h2>
+<h3><code>CloseFile(#File)</code></h3><p>Schließt die angegebene Datei und beendet den Zugriff auf sie.</p>
+<h3><code>Eof(#File)</code></h3><p>Prüft, ob der Lesezeiger das Dateiende erreicht hat. Ein Wert ungleich null bedeutet, dass das Dateiende erreicht ist.</p>
+<h3><code>FileID(#File)</code></h3><p>Liefert das Betriebssystem-Dateihandle der geöffneten Datei.</p>
+<h3><code>FileProgress(#File)</code></h3><p>Liefert den Ladefortschritt in Prozent. Die Funktion ist bei <code>ReadFile()</code> ohne <code>#PB_File_Streaming</code> verfügbar.</p>
+<h3><code>FileSeek(#File, NewPosition.q [, Mode])</code></h3><p>Setzt die Lese-/Schreibposition in Bytes. <code>#PB_Absolute</code> interpretiert die Position relativ zum Dateianfang; <code>#PB_Relative</code> verwendet einen Versatz zur aktuellen Position.</p>
+<h3><code>Loc(#File)</code></h3><p>Liefert die aktuelle Lese-/Schreibposition in Bytes, bezogen auf den Dateianfang.</p>
+<h3><code>Lof(#File)</code></h3><p>Liefert die Dateilänge in Bytes.</p>
+</article>
+<article id="lesen"><h2>Daten und Zeichen lesen</h2>
+<h3><code>ReadData(#File, *Buffer, Offset, Size)</code></h3><p>Liest Daten aus der Datei in den angegebenen Speicherpuffer. Der Rückgabewert gibt die tatsächlich gelesene Byteanzahl an; bei einem Fehler wird 0 zurückgegeben.</p>
+<h3><code>ReadString(#File [, Flags [, Length]])</code></h3><p>Liest eine Zeichenkette bis zum Zeilenende. Zeilenenden aus Unix-, DOS- und Macintosh-Dateien werden unterstützt. Flags und optionale Länge steuern das Leseverhalten.</p>
+<h3><code>ReadStringFormat(#File)</code></h3><p>Untersucht die aktuelle Dateiposition auf eine Byte Order Mark (BOM) und erkennt das Textformat. Mögliche Ergebnisse sind <code>#PB_Ascii</code>, <code>#PB_UTF8</code>, <code>#PB_Unicode</code>, <code>#PB_UTF16BE</code>, <code>#PB_UTF32</code> und <code>#PB_UTF32BE</code>. Nicht alle erkannten Formate können direkt mit den SpiderBasic-Stringfunktionen gelesen werden.</p>
+<h3><code>ReadAsciiCharacter(#File)</code>, <code>ReadUnicodeCharacter(#File)</code> und <code>ReadCharacter(#File [, Format])</code></h3><p>Lesen ein ASCII-Zeichen (1 Byte), ein Unicode-Zeichen (2 Byte) beziehungsweise ein Zeichen entsprechend dem angegebenen Format. Bei einem Fehler wird 0 zurückgegeben.</p>
+<h3><code>ReadByte(#File)</code>, <code>ReadWord(#File)</code>, <code>ReadLong(#File)</code> und <code>ReadQuad(#File)</code></h3><p>Lesen vorzeichenbehaftete beziehungsweise typisierte Ganzzahlwerte mit 1, 2, 4 und 8 Byte.</p>
+<h3><code>ReadFloat(#File)</code> und <code>ReadDouble(#File)</code></h3><p>Lesen Gleitkommazahlen mit 4 beziehungsweise 8 Byte.</p>
+<h3><code>ReadInteger(#File)</code></h3><p>Liest einen Integerwert im dokumentierten 8-Byte-Format. In SpiderBasic ist <code>Integer</code> aufgrund des JavaScript-Zahlenmodells jedoch kein uneingeschränkter 64-Bit-Integer: Werte oberhalb von 2^53 können gerundet werden.</p>
+</article>
+<article id="schreiben"><h2>Daten und Zeichen schreiben</h2>
+<h3><code>WriteData(#File, *Buffer, Size)</code></h3><p>Schreibt die angegebene Anzahl Bytes aus einem Speicherpuffer in die Datei. Gibt die tatsächlich geschriebene Byteanzahl zurück.</p>
+<h3><code>WriteString(#File, Text$ [, Format])</code> und <code>WriteStringN(#File, Text$ [, Format])</code></h3><p>Schreiben eine Zeichenkette. <code>WriteStringN()</code> fügt zusätzlich ein Zeilenende an. Das optionale Format legt die Zeichenkodierung fest.</p>
+<h3><code>WriteStringFormat(#File, Format)</code></h3><p>Schreibt an der aktuellen Position eine Byte Order Mark (BOM), die das Textformat kennzeichnet.</p>
+<h3><code>WriteAsciiCharacter(#File, Number.a)</code>, <code>WriteUnicodeCharacter(#File, Number)</code> und <code>WriteCharacter(#File, Character.c [, Format])</code></h3><p>Schreiben ein ASCII-Zeichen, ein Unicode-Zeichen oder ein Zeichen im angegebenen Format.</p>
+<h3><code>WriteByte(#File, Number.b)</code>, <code>WriteWord(#File, Number)</code>, <code>WriteLong(#File, Number)</code> und <code>WriteQuad(#File, Number.q)</code></h3><p>Schreiben Ganzzahlwerte mit 1, 2, 4 beziehungsweise 8 Byte.</p>
+<h3><code>WriteFloat(#File, Number.f)</code> und <code>WriteDouble(#File, Number.d)</code></h3><p>Schreiben Gleitkommazahlen mit 4 beziehungsweise 8 Byte.</p>
+<h3><code>WriteInteger(#File, Number)</code></h3><p>Schreibt einen Integerwert im dokumentierten 8-Byte-Format. Wie bei <code>ReadInteger()</code> ist die Genauigkeit durch das JavaScript-Zahlenmodell auf sichere Ganzzahlen bis 2^53 begrenzt.</p>
+<p>Die Schreibfunktionen liefern bei Erfolg einen Wert ungleich null und bei einem Fehler 0; <code>WriteData()</code> liefert die tatsächlich geschriebene Byteanzahl.</p></article>
+<article id="streaming"><h2>Streaming und blockweises Lesen</h2>
+<h3><code>FetchData(#File, Size)</code></h3><p>Fordert weitere Daten einer lokalen Datei an, ohne die Dateizeigerposition zu verändern. Die Funktion ist für lokale Dateien vorgesehen, die mit <code>#PB_File_Streaming</code> geöffnet wurden. Sie wird typischerweise aus der Callback-Prozedur heraus erneut aufgerufen, solange noch Daten benötigt werden.</p></article>
+<article id="export"><h2>Export und Abschluss</h2>
+<h3><code>ExportFile(#File, MimeType$ [, Filename$])</code></h3><p>Stellt die angegebene Datei dem Benutzer als Download bereit. Der MIME-Typ beschreibt den Inhalt; optional kann ein Dateiname für den Download angegeben werden.</p>
+<h3><code>ExportFileMemory(#File)</code></h3><p>Kopiert den vollständigen Dateiinhalt in einen neu angelegten Speicherpuffer. Der Puffer muss nach der Verwendung mit <code>FreeMemory()</code> freigegeben werden.</p></article>
+<article><h2>Beispiel: Textdatei erstellen und exportieren</h2><pre><code>Procedure FileCreated(Status, Filename$, File, Size)
+  If Status = #PB_Status_Loaded
+    Debug "Datei bereit: " + Filename$
+  ElseIf Status = #PB_Status_Error
+    Debug "Fehler beim Dateizugriff: " + Filename$
+  EndIf
+EndProcedure
+
+If CreateFile(0, "Notiz.txt")
+  WriteStringN(0, "Hallo SpiderBasic")
+  WriteStringN(0, "Diese Datei wurde im Speicher erstellt.")
+  ExportFile(0, "text/plain", "Notiz.txt")
+  CloseFile(0)
+EndIf</code></pre><p>Das Beispiel veranschaulicht das Schreiben in eine im Speicher erstellte Datei und den anschließenden Download. Für asynchrones Öffnen und Lesen sind die Callback-Signaturen und Statuswerte der Originalreferenz maßgeblich.</p></article>
+</section></main><footer>Deutsche Arbeitsfassung auf Grundlage von <code>English/File.txt</code>. Originalbefehle und Parameterbezeichner bleiben unverändert.</footer></body></html>
