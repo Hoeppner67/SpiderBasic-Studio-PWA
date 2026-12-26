@@ -1,0 +1,56 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Deutsche SpiderBasic-Referenz der JSON-Bibliothek zum Parsen, Erzeugen, Ändern und Exportieren von JSON-Daten."><title>JSON – SpiderBasic Hilfe</title><style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Segoe UI",sans-serif}header{padding:24px clamp(18px,5vw,64px);background:var(--panel);border-bottom:1px solid var(--line)}h1{margin:0;font-size:clamp(1.6rem,3vw,2.2rem)}header p{margin:4px 0 0;color:var(--muted)}main{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,900px);gap:24px;max-width:1260px;margin:24px auto;padding:0 20px}nav,.content{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}nav{align-self:start;position:sticky;top:16px}nav a{display:block;color:var(--accent);text-decoration:none;padding:4px 0}h2{font-size:1.3rem;margin-top:1.8em}h2:first-child{margin-top:0}h3{font-size:1.02rem;margin:1.1em 0 .25em}article{padding:4px 0 16px;border-bottom:1px solid var(--line);scroll-margin-top:16px}code{font-family:ui-monospace,Consolas,monospace;background:var(--bg);padding:2px 5px;border-radius:4px}.sig{font-family:ui-monospace,Consolas,monospace;color:var(--accent);overflow-wrap:anywhere}.note{padding:12px 14px;background:var(--bg);border-left:3px solid var(--accent);border-radius:4px;color:var(--muted)}pre{overflow:auto;background:var(--bg);padding:14px;border-radius:8px}footer{max-width:1260px;margin:auto;padding:10px 20px 30px;color:var(--muted);font-size:.85rem}@media(max-width:760px){main{grid-template-columns:1fr}nav{position:static}}</style></head><body><header><h1>JSON-Bibliothek</h1><p>SpiderBasic – Deutsche Befehlsreferenz</p></header><main><nav><strong>Inhaltsverzeichnis</strong><a href="index.html">← Zur Hilfe-Startseite</a><a href="#modell">Datenmodell</a><a href="#erzeugen">Erzeugen und Parsen</a><a href="#werte">Werte lesen und setzen</a><a href="#objekte">Objekte und Arrays</a><a href="#konvertieren">Container und Strukturen</a><a href="#diagnose">Fehlerdiagnose und Export</a></nav><section class="content">
+<article id="modell"><h2>Datenmodell</h2><p>Die JSON-Bibliothek verarbeitet JSON-Daten als Baum aus Werten. Ein Wert besitzt einen Typ, der mit <code>JSONType()</code> ermittelt wird. Dazu gehören insbesondere <code>#PB_JSON_Null</code>, <code>#PB_JSON_Boolean</code>, <code>#PB_JSON_Number</code>, <code>#PB_JSON_String</code>, <code>#PB_JSON_Array</code> und <code>#PB_JSON_Object</code>.</p><p>Ein Array enthält Werte in einer Reihenfolge und wird über einen Index angesprochen. Ein Objekt enthält Schlüssel-Wert-Paare. <code>JSONValue(#JSON)</code> liefert den Wurzelwert eines JSON-Dokuments.</p><p class="note">JSON-Indizes und die genaue Behandlung optionaler Flags richten sich nach den SpiderBasic-Konventionen. Bei Dateioperationen erwartet <code>LoadJSON()</code> UTF-8-kodierte Inhalte.</p></article>
+<article id="erzeugen"><h2>JSON-Daten erzeugen und einlesen</h2>
+<h3><code>CreateJSON(#JSON [, Flags])</code></h3><p>Erstellt ein neues, leeres JSON-Dokument. Der anfängliche Wurzelwert ist <code>#PB_JSON_Null</code>.</p>
+<h3><code>ParseJSON(#JSON, Input$ [, Flags])</code></h3><p>Parst JSON aus einer Zeichenkette. Anschließend kann mit <code>JSONValue()</code> auf den Wurzelwert zugegriffen werden.</p>
+<h3><code>LoadJSON(#JSON, Filename$ [, Flags])</code></h3><p>Liest und parst JSON aus einer Datei. Die Datei muss UTF-8-kodiert sein; andere Zeichenkodierungen werden von diesem Befehl nicht unterstützt.</p>
+<h3><code>IsJSON(#JSON)</code></h3><p>Prüft, ob die angegebene JSON-Kennung gültige und korrekt initialisierte JSON-Daten bezeichnet.</p>
+<h3><code>JSONValue(#JSON)</code></h3><p>Liefert den Wurzelwert des angegebenen JSON-Dokuments.</p>
+<h3><code>FreeJSON(#JSON)</code></h3><p>Gibt das JSON-Dokument und alle darin enthaltenen Werte frei.</p></article>
+<article id="werte"><h2>Werte lesen und setzen</h2>
+<h3><code>JSONType(JSONValue)</code></h3><p>Liefert den Typ des angegebenen JSON-Wertes.</p>
+<h3><code>GetJSONBoolean(JSONValue)</code>, <code>GetJSONString(JSONValue)</code></h3><p>Lesen einen booleschen Wert beziehungsweise eine Zeichenkette aus einem JSON-Wert des passenden Typs.</p>
+<h3><code>GetJSONInteger(JSONValue)</code>, <code>GetJSONFloat(JSONValue)</code>, <code>GetJSONDouble(JSONValue)</code>, <code>GetJSONQuad(JSONValue)</code></h3><p>Lesen einen JSON-Zahlenwert und wandeln ihn in den angegebenen numerischen Typ um.</p>
+<h3><code>SetJSONNull(JSONValue)</code></h3><p>Setzt den Wert auf <code>#PB_JSON_Null</code> zurück.</p>
+<h3><code>SetJSONBoolean(JSONValue, Value)</code>, <code>SetJSONString(JSONValue, String$)</code></h3><p>Setzen den Wert auf einen booleschen Wert beziehungsweise eine Zeichenkette.</p>
+<h3><code>SetJSONInteger(JSONValue, Value)</code>, <code>SetJSONFloat(JSONValue, Value.f)</code>, <code>SetJSONDouble(JSONValue, Value.d)</code>, <code>SetJSONQuad(JSONValue, Value.q)</code></h3><p>Setzen den Wert auf einen JSON-Zahlenwert aus dem jeweiligen numerischen Typ.</p>
+<h3><code>SetJSONArray(JSONValue)</code> und <code>SetJSONObject(JSONValue)</code></h3><p>Wandeln den Wert in ein leeres Array beziehungsweise ein leeres Objekt um. Vorhandene Elemente oder Mitglieder dieses Wertes werden dabei entfernt.</p></article>
+<article id="objekte"><h2>Objekte und Arrays bearbeiten</h2>
+<h3><code>AddJSONElement(JSONValue [, Index])</code></h3><p>Fügt einem JSON-Array ein neues Element hinzu, optional an der angegebenen Position.</p>
+<h3><code>GetJSONElement(JSONValue, Index)</code></h3><p>Liefert das Array-Element am angegebenen Index.</p>
+<h3><code>RemoveJSONElement(JSONValue, Index)</code></h3><p>Entfernt das Array-Element am angegebenen Index.</p>
+<h3><code>ClearJSONElements(JSONValue)</code></h3><p>Entfernt alle Elemente eines JSON-Arrays.</p>
+<h3><code>ResizeJSONElements(JSONValue, Size)</code></h3><p>Ändert die Anzahl der Elemente eines JSON-Arrays auf die angegebene Größe.</p>
+<h3><code>JSONArraySize(JSONValue)</code></h3><p>Liefert die Anzahl der Elemente eines JSON-Arrays.</p>
+<h3><code>AddJSONMember(JSONValue, Key$)</code></h3><p>Fügt einem JSON-Objekt ein Mitglied mit dem angegebenen Schlüssel hinzu. Existiert der Schlüssel bereits, wird das bisherige Mitglied ersetzt.</p>
+<h3><code>GetJSONMember(JSONValue, Key$)</code></h3><p>Liefert das Objektmitglied mit dem angegebenen Schlüssel.</p>
+<h3><code>RemoveJSONMember(JSONValue, Key$)</code></h3><p>Entfernt das Mitglied mit dem angegebenen Schlüssel.</p>
+<h3><code>ClearJSONMembers(JSONValue)</code></h3><p>Entfernt alle Mitglieder eines JSON-Objekts.</p>
+<h3><code>JSONObjectSize(JSONValue)</code></h3><p>Liefert die Anzahl der Mitglieder eines JSON-Objekts.</p>
+<h3><code>ExamineJSONMembers(JSONValue)</code> und <code>NextJSONMember(JSONValue)</code></h3><p>Starten und steuern die schrittweise Aufzählung aller Mitglieder eines Objekts.</p>
+<h3><code>JSONMemberKey(JSONValue)</code> und <code>JSONMemberValue(JSONValue)</code></h3><p>Liefert nach <code>NextJSONMember()</code> den Schlüssel beziehungsweise die Referenz auf den Wert des aktuell untersuchten Objektmitglieds.</p></article>
+<article id="konvertieren"><h2>Arrays, Listen, Maps und Strukturen</h2>
+<h3><code>InsertJSONArray(JSONValue, Array())</code> und <code>ExtractJSONArray(JSONValue, Array())</code></h3><p>Übertragen ein SpiderBasic-Array in einen JSON-Wert beziehungsweise extrahieren die Elemente eines JSON-Arrays in ein SpiderBasic-Array. Das Zielarray wird dabei auf die passende Elementanzahl angepasst.</p>
+<h3><code>InsertJSONList(JSONValue, List())</code> und <code>ExtractJSONList(JSONValue, List())</code></h3><p>Übertragen eine Liste in einen JSON-Arraywert beziehungsweise extrahieren JSON-Arrayelemente in eine Liste. Die Zielliste wird passend angepasst.</p>
+<h3><code>InsertJSONMap(JSONValue, Map())</code> und <code>ExtractJSONMap(JSONValue, Map())</code></h3><p>Übertragen eine Map in einen JSON-Objektwert beziehungsweise extrahieren die Mitglieder eines JSON-Objekts in eine Map. Die Zielmap wird passend angepasst.</p>
+<h3><code>InsertJSONStructure(JSONValue, *Buffer, Structure)</code> und <code>ExtractJSONStructure(JSONValue, *Buffer, Structure)</code></h3><p>Übertragen den Inhalt einer Struktur zwischen Speicherbereich und JSON-Objekt. Beim Extrahieren wird der Speicherbereich der Zielstruktur vor dem Einlesen geleert.</p></article>
+<article id="diagnose"><h2>Fehlerdiagnose und Export</h2>
+<h3><code>JSONErrorMessage()</code></h3><p>Liefert eine Meldung zur Ursache des letzten fehlgeschlagenen Parse-Vorgangs mit <code>ParseJSON()</code> oder <code>LoadJSON()</code>.</p>
+<h3><code>JSONErrorLine()</code> und <code>JSONErrorPosition()</code></h3><p>Geben die Zeile beziehungsweise die Zeichenposition innerhalb der Zeile an, an der der letzte Parse-Vorgang fehlgeschlagen ist.</p>
+<h3><code>ComposeJSON(#JSON [, Flags])</code></h3><p>Wandelt die JSON-Daten in eine Zeichenkette um. Diese kann mit <code>ParseJSON()</code> wieder eingelesen werden.</p>
+<h3><code>ExportJSON(#JSON, Filename$ [, Flags])</code></h3><p>Stellt die JSON-Daten als UTF-8-kodierte Datei zum Download bereit.</p>
+</article><article><h2>Beispiel: JSON-Daten erstellen</h2><pre><code>If CreateJSON(0)
+  Root = JSONValue(0)
+  SetJSONObject(Root)
+
+  Member = AddJSONMember(Root, "Sprache")
+  SetJSONString(Member, "SpiderBasic")
+
+  Member = AddJSONMember(Root, "Version")
+  SetJSONString(Member, "4.x")
+
+  Debug ComposeJSON(0)
+  FreeJSON(0)
+EndIf</code></pre><p>Das Beispiel demonstriert das Erstellen eines JSON-Objekts, das Hinzufügen von Mitgliedern und die Ausgabe als JSON-Text.</p></article>
+</section></main><footer>Deutsche Arbeitsfassung auf Grundlage von <code>English/Json.txt</code>. Originalbefehle und Parameterbezeichner bleiben unverändert.</footer></body></html>
