@@ -31,7 +31,7 @@ Die deutsche Fassung ist eine Arbeits- und Testversion, noch keine vollständige
 Im Repository-Stammverzeichnis PowerShell ausführen:
 
 ```powershell
-.TestsTest-GermanHelp.ps1
+.\Tests\Test-GermanHelp.ps1
 ```
 
 Der Test prüft:
