@@ -1450,6 +1450,7 @@ NoLocalRepository      = Kein lokales Git-Repository verfügbar.
 ActiveBranchLabel      = Aktiver Branch: 
 ConfiguredBranchLabel  = Zuordnungsbranch: 
 ChangesLabel           = Änderungen:
+ActivityLogLabel       = Vorgangsprotokoll (neueste zuerst):
 LastSyncLabel          = Letzter Synchronisierungsstatus: 
 NoSyncYet              = Noch keine Aktion in dieser Sitzung.
 NoRepositoryStatus     = Kein lokales Git-Repository erkannt. Ein Repository kann im Projektordner initialisiert werden.

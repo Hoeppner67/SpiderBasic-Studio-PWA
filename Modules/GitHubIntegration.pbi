@@ -17,6 +17,7 @@ Global GitHub_Remote$
 Global GitHub_Branch$ = "main"
 Global GitHub_ActiveBranch$
 Global GitHub_LastSync$
+Global NewList GitHub_ActivityLog.s()
 Global GitHub_ConfigWarning$
 Global GitHub_AssociationDisabled
 Global GitHub_AssociationConfigured
@@ -441,6 +442,44 @@ Procedure GitHub_ManagerStatus(Message$, IsError = #False)
   EndIf
 EndProcedure
 
+Procedure GitHub_RecordActivity(Action$, Result, Output$)
+  Protected Entry$
+
+  Entry$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date())
+  If Result = 0
+    Entry$ + LanguagePattern("GitHub", "LastActionSuccess", "%ACTION%", Action$)
+  Else
+    Entry$ + LanguagePattern("GitHub", "LastActionFailed", "%ACTION%", Action$)
+  EndIf
+  Output$ = Trim(Output$)
+  If Output$ = ""
+    If Result = 0
+      Output$ = Language("GitHub", "GitOperationSucceeded")
+    Else
+      Output$ = LanguagePattern("GitHub", "GitOperationFailedCode", "%CODE%", Str(Result))
+    EndIf
+  EndIf
+
+  LastElement(GitHub_ActivityLog())
+  AddElement(GitHub_ActivityLog())
+  GitHub_ActivityLog() = Entry$ + #NewLine + Output$
+  If ListSize(GitHub_ActivityLog()) > 100
+    FirstElement(GitHub_ActivityLog())
+    DeleteElement(GitHub_ActivityLog())
+  EndIf
+EndProcedure
+
+Procedure.s GitHub_ActivityText()
+  Protected Text$
+
+  If LastElement(GitHub_ActivityLog())
+    Repeat
+      Text$ + GitHub_ActivityLog() + #NewLine + #NewLine
+    Until PreviousElement(GitHub_ActivityLog()) = 0
+  EndIf
+  ProcedureReturn Text$
+EndProcedure
+
 Procedure GitHub_CloseManager()
   If GitHub_ManagerWindow And IsWindow(GitHub_ManagerWindow)
     CloseWindow(GitHub_ManagerWindow)
@@ -509,6 +548,11 @@ Procedure GitHub_RefreshStatus()
     Details$ + #NewLine + #NewLine + Language("GitHub", "LastSyncLabel") + GitHub_LastSync$
   Else
     Details$ + #NewLine + #NewLine + Language("GitHub", "LastSyncLabel") + Language("GitHub", "NoSyncYet")
+  EndIf
+
+  If ListSize(GitHub_ActivityLog())
+    Details$ = Language("GitHub", "ActivityLogLabel") + #NewLine +
+               GitHub_ActivityText() + Details$
   EndIf
 
   If GitHub_StatusDetailsGadget And IsGadget(GitHub_StatusDetailsGadget)
@@ -598,6 +642,7 @@ Procedure GitHub_ProjectLoad(*Main, Filename$)
   GitHub_RemoteValid = #False
   GitHub_SyncEnabled = #False
   GitHub_LastSync$ = ""
+  ClearList(GitHub_ActivityLog())
 
   *Section = GetSection(*Main, "github")
   If *Section
@@ -718,6 +763,7 @@ Procedure GitHub_ProjectClosed()
   GitHub_RemoteValid = #False
   GitHub_SyncEnabled = #False
   GitHub_LastSync$ = ""
+  ClearList(GitHub_ActivityLog())
   GitHub_UpdateToolbarState()
 EndProcedure
 
@@ -1256,6 +1302,7 @@ Procedure GitHub_ManagerAction(Action$)
     EndIf
   EndIf
 
+  GitHub_RecordActivity(ActionName$, Result, Output\s)
   GitHub_RefreshStatus()
   If Result = 0
     GitHub_ManagerStatus(ReplaceString(LanguagePattern("GitHub", "ActionSuccessStatus", "%ACTION%", ActionName$),
@@ -1311,6 +1358,7 @@ Procedure GitHub_Synchronize()
   EndIf
 
   Result = GitHub_DoFetch(@Output)
+  GitHub_RecordActivity(Language("GitHub", "Fetch"), Result, Output\s)
   If Result <> 0
     GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + Language("GitHub", "LastFetchFailed")
     GitHub_RefreshStatus()
@@ -1319,6 +1367,7 @@ Procedure GitHub_Synchronize()
   EndIf
 
   Result = GitHub_DoPull(@Output)
+  GitHub_RecordActivity(Language("GitHub", "Pull"), Result, Output\s)
   If Result <> 0
     GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + Language("GitHub", "LastSyncFailed")
     GitHub_RefreshStatus()
@@ -1327,6 +1376,7 @@ Procedure GitHub_Synchronize()
   EndIf
 
   Result = GitHub_DoPush(@Output)
+  GitHub_RecordActivity(Language("GitHub", "Push"), Result, Output\s)
   If Result <> 0
     GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + Language("GitHub", "LastPushFailed")
     GitHub_RefreshStatus()
@@ -1429,41 +1479,36 @@ Procedure.i GitHub_HandleEvent(EventID)
           GitHub_OpenManagerFolder()
         Case GitHub_InitButton
           Result = GitHub_DoInitialize(@Output)
-          GitHub_RefreshStatus()
-          If Result = #True
-            GitHub_ManagerStatus(Trim(Output\s))
-          Else
-            If Trim(Output\s) = ""
-              Output\s = Language("GitHub", "RepositoryInitializationFailed")
-            EndIf
-            GitHub_ManagerStatus(Trim(Output\s), #True)
+          If Result = #False And Trim(Output\s) = ""
+            Output\s = Language("GitHub", "RepositoryInitializationFailed")
           EndIf
+          GitHub_RecordActivity(Language("GitHub", "InitializeButton"), Bool(Result = #False), Output\s)
+          GitHub_RefreshStatus()
+          GitHub_ManagerStatus(Trim(Output\s), Bool(Result = #False))
         Case GitHub_SaveButton
           GitHub_SaveAssociation()
         Case GitHub_RemoveButton
           GitHub_RemoveAssociation()
         Case GitHub_SwitchBranchButton
           Result = GitHub_DoSwitchBranch(@Output)
-          GitHub_RefreshStatus()
-          If Result = #True
-            GitHub_ManagerStatus(Trim(Output\s))
-          Else
-            If Trim(Output\s) = ""
-              Output\s = Language("GitHub", "BranchSwitchFailed")
-            EndIf
-            GitHub_ManagerStatus(Trim(Output\s), #True)
+          If Result = #False And Trim(Output\s) = ""
+            Output\s = Language("GitHub", "BranchSwitchFailed")
           EndIf
+          GitHub_RecordActivity(Language("GitHub", "SwitchBranchButton"), Bool(Result = #False), Output\s)
+          GitHub_RefreshStatus()
+          GitHub_ManagerStatus(Trim(Output\s), Bool(Result = #False))
         Case GitHub_RefreshButton
           GitHub_RefreshStatus()
         Case GitHub_CommitButton
           Result = GitHub_DoCommit(@Output)
+          If Result <> 0 And Trim(Output\s) = ""
+            Output\s = LanguagePattern("GitHub", "CommitFailedCode", "%CODE%", Str(Result))
+          EndIf
+          GitHub_RecordActivity(Language("GitHub", "CommitButton"), Result, Output\s)
           GitHub_RefreshStatus()
           If Result = 0
             GitHub_ManagerStatus(ReplaceString(Language("GitHub", "CommitSuccessStatus"), "%OUTPUT%", Trim(Output\s)))
           Else
-            If Trim(Output\s) = ""
-              Output\s = LanguagePattern("GitHub", "CommitFailedCode", "%CODE%", Str(Result))
-            EndIf
             GitHub_ManagerStatus(ReplaceString(Language("GitHub", "CommitFailedStatus"), "%OUTPUT%", Trim(Output\s)), #True)
           EndIf
         Case GitHub_FetchButton

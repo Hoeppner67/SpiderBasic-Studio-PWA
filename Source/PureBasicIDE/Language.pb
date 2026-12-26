@@ -2178,6 +2178,7 @@ DataSection
   Data$ "ActiveBranchLabel",      "Active branch: "
   Data$ "ConfiguredBranchLabel", "Configured branch: "
   Data$ "ChangesLabel",           "Changes:"
+  Data$ "ActivityLogLabel",       "Activity log (newest first):"
   Data$ "LastSyncLabel",          "Last synchronization status: "
   Data$ "NoSyncYet",              "No action in this session yet."
   Data$ "NoRepositoryStatus",     "No local Git repository detected. A repository can be initialized in the project folder."

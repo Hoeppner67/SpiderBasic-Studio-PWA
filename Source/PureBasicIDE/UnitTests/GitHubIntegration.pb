@@ -42,6 +42,30 @@ ProcedureUnit GitHubRemoteValidationRejectsCredentialsAndUrlDecorations()
   Assert(GitHub_RemoteIsSafe("https://github.com/owner/repository.git#fragment") = #False)
 EndProcedureUnit
 
+ProcedureUnit GitHubActivityLogKeepsNewestResultsAndOutput()
+  Protected Text$, i
+
+  ClearList(GitHub_ActivityLog())
+  GitHub_RecordActivity("Fetch", 0, "fetch output")
+  GitHub_RecordActivity("Push", 2, "push failed" + #NewLine + "details")
+  Text$ = GitHub_ActivityText()
+  Assert(FindString(Text$, "Push") < FindString(Text$, "Fetch"), "Newest action must appear first.")
+  Assert(FindString(Text$, "push failed" + #NewLine + "details") > 0, "Multiline output must be retained.")
+  Assert(FindString(Text$, LanguagePattern("GitHub", "LastActionFailed", "%ACTION%", "Push")) > 0)
+  GitHub_RecordActivity("Pull", 0, "")
+  Assert(FindString(GitHub_ActivityText(), Language("GitHub", "GitOperationSucceeded")) > 0)
+  GitHub_RecordActivity("Push", 3, "")
+  Assert(FindString(GitHub_ActivityText(), LanguagePattern("GitHub", "GitOperationFailedCode", "%CODE%", "3")) > 0)
+
+  For i = 1 To 100
+    GitHub_RecordActivity("Fetch", 0, "entry " + Str(i))
+  Next i
+  Assert(ListSize(GitHub_ActivityLog()) = 100)
+  Assert(FindString(GitHub_ActivityText(), "push failed") = 0, "Old entries must be discarded.")
+  ClearList(GitHub_ActivityLog())
+  AssertString(GitHub_ActivityText(), "")
+EndProcedureUnit
+
 ProcedureUnit GitHubRepositoryNameFollowsValidRemote()
   Protected Window
 

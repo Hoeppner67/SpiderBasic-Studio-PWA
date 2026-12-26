@@ -47,6 +47,7 @@ Status: ToolBarEx replaces the native main IDE toolbar. Native toolbars in the F
 - The adapter is included after `ThemeManagement.pb`, where the theme image services and toolbar configuration are available.
 - The SpiderBasic GitHub manager derives the repository name from a valid credential-free remote URL and stores it with the URL, preferred branch and project-relative local repository path in the `.sbp` file. Removing the IDE association leaves the local repository and its `origin` unchanged.
 - Git initialization, status, commit and branch switching are explicit manager actions. Direct synchronization fetches, performs a fast-forward-only pull, then pushes; local changes block pull/push, and push failures are reported as failures. No force-push or automatic conflict resolution is used.
+- The GitHub manager shows the newest Git operation results and output in its status pane, including the individual synchronization steps. Up to 100 entries are kept while the project remains open.
 - Before pull, direct synchronization or branch switching, the manager offers to save modified IDE buffers; declining or any remaining unsaved buffer aborts the operation.
 - Replacing an existing, different `origin` requires explicit confirmation before the remote or project association is changed.
 - Authentication is delegated to Git Credential Manager or SSH; credentials are not stored in the project configuration. Git integration is available only on Windows, with toolbar actions disabled on unsupported platforms.

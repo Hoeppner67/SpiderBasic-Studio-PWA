@@ -1362,6 +1362,7 @@ NoLocalRepository      = Aucun depot Git local n'est disponible.
 ActiveBranchLabel      = Branche active : 
 ConfiguredBranchLabel  = Branche configuree : 
 ChangesLabel           = Modifications :
+ActivityLogLabel       = Journal des operations (plus recentes en premier) :
 LastSyncLabel          = Etat de la derniere synchronisation : 
 NoSyncYet              = Aucune action dans cette session.
 NoRepositoryStatus     = Aucun depot Git local detecte. Un depot peut etre initialise dans le dossier du projet.

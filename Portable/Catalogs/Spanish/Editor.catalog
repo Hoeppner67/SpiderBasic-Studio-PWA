@@ -1249,6 +1249,7 @@ NoLocalRepository      = No hay un repositorio Git local disponible.
 ActiveBranchLabel      = Rama activa: 
 ConfiguredBranchLabel  = Rama configurada: 
 ChangesLabel           = Cambios:
+ActivityLogLabel       = Registro de operaciones (mas recientes primero):
 LastSyncLabel          = Estado de la ultima sincronizacion: 
 NoSyncYet              = Aun no hay acciones en esta sesion.
 NoRepositoryStatus     = No se detecto un repositorio Git local. Se puede inicializar uno en la carpeta del proyecto.
