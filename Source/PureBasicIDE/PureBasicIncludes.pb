@@ -144,6 +144,9 @@ CompilerEndIf
 XIncludeFile "Issues.pb"
 CompilerIf #SpiderBasic
   XIncludeFile "WebView.pb"
+  CompilerIf #CompileLinuxGtk2 = 0
+    XIncludeFile "ChatGPTIntegration.pb"
+  CompilerEndIf
 CompilerEndIf
 CompilerIf #SpiderBasic And #CompileWindows
   XIncludeFile "../../Modules/sbWebViewDiagnostics.pbi"

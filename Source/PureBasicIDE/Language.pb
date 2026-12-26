@@ -533,6 +533,8 @@ DataSection
   Data$ "Explorer",         "&Explorer"
   Data$ "ProcedureBrowser", "&Procedure Browser"
   Data$ "WebView",          "&WebView"
+  Data$ "ChatGPT",          "&AI Assistant"
+  Data$ "ChatGPTButton",    "AI"
   Data$ "Issues",           "&Issue Browser"
   Data$ "Templates",        "&Templates"
   Data$ "ProjectPanel",     "P&roject Panel"
@@ -565,6 +567,7 @@ DataSection
   
   Data$ "WebViewShort", "WebView"
   Data$ "WebViewLong",  "WebView / PWA-Test"
+  Data$ "ChatGPT",      "AI Assistant"
   Data$ "PwaTestLong",  "PWA-Test"
   Data$ "PwaTestOpen", "PWA-Datei öffnen"
   Data$ "PwaTestStop", "Test beenden"
@@ -2531,6 +2534,16 @@ DataSection
   Data$ "Notice",               "Notice"
   Data$ "WebViewCreateFailed",  "The diagnostics WebView could not be created."
   Data$ "LoadHtmlFirst",        "Please load an HTML file first."
+
+  ; ===================================================
+  ;- Group - ChatGPT
+  Data$ "_GROUP_",            "ChatGPT"
+  ; ===================================================
+  Data$ "Back",               "Back"
+  Data$ "Forward",            "Forward"
+  Data$ "Reload",             "Reload"
+  Data$ "Home",               "Provider home page"
+  Data$ "OpenBrowser",        "Open provider in external browser"
 
   ; ===================================================
   Data$ "_END_",              ""

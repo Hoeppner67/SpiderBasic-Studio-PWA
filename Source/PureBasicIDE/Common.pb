@@ -1246,6 +1246,7 @@ Enumeration 0
   CompilerIf #SpiderBasic
     #MENU_GitHubManager
     #MENU_GitHubSync
+    #MENU_ChatGPT
   CompilerEndIf
   
   ; For the "Space" option in the Toolbar, we add an empty icon.

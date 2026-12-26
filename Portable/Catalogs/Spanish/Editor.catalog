@@ -1,4 +1,4 @@
-;
+﻿;
 ; PureBasic IDE Language File
 ;
 
@@ -121,6 +121,8 @@ ColorPicker      = Selector de Color
 AsciiTable       = Tabla Ascii
 Explorer         = Explorador
 ProcedureBrowser = Procedure Browser
+ChatGPT          = Asistente de &IA
+ChatGPTButton    = IA
 ProjectPanel     = P&roject Panel
 Templates        = &Templates
 Diff             = C&ompare Files/Folders
@@ -128,6 +130,13 @@ AddTools         = Configurar Herramientas...
 Help             = Ayuda...
 ExternalHelp     = Ayuda externa
 About            = Acerca de...
+
+[ChatGPT]
+Back = Atrás
+Forward = Adelante
+Reload = Recargar
+Home = Página principal del proveedor
+OpenBrowser = Abrir proveedor en el navegador externo
 
 [ToolsPanel]
 ProcedureBrowserShort = Procedures
@@ -144,6 +153,7 @@ HelpToolShort         = Help
 HelpToolLong          = Help Tool
 WebViewShort = WebView
 WebViewLong  = WebView / Prueba PWA
+ChatGPT = Asistente de IA
 PwaTestLong  = Prueba PWA
 PwaTestOpen  = Abrir archivo PWA
 PwaTestStop  = Detener prueba

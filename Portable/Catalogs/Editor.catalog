@@ -122,6 +122,8 @@ ColorPicker       = &Color Picker
 AsciiTable        = &Character Table
 Explorer          = &Explorer
 ProcedureBrowser  = &Procedure Browser
+ChatGPT           = &AI Assistant
+ChatGPTButton     = AI
 Issues            = &Issue Browser
 Templates         = &Templates
 ProjectPanel      = P&roject Panel
@@ -131,6 +133,13 @@ Help              = &Help...
 UpdateCheck       = &Check for updates
 ExternalHelp      = &External Help
 About             = &About
+
+[ChatGPT]
+Back = Back
+Forward = Forward
+Reload = Reload
+Home = Provider home page
+OpenBrowser = Open provider in external browser
 
 [ToolsPanel]
 ProcedureBrowserShort = Procedures
@@ -147,6 +156,7 @@ HelpToolShort         = Help
 HelpToolLong          = Help Tool
 WebViewShort = WebView
 WebViewLong  = WebView / PWA Test
+ChatGPT = AI Assistant
 PwaTestLong  = PWA Test
 PwaTestOpen  = Open PWA file
 PwaTestStop  = Stop test

@@ -5,7 +5,11 @@
 ; --------------------------------------------------------------------------------------------
 
 CompilerIf #SpiderBasic
-  #NB_ToolbarMenuItems = 101-20 ; menu items specified in the datasection
+  CompilerIf #CompileLinuxGtk2 = 0
+    #NB_ToolbarMenuItems = 102-20 ; menu items specified in the datasection
+  CompilerElse
+    #NB_ToolbarMenuItems = 101-20
+  CompilerEndIf
 CompilerElse
   #NB_ToolbarMenuItems = 101 ; menu items specified in the datasection
 CompilerEndIf
@@ -494,6 +498,9 @@ DataSection
     Data.l #MENU_WebView:             Data$ "Menu:WebView"
     Data.l #MENU_GitHubManager:       Data$ "Menu:GitHubManager"
     Data.l #MENU_GitHubSync:          Data$ "Menu:GitHubSync"
+    CompilerIf #CompileLinuxGtk2 = 0
+      Data.l #MENU_ChatGPT:           Data$ "Menu:ChatGPT"
+    CompilerEndIf
   CompilerEndIf
   Data.l #MENU_AddTools:            Data$ "Menu:AddTools"
   

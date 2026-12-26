@@ -1,0 +1,118 @@
+; Tests for the ChatGPT toolbar command and ToolsPanel integration.
+
+CompilerIf Subsystem("Gtk2") = 0
+#SpiderBasic = 1
+PureUnitOptions(MainCode, ThreadOnly)
+XIncludeFile "TestEnvironment.pbi"
+
+ProcedureUnit ChatGPTToolbarButtonIsAvailableOnce()
+  Protected Window, Size, Index, PreviousCount = ToolbarItemCount
+
+  Window = OpenWindow(#PB_Any, 0, 0, 900, 120, "", #PB_Window_Invisible)
+  Assert(Window <> 0, "Could not create toolbar test window")
+  Assert(ToolbarMenuName$(#NB_ToolbarMenuItems) = "Menu:About", "Toolbar command registry count is incorrect")
+
+  For Size = 16 To 32 Step 8
+    Assert(ToolBarEx_Create(0, 0, 900, Window, Size))
+    Index = ToolBarEx_FindCommandIndex(#MENU_ChatGPT)
+    Assert(Index >= 0, "ChatGPT button is missing")
+    ToolBar::RemoveItem(ToolBarExGadget, Index)
+    Assert(ToolBarEx_FindCommandIndex(#MENU_ChatGPT) < 0, "ChatGPT button was added twice")
+    ToolBarEx_Free()
+  Next
+
+  ToolbarItemCount + 1
+  Toolbar(ToolbarItemCount)\Name$ = "Menu:ChatGPT"
+  Toolbar(ToolbarItemCount)\Action$ = "Menu:ChatGPT"
+  Assert(ToolBarEx_Create(0, 0, 900, Window, 16))
+  Index = ToolBarEx_FindCommandIndex(#MENU_ChatGPT)
+  Assert(Index >= 0, "Configured ChatGPT button is missing")
+  ToolBar::RemoveItem(ToolBarExGadget, Index)
+  Assert(ToolBarEx_FindCommandIndex(#MENU_ChatGPT) < 0, "Configured ChatGPT button was added twice")
+  ToolBarEx_Free()
+  ToolbarItemCount = PreviousCount
+  CloseWindow(Window)
+EndProcedureUnit
+
+ProcedureUnit ChatGPTMenuOpensSeparateWindowWithoutNetwork()
+  Protected *Entry.ToolsPanelEntry, OldMode = ToolsPanelMode, Window, OldURL$ = ChatGPT_CurrentURL$
+
+  ForEach AvailablePanelTools()
+    If AvailablePanelTools()\ToolID$ = "ChatGPT"
+      *Entry = @AvailablePanelTools()
+      Break
+    EndIf
+  Next
+  Assert(*Entry <> 0, "ChatGPT tool was not registered")
+  ToolsPanelMode = 0
+  ChatGPT_CurrentURL$ = "about:blank"
+  MainMenuEvent(#MENU_ChatGPT)
+  Window = *Entry\ToolWindowID
+  Assert(*Entry\IsSeparateWindow And IsWindow(Window), "The command did not open a tool window")
+  Assert(ChatGPT_IsOpen, "ChatGPT WebView was not created")
+  MainMenuEvent(#MENU_ChatGPT)
+  Assert(*Entry\ToolWindowID = Window, "Repeated activation created another window")
+
+  ChatGPT_DestroyFunction(*Entry)
+  CloseWindow(Window)
+  *Entry\ToolWindowID = -1
+  *Entry\IsSeparateWindow = 0
+  ToolsPanelMode = OldMode
+  ChatGPT_CurrentURL$ = OldURL$
+EndProcedureUnit
+
+ProcedureUnit ChatGPTMenuActivatesPanelWithoutNetwork()
+  Protected Window, *Entry.ToolsPanelEntry, *Added, Index, OldMode = ToolsPanelMode
+  Protected OldVisible = ToolsPanelVisible, OldAutoHide = ToolsPanelAutoHide, *OldTool = CurrentTool
+  Protected OldURL$ = ChatGPT_CurrentURL$
+
+  ForEach AvailablePanelTools()
+    If AvailablePanelTools()\ToolID$ = "ChatGPT"
+      *Entry = @AvailablePanelTools()
+      Break
+    EndIf
+  Next
+  Assert(*Entry <> 0, "ChatGPT tool was not registered")
+  Assert(*Entry\PanelTabOrder = 0, "ChatGPT should not open on startup by default")
+  Window = OpenWindow(#PB_Any, 0, 0, 400, 250, "", #PB_Window_Invisible)
+  Assert(Window <> 0, "Could not create panel test window")
+  Assert(PanelGadget(#GADGET_ToolsPanel, 0, 0, 350, 220))
+  ForEach UsedPanelTools()
+    AddGadgetItem(#GADGET_ToolsPanel, -1, "other")
+  Next
+  AddElement(UsedPanelTools())
+  UsedPanelTools() = *Entry
+  *Added = @UsedPanelTools()
+  Index = ListIndex(UsedPanelTools())
+  AddGadgetItem(#GADGET_ToolsPanel, -1, "AI")
+  ChatGPT_CurrentURL$ = "about:blank"
+  ChatGPT_CreateFunction(*Entry)
+  CloseGadgetList()
+  Assert(ChatGPT_IsOpen, "ChatGPT WebView was not created")
+  ToolsPanelMode = 1
+  ToolsPanelVisible = 0
+  ToolsPanelAutoHide = 0
+  CurrentTool = 0
+  MainMenuEvent(#MENU_ChatGPT)
+  Assert(GetGadgetState(#GADGET_ToolsPanel) = Index, "The command did not select the ChatGPT panel")
+  Assert(CurrentTool = *Entry)
+
+  ChatGPT_ResizeHandler(*Entry, 200, 200)
+  Assert(GadgetY(ChatGPT_ProviderGadget) < GadgetY(ChatGPT_BackGadget))
+  Assert(GadgetX(ChatGPT_OpenBrowserGadget) >= GadgetX(ChatGPT_HomeGadget) + GadgetWidth(ChatGPT_HomeGadget))
+  Assert(GadgetY(ChatGPT_WebView) >= GadgetY(ChatGPT_BackGadget) + GadgetHeight(ChatGPT_BackGadget))
+  ChatGPT_ResizeHandler(*Entry, 350, 200)
+  Assert(GadgetY(ChatGPT_ProviderGadget) = GadgetY(ChatGPT_BackGadget))
+  Assert(GadgetX(ChatGPT_OpenBrowserGadget) + GadgetWidth(ChatGPT_OpenBrowserGadget) <= 350)
+
+  ChatGPT_DestroyFunction(*Entry)
+  CloseWindow(Window)
+  ChangeCurrentElement(UsedPanelTools(), *Added)
+  DeleteElement(UsedPanelTools())
+  ToolsPanelMode = OldMode
+  ToolsPanelVisible = OldVisible
+  ToolsPanelAutoHide = OldAutoHide
+  CurrentTool = *OldTool
+  ChatGPT_CurrentURL$ = OldURL$
+EndProcedureUnit
+CompilerEndIf

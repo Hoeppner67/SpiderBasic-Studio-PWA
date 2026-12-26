@@ -4,7 +4,9 @@
 
 Ein zusätzlicher ToolsPanel-Tab stellt einen eingebetteten Browser für KI-Dienste bereit, die bei SpiderBasic-Entwicklung, Fehlersuche und Softwareentwicklung helfen. ChatGPT ist der Standardanbieter. Weitere vorbereitete Anbieter sind Claude, Google Gemini, DeepSeek und Qwen.
 
-Der vorbereitete Browser liegt in `Source/PureBasicIDE/ChatGPTIntegration.pb`. Er ist noch nicht eingebunden. Die Prompt-Aufbereitung und ihr IDE-Adapter sind dagegen für die native SpiderBasic-IDE-Konfiguration eingebunden; ein Menü oder Dialog ist noch nicht vorhanden.
+Der Browser in `Source/PureBasicIDE/ChatGPTIntegration.pb` ist in die native SpiderBasic-IDE-Konfiguration eingebunden. Die Schaltfläche **KI** in der Werkzeugleiste und **Werkzeuge → KI-Assistent** öffnen ihn. Ohne ausdrückliche Aufnahme in die Seitenleiste öffnet sich der Assistent in einem eigenen IDE-Fenster; vorhandene Seitenleisten-Einstellungen werden nicht verändert. Unter GTK2 steht die WebView-Schaltfläche nicht zur Verfügung.
+
+Die Prompt-Aufbereitung und ihr IDE-Adapter sind ebenfalls eingebunden. Ein Dialog zum Erstellen oder Kopieren von Prompts ist noch nicht vorhanden.
 
 ## Bereits vorbereitete Funktionen
 
@@ -16,14 +18,10 @@ Der vorbereitete Browser liegt in `Source/PureBasicIDE/ChatGPTIntegration.pb`. E
 - Provider-unabhängige Prompt-Aufbereitung in `Source/PureBasicIDE/ChatGPTPromptSupport.pb` (Erklärung, Fehlersuche, Review, Refactoring und Kompatibilität).
 - Bei einem Fehler beim Erstellen der vorbereiteten WebView zeigt der Entwurf eine Meldung; ein automatischer Browser-Fallback ist noch nicht implementiert.
 
-## Integrationsschritte für den Browser (noch nicht ausgeführt)
+## Noch offene Integrationsschritte für den Browser
 
-1. `ChatGPTIntegration.pb` in `PureBasicIncludes.pb` ausschließlich innerhalb von `CompilerIf #SpiderBasic` aufnehmen. Die Datei muss nach `ToolsPanel.pb`-Strukturen/Typdeklarationen und vor dem Programmstartcode eingebunden sein. Die vorhandenen ToolsPanel-Plugins werden derzeit vor `ToolsPanel.pb` inkludiert; deshalb ist die konkrete Include-Reihenfolge beim Aktivieren nochmals anhand der Compiler-Abhängigkeiten zu prüfen.
-2. Die Registrierung als `AvailablePanelTools()` muss genau einmal erfolgen. Keine zweite Registrierung an anderer Stelle ergänzen.
-3. Den Tab über die vorhandene ToolsPanel-Auswahl verfügbar machen; keine separate Hauptfenster- oder Menü-Infrastruktur parallel aufbauen.
-4. Provider-Auswahl dauerhaft in den IDE-Einstellungen speichern. Dafür die bestehenden Preference-Lese-/Schreibstellen verwenden, nicht beim Öffnen des Tabs eine eigene Preferences-Datei erzeugen.
-5. Die vorhandene WebView-Instanz bei Tab-Wechseln sauber zerstören und beim erneuten Öffnen mit dem zuletzt gewählten Anbieter wiederherstellen.
-6. Die bereits eingebundene Prompt-Aufbereitung bei der späteren UI-Anbindung über `ChatGPTPromptIDE.pb` verwenden.
+1. Die Provider-Auswahl gegebenenfalls dauerhaft in den vorhandenen IDE-Einstellungen speichern; derzeit gilt sie nur für die laufende Sitzung.
+2. Die bereits eingebundene Prompt-Aufbereitung bei der späteren UI-Anbindung über `ChatGPTPromptIDE.pb` verwenden.
 
 ## Geplante Quelltext- und Prompt-Übergabe
 
@@ -63,22 +61,21 @@ Der IDE-Adapter begrenzt beim Erstellen eines Prompts den ausdrücklich übergeb
 
 `ChatGPT_IDE_ReadSource(*Source, SelectionOnly, *Output)` liest auf ausdrücklichen Aufruf den aktuellen Scintilla-Inhalt oder die Auswahl. Der Rückgabewert unterscheidet Erfolg, fehlende Quelle, fehlenden Editor, Form-Entwurfsansicht, fehlende Auswahl, Speicherfehler und ungültigen Ausgabepuffer. In der Form-Codeansicht ist Lesen möglich; in der Entwurfsansicht wird kein möglicherweise veralteter Editorinhalt zurückgegeben. `ChatGPT_IDE_BuildPrompt()` verarbeitet nur explizit übergebene Strings. Es gibt keine automatische Übertragung oder Zwischenablage-Aktion und keine dauerhaft zu initialisierenden oder freizugebenden Ressourcen.
 
-## Noch offene technische Punkte vor der Aktivierung
+## Noch offene technische Punkte
 
 - Prüfen, ob die jeweilige Plattform-WebView die Anbieter-Webseiten mit deren Login-/Cookie-Anforderungen unterstützt. Ein externer Browser bleibt als Ausweichmöglichkeit erhalten.
 - Prüfen, ob WebViewGadget auf allen unterstützten SpiderBasic-IDE-Plattformen verfügbar ist; die bestehende GTK2-Bedingung für WebView beachten.
 - Provider-Präferenz in die bestehende Einstellungslogik aufnehmen.
-- Navigationsschaltflächen bei sehr schmalem ToolsPanel auf Überlappung prüfen und ggf. kompakter anordnen.
-- Lokalisierung der Tab-Beschriftung, Anbieter und Tooltips ergänzen.
+- Login- und Sitzungsverhalten der einzelnen Anbieter auf den unterstützten Plattformen prüfen.
 - Keine Provider-spezifischen DOM-Skripte oder automatischen Chat-Eingaben verwenden.
 
-## Späterer Abschlusstest (manuell durch den Benutzer)
+## Manueller Funktionstest
 
-Nach der späteren WebView- und UI-Anbindung ist folgender Test vorgesehen:
+Nach dem IDE-Build:
 1. IDE kompilieren und starten; `Source/PureBasicIDE/ChatGPTPromptSupport.pb` in der IDE öffnen.
-2. KI-Assistent-Tab öffnen; ChatGPT wird angezeigt.
+2. **KI** in der Werkzeugleiste oder **Werkzeuge → KI-Assistent** wählen; ChatGPT wird angezeigt.
 3. Anbieter wechseln und Startseite erneut aufrufen.
 4. Zurück/Vorwärts/Neu laden und externes Öffnen kurz prüfen.
-5. Tab schließen/erneut öffnen und nach Aktivierung die gespeicherte Anbieterauswahl prüfen.
+5. Fenster schließen und erneut öffnen. Die Anbieterauswahl bleibt während derselben IDE-Sitzung erhalten, wird aber noch nicht dauerhaft gespeichert.
 
 Der isolierte Adaptertest liegt in `Source/PureBasicIDE/UnitTests/ChatGPTPromptIDE.pb`. Für PureUnit muss der mitgelieferte Resident bereits in der verwendeten PureBasic-Umgebung eingerichtet sein.

@@ -309,6 +309,9 @@ Procedure CreateIDEMenu()
     
     CompilerIf #SpiderBasic
       ShortcutMenuItem(#MENU_WebView, "PWA-Diagnose")
+      CompilerIf #CompileLinuxGtk2 = 0
+        ShortcutMenuItem(#MENU_ChatGPT, Language("MenuItem", "ChatGPT"))
+      CompilerEndIf
     CompilerElse
       ShortcutMenuItem(#MENU_VisualDesigner , Language("MenuItem","VisualDesigner"))
     CompilerEndIf
@@ -1122,6 +1125,10 @@ Procedure MainMenuEvent(MenuItemID)
         
       Case #MENU_GitHubSync
         GitHub_Synchronize()
+      CompilerIf #CompileLinuxGtk2 = 0
+        Case #MENU_ChatGPT
+          ActivateTool("ChatGPT")
+      CompilerEndIf
     CompilerEndIf
     
     Case #MENU_New

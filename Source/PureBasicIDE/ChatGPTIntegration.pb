@@ -51,7 +51,7 @@ Procedure ChatGPT_SelectProvider(Provider.i)
   ChatGPT_SelectedProvider = Provider
   ChatGPT_CurrentURL$ = ChatGPT_ProviderURL(Provider)
 
-  If ChatGPT_WebView >= 0 And IsGadget(ChatGPT_WebView)
+  If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
     SetGadgetText(ChatGPT_WebView, ChatGPT_CurrentURL$)
   EndIf
 EndProcedure
@@ -60,7 +60,7 @@ EndProcedure
 Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
 
   ChatGPT_ProviderGadget = ComboBoxGadget(#PB_Any, 4, 4, 210, 25)
-  If ChatGPT_ProviderGadget >= 0
+  If ChatGPT_ProviderGadget
     AddGadgetItem(ChatGPT_ProviderGadget, -1, "ChatGPT")
     AddGadgetItem(ChatGPT_ProviderGadget, -1, "Claude")
     AddGadgetItem(ChatGPT_ProviderGadget, -1, "Google Gemini")
@@ -74,16 +74,21 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ChatGPT_ForwardGadget = ButtonGadget(#PB_Any, 0, 4, 27, 25, ">")
   ChatGPT_ReloadGadget = ButtonGadget(#PB_Any, 0, 4, 27, 25, "R")
   ChatGPT_HomeGadget = ButtonGadget(#PB_Any, 0, 4, 27, 25, "H")
-  ChatGPT_OpenBrowserGadget = ButtonImageGadget(#PB_Any, 0, 4, 25, 25, ImageID(#IMAGE_WebView_OpenBrowser))
+  If IsImage(#IMAGE_WebView_OpenBrowser)
+    ChatGPT_OpenBrowserGadget = ButtonImageGadget(#PB_Any, 0, 4, 25, 25, ImageID(#IMAGE_WebView_OpenBrowser))
+  Else
+    ChatGPT_OpenBrowserGadget = ButtonGadget(#PB_Any, 0, 4, 25, 25, "...")
+  EndIf
 
-  If ChatGPT_BackGadget >= 0 : GadgetToolTip(ChatGPT_BackGadget, "Zurück") : EndIf
-  If ChatGPT_ForwardGadget >= 0 : GadgetToolTip(ChatGPT_ForwardGadget, "Vorwärts") : EndIf
-  If ChatGPT_ReloadGadget >= 0 : GadgetToolTip(ChatGPT_ReloadGadget, "Neu laden") : EndIf
-  If ChatGPT_HomeGadget >= 0 : GadgetToolTip(ChatGPT_HomeGadget, "Startseite des Anbieters") : EndIf
+  If ChatGPT_BackGadget : GadgetToolTip(ChatGPT_BackGadget, Language("ChatGPT", "Back")) : EndIf
+  If ChatGPT_ForwardGadget : GadgetToolTip(ChatGPT_ForwardGadget, Language("ChatGPT", "Forward")) : EndIf
+  If ChatGPT_ReloadGadget : GadgetToolTip(ChatGPT_ReloadGadget, Language("ChatGPT", "Reload")) : EndIf
+  If ChatGPT_HomeGadget : GadgetToolTip(ChatGPT_HomeGadget, Language("ChatGPT", "Home")) : EndIf
+  If ChatGPT_OpenBrowserGadget : GadgetToolTip(ChatGPT_OpenBrowserGadget, Language("ChatGPT", "OpenBrowser")) : EndIf
 
   ; Independent from the SpiderBasic debugger WebView and its callbacks.
   ChatGPT_WebView = WebViewGadget(#PB_Any, 0, 33, 0, 0)
-  If ChatGPT_WebView >= 0
+  If ChatGPT_WebView
     ChatGPT_IsOpen = #True
     SetGadgetText(ChatGPT_WebView, ChatGPT_CurrentURL$)
   Else
@@ -97,7 +102,7 @@ EndProcedure
 
 Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
 
-  If ChatGPT_WebView >= 0 And IsGadget(ChatGPT_WebView)
+  If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
     FreeGadget(ChatGPT_WebView)
   EndIf
 
@@ -115,41 +120,50 @@ EndProcedure
 
 Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
 
-  Protected WebViewHeight, ProviderWidth, X
+  Protected WebViewHeight, ProviderWidth, X, ButtonY, WebViewY
 
-  ; Provider selector and navigation controls share one compact toolbar row.
-  ProviderWidth = PanelWidth - 165
-  If ProviderWidth < 120 : ProviderWidth = 120 : EndIf
+  If PanelWidth < 285
+    ProviderWidth = PanelWidth - 8
+    If ProviderWidth < 0 : ProviderWidth = 0 : EndIf
+    X = 4
+    ButtonY = 33
+    WebViewY = 62
+  Else
+    ProviderWidth = PanelWidth - 165
+    X = ProviderWidth + 8
+    ButtonY = 4
+    WebViewY = 33
+  EndIf
 
-  If ChatGPT_ProviderGadget >= 0 And IsGadget(ChatGPT_ProviderGadget)
+  If ChatGPT_ProviderGadget > 0 And IsGadget(ChatGPT_ProviderGadget)
     ResizeGadget(ChatGPT_ProviderGadget, 4, 4, ProviderWidth, 25)
   EndIf
 
-  X = ProviderWidth + 8
-  If ChatGPT_BackGadget >= 0 And IsGadget(ChatGPT_BackGadget)
-    ResizeGadget(ChatGPT_BackGadget, X, 4, 27, 25)
+  If ChatGPT_BackGadget > 0 And IsGadget(ChatGPT_BackGadget)
+    ResizeGadget(ChatGPT_BackGadget, X, ButtonY, 27, 25)
   EndIf
   X + 29
-  If ChatGPT_ForwardGadget >= 0 And IsGadget(ChatGPT_ForwardGadget)
-    ResizeGadget(ChatGPT_ForwardGadget, X, 4, 27, 25)
+  If ChatGPT_ForwardGadget > 0 And IsGadget(ChatGPT_ForwardGadget)
+    ResizeGadget(ChatGPT_ForwardGadget, X, ButtonY, 27, 25)
   EndIf
   X + 29
-  If ChatGPT_ReloadGadget >= 0 And IsGadget(ChatGPT_ReloadGadget)
-    ResizeGadget(ChatGPT_ReloadGadget, X, 4, 27, 25)
+  If ChatGPT_ReloadGadget > 0 And IsGadget(ChatGPT_ReloadGadget)
+    ResizeGadget(ChatGPT_ReloadGadget, X, ButtonY, 27, 25)
   EndIf
   X + 29
-  If ChatGPT_HomeGadget >= 0 And IsGadget(ChatGPT_HomeGadget)
-    ResizeGadget(ChatGPT_HomeGadget, X, 4, 27, 25)
+  If ChatGPT_HomeGadget > 0 And IsGadget(ChatGPT_HomeGadget)
+    ResizeGadget(ChatGPT_HomeGadget, X, ButtonY, 27, 25)
   EndIf
 
-  If ChatGPT_OpenBrowserGadget >= 0 And IsGadget(ChatGPT_OpenBrowserGadget)
-    ResizeGadget(ChatGPT_OpenBrowserGadget, PanelWidth - 27, 4, 25, 25)
+  X + 29
+  If ChatGPT_OpenBrowserGadget > 0 And IsGadget(ChatGPT_OpenBrowserGadget)
+    ResizeGadget(ChatGPT_OpenBrowserGadget, X, ButtonY, 25, 25)
   EndIf
 
-  If ChatGPT_WebView >= 0 And IsGadget(ChatGPT_WebView)
-    WebViewHeight = PanelHeight - 35
+  If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
+    WebViewHeight = PanelHeight - WebViewY
     If WebViewHeight < 0 : WebViewHeight = 0 : EndIf
-    ResizeGadget(ChatGPT_WebView, 0, 33, PanelWidth, WebViewHeight)
+    ResizeGadget(ChatGPT_WebView, 0, WebViewY, PanelWidth, WebViewHeight)
   EndIf
 
 EndProcedure
@@ -157,23 +171,23 @@ EndProcedure
 
 Procedure ChatGPT_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
 
-  If EventGadgetID = ChatGPT_ProviderGadget
+  If ChatGPT_ProviderGadget > 0 And EventGadgetID = ChatGPT_ProviderGadget
     ChatGPT_SelectProvider(GetGadgetState(ChatGPT_ProviderGadget))
-  ElseIf EventGadgetID = ChatGPT_BackGadget
-    If ChatGPT_WebView >= 0 And IsGadget(ChatGPT_WebView)
+  ElseIf ChatGPT_BackGadget > 0 And EventGadgetID = ChatGPT_BackGadget
+    If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
       WebViewExecuteScript(ChatGPT_WebView, "history.back();")
     EndIf
-  ElseIf EventGadgetID = ChatGPT_ForwardGadget
-    If ChatGPT_WebView >= 0 And IsGadget(ChatGPT_WebView)
+  ElseIf ChatGPT_ForwardGadget > 0 And EventGadgetID = ChatGPT_ForwardGadget
+    If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
       WebViewExecuteScript(ChatGPT_WebView, "history.forward();")
     EndIf
-  ElseIf EventGadgetID = ChatGPT_ReloadGadget
-    If ChatGPT_WebView >= 0 And IsGadget(ChatGPT_WebView)
+  ElseIf ChatGPT_ReloadGadget > 0 And EventGadgetID = ChatGPT_ReloadGadget
+    If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
       WebViewExecuteScript(ChatGPT_WebView, "location.reload();")
     EndIf
-  ElseIf EventGadgetID = ChatGPT_HomeGadget
+  ElseIf ChatGPT_HomeGadget > 0 And EventGadgetID = ChatGPT_HomeGadget
     ChatGPT_SelectProvider(ChatGPT_SelectedProvider)
-  ElseIf EventGadgetID = ChatGPT_OpenBrowserGadget
+  ElseIf ChatGPT_OpenBrowserGadget > 0 And EventGadgetID = ChatGPT_OpenBrowserGadget
     OpenSpiderWebBrowser(ChatGPT_CurrentURL$)
   EndIf
 
@@ -222,9 +236,9 @@ AvailablePanelTools()\PreferencesWidth     = 320
 AvailablePanelTools()\PreferencesHeight    = 80
 AvailablePanelTools()\NeedDestroyFunction  = 1
 AvailablePanelTools()\ToolID$              = "ChatGPT"
-AvailablePanelTools()\PanelTitle$          = "KI-Assistent"
-AvailablePanelTools()\ToolName$            = "KI-Assistent"
-AvailablePanelTools()\PanelTabOrder        = 6
+AvailablePanelTools()\PanelTitle$          = "ChatGPT"
+AvailablePanelTools()\ToolName$            = "ChatGPT"
+AvailablePanelTools()\PanelTabOrder        = 0
 AvailablePanelTools()\ToolWindowWidth      = 1100
 AvailablePanelTools()\ToolWindowHeight     = 760
 AvailablePanelTools()\ToolMinWindowWidth   = 640

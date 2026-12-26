@@ -123,11 +123,18 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, WindowNum.i, IconSize.i)
       Next a
     EndIf
 
-    If Found = #False
-      ImageNum = #IMAGE_ToolBar_Missing
-    EndIf
-
-    ToolBar::ImageButton(ToolBarExGadget, ImageNum, MenuID, "", "", ButtonFlags)
+    CompilerIf #SpiderBasic And #CompileLinuxGtk2 = 0
+      If MenuID = #MENU_ChatGPT And Found = #False
+        ToolBar::TextButton(ToolBarExGadget, Language("MenuItem", "ChatGPTButton"), MenuID)
+      Else
+    CompilerEndIf
+        If Found = #False
+          ImageNum = #IMAGE_ToolBar_Missing
+        EndIf
+        ToolBar::ImageButton(ToolBarExGadget, ImageNum, MenuID, "", "", ButtonFlags)
+    CompilerIf #SpiderBasic And #CompileLinuxGtk2 = 0
+      EndIf
+    CompilerEndIf
     Index = ToolBar::GetIndex(ToolBarExGadget, MenuID)
     If Index >= 0 And ToolTip$ <> ""
       ToolBar::ToolTip(ToolBarExGadget, Index, RemoveString(ToolTip$, "&"))
@@ -170,6 +177,14 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, WindowNum.i, IconSize.i)
       Index = ToolBar::GetIndex(ToolBarExGadget, #MENU_GitHubSync)
       ToolBar::ToolTip(ToolBarExGadget, Index, Language("GitHub", "SyncButton"))
     EndIf
+
+    CompilerIf #CompileLinuxGtk2 = 0
+      If ToolBarEx_FindCommandIndex(#MENU_ChatGPT) < 0
+        ToolBar::TextButton(ToolBarExGadget, Language("MenuItem", "ChatGPTButton"), #MENU_ChatGPT)
+        Index = ToolBar::GetIndex(ToolBarExGadget, #MENU_ChatGPT)
+        ToolBar::ToolTip(ToolBarExGadget, Index, RemoveString(Language("MenuItem", "ChatGPT"), "&"))
+      EndIf
+    CompilerEndIf
   CompilerEndIf
 
   ToolBar::DisableRedraw(ToolBarExGadget, #False)
