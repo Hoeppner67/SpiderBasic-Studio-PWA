@@ -1,17 +1,51 @@
 # Deutsche SpiderBasic-Hilfe
 
-Dieser Ordner enthält die eigenständige deutsche HTML-Hilfe für SpiderBasic Studio PWA.
+Eigenständige, lokal/offline nutzbare HTML-Testfassung der SpiderBasic-Hilfe.
 
-## Einstieg
-- `index.html`: lokal/offline nutzbare Hilfe mit Inhaltsverzeichnis und clientseitiger Volltextsuche.
+## Teststart
 
-## Status
-Die erste Grundausgabe enthält die übersetzten Abschnitte Einführung, Hauptmerkmale, Installation, Systemanforderungen und Nutzungsbedingungen. Die Systemanforderungen sind ausdrücklich als historische Angaben des englischen Originals gekennzeichnet.
+1. Repository auf den Branch `feature/spiderbasic-deutsche-hilfe` wechseln bzw. diesen Branch auschecken.
+2. Den Ordner `Source/Documentation/SpiderBasic/Deutsch/` öffnen.
+3. Im Repository-Stammverzeichnis `Tests\\Start-GermanHelp.cmd` doppelklicken. Alternativ `index.html` direkt mit Chromium, Chrome oder Edge öffnen.
+4. Über das Inhaltsverzeichnis eine Referenzseite öffnen und die Suche testen. Die Suche filtert die Seitenliste und die Inhalte der Startseite; sie lädt keine Daten aus dem Internet.
 
-Die vollständige Befehls- und Bibliotheksreferenz wird in weiteren Übersetzungsschritten ergänzt. Die englischen Originaldateien unter `English/` werden nicht verändert. SpiderBasic-Befehle, Parameter, Konstanten und Codebeispiele bleiben in ihrer Originalschreibweise.
+Ein lokaler Webserver ist für den ersten Test nicht erforderlich. Alle HTML-Seiten verwenden relative Links, eingebettetes CSS und JavaScript. Es werden keine externen Skripte, Stylesheets, Schriftarten oder sonstigen Ressourcen nachgeladen.
 
-## Technische Vorgaben
-- Reines HTML, CSS und JavaScript ohne externe Abhängigkeiten.
-- Keine Netzwerkanfragen; die Suche funktioniert offline.
-- Geeignet zum Öffnen über `file://` in Chromium/WebView.
-- UTF-8.
+## Test mit SpiderBasic Studio PWA
+
+Die Hilfe liegt als statische HTML-Ausgabe unter diesem Ordner. Für einen WebView-Test kann der Ordner als lokaler Inhalt bereitgestellt werden. Als Startdatei ist `index.html` zu verwenden. Die Hilfe ist nicht vom Debugger-WebView abhängig und benötigt keine PWA-Installation.
+
+## Umfang der Testfassung
+
+Derzeit sind 19 HTML-Seiten einschließlich Startseite vorhanden. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
+
+- String, Mathematik, Datum/Zeit
+- Dateisystem, Dateien, JSON, Datenbank
+- Reguläre Ausdrücke, HTTP, WebSocket
+- Zwischenablage, Sortierung, Runtime und System
+
+Die deutsche Fassung ist eine Arbeits- und Testversion, noch keine vollständige Übersetzung sämtlicher englischer SpiderBasic-Dokumentationsdateien. Noch nicht übertragene Bibliotheken sind nicht als vollständig dokumentiert zu verstehen. Die Funktionssignaturen in den bereits angelegten Referenzseiten wurden gegen die zugehörigen englischen Quelldateien abgeglichen. Nicht alle englischen Detailtexte, Querverweise und Beispielprogramme sind bereits übertragen.
+
+## Automatischer Strukturtest
+
+Im Repository-Stammverzeichnis PowerShell ausführen:
+
+```powershell
+.TestsTest-GermanHelp.ps1
+```
+
+Der Test prüft:
+- vorhandene HTML-Dateien und UTF-8-/Deutsch-Kennzeichnung,
+- lokale Links und Sprungmarken,
+- doppelte HTML-IDs,
+- externe Ressourcen-Einbindungen,
+- die abgeglichene Anzahl der Funktionen der zuletzt ergänzten acht Bibliotheksseiten.
+
+Der Test ist ein Strukturtest. Er ersetzt nicht den visuellen Test in Chromium/WebView und keine fachliche Prüfung der Übersetzungen.
+
+## Grundsätze
+
+- Die englischen Originaldateien unter `English/` bleiben unverändert.
+- Befehlsnamen, Parameter, Konstanten und Codeelemente werden nicht übersetzt.
+- Keine externen CDN- oder Netzwerkabhängigkeiten.
+- Die Ausgabe ist für Chromium/WebView und die lokale Offline-Nutzung ausgelegt.

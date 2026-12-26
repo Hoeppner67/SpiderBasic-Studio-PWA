@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Deutsche Referenz der SpiderBasic-Mathematikbibliothek mit Funktionen für Trigonometrie, Logarithmen, Zufallszahlen und numerische Sonderwerte."><title>Mathematikbibliothek – SpiderBasic Hilfe</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Segoe UI",sans-serif}header{padding:24px clamp(18px,5vw,64px);background:var(--panel);border-bottom:1px solid var(--line)}h1{margin:0;font-size:clamp(1.6rem,3vw,2.2rem)}header p{margin:4px 0 0;color:var(--muted)}main{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,900px);gap:24px;max-width:1260px;margin:24px auto;padding:0 20px}nav,.content{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}nav{align-self:start;position:sticky;top:16px}nav a{display:block;color:var(--accent);text-decoration:none;padding:4px 0}nav a:hover{text-decoration:underline}h2{font-size:1.3rem;margin-top:1.8em}h2:first-child{margin-top:0}h3{font-size:1.04rem;margin-bottom:.3em}article{padding:4px 0 16px;border-bottom:1px solid var(--line);scroll-margin-top:16px}code{font-family:ui-monospace,Consolas,monospace;background:var(--bg);padding:2px 5px;border-radius:4px}.signature{font-family:ui-monospace,Consolas,monospace;color:var(--accent);overflow-wrap:anywhere}.note{padding:12px 14px;background:var(--bg);border-left:3px solid var(--accent);border-radius:4px;color:var(--muted)}footer{max-width:1260px;margin:auto;padding:10px 20px 30px;color:var(--muted);font-size:.85rem}@media(max-width:760px){main{grid-template-columns:1fr}nav{position:static}}
+</style></head><body><header><h1>Mathematikbibliothek</h1><p>SpiderBasic – Deutsche Befehlsreferenz</p></header><main><nav aria-label="Inhaltsverzeichnis"><strong>Inhaltsverzeichnis</strong><a href="index.html">← Zur Hilfe-Startseite</a><a href="#grundlagen">Grundlagen</a><a href="#trig">Trigonometrie</a><a href="#hyper">Hyperbolische Funktionen</a><a href="#log">Exponential- und Logarithmusfunktionen</a><a href="#zahlen">Ganzzahl- und Rundungsfunktionen</a><a href="#sonder">Sonderwerte</a><a href="#zufall">Zufallszahlen</a></nav><section class="content">
+<article id="grundlagen"><h2>Grundlagen</h2><p>Die Mathematikbibliothek stellt grundlegende mathematische Funktionen bereit. Die meisten Funktionen arbeiten mit <code>Float</code>- oder <code>Double</code>-Werten (Suffixe <code>.f</code> beziehungsweise <code>.d</code>). Wird ein Double-Wert als Eingabe oder Ausgabe verwendet, rechnet die Funktion automatisch mit doppelter Genauigkeit.</p><p class="note">Winkel werden bei den trigonometrischen Funktionen grundsätzlich im Bogenmaß (Radiant) angegeben. Mit <code>Degree()</code> und <code>Radian()</code> kann zwischen Grad und Bogenmaß umgerechnet werden. Bei <code>Abs()</code> ist zu beachten, dass sehr große Ganzzahlen wegen möglicher Genauigkeitsverluste nicht zuverlässig verarbeitet werden.</p></article>
+<article id="trig"><h2>Trigonometrische Funktionen</h2>
+<h3 id="cos"><code>Cos(Angle.f)</code> und <code>Sin(Angle.f)</code></h3><p>Berechnen Kosinus beziehungsweise Sinus eines Winkels im Bogenmaß. Beide Ergebnisse liegen zwischen −1 und +1.</p>
+<h3 id="tan"><code>Tan(Angle.f)</code></h3><p>Berechnet den Tangens des angegebenen Winkels im Bogenmaß.</p>
+<h3 id="acos"><code>ACos(Value.f)</code>, <code>ASin(Value.f)</code> und <code>ATan(Value.f)</code></h3><p>Berechnen Arkuskosinus, Arkussinus und Arkustangens. Für <code>ACos()</code> und <code>ASin()</code> muss der Eingabewert im Bereich −1 bis +1 liegen. <code>ATan()</code> akzeptiert Werte außerhalb dieses Bereichs.</p>
+<h3 id="atan2"><code>ATan2(x.f, y.f)</code></h3><p>Ermittelt den Winkel einer Richtung anhand ihrer x- und y-Komponenten. Das Vorzeichen beider Werte wird berücksichtigt, sodass der Winkel dem richtigen Quadranten zugeordnet wird. Das Ergebnis liegt zwischen −<code>#PI</code> und +<code>#PI</code>; bei zwei Nullwerten wird 0 zurückgegeben.</p>
+<h3 id="winkel"><code>Degree(Angle.f)</code> und <code>Radian(Angle.f)</code></h3><p>Wandeln einen Winkel von Bogenmaß in Grad beziehungsweise von Grad in Bogenmaß um. Es findet keine automatische Normalisierung auf einen bestimmten Winkelbereich statt.</p></article>
+<article id="hyper"><h2>Hyperbolische Funktionen</h2>
+<h3><code>CosH(Angle.f)</code>, <code>SinH(Angle.f)</code> und <code>TanH(Angle.f)</code></h3><p>Berechnen den hyperbolischen Kosinus, Sinus und Tangens.</p>
+<h3><code>ACosH(Value.f)</code>, <code>ASinH(Value.f)</code> und <code>ATanH(Value.f)</code></h3><p>Berechnen die inversen hyperbolischen Funktionen. Für <code>ACosH()</code> muss der Eingabewert mindestens 1 sein. <code>ATanH()</code> erwartet Werte strikt zwischen −1 und +1; für <code>ASinH()</code> ist der Wertebereich nicht eingeschränkt.</p></article>
+<article id="log"><h2>Exponential- und Logarithmusfunktionen</h2>
+<h3><code>Exp(Number.f)</code></h3><p>Berechnet die Exponentialfunktion e hoch <code>Number</code>. Sie ist die Umkehrfunktion von <code>Log()</code>.</p>
+<h3><code>Log(Number.f)</code></h3><p>Berechnet den natürlichen Logarithmus des angegebenen Wertes.</p>
+<h3><code>Log10(Number.f)</code></h3><p>Berechnet den Logarithmus zur Basis 10.</p>
+<h3><code>Pow(Number.f, Power.f)</code></h3><p>Berechnet <code>Number</code> hoch <code>Power</code>.</p>
+<h3><code>Sqr(Number.f)</code></h3><p>Berechnet die Quadratwurzel des angegebenen Wertes.</p></article>
+<article id="zahlen"><h2>Ganzzahl-, Vorzeichen- und Rundungsfunktionen</h2>
+<h3><code>Abs(Number.f)</code></h3><p>Gibt den Absolutwert zurück. Das Ergebnis ist nicht negativ.</p>
+<h3><code>Int(Number.f)</code> und <code>IntQ(Number.f)</code></h3><p>Schneiden den Nachkommaanteil ab, ohne zu runden. <code>Int()</code> liefert einen Integer, <code>IntQ()</code> einen Quad-Wert und eignet sich damit für größere Ganzzahlergebnisse.</p>
+<h3><code>Mod(Number.f, Divisor.f)</code></h3><p>Berechnet den Rest einer Division.</p>
+<h3><code>Round(Number.f, Mode)</code></h3><p>Rundet den Wert entsprechend dem angegebenen Modus. Für <code>Mode</code> sind die von SpiderBasic definierten Rundungskonstanten zu verwenden.</p>
+<h3><code>Sign(Number.f)</code></h3><p>Ermittelt das Vorzeichen einer Zahl.</p></article>
+<article id="sonder"><h2>Spezielle numerische Werte</h2>
+<h3><code>Infinity()</code></h3><p>Gibt den speziellen Gleitkommawert für positive Unendlichkeit zurück. Negative Unendlichkeit lässt sich durch Voranstellen eines Minuszeichens bilden.</p>
+<h3><code>IsInfinity(Value.f)</code></h3><p>Liefert einen Wert ungleich null, wenn die Eingabe positive oder negative Unendlichkeit darstellt; andernfalls 0.</p>
+<h3><code>NaN()</code></h3><p>Gibt den speziellen Gleitkommawert „Not a Number“ zurück.</p>
+<h3><code>IsNaN(Value.f)</code></h3><p>Prüft, ob der angegebene Wert „Not a Number“ darstellt.</p></article>
+<article id="zufall"><h2>Zufallszahlen</h2>
+<h3><code>Random(Maximum [, Minimum])</code></h3><p>Liefert eine Zufallszahl innerhalb des durch die Parameter festgelegten Bereichs. Ohne optionalen Mindestwert beginnt der Bereich beim Standardminimum der Funktion.</p>
+<h3><code>RandomSeed(Value)</code></h3><p>Legt den Startwert des Zufallszahlengenerators fest. Derselbe Startwert ermöglicht reproduzierbare Zufallsfolgen.</p></article>
+<article><h2>Beispiel</h2><pre><code>Angle.f = 45
+Debug Sin(Radian(Angle))
+Debug Degree(ATan(1))
+Debug Abs(-12.5)
+Debug Sqr(25)
+Debug Pow(2, 8)</code></pre><p>Die Beispiele zeigen die Verwendung der Funktionen; die Befehlsnamen und Syntax entsprechen dem Original.</p></article>
+</section></main><footer>Deutsche Arbeitsfassung auf Grundlage von <code>English/Math.txt</code>. Originalbefehle und Syntax bleiben unverändert.</footer></body></html>
