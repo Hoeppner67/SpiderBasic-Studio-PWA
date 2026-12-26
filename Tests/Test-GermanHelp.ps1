@@ -14,7 +14,7 @@ function Assert-Check([bool]$Condition, [string]$Message) {
 }
 
 $htmlFiles = @(Get-ChildItem -LiteralPath $HelpRoot -Filter "*.html" -File -Recurse)
-Assert-Check ($htmlFiles.Count -eq 24) "Erwartet werden 24 HTML-Seiten, gefunden wurden $($htmlFiles.Count)."
+Assert-Check (${htmlFiles.Count} -eq 25) "Erwartet werden 25 HTML-Seiten, gefunden wurden $($htmlFiles.Count)."
 
 foreach ($file in $htmlFiles) {
   $content = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
@@ -65,7 +65,7 @@ foreach ($file in $htmlFiles) {
 $indexPath = Join-Path $HelpRoot "index.html"
 if (Test-Path -LiteralPath $indexPath) {
   $indexContent = Get-Content -LiteralPath $indexPath -Raw -Encoding UTF8
-  foreach ($page in @("sprachreferenz.html", "kontrollstrukturen.html", "prozeduren_strukturen.html", "container.html", "strings.html", "mathematik.html", "datum_zeit.html", "dateisystem.html", "dateien.html", "json.html", "datenbank.html", "regulaere_ausdruecke.html", "http.html", "websocket.html", "zwischenablage.html", "sortierung.html", "runtime.html", "system.html", "befehlsindex.html", "befehle_a_h.html", "befehle_i_m.html", "befehle_n_s.html", "befehle_t_z.html")) {
+  foreach ($page in @("sprachreferenz.html", "kontrollstrukturen.html", "prozeduren_strukturen.html", "container.html", "strings.html", "mathematik.html", "datum_zeit.html", "dateisystem.html", "dateien.html", "json.html", "datenbank.html", "regulaere_ausdruecke.html", "http.html", "websocket.html", "zwischenablage.html", "sortierung.html", "runtime.html", "system.html", "befehlsindex.html", "befehle_a_h.html", "befehle_i_m.html", "befehle_n_s.html", "befehle_t_z.html", "window.html")) {
     Assert-Check ($indexContent.Contains($page)) "index.html: '$page' ist nicht verlinkt."
   }
 }
@@ -83,6 +83,7 @@ $expected = @{
   "sortierung.html" = 4
   "runtime.html" = 7
   "system.html" = 14
+  "window.html" = 41
 }
 foreach ($entry in $expected.GetEnumerator()) {
   $filePath = Join-Path $HelpRoot $entry.Key
