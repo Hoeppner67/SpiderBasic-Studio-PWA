@@ -17,14 +17,14 @@ Die Hilfe liegt als statische HTML-Ausgabe unter diesem Ordner. Für einen WebVi
 
 ## Umfang der Testfassung
 
-Derzeit sind 24 HTML-Seiten einschließlich Startseite und Befehlsindex vorhanden. Der alphabetische Befehlsindex umfasst 676 Funktionssignaturen aus allen 46 offiziellen Bibliotheksdateien. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
+Derzeit sind 25 HTML-Seiten einschließlich Startseite und Befehlsindex vorhanden. Der alphabetische Befehlsindex umfasst 676 Funktionssignaturen aus allen 46 offiziellen Bibliotheksdateien. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
 
 - String, Mathematik, Datum/Zeit
 - Dateisystem, Dateien, JSON, Datenbank
 - Reguläre Ausdrücke, HTTP, WebSocket
-- Zwischenablage, Sortierung, Runtime und System
+- Zwischenablage, Sortierung, Runtime, System und Window (41 detailliert erläuterte Befehle)
 
-Die deutsche Fassung ist eine Arbeits- und Testversion, noch keine vollständige Übersetzung sämtlicher englischer SpiderBasic-Dokumentationsdateien. Noch nicht übertragene Bibliotheken sind nicht als vollständig dokumentiert zu verstehen. Der vollständige Befehlsindex wurde aus den 46 offiziellen englischen Bibliotheksdateien unter `English/` erzeugt. Er enthält alle dort mit `@Function` definierten 676 Funktionssignaturen. Die deutschen Detailbeschreibungen, Parametererläuterungen, Querverweise und Beispielprogramme sind dagegen noch nicht für jede Bibliothek übertragen; der Index ersetzt diese Detaildokumentation nicht.
+Die deutsche Fassung ist eine Arbeits- und Testversion, noch keine vollständige Übersetzung sämtlicher englischer SpiderBasic-Dokumentationsdateien. Noch nicht übertragene Bibliotheken sind nicht als vollständig dokumentiert zu verstehen. Der vollständige Befehlsindex wurde aus den 46 offiziellen englischen Bibliotheksdateien unter `English/` erzeugt. Er enthält alle dort mit `@Function` definierten 676 Funktionssignaturen. Für die Window-Bibliothek liegt jetzt eine eigenständige deutsche Detailreferenz mit Beschreibungen und Parametererläuterungen zu allen 41 Befehlen vor. Die Detailbeschreibungen, Parametererläuterungen, Querverweise und Beispielprogramme sind für die übrigen Bibliotheken noch nicht vollständig übertragen; der Index ersetzt diese Detaildokumentation nicht.
 
 ## Automatischer Strukturtest
 
@@ -39,7 +39,7 @@ Der Test prüft:
 - lokale Links und Sprungmarken,
 - doppelte HTML-IDs,
 - externe Ressourcen-Einbindungen,
-- die abgeglichene Anzahl der Funktionen der zuletzt ergänzten acht Bibliotheksseiten.
+- die abgeglichene Anzahl der Funktionen der bereits übertragenen Bibliotheksseiten sowie die 41 Window-Einträge.
 
 Der Test ist ein Strukturtest. Er ersetzt nicht den visuellen Test in Chromium/WebView und keine fachliche Prüfung der Übersetzungen.
 
