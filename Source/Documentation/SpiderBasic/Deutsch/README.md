@@ -17,7 +17,7 @@ Die Hilfe liegt als statische HTML-Ausgabe unter diesem Ordner. Für einen WebVi
 
 ## Umfang der Testfassung
 
-Derzeit sind 25 HTML-Seiten einschließlich Startseite und Befehlsindex vorhanden. Der alphabetische Befehlsindex umfasst 676 Funktionssignaturen aus allen 46 offiziellen Bibliotheksdateien. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
+Derzeit sind 26 HTML-Seiten einschließlich Startseite und Befehlsindex vorhanden. Der alphabetische Befehlsindex umfasst 676 Funktionssignaturen aus allen 46 offiziellen Bibliotheksdateien. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
 
 - Gadget (73 Befehle), String, Mathematik, Datum/Zeit
 - Dateisystem, Dateien, JSON, Datenbank
