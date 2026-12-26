@@ -4,7 +4,7 @@
 
 Ein zusätzlicher ToolsPanel-Tab stellt einen eingebetteten Browser für KI-Dienste bereit, die bei SpiderBasic-Entwicklung, Fehlersuche und Softwareentwicklung helfen. ChatGPT ist der Standardanbieter. Weitere vorbereitete Anbieter sind Claude, Google Gemini, DeepSeek und Qwen.
 
-Die aktuelle Implementierung liegt in `Source/PureBasicIDE/ChatGPTIntegration.pb`. Sie ist bewusst noch nicht in `PureBasicIncludes.pb` eingebunden und wird daher nicht Bestandteil des normalen IDE-Builds.
+Der vorbereitete Browser liegt in `Source/PureBasicIDE/ChatGPTIntegration.pb`. Er ist noch nicht eingebunden. Die Prompt-Aufbereitung und ihr IDE-Adapter sind dagegen für die native SpiderBasic-IDE-Konfiguration eingebunden; ein Menü oder Dialog ist noch nicht vorhanden.
 
 ## Bereits vorbereitete Funktionen
 
@@ -14,16 +14,16 @@ Die aktuelle Implementierung liegt in `Source/PureBasicIDE/ChatGPTIntegration.pb
 - Öffnen der aktuellen Anbieter-URL im externen Standardbrowser.
 - ToolsPanel-Create-, Destroy-, Resize- und Event-Handler.
 - Provider-unabhängige Prompt-Aufbereitung in `Source/PureBasicIDE/ChatGPTPromptSupport.pb` (Erklärung, Fehlersuche, Review, Refactoring und Kompatibilität).
-- Browser-Fallback bei späterer WebView-Erstellung; die bestehende IDE-WebView bleibt davon unabhängig.
+- Bei einem Fehler beim Erstellen der vorbereiteten WebView zeigt der Entwurf eine Meldung; ein automatischer Browser-Fallback ist noch nicht implementiert.
 
-## Integrationsschritte (noch nicht ausführen)
+## Integrationsschritte für den Browser (noch nicht ausgeführt)
 
 1. `ChatGPTIntegration.pb` in `PureBasicIncludes.pb` ausschließlich innerhalb von `CompilerIf #SpiderBasic` aufnehmen. Die Datei muss nach `ToolsPanel.pb`-Strukturen/Typdeklarationen und vor dem Programmstartcode eingebunden sein. Die vorhandenen ToolsPanel-Plugins werden derzeit vor `ToolsPanel.pb` inkludiert; deshalb ist die konkrete Include-Reihenfolge beim Aktivieren nochmals anhand der Compiler-Abhängigkeiten zu prüfen.
 2. Die Registrierung als `AvailablePanelTools()` muss genau einmal erfolgen. Keine zweite Registrierung an anderer Stelle ergänzen.
 3. Den Tab über die vorhandene ToolsPanel-Auswahl verfügbar machen; keine separate Hauptfenster- oder Menü-Infrastruktur parallel aufbauen.
 4. Provider-Auswahl dauerhaft in den IDE-Einstellungen speichern. Dafür die bestehenden Preference-Lese-/Schreibstellen verwenden, nicht beim Öffnen des Tabs eine eigene Preferences-Datei erzeugen.
 5. Die vorhandene WebView-Instanz bei Tab-Wechseln sauber zerstören und beim erneuten Öffnen mit dem zuletzt gewählten Anbieter wiederherstellen.
-6. Die Prompt-Aufbereitung aus `ChatGPTPromptSupport.pb` bei der späteren UI-Anbindung verwenden; die Funktionen sind absichtlich noch nicht in den IDE-Build eingebunden.
+6. Die bereits eingebundene Prompt-Aufbereitung bei der späteren UI-Anbindung über `ChatGPTPromptIDE.pb` verwenden.
 
 ## Geplante Quelltext- und Prompt-Übergabe
 
@@ -47,7 +47,7 @@ Die Prompt-Aufbereitung nimmt ausschließlich explizit übergebene Strings entge
 - Externe Anbieter werden ausschließlich über deren offizielle HTTPS-Webseiten geöffnet.
 - Die IDE soll nicht versuchen, Login, Cookies oder Anbieter-Sitzungen auszulesen oder zu verwalten.
 
-## Vorbereitete, noch nicht integrierte Prompt-Bausteine
+## Eingebundene Prompt-Bausteine
 
 `ChatGPTPromptSupport.pb` stellt bereit:
 
@@ -59,7 +59,9 @@ Die Prompt-Aufbereitung nimmt ausschließlich explizit übergebene Strings entge
 - `ChatGPT_ProviderName(Provider)` – zentrale Anzeigenamen der vorbereiteten Anbieter.
 - `ChatGPT_ProviderPreferenceKey()` und `ChatGPT_PromptLimitPreferenceKey()` – stabile Schlüssel für die spätere Speicherung in den vorhandenen IDE-Einstellungen.
 
-Der Standardumfang für übernommene Textdaten beträgt 24.000 Zeichen; der spätere Einstellungsbereich ist auf 2.000 bis 100.000 Zeichen begrenzt. Kürzungen werden im Prompt sichtbar markiert. Die Datei enthält keine Editor-Abhängigkeiten und führt keine Datei-, Netzwerk- oder Clipboard-Aktionen aus. Sie kann daher später kontrolliert in die Integration aufgenommen werden. Der Aufrufer muss den Inhalt bewusst bereitstellen.
+Der IDE-Adapter begrenzt beim Erstellen eines Prompts den ausdrücklich übergebenen Quelltext standardmäßig auf 24.000 UTF-16-Codeeinheiten; der übergebene Grenzwert wird auf 2.000 bis 100.000 begrenzt. Diagnose und Frage sowie der Gesamtprompt werden dadurch nicht begrenzt. Kürzungen werden im Prompt sichtbar markiert; ein Unicode-Surrogatpaar wird dabei nicht geteilt. Das ursprüngliche Modul enthält keine Editor-Abhängigkeiten und führt keine Datei-, Netzwerk- oder Clipboard-Aktionen aus.
+
+`ChatGPT_IDE_ReadSource(*Source, SelectionOnly, *Output)` liest auf ausdrücklichen Aufruf den aktuellen Scintilla-Inhalt oder die Auswahl. Der Rückgabewert unterscheidet Erfolg, fehlende Quelle, fehlenden Editor, Form-Entwurfsansicht, fehlende Auswahl, Speicherfehler und ungültigen Ausgabepuffer. In der Form-Codeansicht ist Lesen möglich; in der Entwurfsansicht wird kein möglicherweise veralteter Editorinhalt zurückgegeben. `ChatGPT_IDE_BuildPrompt()` verarbeitet nur explizit übergebene Strings. Es gibt keine automatische Übertragung oder Zwischenablage-Aktion und keine dauerhaft zu initialisierenden oder freizugebenden Ressourcen.
 
 ## Noch offene technische Punkte vor der Aktivierung
 
@@ -70,13 +72,13 @@ Der Standardumfang für übernommene Textdaten beträgt 24.000 Zeichen; der spä
 - Lokalisierung der Tab-Beschriftung, Anbieter und Tooltips ergänzen.
 - Keine Provider-spezifischen DOM-Skripte oder automatischen Chat-Eingaben verwenden.
 
-## Abschlusstest (manuell durch den Benutzer)
+## Späterer Abschlusstest (manuell durch den Benutzer)
 
-Ein einziger gezielter Abschlusstest genügt:
-1. IDE kompilieren und starten.
+Nach der späteren WebView- und UI-Anbindung ist folgender Test vorgesehen:
+1. IDE kompilieren und starten; `Source/PureBasicIDE/ChatGPTPromptSupport.pb` in der IDE öffnen.
 2. KI-Assistent-Tab öffnen; ChatGPT wird angezeigt.
 3. Anbieter wechseln und Startseite erneut aufrufen.
 4. Zurück/Vorwärts/Neu laden und externes Öffnen kurz prüfen.
 5. Tab schließen/erneut öffnen und nach Aktivierung die gespeicherte Anbieterauswahl prüfen.
 
-Keine zusätzlichen automatischen Testläufe oder Test-Harnesses vorsehen.
+Der isolierte Adaptertest liegt in `Source/PureBasicIDE/UnitTests/ChatGPTPromptIDE.pb`. Für PureUnit muss der mitgelieferte Resident bereits in der verwendeten PureBasic-Umgebung eingerichtet sein.

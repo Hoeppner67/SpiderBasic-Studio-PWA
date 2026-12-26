@@ -95,7 +95,7 @@ EndProcedure
 ; Truncates only at a character boundary and makes the omission explicit.
 ; The caller should show the preview before copying the resulting prompt.
 Procedure.s ChatGPT_LimitPromptText(SourceText$, MaxChars.i)
-  Protected Marker$, Available.i
+  Protected Marker$, Available.i, LastCharacter.i, NextCharacter.i
   MaxChars = ChatGPT_ClampPromptLimit(MaxChars)
   If Len(SourceText$) <= MaxChars
     ProcedureReturn SourceText$
@@ -104,6 +104,13 @@ Procedure.s ChatGPT_LimitPromptText(SourceText$, MaxChars.i)
   Marker$ = #CRLF$ + "[... source text truncated by the IDE ...]"
   Available = MaxChars - Len(Marker$)
   If Available < 0 : Available = 0 : EndIf
+  If Available > 0
+    LastCharacter = Asc(Mid(SourceText$, Available, 1))
+    NextCharacter = Asc(Mid(SourceText$, Available + 1, 1))
+    If LastCharacter >= $D800 And LastCharacter <= $DBFF And NextCharacter >= $DC00 And NextCharacter <= $DFFF
+      Available - 1
+    EndIf
+  EndIf
   ProcedureReturn Left(SourceText$, Available) + Marker$
 EndProcedure
 

@@ -93,6 +93,10 @@ XIncludeFile "FormDesigner/mainwindow.pb"
 XIncludeFile "FormDesigner/FormManagement.pb"
 XIncludeFile "SourceManagement.pb"
 XIncludeFile "SourceParser.pb"
+CompilerIf #SpiderBasic
+  XIncludeFile "ChatGPTPromptSupport.pb"
+  XIncludeFile "ChatGPTPromptIDE.pb"
+CompilerEndIf
 XIncludeFile "UserInterface.pb"
 XIncludeFile "Misc.pb"
 XIncludeFile "FileSystem.pb"
