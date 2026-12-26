@@ -35,11 +35,11 @@ Procedure.i ToolBarEx_Create(X.i, Y.i, Width.i, WindowNum.i, IconSize.i)
   EndIf
 
   GadgetFlags = ToolBar::#ToolTips | ToolBar::#AutoResize
-  If IconSize = 24
-    GadgetFlags | ToolBar::#ImageSize_24
-  Else
-    GadgetFlags | ToolBar::#ImageSize_32
-  EndIf
+  Select IconSize
+    Case 16 : GadgetFlags | ToolBar::#ImageSize_16
+    Case 24 : GadgetFlags | ToolBar::#ImageSize_24
+    Default : GadgetFlags | ToolBar::#ImageSize_32
+  EndSelect
 
   OldGadgetList = UseGadgetList(WindowID(WindowNum))
   ToolBarExGadget = ToolBar::Gadget(#PB_Any, X, Y, Width, #PB_Ignore, GadgetFlags, WindowNum)
