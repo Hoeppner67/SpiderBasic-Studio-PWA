@@ -597,7 +597,7 @@ Procedure LoadTheme()
       Theme_LoadImage(#IMAGE_FileViewer_Left,    "FileViewer:Left")
       Theme_LoadImage(#IMAGE_FileViewer_Right,   "FileViewer:Right")
       
-      Theme_LoadImage(#IMAGE_WebView_OpenBrowser, "WebView:OpenBrowser")
+      Theme_LoadImage(#IMAGE_WebView_OpenBrowser, "WebView:OpenBrowser", 16)
       Theme_LoadImage(#IMAGE_PWADiagnostics_OpenBrowser, "WebView:OpenBrowser", 16)
       Theme_LoadImage(#IMAGE_WebView_Diagnostics, "Theme:WebView")
       
@@ -732,7 +732,7 @@ Procedure LoadTheme()
   Theme_LoadImage(#IMAGE_FileViewer_Left,    "FileViewer:Left")
   Theme_LoadImage(#IMAGE_FileViewer_Right,   "FileViewer:Right")
   
-  Theme_LoadImage(#IMAGE_WebView_OpenBrowser, "WebView:OpenBrowser")
+  Theme_LoadImage(#IMAGE_WebView_OpenBrowser, "WebView:OpenBrowser", 16)
   Theme_LoadImage(#IMAGE_PWADiagnostics_OpenBrowser, "WebView:OpenBrowser", 16)
   Theme_LoadImage(#IMAGE_WebView_Diagnostics, "Theme:WebView")
   
