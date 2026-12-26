@@ -287,6 +287,7 @@ Declare CompilerReady()                                 ; called after compiler 
 Declare DisplayCompilerWindow()                         ; display 'compileing in progress'
 Declare HideCompilerWindow()
 Declare AddCompilerWindowItem(Text$)
+Declare.s CompilerWindow_GetRecentOutput()
 Declare CompilerWindowEvents(EventID)
 Declare BuildWindowEvents(EventID)
 Declare UpdateBuildWindow()
