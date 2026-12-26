@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sprachreferenz – SpiderBasic</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}
+@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Segoe UI",sans-serif}header{background:var(--panel);padding:22px max(20px,calc((100vw - 1100px)/2));border-bottom:1px solid var(--line)}main{max-width:1100px;margin:24px auto;padding:0 20px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;margin:16px 0}a{color:var(--accent)}h1{margin:0}h2{margin-top:1.6em}h2:first-child{margin-top:0}pre{overflow:auto;background:var(--bg);border:1px solid var(--line);padding:14px;border-radius:8px;font:13px/1.55 ui-monospace,Consolas,monospace}code{font-family:ui-monospace,Consolas,monospace}table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}th{background:var(--bg)}.muted{color:var(--muted)}.top{font-size:.9rem}
+</style></head><body>
+<header><div class="top"><a href="index.html">← Zur deutschen Hilfe</a></div><h1>Sprachreferenz</h1><div class="muted">Variablen, Datentypen, grundlegende Sprachregeln und Arrays</div></header>
+<main>
+<section class="panel"><h2 id="variablen">Variablen und Datentypen</h2>
+<h3>Variablen deklarieren</h3>
+<p>Eine Variable wird in SpiderBasic durch die Angabe ihres Namens verwendet. Optional kann der gewünschte Datentyp angegeben werden. Variablen müssen nicht zwingend ausdrücklich deklariert werden; sie können auch direkt bei ihrer ersten Verwendung entstehen. Mit dem Schlüsselwort <code>Define</code> lassen sich mehrere Variablen in einer Anweisung deklarieren. Wird kein Anfangswert zugewiesen, ist der Wert 0.</p>
+<pre>a.b         ; Variable 'a' vom Typ Byte (.b)
+c.l = a*d.w ; 'd' wird hier innerhalb des Ausdrucks deklariert</pre>
+<p><strong>Hinweise:</strong></p><ul><li>Variablennamen dürfen nicht mit einer Zahl beginnen und keine Operatoren oder Sonderzeichen enthalten.</li><li>Bei Variablennamen wird nicht zwischen Groß- und Kleinschreibung unterschieden. <code>pure</code> und <code>PURE</code> bezeichnen dieselbe Variable.</li><li>Wenn sich ein Wert während des Programmablaufs nicht ändern soll, können stattdessen Konstanten verwendet werden.</li><li>Mit der Compiler-Direktive <code>EnableExplicit</code> kann erzwungen werden, dass Variablen vor ihrer ersten Verwendung deklariert werden.</li></ul>
+<h3>Grundlegende Datentypen</h3><p>SpiderBasic unterstützt ganzzahlige Typen, Gleitkomma- und Zeichen-/Stringtypen. Die folgende Übersicht übernimmt die Typangaben der Quelldokumentation.</p>
+<table><thead><tr><th>Name</th><th>Endung</th><th>Speicherbedarf</th><th>Wertebereich</th></tr></thead><tbody>
+<tr><td>Byte</td><td><code>.b</code></td><td>1 Byte</td><td>-128 bis +127</td></tr><tr><td>Ascii</td><td><code>.a</code></td><td>1 Byte</td><td>0 bis +255</td></tr><tr><td>Character</td><td><code>.c</code></td><td>2 Byte</td><td>0 bis +65535</td></tr><tr><td>Word</td><td><code>.w</code></td><td>2 Byte</td><td>-32768 bis +32767</td></tr><tr><td>Unicode</td><td><code>.u</code></td><td>2 Byte</td><td>0 bis +65535</td></tr><tr><td>Long</td><td><code>.l</code></td><td>4 Byte</td><td>-2147483648 bis +2147483647</td></tr><tr><td>Integer (32 Bit)</td><td><code>.i</code></td><td>4 Byte</td><td>-2147483648 bis +2147483647</td></tr><tr><td>Integer (64 Bit)</td><td><code>.i</code></td><td>8 Byte</td><td>-9223372036854775808 bis +9223372036854775807</td></tr><tr><td>Float</td><td><code>.f</code></td><td>4 Byte</td><td>siehe Genauigkeitshinweise im Original</td></tr><tr><td>Quad</td><td><code>.q</code></td><td>8 Byte</td><td>-9223372036854775808 bis +9223372036854775807</td></tr><tr><td>Double</td><td><code>.d</code></td><td>8 Byte</td><td>siehe Genauigkeitshinweise im Original</td></tr><tr><td>String</td><td><code>.s</code></td><td>Stringlänge + 1</td><td>variabel</td></tr><tr><td>Fixed String</td><td><code>.s{Length}</code></td><td>Stringlänge</td><td>festgelegt</td></tr></tbody></table>
+<p><strong>Vorzeichenlose Variablen:</strong> Für Byte- und Word-Größen stehen die Typen <code>.a</code> (Ascii) und <code>.u</code> (Unicode) zur Verfügung. Der Typ <code>.c</code> ist ebenfalls ein vorzeichenloser Word-Typ.</p>
+<p><strong>String-Variablen:</strong> Ein Dollarzeichen am Ende des Variablennamens kennzeichnet ebenfalls eine String-Variable. <code>a$</code> und <code>a.s</code> sind unterschiedliche Variablen. Das Dollarzeichen ist Teil des Namens.</p>
+<pre>a.s = "Ein String"
+a$ = "Ein anderer String"
+Debug a   ; gibt "Ein String" aus
+Debug a$  ; gibt "Ein anderer String" aus</pre>
+<p>Gleitkommazahlen können auch in Exponentialschreibweise angegeben werden:</p><pre>value.d = 123.5e-20
+Debug value</pre>
+</section>
+<section class="panel"><h2 id="regeln">Allgemeine Sprachregeln</h2>
+<h3>Kommentare</h3><p>Kommentare beginnen mit dem Semikolon <code>;</code>. Der Compiler ignoriert den gesamten Text hinter diesem Zeichen in derselben Zeile.</p><pre>If a = 10 ; Dies ist ein Kommentar.</pre>
+<h3>Schlüsselwörter</h3><p>Schlüsselwörter steuern grundlegende Sprachkonstrukte, beispielsweise das Erzeugen von Arrays mit <code>Dim</code> oder den Programmablauf mit <code>If : Else : EndIf</code>. Schlüsselwörter werden nicht wie Funktionen mit Klammern <code>()</code> aufgerufen.</p>
+<pre>If a = 1
+  ; Anweisungen
+Else
+  ; alternative Anweisungen
+EndIf</pre>
+<h3>Funktionen</h3><p>Funktionsaufrufe müssen immer von einer öffnenden Klammer gefolgt werden – auch dann, wenn keine Parameter übergeben werden. Ohne Klammern wird der Name als Variable interpretiert.</p><pre>EventWindow() ; Funktionsaufruf
+EventWindow   ; Variablenname</pre>
+<h3>Konstanten</h3><p>Konstanten beginnen mit <code>#</code>. Eine Konstante kann im Quellcode nur einmal deklariert werden und behält ihren festgelegten Wert.</p><pre>#Hello = 10 ; Konstante
+Hello  = 10 ; Variable</pre>
+<h3>Marken (Labels)</h3><p>Ein Label endet mit einem Doppelpunkt <code>:</code>. Labelnamen dürfen keine Operatoren oder Sonderzeichen enthalten. Wird ein Label innerhalb einer Prozedur definiert, ist es nur innerhalb dieser Prozedur verfügbar.</p><pre>I_am_a_label:</pre>
+<h3>Ausdrücke und Zahlensysteme</h3><p>Ein Ausdruck ist ein auswertbarer Zusammenhang aus Variablen, Konstanten und Funktionen desselben Typs. Ein vorangestelltes <code>$</code> kennzeichnet eine Hexadezimalzahl, ein vorangestelltes <code>%</code> eine Binärzahl. Ohne Präfix wird eine Dezimalzahl angenommen. Strings stehen in doppelten Anführungszeichen.</p><pre>a = a + 1 + (12 * 3)
+a = WindowHeight(#Window) + b/2 + #MyConstant
+a$ = b$ + "ein String"
+Foo = $69 / %1001 ; Hexadezimal- und Binärzahl</pre>
+<h3>Mehrere Anweisungen in einer Zeile</h3><p>Mehrere Anweisungen können mit einem Doppelpunkt <code>:</code> in einer Zeile stehen.</p><pre>If IsCrazy = 0 : Debug "Nicht verrückt" : Else : Debug "Verrückt" : EndIf</pre>
+<h3>Zeilenfortsetzung</h3><p>Lange Ausdrücke können auf mehrere Zeilen verteilt werden. Eine fortgesetzte Zeile endet mit einem der unterstützten Operatoren, beispielsweise <code>+</code>, Komma, <code>|</code>, <code>And</code>, <code>Or</code> oder <code>Xor</code>.</p><pre>Text$ = "Ein sehr langer Text" + #LF$ +
+        "eine weitere Zeile" + #LF$ +
+        "und das Ende"</pre>
+<h3>Begriffe in der Dokumentation</h3><ul><li><strong>&lt;variable&gt;:</strong> eine normale Variable.</li><li><strong>&lt;expression&gt;:</strong> ein Ausdruck.</li><li><strong>&lt;constant&gt;:</strong> eine numerische Konstante.</li><li><strong>&lt;label&gt;:</strong> eine Programm-Marke.</li><li><strong>&lt;type&gt;:</strong> ein beliebiger Datentyp, einfacher oder strukturierter Art.</li></ul>
+<p>Rückgabewerte von Befehlen sind standardmäßig vom Typ Integer, sofern in der Syntaxbeschreibung kein anderer Typ angegeben ist. Die Dokumentation verwendet „Befehl“ und „Funktion“ teilweise synonym; ob ein Wert zurückgegeben wird, ist der jeweiligen Beschreibung zu entnehmen.</p>
+</section>
+<section class="panel"><h2 id="arrays">Arrays: Dim und ReDim</h2>
+<h3><code>Dim</code> – Array anlegen</h3><p><code>Dim</code> erzeugt ein neues Array. Alle Elemente werden zunächst mit 0 initialisiert. Arrays können einfache Datentypen, Strukturen und benutzerdefinierte Typen enthalten. Die Größe kann durch Variablen oder Ausdrücke bestimmt werden.</p><p>Wichtig: Der angegebene Index ist der höchste Index, nicht die Anzahl der Elemente. <code>Dim MyArray(10)</code> erzeugt daher 11 Elemente mit den Indizes 0 bis 10. Dieses Verhalten unterscheidet sich von statischen Arrays innerhalb von Strukturen.</p><p>Neu deklarierte Arrays sind lokale Variablen. Sollen sie in Prozeduren verwendet werden, sind gegebenenfalls <code>Global</code> oder <code>Shared</code> erforderlich. Arrays können außerdem mit dem Schlüsselwort <code>Array</code> als Parameter an Prozeduren übergeben werden. Die Übergabe erfolgt per Referenz; Änderungen in der Prozedur betreffen das Originalarray.</p><p>Mit <code>FreeArray()</code> wird der Inhalt eines Arrays gelöscht und der belegte Speicher freigegeben. Wird <code>Dim</code> auf ein bereits vorhandenes Array angewendet, werden dessen Inhalte auf 0 zurückgesetzt. Die Bereichsprüfung der Array-Indizes erfolgt laut Quelldokumentation nur bei aktiviertem Laufzeit-Debugger.</p>
+<pre>Dim MyArray(41)
+MyArray(0) = 1
+MyArray(1) = 2
+
+Dim MultiArray.b(NbColumns, NbLines)
+MultiArray(10, 20) = 10</pre>
+<h3><code>ReDim</code> – Array-Größe ändern</h3><p><code>ReDim</code> ändert die Größe eines bereits deklarierten Arrays und erhält dabei dessen vorhandene Inhalte. Die Größe kann vergrößert oder verkleinert werden; die Anzahl der Dimensionen bleibt unverändert. Bei mehrdimensionalen Arrays kann nur die letzte Dimension verändert werden.</p>
+<pre>Dim MyArray.l(1) ; zwei Elemente: 0 und 1
+MyArray(0) = 1
+MyArray(1) = 2
+
+ReDim MyArray(4) ; nun fünf Elemente
+MyArray(2) = 3
+
+For k = 0 To 2
+  Debug MyArray(k)
+Next</pre>
+</section>
+<section class="panel"><h2 id="arrayfunktionen">Array-Bibliothek – ausgewählte Befehle</h2>
+<p>Arrays speichern indizierte Elemente zusammenhängend im Speicher. Anders als bei Listen oder Maps lassen sich Elemente deshalb nicht ohne Weiteres an beliebiger Stelle einfügen oder entfernen. Dafür ist der direkte Zugriff auf ein Element sehr schnell. Arrays müssen vor ihrer Verwendung mit <code>Dim</code> deklariert werden. Sie können mit <code>SortArray()</code> sortiert und mit <code>RandomizeArray()</code> zufällig angeordnet werden.</p>
+<h3><code>ArraySize(Array() [, Dimension])</code></h3><p>Liefert die Größe des Arrays beziehungsweise einer bestimmten Dimension. Der optionale Parameter <code>Dimension</code> wählt bei mehrdimensionalen Arrays die gewünschte Dimension aus. Die Zählung der Dimensionen beginnt bei 1. Ist das Array nicht deklariert oder konnte es nicht angelegt werden, wird <code>-1</code> zurückgegeben.</p>
+<pre>Dim MyArray(10)
+Debug ArraySize(MyArray()) ; 10
+
+Dim MultiArray(10, 20, 30)
+Debug ArraySize(MultiArray(), 2) ; 20</pre>
+<h3><code>CopyArray(SourceArray(), DestinationArray())</code></h3><p>Kopiert alle Elemente des Quellarrays in das Zielarray. Nach erfolgreichem Kopieren sind beide Arrays identisch. Beide Arrays müssen dieselbe Anzahl an Dimensionen und denselben Typ (einfach oder strukturiert) besitzen. Der bisherige Inhalt des Zielarrays wird ersetzt. Rückgabewert: ungleich 0 bei Erfolg, 0 bei einem Fehler.</p>
+<pre>Dim Numbers(5)
+Dim NumbersCopy(10)
+Numbers(0) = 128
+Numbers(5) = 256
+CopyArray(Numbers(), NumbersCopy())
+Debug NumbersCopy(0)
+Debug NumbersCopy(5)</pre>
+<h3><code>FreeArray(Array())</code></h3><p>Gibt das angegebene Array und den damit belegten Speicher frei. Soll es später erneut verwendet werden, muss es wieder mit <code>Dim</code> angelegt werden. Die Funktion besitzt keinen Rückgabewert.</p>
+<p class="muted">Diese Seite enthält eine redaktionell übersetzte Auswahl der Grundlagen. Die vollständige Operatorenreferenz und sämtliche Array-Befehle werden in weiteren Ausbauschritten ergänzt.</p>
+</section>
+</main></body></html>
