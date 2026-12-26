@@ -244,7 +244,7 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
     ProviderWidth = PanelWidth - 37
     If ProviderWidth < 0 : ProviderWidth = 0 : EndIf
     BrowserX = ProviderX + ProviderWidth + 4
-    ButtonY = 4
+    ButtonY = 33
     FunctionY = 62
     PromptY = 91
     WebViewY = 120
