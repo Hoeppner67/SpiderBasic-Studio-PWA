@@ -6,7 +6,7 @@ Eigenständige, lokal/offline nutzbare HTML-Testfassung der SpiderBasic-Hilfe.
 
 1. Repository auf den Branch `feature/spiderbasic-deutsche-hilfe` wechseln bzw. diesen Branch auschecken.
 2. Den Ordner `Source/Documentation/SpiderBasic/Deutsch/` öffnen.
-3. `index.html` direkt mit Chromium, Chrome oder Edge öffnen.
+3. Im Repository-Stammverzeichnis `Tests\\Start-GermanHelp.cmd` doppelklicken. Alternativ `index.html` direkt mit Chromium, Chrome oder Edge öffnen.
 4. Über das Inhaltsverzeichnis eine Referenzseite öffnen und die Suche testen. Die Suche filtert die Seitenliste und die Inhalte der Startseite; sie lädt keine Daten aus dem Internet.
 
 Ein lokaler Webserver ist für den ersten Test nicht erforderlich. Alle HTML-Seiten verwenden relative Links, eingebettetes CSS und JavaScript. Es werden keine externen Skripte, Stylesheets, Schriftarten oder sonstigen Ressourcen nachgeladen.
