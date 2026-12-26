@@ -796,7 +796,7 @@ Procedure GitHub_OpenManager()
 EndProcedure
 
 Procedure.i GitHub_SaveAssociation()
-  Protected Output.String, Result, RemoteOutput.String
+  Protected Output.String, Result, RemoteOutput.String, RemoteFailure$
   Protected SelectedRoot$, Remote$, Branch$, RepositoryName$, ExistingRemote$
   Protected RemoteAdded, RemoteChanged, HasRepository
   Protected OldRoot$, OldRelative$, OldRepositoryName$, OldRemote$, OldBranch$, OldWarning$
@@ -870,8 +870,11 @@ Procedure.i GitHub_SaveAssociation()
     EndIf
 
     If Result <> 0
-      GitHub_ManagerStatus(LanguagePattern("GitHub", "RemoteSaveFailed", "%OUTPUT%", Trim(Output\s)), #True)
-      ProcedureReturn #False
+      RemoteFailure$ = Trim(Output\s)
+      If RemoteFailure$ = ""
+        RemoteFailure$ = LanguagePattern("GitHub", "GitOperationFailedCode", "%CODE%", Str(Result))
+      EndIf
+      RemoteFailure$ = LanguagePattern("GitHub", "AssociationSavedRemoteFailed", "%OUTPUT%", RemoteFailure$)
     EndIf
   EndIf
 
@@ -890,10 +893,12 @@ Procedure.i GitHub_SaveAssociation()
     SetGadgetText(GitHub_RepositoryGadget, GitHub_RepositoryName$)
     GitHub_RefreshStatus()
     GitHub_UpdateToolbarState()
-    If HasRepository = #False
+    If RemoteFailure$ <> ""
+      GitHub_ManagerStatus(RemoteFailure$, #True)
+    ElseIf HasRepository = #False
       GitHub_ManagerStatus(Language("GitHub", "AssociationSavedNoRepository"))
     EndIf
-    ProcedureReturn #True
+    ProcedureReturn Bool(RemoteFailure$ = "")
   EndIf
 
   If RemoteChanged

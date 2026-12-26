@@ -45,7 +45,7 @@ GitHubSync        = arrows-exchange.svg
 Quit              = logout.svg
 
 [WebView]
-OpenBrowser       = browser.svg
+OpenBrowser       = world-www.svg
 
 [Template]
 Add               = file-plus.svg
