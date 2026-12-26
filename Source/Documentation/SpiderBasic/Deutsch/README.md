@@ -7,7 +7,7 @@ Eigenständige, lokal/offline nutzbare HTML-Testfassung der SpiderBasic-Hilfe.
 1. Repository auf den Branch `feature/spiderbasic-vollstaendiger-befehlsindex` wechseln bzw. diesen Branch auschecken.
 2. Den Ordner `Source/Documentation/SpiderBasic/Deutsch/` öffnen.
 3. Im Repository-Stammverzeichnis `Tests\\Start-GermanHelp.cmd` doppelklicken. Alternativ `index.html` direkt mit Chromium, Chrome oder Edge öffnen.
-4. Über das Inhaltsverzeichnis den Befehlsindex A–Z öffnen. Dort können alle 676 Funktionssignaturen nach Befehlsname, Bibliothek oder Signatur durchsucht und alphabetisch aufgerufen werden. Die Signaturen verweisen auf die zugehörigen Bibliothekslisten.
+4. Über das Inhaltsverzeichnis den Befehlsindex A–Z öffnen. Dort können alle 749 Funktionssignaturen nach Befehlsname, Bibliothek oder Signatur durchsucht und alphabetisch aufgerufen werden. Die Signaturen verweisen auf die zugehörigen Bibliothekslisten.
 
 Ein lokaler Webserver ist für den ersten Test nicht erforderlich. Alle HTML-Seiten verwenden relative Links, eingebettetes CSS und JavaScript. Es werden keine externen Skripte, Stylesheets, Schriftarten oder sonstigen Ressourcen nachgeladen.
 
@@ -19,12 +19,12 @@ Die Hilfe liegt als statische HTML-Ausgabe unter diesem Ordner. Für einen WebVi
 
 Derzeit sind 25 HTML-Seiten einschließlich Startseite und Befehlsindex vorhanden. Der alphabetische Befehlsindex umfasst 676 Funktionssignaturen aus allen 46 offiziellen Bibliotheksdateien. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
 
-- String, Mathematik, Datum/Zeit
+- Gadget (73 Befehle), String, Mathematik, Datum/Zeit
 - Dateisystem, Dateien, JSON, Datenbank
 - Reguläre Ausdrücke, HTTP, WebSocket
 - Zwischenablage, Sortierung, Runtime, System und Window (41 detailliert erläuterte Befehle)
 
-Die deutsche Fassung ist eine Arbeits- und Testversion, noch keine vollständige Übersetzung sämtlicher englischer SpiderBasic-Dokumentationsdateien. Noch nicht übertragene Bibliotheken sind nicht als vollständig dokumentiert zu verstehen. Der vollständige Befehlsindex wurde aus den 46 offiziellen englischen Bibliotheksdateien unter `English/` erzeugt. Er enthält alle dort mit `@Function` definierten 676 Funktionssignaturen. Für die Window-Bibliothek liegt jetzt eine eigenständige deutsche Detailreferenz mit Beschreibungen und Parametererläuterungen zu allen 41 Befehlen vor. Die Detailbeschreibungen, Parametererläuterungen, Querverweise und Beispielprogramme sind für die übrigen Bibliotheken noch nicht vollständig übertragen; der Index ersetzt diese Detaildokumentation nicht.
+Die deutsche Fassung ist eine Arbeits- und Testversion, noch keine vollständige Übersetzung sämtlicher englischer SpiderBasic-Dokumentationsdateien. Noch nicht übertragene Bibliotheken sind nicht als vollständig dokumentiert zu verstehen. Der vollständige Befehlsindex wurde aus den 46 offiziellen englischen Bibliotheksdateien unter `English/` erzeugt. Er enthält alle dort mit `@Function` definierten 749 Funktionssignaturen. Die zuvor fehlenden 73 Einträge der Gadget-Bibliothek wurden ergänzt. Für die Window-Bibliothek liegt jetzt eine eigenständige deutsche Detailreferenz mit Beschreibungen und Parametererläuterungen zu allen 41 Befehlen vor. Die Detailbeschreibungen, Parametererläuterungen, Querverweise und Beispielprogramme sind für die übrigen Bibliotheken noch nicht vollständig übertragen; der Index ersetzt diese Detaildokumentation nicht.
 
 ## Automatischer Strukturtest
 
