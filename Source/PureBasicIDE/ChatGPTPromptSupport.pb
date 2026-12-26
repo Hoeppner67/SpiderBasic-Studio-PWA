@@ -13,6 +13,9 @@ Enumeration
   #CHATGPT_Prompt_Review
   #CHATGPT_Prompt_Refactor
   #CHATGPT_Prompt_Compatibility
+  #CHATGPT_Prompt_Documentation
+  #CHATGPT_Prompt_Optimize
+  #CHATGPT_Prompt_Generate
 EndEnumeration
 
 ; Returns a localized-independent prompt title/key for UI selection.
@@ -23,6 +26,9 @@ Procedure.s ChatGPT_PromptModeName(Mode.i)
     Case #CHATGPT_Prompt_Review        : ProcedureReturn "Review"
     Case #CHATGPT_Prompt_Refactor      : ProcedureReturn "Refactor"
     Case #CHATGPT_Prompt_Compatibility : ProcedureReturn "Compatibility"
+    Case #CHATGPT_Prompt_Documentation  : ProcedureReturn "Documentation"
+    Case #CHATGPT_Prompt_Optimize       : ProcedureReturn "Optimize"
+    Case #CHATGPT_Prompt_Generate       : ProcedureReturn "Generate"
   EndSelect
   ProcedureReturn "Explain"
 EndProcedure
@@ -41,6 +47,12 @@ Procedure.s ChatGPT_BuildPrompt(Mode.i, SourceText$, ErrorText$, UserQuestion$)
       Task$ = "Suggest a conservative refactoring that preserves existing behavior and public interfaces. Explain the benefit and identify any compatibility risks."
     Case #CHATGPT_Prompt_Compatibility
       Task$ = "Check the supplied code for SpiderBasic/PureBasic compatibility. Clearly distinguish supported syntax and libraries from assumptions, and suggest compatible alternatives."
+    Case #CHATGPT_Prompt_Documentation
+      Task$ = "Create concise, technically accurate documentation for the supplied code. Explain purpose, parameters, return values, side effects and usage examples. Do not invent undocumented behavior."
+    Case #CHATGPT_Prompt_Optimize
+      Task$ = "Identify meaningful performance or maintainability improvements. Preserve behavior and public interfaces; avoid cosmetic rewrites and explain the expected benefit and trade-offs."
+    Case #CHATGPT_Prompt_Generate
+      Task$ = "Generate a focused SpiderBasic/PureBasic implementation for the requested requirement. Respect the supplied project conventions and APIs; list assumptions and dependencies, and do not invent unavailable library functions."
     Default
       Task$ = "Explain the supplied code clearly, including its purpose, control flow, important assumptions and any notable risks."
   EndSelect
@@ -133,4 +145,31 @@ EndProcedure
 
 Procedure.s ChatGPT_PromptLimitPreferenceKey()
   ProcedureReturn "AIPromptMaxChars"
+EndProcedure
+
+
+// Appends explicitly supplied project metadata. Empty fields are omitted; this
+// routine never reads project files, paths, repositories or IDE globals itself.
+Procedure.s ChatGPT_AppendContext(Prompt$, ProjectName$, LanguageVersion$, Includes$, Repository$, Branch$)
+  Protected Context$
+  If ProjectName$ <> "" : Context$ + "Project: " + ProjectName$ + #CRLF$ : EndIf
+  If LanguageVersion$ <> "" : Context$ + "Target language/version: " + LanguageVersion$ + #CRLF$ : EndIf
+  If Includes$ <> "" : Context$ + "Relevant includes/modules:" + #CRLF$ + Includes$ + #CRLF$ : EndIf
+  If Repository$ <> "" : Context$ + "Git repository: " + Repository$ + #CRLF$ : EndIf
+  If Branch$ <> "" : Context$ + "Git branch: " + Branch$ + #CRLF$ : EndIf
+  If Context$ <> ""
+    Prompt$ + #CRLF$ + "Additional project context:" + #CRLF$ + Context$
+  EndIf
+  ProcedureReturn Prompt$
+EndProcedure
+
+// A concise preview suitable for the confirmation dialog before clipboard copy.
+Procedure.s ChatGPT_PromptPreviewDetails(Mode.i, SourceText$, ErrorText$, ContextText$)
+  Protected Result$
+  Result$ = ChatGPT_PromptPreview(Mode, Len(SourceText$), Len(ErrorText$))
+  Result$ + #CRLF$ + "Context characters: " + Str(Len(ContextText$))
+  Result$ + #CRLF$ + "Total prepared prompt: " + Str(Len(SourceText$) + Len(ErrorText$) + Len(ContextText$))
+  If SourceText$ = "" : Result$ + #CRLF$ + "Source: none" : Else : Result$ + #CRLF$ + "Source: included" : EndIf
+  If ErrorText$ = "" : Result$ + #CRLF$ + "Diagnostic: none" : Else : Result$ + #CRLF$ + "Diagnostic: included" : EndIf
+  ProcedureReturn Result$
 EndProcedure
