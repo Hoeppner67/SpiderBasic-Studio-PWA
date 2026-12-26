@@ -23,7 +23,7 @@ New-Item -ItemType Directory -Path (Join-Path $Files 'Catalogs') -Force | Out-Nu
 New-Item -ItemType Directory -Path (Join-Path $Files 'Themes') -Force | Out-Null
 
 Copy-Item -LiteralPath $Exe -Destination (Join-Path $Files 'sbStudioPWA.exe')
-Get-ChildItem -LiteralPath $CatalogSource -Recurse -File | ForEach-Object {
+Get-ChildItem -LiteralPath $CatalogSource -Recurse -File -Filter '*.catalog' | ForEach-Object {
   $Relative = $_.FullName.Substring($CatalogSource.Length).TrimStart('\','/')
   $Target = Join-Path (Join-Path $Files 'Catalogs') $Relative
   $TargetDirectory = Split-Path -Parent $Target
@@ -40,7 +40,7 @@ $Manifest = [ordered]@{
   version = '0.1.0'
   executable = 'Files/sbStudioPWA.exe'
   catalogsDirectory = 'Files/Catalogs'
-  catalogFileCount = @(Get-ChildItem -LiteralPath (Join-Path $Files 'Catalogs') -Recurse -File).Count
+  catalogFileCount = @(Get-ChildItem -LiteralPath (Join-Path $Files 'Catalogs') -Recurse -File -Filter '*.catalog').Count
   theme = 'Files/Themes/TablerTheme.zip'
   portableDirectoryIncluded = $false
   sourcePackageIncluded = $false
