@@ -4,10 +4,10 @@ Eigenständige, lokal/offline nutzbare HTML-Testfassung der SpiderBasic-Hilfe.
 
 ## Teststart
 
-1. Repository auf den Branch `feature/spiderbasic-deutsche-hilfe` wechseln bzw. diesen Branch auschecken.
+1. Repository auf den Branch `feature/spiderbasic-vollstaendiger-befehlsindex` wechseln bzw. diesen Branch auschecken.
 2. Den Ordner `Source/Documentation/SpiderBasic/Deutsch/` öffnen.
 3. Im Repository-Stammverzeichnis `Tests\\Start-GermanHelp.cmd` doppelklicken. Alternativ `index.html` direkt mit Chromium, Chrome oder Edge öffnen.
-4. Über das Inhaltsverzeichnis eine Referenzseite öffnen und die Suche testen. Die Suche filtert die Seitenliste und die Inhalte der Startseite; sie lädt keine Daten aus dem Internet.
+4. Über das Inhaltsverzeichnis den Befehlsindex A–Z öffnen. Dort können alle 809 Funktionssignaturen nach Befehlsname, Bibliothek oder Signatur durchsucht und alphabetisch aufgerufen werden. Die Signaturen verweisen auf die zugehörigen Bibliothekslisten.
 
 Ein lokaler Webserver ist für den ersten Test nicht erforderlich. Alle HTML-Seiten verwenden relative Links, eingebettetes CSS und JavaScript. Es werden keine externen Skripte, Stylesheets, Schriftarten oder sonstigen Ressourcen nachgeladen.
 
@@ -17,21 +17,21 @@ Die Hilfe liegt als statische HTML-Ausgabe unter diesem Ordner. Für einen WebVi
 
 ## Umfang der Testfassung
 
-Derzeit sind 19 HTML-Seiten einschließlich Startseite vorhanden. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
+Derzeit sind 44 HTML-Seiten einschließlich Startseite und Befehlsindex vorhanden. Der alphabetische Befehlsindex umfasst 809 Funktionssignaturen aus allen 46 offiziellen Bibliotheksdateien. Enthalten sind die Sprachgrundlagen, Kontrollstrukturen, Prozeduren/Strukturen/Module, Container sowie ausgewählte Bibliotheken:
 
-- String, Mathematik, Datum/Zeit
+- Image (17), Gadget (73), Window (41), InAppPurchase (9), Accelerometer (6), Geolocation (8), Notification (8), Keyboard (5), Mouse (10), Joystick (7), TouchScreen (6), Desktop (16), Font (4), Packer (4), 2DDrawing (30), Dialog (12), Sound (14), Toolbar (11), Menu (20), Screen (15), String, Mathematik, Datum/Zeit
 - Dateisystem, Dateien, JSON, Datenbank
 - Reguläre Ausdrücke, HTTP, WebSocket
-- Zwischenablage, Sortierung, Runtime und System
+- Zwischenablage, Sortierung, Runtime, System und Window (41 detailliert erläuterte Befehle)
 
-Die deutsche Fassung ist eine Arbeits- und Testversion, noch keine vollständige Übersetzung sämtlicher englischer SpiderBasic-Dokumentationsdateien. Noch nicht übertragene Bibliotheken sind nicht als vollständig dokumentiert zu verstehen. Die Funktionssignaturen in den bereits angelegten Referenzseiten wurden gegen die zugehörigen englischen Quelldateien abgeglichen. Nicht alle englischen Detailtexte, Querverweise und Beispielprogramme sind bereits übertragen.
+Die deutsche Fassung ist eine Arbeits- und Testversion, noch keine vollständige Übersetzung sämtlicher englischer SpiderBasic-Dokumentationsdateien. Noch nicht übertragene Bibliotheken sind nicht als vollständig dokumentiert zu verstehen. Der vollständige Befehlsindex wurde aus den 46 offiziellen englischen Bibliotheksdateien unter `English/` erzeugt. Er enthält alle dort mit `@Function` definierten 809 Funktionssignaturen. Die zuvor fehlenden 73 Einträge der Gadget-Bibliothek wurden ergänzt. Für die Window-Bibliothek liegt eine eigenständige deutsche Detailreferenz mit Beschreibungen und Parametererläuterungen zu allen 41 Befehlen vor. Für die Image-Bibliothek sind alle 17 Befehle dokumentiert. Zusätzlich liegen Detailreferenzen für InAppPurchase (9), Accelerometer (6), Geolocation (8), Notification (8), Keyboard (5), Mouse (10), Joystick (7) TouchScreen (6), Desktop (16), Font (4), Packer (4) und 2DDrawing (30), Dialog (12), Sound (14) und Toolbar (11), Menu (20) und Screen (15) vor. Die Detailbeschreibungen, Parametererläuterungen, Querverweise und Beispielprogramme sind für die übrigen Bibliotheken noch nicht vollständig übertragen; der Index ersetzt diese Detaildokumentation nicht.
 
 ## Automatischer Strukturtest
 
 Im Repository-Stammverzeichnis PowerShell ausführen:
 
 ```powershell
-.TestsTest-GermanHelp.ps1
+.\Tests\Test-GermanHelp.ps1
 ```
 
 Der Test prüft:
@@ -39,7 +39,7 @@ Der Test prüft:
 - lokale Links und Sprungmarken,
 - doppelte HTML-IDs,
 - externe Ressourcen-Einbindungen,
-- die abgeglichene Anzahl der Funktionen der zuletzt ergänzten acht Bibliotheksseiten.
+- die abgeglichene Anzahl der Funktionen der bereits übertragenen Bibliotheksseiten sowie die Detailseiten mit 41 Window-, 17 Image-, 9 InAppPurchase-, 6 Accelerometer-, 8 Geolocation-, 8 Notification-, 5 Keyboard-, 10 Mouse-, 7 Joystick- und 6 TouchScreen-Einträgen.
 
 Der Test ist ein Strukturtest. Er ersetzt nicht den visuellen Test in Chromium/WebView und keine fachliche Prüfung der Übersetzungen.
 

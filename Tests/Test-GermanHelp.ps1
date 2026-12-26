@@ -14,7 +14,7 @@ function Assert-Check([bool]$Condition, [string]$Message) {
 }
 
 $htmlFiles = @(Get-ChildItem -LiteralPath $HelpRoot -Filter "*.html" -File -Recurse)
-Assert-Check ($htmlFiles.Count -eq 19) "Erwartet werden 19 HTML-Seiten, gefunden wurden $($htmlFiles.Count)."
+Assert-Check ($htmlFiles.Count -eq 44) "Erwartet werden 44 HTML-Seiten, gefunden wurden $($htmlFiles.Count)."
 
 foreach ($file in $htmlFiles) {
   $content = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
@@ -65,9 +65,50 @@ foreach ($file in $htmlFiles) {
 $indexPath = Join-Path $HelpRoot "index.html"
 if (Test-Path -LiteralPath $indexPath) {
   $indexContent = Get-Content -LiteralPath $indexPath -Raw -Encoding UTF8
-  foreach ($page in @("sprachreferenz.html", "kontrollstrukturen.html", "prozeduren_strukturen.html", "container.html", "strings.html", "mathematik.html", "datum_zeit.html", "dateisystem.html", "dateien.html", "json.html", "datenbank.html", "regulaere_ausdruecke.html", "http.html", "websocket.html", "zwischenablage.html", "sortierung.html", "runtime.html", "system.html")) {
+  foreach ($page in @("sprachreferenz.html", "kontrollstrukturen.html", "prozeduren_strukturen.html", "container.html", "strings.html", "mathematik.html", "datum_zeit.html", "dateisystem.html", "dateien.html", "json.html", "datenbank.html", "regulaere_ausdruecke.html", "http.html", "websocket.html", "zwischenablage.html", "sortierung.html", "runtime.html", "system.html", "befehlsindex.html", "befehle_a_h.html", "befehle_i_m.html", "befehle_n_s.html", "befehle_t_z.html", "window.html", "gadget.html", "image.html", "inapp_purchase.html", "accelerometer.html", "geolocation.html", "notification.html", "keyboard.html", "mouse.html", "joystick.html", "touchscreen.html", "desktop.html", "font.html", "packer.html", "2ddrawing.html", "dialog.html", "sound.html", "toolbar.html", "menu.html", "screen.html")) {
     Assert-Check ($indexContent.Contains($page)) "index.html: '$page' ist nicht verlinkt."
   }
+}
+
+$commandIndex = Get-Content -LiteralPath (Join-Path $HelpRoot "befehlsindex.html") -Raw -Encoding UTF8
+$commandCount = [regex]::Matches($commandIndex, '<li data-search="').Count
+Assert-Check ($commandCount -eq 809) "befehlsindex.html: $commandCount Einträge gefunden, erwartet 809."
+
+$windowPage = Get-Content -LiteralPath (Join-Path $HelpRoot "window.html") -Raw -Encoding UTF8
+$windowCommandCount = [regex]::Matches($windowPage, '<article id="').Count
+Assert-Check ($windowCommandCount -eq 41) "window.html: $windowCommandCount Befehle gefunden, erwartet 41."
+
+$gadgetPage = Get-Content -LiteralPath (Join-Path $HelpRoot "gadget.html") -Raw -Encoding UTF8
+$gadgetCommandCount = [regex]::Matches($gadgetPage, '<article id="').Count
+Assert-Check ($gadgetCommandCount -eq 73) "gadget.html: $gadgetCommandCount Befehle gefunden, erwartet 73."
+
+$imagePage = Get-Content -LiteralPath (Join-Path $HelpRoot "image.html") -Raw -Encoding UTF8
+$imageCommandCount = [regex]::Matches($imagePage, '<article id="').Count
+Assert-Check ($imageCommandCount -eq 17) "image.html: $imageCommandCount Befehle gefunden, erwartet 17."
+
+$libraryCounts = @{
+  "inapp_purchase.html" = 9
+  "accelerometer.html" = 6
+  "geolocation.html" = 8
+  "notification.html" = 8
+  "keyboard.html" = 5
+  "mouse.html" = 10
+  "joystick.html" = 7
+  "touchscreen.html" = 6
+  "desktop.html" = 16
+  "font.html" = 4
+  "packer.html" = 4
+  "2ddrawing.html" = 30
+  "dialog.html" = 12
+  "sound.html" = 14
+  "toolbar.html" = 11
+  "menu.html" = 20
+  "screen.html" = 15
+}
+foreach ($entry in $libraryCounts.GetEnumerator()) {
+  $libraryPage = Get-Content -LiteralPath (Join-Path $HelpRoot $entry.Key) -Raw -Encoding UTF8
+  $count = [regex]::Matches($libraryPage, '<article id="').Count
+  Assert-Check ($count -eq $entry.Value) "$($entry.Key): $count Befehle gefunden, erwartet $($entry.Value)."
 }
 
 $expected = @{
