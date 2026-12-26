@@ -86,7 +86,7 @@ EndProcedure
 ; submitting it. The provider page may change its DOM; clipboard is fallback.
 Procedure.i ChatGPT_InsertPrompt(Prompt$)
   Protected Script$, JSValue$
-  If ChatGPT_WebView <= 0 Or IsGadget(ChatGPT_WebView)
+  If ChatGPT_WebView <= 0 Or IsGadget(ChatGPT_WebView) = 0
     SetClipboardText(Prompt$)
     MessageRequester("AI Assistant", "The WebView is not available. The prompt was copied to the clipboard; paste it manually with Ctrl+V.", #FLAG_Info)
     ProcedureReturn #False
