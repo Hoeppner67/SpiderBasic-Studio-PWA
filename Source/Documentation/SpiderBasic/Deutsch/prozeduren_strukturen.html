@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Deutsche SpiderBasic-Referenz zu Prozeduren, Strukturen, Enumerationen, Modulen, Interfaces und Variablenfreigabe."><title>Prozeduren und Datenstrukturen – SpiderBasic</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}
+@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Segoe UI",sans-serif}header{padding:22px clamp(18px,5vw,64px);background:var(--panel);border-bottom:1px solid var(--line)}h1{margin:0;font-size:clamp(1.5rem,3vw,2rem)}header p{margin:4px 0;color:var(--muted)}main{display:grid;grid-template-columns:minmax(210px,260px) minmax(0,900px);gap:22px;max-width:1250px;margin:24px auto;padding:0 18px}nav,.content{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}nav{position:sticky;top:14px;align-self:start}nav a{display:block;color:var(--accent);text-decoration:none;padding:4px 0}nav a:hover{text-decoration:underline}h2{font-size:1.35rem;margin:1.8em 0 .5em}h2:first-child{margin-top:0}h3{font-size:1.05rem}article{padding:2px 0 18px;border-bottom:1px solid var(--line);scroll-margin-top:16px}article:last-child{border:0}pre{overflow:auto;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:13px/1.5 ui-monospace,Consolas,monospace}code{font-family:ui-monospace,Consolas,monospace}.note{padding:11px 13px;border-left:3px solid var(--accent);background:var(--bg);color:var(--muted)}footer{max-width:1250px;margin:auto;padding:8px 18px 28px;color:var(--muted);font-size:.85rem}@media(max-width:740px){main{grid-template-columns:1fr}nav{position:static}}
+</style></head><body>
+<header><h1>Prozeduren und Datenstrukturen</h1><p>Deutsche Sprachreferenz · SpiderBasic</p></header><main>
+<nav aria-label="Inhaltsverzeichnis"><strong>Inhaltsverzeichnis</strong>
+<a href="index.html">← Deutsche Hilfe</a><a href="sprachreferenz.html">Sprachreferenz</a><a href="kontrollstrukturen.html">Kontrollstrukturen</a>
+<a href="#procedures">Prozeduren</a><a href="#declare">Declare</a><a href="#structures">Strukturen</a><a href="#enumerations">Enumerationen</a><a href="#modules">Module</a><a href="#interfaces">Interfaces</a><a href="#prototypes">Prototypes</a><a href="#global">Global</a><a href="#shared">Shared</a>
+</nav><section class="content">
+<article id="procedures"><h2>Prozeduren – Procedure</h2>
+<p>Eine <code>Procedure</code> ist ein vom Hauptprogramm unabhängiger Codeabschnitt. Sie kann Parameter entgegennehmen und eigene Variablen besitzen. SpiderBasic unterstützt rekursive Prozeduraufrufe: Eine Prozedur kann sich selbst aufrufen.</p>
+<p>Bei jedem Aufruf beginnen die lokalen Variablen der Prozedur mit dem Wert 0 beziehungsweise einem leeren Wert. Auf Variablen des Hauptprogramms kann über <code>Shared</code> oder <code>Global</code> zugegriffen werden. Für lokale Variablen mit demselben Namen wie globale Variablen sind außerdem <code>Protected</code> und <code>Static</code> relevant.</p>
+<p>Die letzten Parameter können Standardwerte besitzen. Diese müssen konstante Ausdrücke sein. Wird ein solcher Parameter beim Aufruf weggelassen, verwendet SpiderBasic seinen Standardwert.</p>
+<p>Arrays, Listen und Maps können als Parameter übergeben werden. Dafür werden die Schlüsselwörter <code>Array</code>, <code>List</code> und <code>Map</code> verwendet.</p>
+<p>Der Rückgabetyp wird direkt hinter <code>Procedure</code> angegeben. Mit <code>ProcedureReturn</code> wird ein Wert zurückgegeben und die Prozedur sofort verlassen – auch dann, wenn der Aufruf innerhalb einer Schleife erfolgt. Arrays, Listen und Maps können nicht direkt mit <code>ProcedureReturn</code> zurückgegeben werden; sie müssen als Parameter übergeben werden. Ohne angegebenen Rückgabewert ist das Ergebnis undefiniert.</p>
+<h3>Syntax</h3><pre>Procedure[.<type>] name(<parameter1[.<type>]> [, <parameter2[.<type>] [= DefaultValue]>, ...])
+  ...
+  [ProcedureReturn value]
+EndProcedure</pre>
+<h3>Numerischer Rückgabewert</h3><pre>Procedure Maximum(nb1, nb2)
+  If nb1 > nb2
+    Result = nb1
+  Else
+    Result = nb2
+  Endif
+
+  ProcedureReturn Result
+EndProcedure
+
+Result = Maximum(15, 30)
+Debug Result</pre>
+<h3>String als Rückgabewert</h3><pre>Procedure.s Attach(String1$, String2$)
+  ProcedureReturn String1$+" "+String2$
+EndProcedure
+
+Result$ = Attach("SpiderBasic", "Coder")
+Debug Result$</pre>
+<h3>Parameter mit Standardwert</h3><pre>Procedure a(a, b, c=2)
+  Debug c
+EndProcedure
+
+a(10, 12)      ; 2 wird als Standardwert für den 3. Parameter verwendet
+a(10, 12, 15)</pre>
+<h3>Liste als Parameter</h3><pre>NewList Test.Point()
+
+AddElement(Test())
+Test()\x = 1
+AddElement(Test())
+Test()\x = 2
+
+Procedure DebugList(c.l, List ParameterList.Point())
+  AddElement(ParameterList())
+  ParameterList()\x = 3
+
+  ForEach ParameterList()
+    MessageRequester("List", Str(ParameterList()\x))
+  Next
+EndProcedure
+
+DebugList(10, Test())</pre>
+<h3>Array als Parameter</h3><pre>Dim Table.Point(10, 15)
+
+Table(0,0)\x = 1
+Table(1,0)\x = 2
+
+Procedure TestIt(c.l, Array ParameterTable.Point(2))
+  ParameterTable(1, 2)\x = 3
+  ParameterTable(2, 2)\x = 4
+EndProcedure
+
+TestIt(10, Table())
+MessageRequester("Table", Str(Table(1, 2)\x))</pre>
+</article>
+<article id="declare"><h2>Prozeduren vorab deklarieren – Declare</h2>
+<p>Eine Prozedur muss dem Compiler normalerweise bekannt sein, bevor sie aufgerufen wird. Soll eine Prozedur eine andere Prozedur aufrufen, deren Definition erst später im Quelltext steht, kann <code>Declare</code> den Prozedurkopf vorab bekannt machen.</p>
+<p>Die Deklaration mit <code>Declare</code> und die spätere Definition mit <code>Procedure</code> müssen vollständig übereinstimmen. Das betrifft insbesondere Rückgabetyp, Parametertypen und optionale Parameter. Für fortgeschrittene Anwendungen steht <code>DeclareC</code> mit der Aufrufkonvention <code>CDecl</code> anstelle von <code>StandardCall</code> zur Verfügung.</p>
+<pre>Declare Maximum(Value1, Value2)
+
+Procedure Operate(Value)
+  Maximum(10, 2)      ; Maximum() ist an dieser Stelle bereits bekannt.
+EndProcedure
+
+Procedure Maximum(Value1, Value2)
+  ProcedureReturn 0
+EndProcedure</pre>
+</article>
+<article id="structures"><h2>Strukturen – Structure</h2>
+<p>Mit <code>Structure</code> werden benutzerdefinierte Datentypen beschrieben. Strukturen fassen zusammengehörige Informationen in einem gemeinsamen Objekt zusammen und eignen sich auch für den Zugriff auf Speicherbereiche von Betriebssystemen sowie für die Verarbeitung von Datendateien. Auf Felder wird mit dem Backslash-Operator <code>\</code> zugegriffen. Strukturen können verschachtelt werden und statische Arrays enthalten.</p>
+<p>Dynamische Objekte wie Arrays, Listen und Maps sind innerhalb einer Struktur ebenfalls möglich. Sie werden automatisch initialisiert, wenn ein Objekt dieses Strukturtyps angelegt wird. Für die Felddeklaration dienen die Schlüsselwörter <code>Array</code>, <code>List</code> und <code>Map</code>.</p>
+<p>Mit <code>Extends</code> kann eine Struktur eine andere Struktur erweitern. Die Felder der Basisstruktur stehen in der abgeleiteten Struktur vor den neu hinzugefügten Feldern. <code>SizeOf</code> liefert die Größe der Struktur; <code>OffsetOf</code> ermittelt den Versatz eines Feldes.</p>
+<p class="note">Wichtig bei statischen Arrays: Ein Feld wie <code>Name.s[10]</code> reserviert die Indizes 0 bis 9. Ein normales BASIC-Array mit <code>Dim Name(10)</code> besitzt dagegen die Indizes 0 bis 10. Diese Abweichung dient der Kompatibilität mit C-/C++-/JavaScript-Strukturen und dem direkten Portieren von API-Deklarationen.</p>
+<p>Bei Zeigern wird das Sternchen bei der Deklaration des Feldes angegeben, beim späteren Zugriff auf das Feld jedoch weggelassen. Für viele Feldzugriffe können <code>With</code> und <code>EndWith</code> den Code verkürzen. Zwei Strukturelemente desselben Typs lassen sich durch Zuweisung vollständig kopieren. <code>ClearStructure</code> kann einen strukturierten Speicherbereich leeren und ist vor allem für fortgeschrittene Anwendungen mit Zeigern gedacht.</p>
+<h3>Syntax</h3><pre>Structure <name> [Extends <name>]
+  ...
+EndStructure</pre>
+<h3>Einfache Struktur</h3><pre>Structure Person
+  Name.s
+  ForName.s
+  Age.w
+EndStructure
+
+Dim MyFriends.Person(100)
+MyFriends(0)\Name = "Andersson"
+MyFriends(0)\Forname = "Richard"
+MyFriends(0)\Age = 32</pre>
+<h3>Verschachtelte Struktur und statisches Array</h3><pre>Structure Window
+  *NextWindow.Window  ; Zeiger auf ein weiteres Fensterobjekt
+  x.w
+  y.w
+  Name.s[10]           ; 10 Namen, Indizes 0 bis 9
+EndStructure</pre>
+<h3>Erweiterte Struktur</h3><pre>Structure MyPoint
+  x.l
+  y.l
+EndStructure
+
+Structure MyColoredPoint Extends MyPoint
+  color.l
+EndStructure
+
+ColoredPoint.MyColoredPoint\x = 10
+ColoredPoint.MyColoredPoint\y = 20
+ColoredPoint.MyColoredPoint\color = RGB(255, 0, 0)</pre>
+<h3>Struktur kopieren</h3><pre>Structure MyPoint
+  x.l
+  y.l
+EndStructure
+
+LeftPoint.MyPoint\x = 10
+LeftPoint\y = 20
+
+RightPoint.MyPoint = LeftPoint
+Debug RightPoint\x
+Debug RightPoint\y</pre>
+<h3>Dynamisches Objekt in einer Struktur</h3><pre>Structure Person
+  Name$
+  Age.l
+  List Friends$()
+EndStructure
+
+John.Person
+John\Name$ = "John"
+John\Age = 23
+
+AddElement(John\Friends$())
+John\Friends$() = "Jim"
+AddElement(John\Friends$())
+John\Friends$() = "Monica"
+
+ForEach John\Friends$()
+  Debug John\Friends$()
+Next</pre>
+<h3>Zeiger in Strukturen</h3><pre>Structure Person
+  *Next.Person ; Das '*' ist bei der Deklaration des Zeigers erforderlich.
+  Name$
+  Age.b
+EndStructure
+
+Timo.Person\Name$ = "Timo"
+Timo\Age = 25
+Fred.Person\Name$ = "Fred"
+Fred\Age = 25
+
+Timo\Next = @Fred ; Beim Zugriff wird das '*' weggelassen.
+Debug Timo\Next\Name$</pre>
+</article>
+<article id="enumerations"><h2>Enumerationen – Enumeration</h2>
+<p>Enumerationen ermöglichen es, eine Folge von Konstanten anzulegen, ohne feste Zahlenwerte einzeln vergeben zu müssen. Der erste Eintrag erhält standardmäßig den Wert 0, der nächste den Wert 1 und so weiter. Ein Startwert und eine Schrittweite können festgelegt werden. Einzelne Werte lassen sich mit einer Zuweisung überschreiben. Da Enumerationen nur Ganzzahlen unterstützen, werden Fließkommazahlen auf die nächste Ganzzahl gerundet.</p>
+<p>Eine Enumeration kann einen Namen erhalten. Dadurch lässt sie sich an mehreren Stellen im Quelltext fortsetzen und eignet sich zur gruppierten Definition zusammengehöriger Konstanten. Die reservierte Konstante <code>#PB_Compiler_EnumerationValue</code> enthält den nächsten Wert, der vergeben würde. Sie kann beispielsweise zum Ermitteln des letzten Wertes oder zum Verketten von Enumerationen verwendet werden.</p>
+<h3>Syntax</h3><pre>Enumeration [name] [<constant> [Step <constant>]]
+  #Constant1
+  #Constant2 [= <constant>]
+  #Constant3
+  ...
+EndEnumeration</pre>
+<h3>Einfache Enumeration</h3><pre>Enumeration
+  #GadgetInfo ; 0
+  #GadgetText ; 1
+  #GadgetOK   ; 2
+EndEnumeration</pre>
+<h3>Enumeration mit Schrittweite</h3><pre>Enumeration 20 Step 3
+  #GadgetInfo ; 20
+  #GadgetText ; 23
+  #GadgetOK   ; 26
+EndEnumeration</pre>
+<h3>Einzelnen Wert ändern</h3><pre>Enumeration
+  #GadgetInfo      ; 0
+  #GadgetText = 15 ; 15
+  #GadgetOK        ; 16
+EndEnumeration</pre>
+<h3>Benannte Enumeration fortsetzen</h3><pre>Enumeration Gadget
+  #GadgetInfo ; 0
+  #GadgetText ; 1
+  #GadgetOK   ; 2
+EndEnumeration
+
+Enumeration Window
+  #FirstWindow  ; 0
+  #SecondWindow ; 1
+EndEnumeration
+
+Enumeration Gadget
+  #GadgetCancel ; 3
+  #GadgetImage  ; 4
+  #GadgetSound  ; 5
+EndEnumeration</pre>
+<h3>Nächsten Enumerationswert abfragen</h3><pre>Enumeration
+  #GadgetInfo
+  #GadgetText
+  #GadgetOK
+EndEnumeration
+
+Debug "Next enumeration value: " + #PB_Compiler_EnumerationValue ; 3</pre>
+</article>
+<article id="modules"><h2>Module – DeclareModule, Module</h2>
+<p>Module trennen Programmteile vom Hauptprogramm. Sie ermöglichen die Wiederverwendung und gemeinsame Nutzung von Code, ohne Namenskonflikte zu verursachen. In anderen Programmiersprachen werden vergleichbare Konzepte häufig als Namespaces bezeichnet.</p>
+<p>Ein Modul besteht aus einem <code>DeclareModule</code>-Abschnitt als öffentlicher Schnittstelle und einem zugehörigen <code>Module</code>-Abschnitt als Implementierung. Nur Elemente, die in <code>DeclareModule</code> deklariert sind, können von außerhalb verwendet werden. Der Inhalt des Implementierungsabschnitts bleibt privat. Auch globale Elemente des Hauptprogramms sind innerhalb eines Moduls nicht automatisch sichtbar.</p>
+<p>In der öffentlichen Deklaration sind Prozedurdeklarationen, Strukturen, Makros, Variablen, Konstanten, Enumerationen, Arrays, Listen, Maps und Labels zulässig. Ein Element wird von außerhalb mit dem Modulnamen und dem Trenner <code>::</code> angesprochen. Mit <code>UseModule</code> können die öffentlichen Elemente in den aktuellen Gültigkeitsbereich importiert werden; <code>UnuseModule</code> hebt diesen Import wieder auf. Bei Namenskonflikten werden Elemente nicht importiert und der Compiler meldet einen Fehler.</p>
+<p>Für gemeinsam genutzte Daten können mehrere Module ein gemeinsames Datenmodul verwenden. Die üblichen SpiderBasic-Befehle, Strukturen und Konstanten stehen innerhalb von Modulen zur Verfügung. Modulnamen dürfen daher nicht mit internen Bezeichnern kollidieren. Code in den Modulabschnitten wird ausgeführt, wenn der Programmablauf diese Abschnitte erreicht. Compileranweisungen wie <code>Define</code>, <code>EnableExplicit</code> und <code>EnableASM</code> wirken jeweils nur innerhalb des betreffenden Moduls.</p>
+<p>Module sind nicht zwingend vorgeschrieben, werden für größere Projekte jedoch empfohlen: Sie verbessern Wartbarkeit, Wiederverwendbarkeit und Dokumentation der Schnittstellen.</p>
+<h3>Syntax</h3><pre>DeclareModule <name>
+  ...
+EndDeclareModule
+
+Module <name>
+  ...
+EndModule
+
+UseModule <name>
+UnuseModule <name></pre>
+<h3>Ein Modul mit öffentlicher und privater Prozedur</h3><pre>DeclareModule Ferrari
+  #FerrariName$ = "458 Italia"
+  Declare CreateFerrari()
+EndDeclareModule
+
+Module Ferrari
+  Global Initialized = #False
+
+  Procedure Init() ; Private Hilfsprozedur
+    If Initialized = #False
+      Initialized = #True
+      Debug "InitFerrari()"
+    EndIf
+  EndProcedure
+
+  Procedure CreateFerrari()
+    Init()
+    Debug "CreateFerrari()"
+  EndProcedure
+EndModule
+
+Procedure Init() ; Prozedur im Hauptprogramm
+  Debug "Main init()"
+EndProcedure
+
+Init()
+Ferrari::CreateFerrari()
+Debug Ferrari::#FerrariName$
+
+UseModule Ferrari
+CreateFerrari()
+Debug #FerrariName$</pre>
+<h3>Gemeinsames Datenmodul</h3><pre>DeclareModule Cars
+  Global NbCars = 0
+EndDeclareModule
+Module Cars
+EndModule
+
+DeclareModule Ferrari
+EndDeclareModule
+Module Ferrari
+  UseModule Cars
+  NbCars+1
+EndModule
+
+DeclareModule Porche
+EndDeclareModule
+Module Porche
+  UseModule Cars
+  NbCars+1
+EndModule
+
+Debug Cars::NbCars</pre>
+</article>
+<article id="interfaces"><h2>Interfaces – Interface</h2>
+<p>Interfaces dienen dazu, objektorientierte Module anzusprechen, beispielsweise COM-Komponenten (Component Object Model) oder dynamische Bibliotheken wie DirectX-DLLs. Sie bilden außerdem eine Grundlage für objektorientierte Programmierung in SpiderBasic. Die Verwendung setzt allerdings fortgeschrittene Kenntnisse voraus. Viele Standard-Windows-Interfaces sind bereits in einer mitgelieferten Resident-Datei deklariert.</p>
+<p>Mit <code>Extends</code> kann ein Interface ein anderes erweitern. Alle Methoden des Basisinterfaces stehen anschließend im erweiterten Interface vor den neu deklarierten Methoden zur Verfügung. Das ermöglicht eine einfache Form der Vererbung. Arrays, Listen und Maps können als Parameter über die Schlüsselwörter <code>Array</code>, <code>List</code> und <code>Map</code> übergeben werden. Der Rückgabetyp einer Methode wird hinter ihrem Namen angegeben. <code>SizeOf</code> liefert die Größe des Interfaces; <code>OffsetOf</code> ermittelt den Index einer Methode.</p>
+<p class="note">Interfaces und objektorientierte Konzepte sind vor allem für erfahrene Entwickler gedacht. Sie sind keine Voraussetzung, um professionelle Anwendungen oder Spiele mit SpiderBasic zu erstellen.</p>
+<h3>Syntax</h3><pre>Interface <name> [Extends <name>]
+  <Method[.<type>]()>
+  ...
+EndInterface</pre>
+<h3>Einfaches Interface</h3><pre>Interface MyObject
+  Move(x,y)
+  MoveF(x.f,y.f)
+  Destroy()
+EndInterface
+
+Object1.MyObject = MyCreateObject()
+Object2.MyObject = MyCreateObject()
+
+Object1\Move(10, 20)
+Object1\Destroy()
+
+Object2\MoveF(10.5, 20.1)
+Object2\Destroy()</pre>
+<h3>Interface erweitern</h3><pre>Interface Cube
+  GetPosition()
+  SetPosition(x)
+  GetWidth()
+  SetWidth(Width)
+EndInterface
+
+Interface ColoredCube Extends Cube
+  GetColor()
+  SetColor(Color)
+EndInterface
+
+Interface TexturedCube Extends Cube
+  GetTexture()
+  SetTexture(TextureID)
+EndInterface</pre>
+</article>
+<article id="prototypes"><h2>Prototypen – Prototype</h2>
+<p><code>Prototype</code> deklariert einen Typ, der eine Funktionssignatur beschreibt. In Verbindung mit einer Variablen kann damit ein Funktionszeiger angelegt werden. Der Variablenwert enthält dann die Adresse der aufzurufenden Funktion und kann zur Laufzeit geändert werden. Die letzten Parameter können konstante Standardwerte besitzen.</p>
+<h3>Syntax</h3><pre>Prototype.<type> name(<parameter>, [, <parameter> [= DefaultValue]...])</pre>
+<h3>Funktionszeiger wechseln</h3><pre>Prototype ProtoMax(Value, Print = #False)
+
+Procedure Max1(Value, Print)
+  Debug "Max1 : " + Value
+EndProcedure
+
+Procedure Max2(Value, Print)
+  Debug "Max2 : " + Value
+EndProcedure
+
+Max.ProtoMax = @Max1() ; Funktionszeiger setzen
+Max(10)
+
+Max.ProtoMax = @Max2() ; Funktionszeiger ändern
+Max(20) ; Der Aufruf bleibt syntaktisch gleich.</pre>
+</article>
+<article id="global"><h2>Globale Variablen – Global</h2>
+<p><code>Global</code> kennzeichnet Variablen als global. Solche Variablen können auch innerhalb von Prozeduren verwendet werden. Die Deklaration muss vor der Definition der betreffenden Prozedur stehen. Variablen können bei der Deklaration einen Standardwert erhalten. Ein Typ hinter <code>Global</code> legt den Standardtyp für Variablen ohne eigene Typangabe fest.</p>
+<p><code>Global</code> kann außerdem für Arrays, Listen und Maps verwendet werden.</p>
+<h3>Syntax</h3><pre>Global[.<type>] <variable[.<type>]> [= <expression>] [, ...]</pre>
+<h3>Globale Variablen</h3><pre>Global a.l, b.b, c, d = 20
+
+Procedure Change()
+  Debug a ; Die globale Variable ist in der Prozedur sichtbar.
+EndProcedure
+
+a = 10
+Change()</pre>
+<h3>Globales Array</h3><pre>Global Dim Array(2)
+
+Procedure Change()
+  Debug Array(0)
+EndProcedure
+
+Array(0) = 10
+Change()</pre>
+<h3>Standardtyp festlegen</h3><pre>; Angle und Position werden als Float deklariert.
+Global.f Angle, Length.b, Position</pre>
+<p>Wenn eine Prozedur eine lokale Variable mit demselben Namen wie eine globale Variable benötigt, sind die Schlüsselwörter <code>Protected</code> und <code>Static</code> zu beachten.</p>
+</article>
+<article id="shared"><h2>Gemeinsam genutzte Variablen – Shared</h2>
+<p><code>Shared</code> macht eine Variable, ein Array, eine Liste oder eine Map innerhalb einer Prozedur zugänglich. Bei Arrays, Listen und Maps wird nur der Name mit nachgestellten Klammern angegeben.</p>
+<h3>Syntax</h3><pre>Shared <variable> [, ...]</pre>
+<h3>Variable freigeben</h3><pre>a = 10
+
+Procedure Change()
+  Shared a
+  a = 20
+EndProcedure
+
+Change()
+Debug a ; Gibt 20 aus.</pre>
+<h3>Array und Liste freigeben</h3><pre>Dim Array(2)
+NewList List()
+AddElement(List())
+
+Procedure Change()
+  Shared Array(), List()
+  Array(0) = 1
+  List() = 2
+EndProcedure
+
+Change()
+Debug Array(0) ; Gibt 1 aus.
+Debug List()   ; Gibt 2 aus.</pre>
+</article>
+<p class="note">Diese Seite überträgt die zugehörigen Abschnitte der englischen SpiderBasic-Referenz in eine deutschsprachige Erläuterung. Befehlsnamen, Schlüsselwörter, Syntaxelemente, Konstanten und Codebeispiele bleiben grundsätzlich in ihrer Originalform. Bitte beachte, dass diese Arbeitsfassung noch nicht die gesamte Sprachreferenz abdeckt.</p>
+</section></main><footer><a href="index.html">Zur deutschen SpiderBasic-Hilfe</a> · Originaldokumentation bleibt unverändert.</footer></body></html>
