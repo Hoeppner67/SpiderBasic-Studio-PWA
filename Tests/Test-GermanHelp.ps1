@@ -14,7 +14,7 @@ function Assert-Check([bool]$Condition, [string]$Message) {
 }
 
 $htmlFiles = @(Get-ChildItem -LiteralPath $HelpRoot -Filter "*.html" -File -Recurse)
-Assert-Check ($htmlFiles.Count -eq 39) "Erwartet werden 39 HTML-Seiten, gefunden wurden $($htmlFiles.Count)."
+Assert-Check ($htmlFiles.Count -eq 42) "Erwartet werden 42 HTML-Seiten, gefunden wurden $($htmlFiles.Count)."
 
 foreach ($file in $htmlFiles) {
   $content = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
@@ -65,14 +65,14 @@ foreach ($file in $htmlFiles) {
 $indexPath = Join-Path $HelpRoot "index.html"
 if (Test-Path -LiteralPath $indexPath) {
   $indexContent = Get-Content -LiteralPath $indexPath -Raw -Encoding UTF8
-  foreach ($page in @("sprachreferenz.html", "kontrollstrukturen.html", "prozeduren_strukturen.html", "container.html", "strings.html", "mathematik.html", "datum_zeit.html", "dateisystem.html", "dateien.html", "json.html", "datenbank.html", "regulaere_ausdruecke.html", "http.html", "websocket.html", "zwischenablage.html", "sortierung.html", "runtime.html", "system.html", "befehlsindex.html", "befehle_a_h.html", "befehle_i_m.html", "befehle_n_s.html", "befehle_t_z.html", "window.html", "gadget.html", "image.html", "inapp_purchase.html", "accelerometer.html", "geolocation.html", "notification.html", "keyboard.html", "mouse.html", "joystick.html", "touchscreen.html", "desktop.html", "font.html", "packer.html", "2ddrawing.html")) {
+  foreach ($page in @("sprachreferenz.html", "kontrollstrukturen.html", "prozeduren_strukturen.html", "container.html", "strings.html", "mathematik.html", "datum_zeit.html", "dateisystem.html", "dateien.html", "json.html", "datenbank.html", "regulaere_ausdruecke.html", "http.html", "websocket.html", "zwischenablage.html", "sortierung.html", "runtime.html", "system.html", "befehlsindex.html", "befehle_a_h.html", "befehle_i_m.html", "befehle_n_s.html", "befehle_t_z.html", "window.html", "gadget.html", "image.html", "inapp_purchase.html", "accelerometer.html", "geolocation.html", "notification.html", "keyboard.html", "mouse.html", "joystick.html", "touchscreen.html", "desktop.html", "font.html", "packer.html", "2ddrawing.html", "dialog.html", "sound.html", "toolbar.html")) {
     Assert-Check ($indexContent.Contains($page)) "index.html: '$page' ist nicht verlinkt."
   }
 }
 
 $commandIndex = Get-Content -LiteralPath (Join-Path $HelpRoot "befehlsindex.html") -Raw -Encoding UTF8
 $commandCount = [regex]::Matches($commandIndex, '<li data-search="').Count
-Assert-Check ($commandCount -eq 777) "befehlsindex.html: $commandCount Einträge gefunden, erwartet 777."
+Assert-Check ($commandCount -eq 789) "befehlsindex.html: $commandCount Einträge gefunden, erwartet 789."
 
 $windowPage = Get-Content -LiteralPath (Join-Path $HelpRoot "window.html") -Raw -Encoding UTF8
 $windowCommandCount = [regex]::Matches($windowPage, '<article id="').Count
@@ -99,6 +99,9 @@ $libraryCounts = @{
   "font.html" = 4
   "packer.html" = 4
   "2ddrawing.html" = 30
+  "dialog.html" = 12
+  "sound.html" = 14
+  "toolbar.html" = 11
 }
 foreach ($entry in $libraryCounts.GetEnumerator()) {
   $libraryPage = Get-Content -LiteralPath (Join-Path $HelpRoot $entry.Key) -Raw -Encoding UTF8
