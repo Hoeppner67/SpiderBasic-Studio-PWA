@@ -281,9 +281,12 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   If ChatGPT_ProcedureGadget > 0 And IsGadget(ChatGPT_ProcedureGadget)
     ResizeGadget(ChatGPT_ProcedureGadget, 200, FunctionY, 94, 25)
   EndIf
-  ; Keep the prompt controls in a dedicated row below the WebView.\n  PromptY = PanelHeight - 29
+  ; Keep the prompt controls in a dedicated row below the WebView.
+  PromptY = PanelHeight - 29
   If PromptY < WebViewY + 25 : PromptY = WebViewY + 25 : EndIf
-  If ChatGPT_PromptModeGadget > 0 And IsGadget(ChatGPT_PromptModeGadget)\n    ResizeGadget(ChatGPT_PromptModeGadget, 4, PromptY, 180, 25)\n  EndIf
+  If ChatGPT_PromptModeGadget > 0 And IsGadget(ChatGPT_PromptModeGadget)
+    ResizeGadget(ChatGPT_PromptModeGadget, 4, PromptY, 180, 25)
+  EndIf
   DiagnosticWidth = PanelWidth - 306
   If DiagnosticWidth < 40 : DiagnosticWidth = 40 : EndIf
   If ChatGPT_DiagnosticGadget > 0 And IsGadget(ChatGPT_DiagnosticGadget)
