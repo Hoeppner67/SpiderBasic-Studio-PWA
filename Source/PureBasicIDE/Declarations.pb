@@ -288,6 +288,9 @@ Declare DisplayCompilerWindow()                         ; display 'compileing in
 Declare HideCompilerWindow()
 Declare AddCompilerWindowItem(Text$)
 Declare.s CompilerWindow_GetRecentOutput()
+CompilerIf #SpiderBasic And #CompileLinuxGtk2 = 0
+  Declare ChatGPT_RecordCompilerError(ErrorText$, ErrorFile$)
+CompilerEndIf
 Declare CompilerWindowEvents(EventID)
 Declare BuildWindowEvents(EventID)
 Declare UpdateBuildWindow()

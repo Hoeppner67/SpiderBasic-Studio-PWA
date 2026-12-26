@@ -972,7 +972,7 @@ EndProcedure
 Procedure Compiler_HandleCompilerResponse(*Target.CompileTarget)
   Protected WarningCount, Message$, Timeout.q, Response$, Purcents, Log$, Line$, Lines, Include$
   Protected File$, Line, ErrorLine, IncludeLine, IncludeName$, MacroLine, LinesCount, IsMacroError
-  Protected ErrorFile$, InfoIndex, LogLine$, pos, Part$, Type$, NbLines, LastLine$
+  Protected ErrorFile$, InfoIndex, LogLine$, pos, Part$, Type$, NbLines, LastLine$, AIDiagnostic$
   Protected NewList MacroLines.s()
   
   CompilationAborted = #False ; clear the flag
@@ -1406,6 +1406,15 @@ Procedure Compiler_HandleCompilerResponse(*Target.CompileTarget)
       
     EndIf
     
+    CompilerIf #SpiderBasic And #CompileLinuxGtk2 = 0
+      If CommandlineBuild = 0
+        If ErrorFile$ <> ""
+          AIDiagnostic$ = Language("Misc", "File") + ": " + ErrorFile$ + #NewLine
+        EndIf
+        ChatGPT_RecordCompilerError(AIDiagnostic$ + Line$, ErrorFile$)
+      EndIf
+    CompilerEndIf
+
     ; Display info to the user
     ;
     If CommandlineBuild
@@ -1487,6 +1496,7 @@ Procedure Compiler_HandleCompilerResponse(*Target.CompileTarget)
       Case "LINKER"   : Type$ = "Linker error"
       Case "RESOURCE" : Type$ = "Resource error"
     EndSelect
+    AIDiagnostic$ = Type$
     
     If CommandlineBuild = 0
       HideCompilerWindow()
@@ -1514,8 +1524,12 @@ Procedure Compiler_HandleCompilerResponse(*Target.CompileTarget)
           Break
         Else
           BuildLogEntry(Response$)
+          AIDiagnostic$ + #NewLine + Response$
         EndIf
       ForEver
+      CompilerIf #SpiderBasic And #CompileLinuxGtk2 = 0
+        ChatGPT_RecordCompilerError(AIDiagnostic$, *Target\FileName$)
+      CompilerEndIf
       
     Else
       Debugger_AddLog_BySource(*ActiveSource, "[COMPILER] "+Type$+"!", Date())
@@ -1529,6 +1543,7 @@ Procedure Compiler_HandleCompilerResponse(*Target.CompileTarget)
           Break
         Else
           NbLines + 1
+          AIDiagnostic$ + #NewLine + Response$
           If NbLines < 8 ; Max 8 lines or it can be too big to display for the MessageRequester()
             Message$ + Response$ + #NewLine
           EndIf
@@ -1536,6 +1551,10 @@ Procedure Compiler_HandleCompilerResponse(*Target.CompileTarget)
           LastLine$ = Response$
         EndIf
       ForEver
+
+      CompilerIf #SpiderBasic And #CompileLinuxGtk2 = 0
+        ChatGPT_RecordCompilerError(AIDiagnostic$, *Target\FileName$)
+      CompilerEndIf
       
       If NbLines > 8
         Message$ + "..." + #NewLine + LastLine$ ; Add the last line if it has been truncated, as it can be useful

@@ -39,6 +39,51 @@ Global ChatGPT_CurrentURL$ = "https://chatgpt.com/"
 Global ChatGPT_IsOpen = #False
 Global ChatGPT_InsertResult = 0
 Global ChatGPT_InsertRequest = 0
+Global ChatGPT_CompilerPrompt$
+Global ChatGPT_CompilerPromptVersion = 0
+
+Procedure ChatGPT_DrawDiagnosticButton()
+  Protected Background, Foreground, Label$ = "Analyze error"
+  If ChatGPT_DiagnosticButton > 0 And IsGadget(ChatGPT_DiagnosticButton)
+    If ChatGPT_CompilerPrompt$ <> ""
+      Background = RGB(180, 35, 35)
+      Foreground = RGB(255, 255, 255)
+    Else
+      Background = ToolsPanelBackColor
+      Foreground = ToolsPanelFrontColor
+    EndIf
+    If StartDrawing(CanvasOutput(ChatGPT_DiagnosticButton))
+      Box(0, 0, OutputWidth(), OutputHeight(), Background)
+      DrawingMode(#PB_2DDrawing_Transparent)
+      DrawingFont(GetGadgetFont(ChatGPT_DiagnosticButton))
+      DrawText((OutputWidth() - TextWidth(Label$)) / 2, (OutputHeight() - TextHeight(Label$)) / 2, Label$, Foreground)
+      StopDrawing()
+    EndIf
+  EndIf
+EndProcedure
+
+Procedure ChatGPT_RecordCompilerError(ErrorText$, ErrorFile$)
+  Protected SourceData.String
+  If ChatGPT_IsOpen = #False Or Trim(ErrorText$) = ""
+    ProcedureReturn
+  EndIf
+  If *ActiveSource And ErrorFile$ <> "" And IsEqualFile(*ActiveSource\FileName$, ErrorFile$)
+    ChatGPT_IDE_ReadSource(*ActiveSource, #False, @SourceData)
+  EndIf
+  ChatGPT_CompilerPrompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_Debug, SourceData\s, ErrorText$, "Analyze this compiler error. If the supplied context is insufficient, state what is missing.")
+  ChatGPT_CompilerPromptVersion + 1
+  If ChatGPT_DiagnosticGadget > 0 And IsGadget(ChatGPT_DiagnosticGadget)
+    SetGadgetText(ChatGPT_DiagnosticGadget, ReplaceString(ReplaceString(ErrorText$, #CR$, " "), #LF$, " "))
+  EndIf
+  ChatGPT_DrawDiagnosticButton()
+EndProcedure
+
+Procedure ChatGPT_FinishCompilerPrompt(Version, DialogResult)
+  If DialogResult >= 0 And Version = ChatGPT_CompilerPromptVersion
+    ChatGPT_CompilerPrompt$ = ""
+    ChatGPT_DrawDiagnosticButton()
+  EndIf
+EndProcedure
 
 Procedure.s ChatGPT_ProviderURL(Provider.i)
   Select Provider
@@ -133,7 +178,7 @@ Procedure.i ChatGPT_ShowPromptDialog(Prompt$)
   If Dialog = 0
     SetClipboardText(Prompt$)
     MessageRequester("AI Assistant", "The preview dialog could not be opened. The prompt was copied to the clipboard.", #FLAG_Info)
-    ProcedureReturn #False
+    ProcedureReturn -1
   EndIf
 
   TextGadget(#PB_Any, 12, 10, DialogWidth-24, 22, "Review the complete prompt. Insert places it in the current AI input field; it does not send the message.")
@@ -228,7 +273,14 @@ Procedure.i ChatGPT_CopyProcedureContext()
 EndProcedure
 
 Procedure.i ChatGPT_CopyDiagnosticContext()
-  Protected SourceData.String, Prompt$, ErrorText$, Result
+  Protected SourceData.String, Prompt$, ErrorText$, Result, Version
+  If ChatGPT_CompilerPrompt$ <> ""
+    Prompt$ = ChatGPT_CompilerPrompt$
+    Version = ChatGPT_CompilerPromptVersion
+    Result = ChatGPT_ShowPromptDialog(Prompt$)
+    ChatGPT_FinishCompilerPrompt(Version, Result)
+    ProcedureReturn Result
+  EndIf
   ErrorText$ = GetGadgetText(ChatGPT_DiagnosticGadget)
   If Trim(ErrorText$) = ""
     ErrorText$ = Trim(CompilerWindow_GetRecentOutput())
@@ -284,7 +336,8 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
     SetGadgetState(ChatGPT_PromptModeGadget, ChatGPT_SelectedPromptMode)
   EndIf
   ChatGPT_DiagnosticGadget = StringGadget(#PB_Any, 192, 0, 320, 25, "")
-  ChatGPT_DiagnosticButton = ButtonGadget(#PB_Any, 518, 0, 110, 25, "Analyze error")
+  ChatGPT_DiagnosticButton = CanvasGadget(#PB_Any, 518, 0, 110, 25, #PB_Canvas_Border | #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
+  ChatGPT_DrawDiagnosticButton()
   If ChatGPT_SelectionGadget : GadgetToolTip(ChatGPT_SelectionGadget, "Prepare a prompt from selected source code") : EndIf
   If ChatGPT_FileGadget : GadgetToolTip(ChatGPT_FileGadget, "Prepare a prompt from the complete active source file") : EndIf
   If ChatGPT_ProcedureGadget : GadgetToolTip(ChatGPT_ProcedureGadget, "Prepare a prompt focused on the procedure at the cursor") : EndIf
@@ -333,6 +386,7 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
   ChatGPT_DiagnosticGadget = -1
   ChatGPT_DiagnosticButton = -1
   ChatGPT_IsOpen = #False
+  ChatGPT_CompilerPrompt$ = ""
 
 EndProcedure
 
@@ -411,6 +465,7 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   EndIf
   If ChatGPT_DiagnosticButton > 0 And IsGadget(ChatGPT_DiagnosticButton)
     ResizeGadget(ChatGPT_DiagnosticButton, 196 + DiagnosticWidth, PromptY, 106, 25)
+    ChatGPT_DrawDiagnosticButton()
   EndIf
 
   If ChatGPT_WebView > 0 And IsGadget(ChatGPT_WebView)
@@ -451,7 +506,10 @@ Procedure ChatGPT_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
   ElseIf ChatGPT_ProcedureGadget > 0 And EventGadgetID = ChatGPT_ProcedureGadget
     ChatGPT_CopyProcedureContext()
   ElseIf ChatGPT_DiagnosticButton > 0 And EventGadgetID = ChatGPT_DiagnosticButton
-    ChatGPT_CopyDiagnosticContext()
+    If EventType() = #PB_EventType_LeftClick Or
+       (EventType() = #PB_EventType_KeyDown And (GetGadgetAttribute(ChatGPT_DiagnosticButton, #PB_Canvas_Key) = #PB_Shortcut_Return Or GetGadgetAttribute(ChatGPT_DiagnosticButton, #PB_Canvas_Key) = #PB_Shortcut_Space))
+      ChatGPT_CopyDiagnosticContext()
+    EndIf
   EndIf
 
 EndProcedure

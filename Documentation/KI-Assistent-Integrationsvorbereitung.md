@@ -38,6 +38,8 @@ Vorhandene Bausteine:
 
 Die Prompt-Aufbereitung nimmt ausschließlich explizit übergebene Strings entgegen. Das Einfügen verwendet die Eingabefelder der Webseite, deren Aufbau sich ändern kann; bei fehlendem Feld oder ausbleibender Bestätigung bleibt die Vorschau geöffnet und zeigt eine Meldung. Vor einem erneuten Versuch das Eingabefeld prüfen. Es werden keine API-Schlüssel benötigt.
 
+Ist der KI-Assistent geöffnet, wird bei einem Compilerfehler automatisch ein Debug-Prompt mit der Fehlermeldung sowie gegebenenfalls dem zugehörigen aktiven Quelltext vorbereitet. **Analyze error** wird rot und öffnet die Vorschau dieses Prompts. Erst **Einfügen** überträgt ihn in das Eingabefeld; nach erfolgreichem Einfügen oder **Abbrechen** wird die Markierung zurückgesetzt. Ein neuer Compilerfehler ersetzt den zuvor vorbereiteten Prompt.
+
 ## Datenschutz und Sicherheit
 
 - Keine Zugangsdaten oder API-Schlüssel in der IDE speichern.
@@ -99,7 +101,7 @@ ChatGPT_PromptPreviewDetails() ergänzt die bisherige kompakte Vorschau um den U
 
 ### Bewusst noch nicht automatisiert
 
-- Die letzte Compilerfehlermeldung wird noch nicht automatisch aus dem Compiler-Ausgabefenster ausgelesen. Bis zur sicheren Anbindung bleibt das Diagnosefeld manuell befüllbar.
+- Das Diagnosefeld bleibt zusätzlich manuell befüllbar; Compilerfehler werden bei geöffnetem KI-Assistenten automatisch vorbereitet.
 - Diff-Kontext benötigt eine verlässliche Quelle für den vorherigen Quelltextstand; ein Git-Diff wird nicht simuliert.
 - Projekt- und GitHub-Metadaten werden nicht ungefragt eingelesen. Die neue Kontextfunktion nimmt sie nur entgegen.
 - Eigene Prompt-Vorlagen und KI-Einstellungen benötigen eine separate, mit dem vorhandenen Preferences-System abgestimmte Oberfläche.

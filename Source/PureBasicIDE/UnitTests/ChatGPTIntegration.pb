@@ -5,6 +5,61 @@ CompilerIf Subsystem("Gtk2") = 0
 PureUnitOptions(MainCode, ThreadOnly)
 XIncludeFile "TestEnvironment.pbi"
 
+ProcedureUnit ChatGPTCompilerErrorsPrepareAndClearPrompt()
+  Protected Window, Editor, Source.SourceFile, *PreviousSource = *ActiveSource, *Bytes
+  Protected Version, Pixel, OldOpen = ChatGPT_IsOpen
+  Window = OpenWindow(#PB_Any, 0, 0, 400, 150, "", #PB_Window_Invisible)
+  Assert(Window <> 0)
+  Editor = ScintillaGadget(#PB_Any, 0, 30, 200, 80, 0)
+  Assert(IsGadget(Editor))
+  ChatGPT_DiagnosticGadget = StringGadget(#PB_Any, 0, 0, 200, 25, "")
+  ChatGPT_DiagnosticButton = CanvasGadget(#PB_Any, 210, 0, 120, 25, #PB_Canvas_Keyboard)
+  Source\EditorGadget = Editor
+  Source\Parser\Encoding = 1
+  Source\FileName$ = UnitTestDirectory$ + "test.sb"
+  *ActiveSource = @Source
+  *Bytes = UTF8("source-content")
+  ScintillaSendMessage(Editor, #SCI_SETCODEPAGE, #SC_CP_UTF8)
+  ScintillaSendMessage(Editor, #SCI_SETTEXT, 0, *Bytes)
+  FreeMemory(*Bytes)
+  ChatGPT_CompilerPrompt$ = ""
+  ChatGPT_IsOpen = #False
+  ChatGPT_RecordCompilerError("closed-error", Source\FileName$)
+  Assert(ChatGPT_CompilerPrompt$ = "", "A closed assistant captured a compiler error")
+  ChatGPT_IsOpen = #True
+  ChatGPT_RecordCompilerError("line 4: actual syntax error", Source\FileName$)
+  Assert(FindString(ChatGPT_CompilerPrompt$, "line 4: actual syntax error") > 0)
+  Assert(FindString(ChatGPT_CompilerPrompt$, "source-content") > 0)
+  Assert(FindString(ChatGPT_CompilerPrompt$, "Analyze the reported problem") > 0)
+  Assert(GetGadgetText(ChatGPT_DiagnosticGadget) = "line 4: actual syntax error")
+  Assert(StartDrawing(CanvasOutput(ChatGPT_DiagnosticButton)))
+  Pixel = Point(2, 2)
+  StopDrawing()
+  Assert(Pixel = RGB(180, 35, 35), "Compiler error button is not red")
+  Version = ChatGPT_CompilerPromptVersion
+  ChatGPT_FinishCompilerPrompt(Version, -1)
+  Assert(ChatGPT_CompilerPrompt$ <> "", "A dialog creation failure cleared the error")
+  ChatGPT_RecordCompilerError("newer error", UnitTestDirectory$ + "other.sb")
+  Assert(FindString(ChatGPT_CompilerPrompt$, "newer error") > 0)
+  Assert(FindString(ChatGPT_CompilerPrompt$, "source-content") = 0, "Unrelated source was included")
+  ChatGPT_FinishCompilerPrompt(Version, 0)
+  Assert(ChatGPT_CompilerPrompt$ <> "", "An older dialog cleared a newer error")
+  ChatGPT_FinishCompilerPrompt(ChatGPT_CompilerPromptVersion, 0)
+  Assert(ChatGPT_CompilerPrompt$ = "", "Cancel did not clear the pending error")
+  Assert(StartDrawing(CanvasOutput(ChatGPT_DiagnosticButton)))
+  Pixel = Point(2, 2)
+  StopDrawing()
+  Assert(Pixel <> RGB(180, 35, 35), "Cancel did not reset the button")
+  ChatGPT_RecordCompilerError("another error", Source\FileName$)
+  ChatGPT_FinishCompilerPrompt(ChatGPT_CompilerPromptVersion, 1)
+  Assert(ChatGPT_CompilerPrompt$ = "", "Insertion did not clear the pending error")
+  *ActiveSource = *PreviousSource
+  ChatGPT_DiagnosticGadget = -1
+  ChatGPT_DiagnosticButton = -1
+  ChatGPT_IsOpen = OldOpen
+  CloseWindow(Window)
+EndProcedureUnit
+
 ProcedureUnit ChatGPTPromptScriptPreservesSpecialCharacters()
   Protected Text$ = "quote " + Chr(34) + " slash \ CRLF" + #CRLF$ + "tab" + #TAB$ + " end"
   Protected Script$ = ChatGPT_InsertScript(Text$, 7), Start, Json, Value
