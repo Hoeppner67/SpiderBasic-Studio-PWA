@@ -20,6 +20,7 @@ Tools    = &Werkzeuge
 Help     = &Hilfe
 
 [MenuItem]
+GermanHelp        = Deutsche SpiderBasic-Hilfe
 New               = &Neu
 Open              = &Öffnen...
 Save              = &Speichern
@@ -1439,6 +1440,7 @@ Enabled           = Aktiviert
 Disabled          = Deaktiviert
 Status            = Status
 Error             = Error
+TablerThemeLoadError = TablerTheme.zip konnte nicht geladen werden. Bis zur Wiederherstellung wird das eingebaute Theme verwendet.
 WebViewCreateFailed = Das WebView-Gadget konnte nicht erstellt werden.
 Start             = Start
 Stop              = Stop

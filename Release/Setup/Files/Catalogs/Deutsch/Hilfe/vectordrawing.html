@@ -1,0 +1,772 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Deutsche SpiderBasic-Referenz zur VectorDrawing-Bibliothek mit Beschreibungen aller 60 Befehle."><title>SpiderBasic – VectorDrawing</title><style>:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}header,main{max-width:1000px;margin:auto;padding:22px}header{background:var(--panel);border-bottom:1px solid var(--line)}h1{margin:0}article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;scroll-margin-top:12px}h2{font-size:1.05rem;margin:0 0 8px}h3{font-size:.95rem;margin:14px 0 5px}code{font:.9rem ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.meta{color:var(--muted)}.signature{padding:8px 10px;background:var(--bg);border-radius:6px}a{color:var(--accent)}li{margin:4px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:12px;border-radius:6px}</style></head><body><header><h1>Bibliothek VectorDrawing</h1><p>Auflösungsunabhängige Vektorzeichnung mit Pfaden, Farben, Text, Transformationen sowie PDF- und SVG-Ausgabe.</p><p class="meta">60 offizielle Funktionssignaturen · deutsche Beschreibungen, Parameter, Rückgabewerte, Hinweise und Originalbeispiele.</p><a href="index.html">Zur Hilfe</a> · <a href="befehlsindex.html">Zum Befehlsindex</a></header><main><article id="StartVectorDrawing"><h2>StartVectorDrawing</h2><p class="signature"><code>Result = StartVectorDrawing(Output)</code></p><p>Initialisiert die Vektorzeichenbibliothek für die angegebene Ausgabe. Erst nach erfolgreichem Start dürfen Zeichenoperationen ausgeführt werden.</p><h3>Parameter</h3><ul><li><code>Output</code>: Ausgabeziel, das von der jeweiligen Zeichenbibliothek bereitgestellt wird, z. B. ein Bild-, Sprite-, PDF- oder SVG-Ausgabekontext.</li></ul><h3>Rückgabewert</h3><p>Ungleich 0, wenn die Zeichenoperation gestartet werden kann; andernfalls 0.</p><h3>Hinweise</h3><p>Vektoroperationen müssen zwischen StartVectorDrawing und StopVectorDrawing liegen.</p></article>
+<article id="StopVectorDrawing"><h2>StopVectorDrawing</h2><p class="signature"><code>StopVectorDrawing()</code></p><p>Beendet die aktuelle Vektorzeichenfolge und gibt die dafür reservierten Ressourcen frei.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Vektoroperationen müssen zwischen StartVectorDrawing und StopVectorDrawing liegen.</p></article>
+<article id="VectorOutputWidth"><h2>VectorOutputWidth</h2><p class="signature"><code>Result.d = VectorOutputWidth()</code></p><p>Liefert die Breite der aktuellen Vektorzeichenfläche in der gewählten Maßeinheit.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Breite der Zeichenfläche.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p></article>
+<article id="VectorOutputHeight"><h2>VectorOutputHeight</h2><p class="signature"><code>Result.d = VectorOutputHeight()</code></p><p>Liefert die Höhe der aktuellen Vektorzeichenfläche in der gewählten Maßeinheit.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Höhe der Zeichenfläche.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p></article>
+<article id="VectorResolutionX"><h2>VectorResolutionX</h2><p class="signature"><code>Result.d = VectorResolutionX()</code></p><p>Liefert die horizontale Auflösung der aktuellen Vektorzeichenfläche in DPI.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Horizontale Auflösung in DPI (Punkte pro Zoll).</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p></article>
+<article id="VectorResolutionY"><h2>VectorResolutionY</h2><p class="signature"><code>Result.d = VectorResolutionY()</code></p><p>Liefert die vertikale Auflösung der aktuellen Vektorzeichenfläche in DPI.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Vertikale Auflösung in DPI (Punkte pro Zoll).</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p></article>
+<article id="VectorUnit"><h2>VectorUnit</h2><p class="signature"><code>Result = VectorUnit()</code></p><p>Liefert die Maßeinheit, in der Koordinaten und Größen der aktuellen Vektorzeichenfläche interpretiert werden.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Aktuelle Maßeinheit, z. B. #PB_Unit_Pixel, #PB_Unit_Point, #PB_Unit_Inch oder #PB_Unit_Millimeter.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p></article>
+<article id="SaveVectorState"><h2>SaveVectorState</h2><p class="signature"><code>SaveVectorState()</code></p><p>Speichert den aktuellen Zustand der Vektorzeichenumgebung auf einem Stapel.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+    LoadFont(0, &quot;Times New Roman&quot;, 30, #PB_Font_Bold)    
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+    
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      VectorFont(FontID(0))
+      
+      MovePathCursor(20, 20)
+      DrawVectorText(&quot;Normal text&quot;)
+      
+      ; Changes made to the drawing state within this block do not affect the other commands
+      SaveVectorState()
+        MovePathCursor(120, 160)
+        RotateCoordinates(120, 160, -50)
+        VectorSourceColor(RGBA(0, 0, 255, 255))
+        DrawVectorText(&quot;Rotated text&quot;)
+      RestoreVectorState()
+      
+      MovePathCursor(220, 140)
+      DrawVectorText(&quot;Normal text&quot;)
+
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="RestoreVectorState"><h2>RestoreVectorState</h2><p class="signature"><code>RestoreVectorState()</code></p><p>Stellt den zuvor mit SaveVectorState gespeicherten Zustand wieder her.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p></article>
+<article id="BeginVectorLayer"><h2>BeginVectorLayer</h2><p class="signature"><code>BeginVectorLayer([Alpha])</code></p><p>Beginnt eine neue transparente Zeichenebene über der aktuellen Ausgabe. Nachfolgende Zeichenoperationen werden auf dieser Ebene ausgeführt.</p><h3>Parameter</h3><ul><li><code>Alpha</code> <span class='meta'>(optional)</span>: Deckkraft der Ebene bzw. des Bildes. 0 steht für vollständig transparent, 1 für vollständig deckend.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+
+      ; Semi-transparent drawing on the base layer
+      AddPathCircle(75, 100, 60)      
+      VectorSourceColor(RGBA(255, 0, 0, 127))
+      FillPath()      
+      AddPathCircle(125, 100, 60)
+      VectorSourceColor(RGBA(0, 0, 255, 127))
+      FillPath()    
+      
+      ; Opaque drawing on a semi-transparent layer
+      BeginVectorLayer(127)
+        AddPathCircle(275, 100, 60)    
+        VectorSourceColor(RGBA(255, 0, 0, 255))
+        FillPath()        
+        AddPathCircle(325, 100, 60)
+        VectorSourceColor(RGBA(0, 0, 255, 255))
+        FillPath()    
+      EndVectorLayer()
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="EndVectorLayer"><h2>EndVectorLayer</h2><p class="signature"><code>EndVectorLayer()</code></p><p>Beendet die mit BeginVectorLayer gestartete Ebene und überträgt deren Inhalt auf die darunterliegende Ebene.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p></article>
+<article id="FillVectorOutput"><h2>FillVectorOutput</h2><p class="signature"><code>FillVectorOutput()</code></p><p>Füllt die gesamte Zeichenfläche – mit Ausnahme ausgeschnittener Bereiche – mit der aktuell gewählten Zeichenquelle.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+
+      ; make the entire output red
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      FillVectorOutput()
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="ResetCoordinates"><h2>ResetCoordinates</h2><p class="signature"><code>ResetCoordinates([System])</code></p><p>Setzt die Transformationen des angegebenen Koordinatensystems zurück.</p><h3>Parameter</h3><ul><li><code>System</code> <span class='meta'>(optional)</span>: Optionales Koordinatensystem. Mögliche Systeme sind #PB_Coordinate_Device, #PB_Coordinate_Output und #PB_Coordinate_User.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Transformationen beeinflussen nachfolgende Zeichenoperationen. Mit ResetCoordinates kann das gewählte Koordinatensystem zurückgesetzt werden.</p></article>
+<article id="TranslateCoordinates"><h2>TranslateCoordinates</h2><p class="signature"><code>TranslateCoordinates(x.d, y.d [, System])</code></p><p>Verschiebt den Ursprung des angegebenen Koordinatensystems um die angegebenen X- und Y-Werte.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>System</code> <span class='meta'>(optional)</span>: Optionales Koordinatensystem. Mögliche Systeme sind #PB_Coordinate_Device, #PB_Coordinate_Output und #PB_Coordinate_User.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Transformationen beeinflussen nachfolgende Zeichenoperationen. Mit ResetCoordinates kann das gewählte Koordinatensystem zurückgesetzt werden.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)    
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+      VectorFont(LoadFont(0, &quot;Times New Roman&quot;, 60, #PB_Font_Bold))
+
+      VectorSourceColor(RGBA(0, 0, 255, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)
+    
+      TranslateCoordinates(30, 30) ; all coordinates are moved 30 pixels in each direction
+    
+      VectorSourceColor(RGBA(255, 0, 0, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)    
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="ScaleCoordinates"><h2>ScaleCoordinates</h2><p class="signature"><code>ScaleCoordinates(ScaleX.d, ScaleY.d [, System])</code></p><p>Skaliert das Koordinatensystem getrennt in X- und Y-Richtung.</p><h3>Parameter</h3><ul><li><code>ScaleX.d, ScaleY.d</code>: Skalierungsfaktoren für die X- und Y-Richtung.</li><li><code>System</code> <span class='meta'>(optional)</span>: Optionales Koordinatensystem. Mögliche Systeme sind #PB_Coordinate_Device, #PB_Coordinate_Output und #PB_Coordinate_User.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Transformationen beeinflussen nachfolgende Zeichenoperationen. Mit ResetCoordinates kann das gewählte Koordinatensystem zurückgesetzt werden.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)    
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+      VectorFont(LoadFont(0, &quot;Times New Roman&quot;, 60, #PB_Font_Bold))
+
+      VectorSourceColor(RGBA(0, 0, 255, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)
+    
+      ScaleCoordinates(0.7, 0.9)
+    
+      VectorSourceColor(RGBA(255, 0, 0, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)    
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="SkewCoordinates"><h2>SkewCoordinates</h2><p class="signature"><code>SkewCoordinates(AngleX.d, AngleY.d [, System])</code></p><p>Verzerrt das Koordinatensystem durch Scherwinkel in X- und/oder Y-Richtung.</p><h3>Parameter</h3><ul><li><code>AngleX.d, AngleY.d</code>: Scherwinkel für die X- und Y-Richtung.</li><li><code>System</code> <span class='meta'>(optional)</span>: Optionales Koordinatensystem. Mögliche Systeme sind #PB_Coordinate_Device, #PB_Coordinate_Output und #PB_Coordinate_User.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Transformationen beeinflussen nachfolgende Zeichenoperationen. Mit ResetCoordinates kann das gewählte Koordinatensystem zurückgesetzt werden.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)    
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+      VectorFont(LoadFont(0, &quot;Times New Roman&quot;, 60, #PB_Font_Bold))
+
+      VectorSourceColor(RGBA(0, 0, 255, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)
+    
+      SkewCoordinates(45, 0)
+    
+      VectorSourceColor(RGBA(255, 0, 0, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)    
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="RotateCoordinates"><h2>RotateCoordinates</h2><p class="signature"><code>RotateCoordinates(x.d, y.d, Angle.d [, System])</code></p><p>Dreht das Koordinatensystem um einen angegebenen Mittelpunkt.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>Angle.d</code>: Drehwinkel in Grad.</li><li><code>System</code> <span class='meta'>(optional)</span>: Optionales Koordinatensystem. Mögliche Systeme sind #PB_Coordinate_Device, #PB_Coordinate_Output und #PB_Coordinate_User.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Transformationen beeinflussen nachfolgende Zeichenoperationen. Mit ResetCoordinates kann das gewählte Koordinatensystem zurückgesetzt werden.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)    
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+      VectorFont(LoadFont(0, &quot;Times New Roman&quot;, 60, #PB_Font_Bold))
+
+      VectorSourceColor(RGBA(0, 0, 255, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)
+    
+      RotateCoordinates(50, 50, -20) ; rotate by -20 degrees around the (50, 50) point
+    
+      VectorSourceColor(RGBA(255, 0, 0, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)    
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="ConvertCoordinateX"><h2>ConvertCoordinateX</h2><p class="signature"><code>Result.d = ConvertCoordinateX(x.d, y.d [, Source, Target])</code></p><p>Wandelt einen Punkt zwischen zwei Koordinatensystemen um und liefert dessen X-Koordinate im Zielsystem.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>Source, Target</code> <span class='meta'>(optional)</span>: Quell- und Zielkoordinatensystem für die Umrechnung.</li></ul><h3>Rückgabewert</h3><p>X-Koordinate des Punktes im Zielkoordinatensystem.</p><h3>Hinweise</h3><p>Transformationen beeinflussen nachfolgende Zeichenoperationen. Mit ResetCoordinates kann das gewählte Koordinatensystem zurückgesetzt werden.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>; This example draws a dot at the mouse location even in a modified coordinate system
+  ; by mapping the coordinates from the device system (pixels) to the user system (points)
+  ;
+  
+  Procedure OnCanvas()
+      If EventType() = #PB_EventType_LeftButtonDown
+        
+        If StartVectorDrawing(CanvasVectorOutput(0, #PB_Unit_Point))
+          RotateCoordinates(0, 0, 30)
+          
+          CanvasX = GetGadgetAttribute(0, #PB_Canvas_MouseX)
+          CanvasY = GetGadgetAttribute(0, #PB_Canvas_MouseY)
+          
+          DrawingX = ConvertCoordinateX(CanvasX, CanvasY, #PB_Coordinate_Device, #PB_Coordinate_User)
+          DrawingY = ConvertCoordinateY(CanvasX, CanvasY, #PB_Coordinate_Device, #PB_Coordinate_User)
+          
+          AddPathBox(DrawingX, DrawingY, 30, 30)
+          VectorSourceColor(RGBA(Random(255), Random(255), Random(255), 255))
+          FillPath()
+        
+          StopVectorDrawing()
+        EndIf
+        
+      EndIf
+  EndProcedure
+  
+  
+  If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)   
+    BindGadgetEvent(0, @OnCanvas())
+  EndIf</code></pre></article>
+<article id="ConvertCoordinateY"><h2>ConvertCoordinateY</h2><p class="signature"><code>Result.d = ConvertCoordinateY(x.d, y.d [, Source, Target])</code></p><p>Wandelt einen Punkt zwischen zwei Koordinatensystemen um und liefert dessen Y-Koordinate im Zielsystem.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>Source, Target</code> <span class='meta'>(optional)</span>: Quell- und Zielkoordinatensystem für die Umrechnung.</li></ul><h3>Rückgabewert</h3><p>Y-Koordinate des Punktes im Zielkoordinatensystem.</p><h3>Hinweise</h3><p>Transformationen beeinflussen nachfolgende Zeichenoperationen. Mit ResetCoordinates kann das gewählte Koordinatensystem zurückgesetzt werden.</p></article>
+<article id="ResetPath"><h2>ResetPath</h2><p class="signature"><code>ResetPath()</code></p><p>Leert den aktuellen Vektorpfad und setzt den Pfadcursor auf die Position (0, 0).</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p></article>
+<article id="ClosePath"><h2>ClosePath</h2><p class="signature"><code>ClosePath()</code></p><p>Schließt die aktuelle Figur im Pfad durch eine gerade Verbindung vom aktuellen Cursor zum Anfangspunkt.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+    
+      ; Create a path with two closed triangles
+      MovePathCursor(20, 160)
+      AddPathLine(100, 20)
+      AddPathLine(180, 160)
+      ClosePath()
+      
+      MovePathCursor(220, 160)
+      AddPathLine(300, 20)
+      AddPathLine(380, 160)
+      ClosePath()      
+
+      ; fill the path
+      VectorSourceColor(RGBA(0, 0, 255, 255))
+      FillPath()
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="MovePathCursor"><h2>MovePathCursor</h2><p class="signature"><code>MovePathCursor(x.d, y.d [, Flags])</code></p><p>Verschiebt den Pfadcursor an eine neue Position und beginnt damit eine neue Figur im aktuellen Pfad.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+    
+      MovePathCursor(40, 40)
+      For i = 1 To 4
+        AddPathLine(80, 0, #PB_Path_Relative)
+        MovePathCursor(0, 40, #PB_Path_Relative)
+      Next i
+      
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      StrokePath(10)
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="AddPathLine"><h2>AddPathLine</h2><p class="signature"><code>AddPathLine(x.d, y.d [, Flags])</code></p><p>Fügt dem aktuellen Pfad eine gerade Linie von der Cursorposition zu den angegebenen Koordinaten hinzu.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+    
+      MovePathCursor(40, 20)
+      For i = 1 To 4
+        AddPathLine(80, 0, #PB_Path_Relative)
+        AddPathLine(0, 40, #PB_Path_Relative)
+      Next i
+      
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      StrokePath(10, #PB_Path_RoundCorner)
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="AddPathArc"><h2>AddPathArc</h2><p class="signature"><code>AddPathArc(x1.d, y1.d, x2.d, y2.d, Radius.d, [, Flags])</code></p><p>Fügt eine Linie zum Übergangspunkt und anschließend einen Kreisbogen mit dem angegebenen Radius in den Pfad ein.</p><h3>Parameter</h3><ul><li><code>x1.d, y1.d</code>: Koordinaten des ersten Übergangs- oder Kontrollpunkts.</li><li><code>x2.d, y2.d</code>: Koordinaten des zweiten Übergangs- oder Kontrollpunkts.</li><li><code>Radius.d</code>: Radius des Kreises bzw. Kreisbogens.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+
+      MovePathCursor(40, 60)
+      AddPathArc(100, 140, 160, 20, 20)
+      AddPathArc(160, 20, 220, 180, 20)
+      AddPathArc(220, 180, 280, 80, 20)
+      AddPathArc(280, 80, 340, 120, 20)
+      AddPathLine(340, 120)
+
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      StrokePath(10)
+          
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="AddPathCurve"><h2>AddPathCurve</h2><p class="signature"><code>AddPathCurve(x1.d, y1.d, x2.d, y2.d, x3.d, y3.d [, Flags])</code></p><p>Fügt eine kubische Bézierkurve mit zwei Kontrollpunkten und einem Endpunkt zum aktuellen Pfad hinzu.</p><h3>Parameter</h3><ul><li><code>x1.d, y1.d</code>: Koordinaten des ersten Übergangs- oder Kontrollpunkts.</li><li><code>x2.d, y2.d</code>: Koordinaten des zweiten Übergangs- oder Kontrollpunkts.</li><li><code>x3.d, y3.d</code>: Koordinaten des Endpunkts der Kurve.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+
+      MovePathCursor(50, 100)
+      AddPathCurve(90, 30, 250, 180, 350, 100)
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      StrokePath(10)
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="AddPathBox"><h2>AddPathBox</h2><p class="signature"><code>AddPathBox(x.d, y.d, Width.d, Height.d [, Flags])</code></p><p>Fügt ein Rechteck mit der angegebenen Position und Größe zum aktuellen Pfad hinzu.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>Width.d, Height.d</code>: Breite und Höhe des Rechtecks bzw. der Ausgabe.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+
+      AddPathBox(50, 50, 200, 50)
+      AddPathBox(150, 75, 200, 50)
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      StrokePath(10)
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="AddPathCircle"><h2>AddPathCircle</h2><p class="signature"><code>AddPathCircle(x.d, y.d, Radius.d [, StartAngle.d, EndAngle.d [, Flags]])</code></p><p>Fügt einen vollständigen oder teilweise offenen Kreisbogen zum aktuellen Pfad hinzu.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>Radius.d</code>: Radius des Kreises bzw. Kreisbogens.</li><li><code>StartAngle.d, EndAngle.d</code> <span class='meta'>(optional)</span>: Anfangs- und Endwinkel eines Teilbogens.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+
+      ; partial circle
+      AddPathCircle(100, 100, 75, 0, 235)
+      
+      ; partial circle with lines to the center
+      MovePathCursor(300, 100)
+      AddPathCircle(300, 100, 75, 0, 235, #PB_Path_Connected)
+      ClosePath()
+      
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      StrokePath(10)
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="AddPathEllipse"><h2>AddPathEllipse</h2><p class="signature"><code>AddPathEllipse(x.d, y.d, RadiusX.d, RadiusY.d [, Flags])</code></p><p>Fügt eine Ellipse oder einen elliptischen Bogen zum aktuellen Pfad hinzu.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>RadiusX.d, RadiusY.d</code>: Horizontale und vertikale Radien der Ellipse.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+
+      ; regular ellipse
+      AddPathEllipse(100, 100, 80, 30)
+      
+      ; rotated ellipse
+      SaveVectorState()
+        RotateCoordinates(300, 100, 45)
+        AddPathEllipse(300, 100, 80, 30)
+      RestoreVectorState()
+      
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      StrokePath(10)
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="AddPathSegments"><h2>AddPathSegments</h2><p class="signature"><code>AddPathSegments(Segments$ [, Flags])</code></p><p>Fügt mehrere Pfadsegmente hinzu, die in einer Zeichenfolge mit Segmentbefehlen und Koordinaten beschrieben sind.</p><h3>Parameter</h3><ul><li><code>Segments$</code>: Wert für die im Befehl angegebene Zeichenoperation.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+      
+      AddPathSegments(&quot;M 40 20 L 120 20 L 120 60 L 200 60 L 200 100 L 280 100 L 280 140 L 360 140 L 360 180&quot;)
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      StrokePath(10, #PB_Path_RoundCorner)
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="IsInsidePath"><h2>IsInsidePath</h2><p class="signature"><code>Result = IsInsidePath(x.d, y.d [, CoordinateSystem])</code></p><p>Prüft, ob der angegebene Punkt innerhalb einer geschlossenen Figur des aktuellen Pfads liegt.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>CoordinateSystem</code> <span class='meta'>(optional)</span>: Koordinatensystem, in dem die übergebenen Koordinaten interpretiert werden.</li></ul><h3>Rückgabewert</h3><p>Ungleich 0, wenn der Punkt innerhalb des Pfads liegt; andernfalls 0.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>; This example uses the IsInsidePath() function to color the figure in green
+  ; while the mouse is inside of it and blue otherwise
+  ;
+  Procedure Draw()
+    x = GetGadgetAttribute(0, #PB_Canvas_MouseX)
+    y = GetGadgetAttribute(0, #PB_Canvas_MouseY)
+  
+    If StartVectorDrawing(CanvasVectorOutput(0))
+      VectorSourceColor(RGBA(255, 255, 255, 255))   ; erase previous content
+      FillVectorOutput()
+      
+      AddPathEllipse(200, 100, 150, 75)             ; prepare path
+      
+      If IsInsidePath(x, y, #PB_Coordinate_Device)  ; check if the mouse is inside
+        VectorSourceColor(RGBA(0, 255, 0, 255))
+      Else
+        VectorSourceColor(RGBA(0, 0, 255, 255))
+      EndIf
+      
+      FillPath()                                    ; fill path
+      StopVectorDrawing()
+    EndIf      
+  EndProcedure
+  
+ 
+  Procedure OnMouseMove()
+    Draw()
+  EndProcedure
+  
+  
+  If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+    LoadFont(0, &quot;Times New Roman&quot;, 20, #PB_Font_Bold)
+    Draw()
+    
+    BindGadgetEvent(0, @OnMouseMove(), #PB_EventType_MouseMove)
+  EndIf</code></pre></article>
+<article id="IsPathEmpty"><h2>IsPathEmpty</h2><p class="signature"><code>Result = IsPathEmpty()</code></p><p>Prüft, ob der aktuelle Pfad noch keine Segmente enthält.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Ungleich 0, wenn der Pfad leer ist; andernfalls 0.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p></article>
+<article id="StrokePath"><h2>StrokePath</h2><p class="signature"><code>StrokePath(Width.d [, Flags])</code></p><p>Zeichnet den aktuellen Pfad als durchgezogene Linie mit der aktuellen Zeichenquelle.</p><h3>Parameter</h3><ul><li><code>Width.d</code>: Breite der Linie bzw. Kontur in der Maßeinheit der aktuellen Ausgabe.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+    
+      MovePathCursor(40, 20)
+      For i = 1 To 4
+        AddPathLine(80, 0, #PB_Path_Relative)
+        AddPathLine(0, 40, #PB_Path_Relative)
+      Next i
+      
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      StrokePath(20, #PB_Path_RoundCorner|#PB_Path_RoundEnd)
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="DotPath"><h2>DotPath</h2><p class="signature"><code>DotPath(Width.d, Distance.d [, Flags [, StartOffset.d]])</code></p><p>Zeichnet den aktuellen Pfad als Folge gleichmäßig verteilter Punkte.</p><h3>Parameter</h3><ul><li><code>Width.d</code>: Breite der Linie bzw. Kontur in der Maßeinheit der aktuellen Ausgabe.</li><li><code>Distance.d</code>: Abstand zwischen aufeinanderfolgenden Punkten entlang des Pfads.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li><li><code>StartOffset.d</code> <span class='meta'>(optional)</span>: Optionaler Versatz, ab dem das Punkt- oder Strichmuster entlang des Pfads beginnt.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+    
+      MovePathCursor(40, 20)
+      For i = 1 To 4
+        AddPathLine(80, 0, #PB_Path_Relative)
+        AddPathLine(0, 40, #PB_Path_Relative)
+      Next i
+      
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      DotPath(5, 10, #PB_Path_RoundEnd)
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="DashPath"><h2>DashPath</h2><p class="signature"><code>DashPath(Width.d, Length.d [, Flags [, StartOffset.d]])</code></p><p>Zeichnet den aktuellen Pfad als Folge gleich langer Striche mit gleichmäßigen Abständen.</p><h3>Parameter</h3><ul><li><code>Width.d</code>: Breite der Linie bzw. Kontur in der Maßeinheit der aktuellen Ausgabe.</li><li><code>Length.d</code>: Länge eines einzelnen Strichs im Strichmuster.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li><li><code>StartOffset.d</code> <span class='meta'>(optional)</span>: Optionaler Versatz, ab dem das Punkt- oder Strichmuster entlang des Pfads beginnt.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+    
+      MovePathCursor(40, 20)
+      For i = 1 To 4
+        AddPathLine(80, 0, #PB_Path_Relative)
+        AddPathLine(0, 40, #PB_Path_Relative)
+      Next i
+      
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      DashPath(5, 15)
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="CustomDashPath"><h2>CustomDashPath</h2><p class="signature"><code>CustomDashPath(Width.d, Array.d() [, Flags [, StartOffset.d]])</code></p><p>Zeichnet den aktuellen Pfad mit einem benutzerdefinierten Strich-/Lückenmuster.</p><h3>Parameter</h3><ul><li><code>Width.d</code>: Breite der Linie bzw. Kontur in der Maßeinheit der aktuellen Ausgabe.</li><li><code>Array.d()</code>: Array mit abwechselnden Längen für gezeichnete und freie Abschnitte des benutzerdefinierten Strichmusters.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li><li><code>StartOffset.d</code> <span class='meta'>(optional)</span>: Optionaler Versatz, ab dem das Punkt- oder Strichmuster entlang des Pfads beginnt.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+    
+      MovePathCursor(40, 20)
+      For i = 1 To 4
+        AddPathLine(80, 0, #PB_Path_Relative)
+        AddPathLine(0, 40, #PB_Path_Relative)
+      Next i
+      
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      
+      Dim dashes.d(7)
+      dashes(0) = 20
+      dashes(1) = 10
+      dashes(2) = 0 ; draw a dot
+      dashes(3) = 10
+      dashes(4) = 0
+      dashes(5) = 10
+      dashes(6) = 20
+      dashes(7) = 10
+      CustomDashPath(5, dashes())
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="FillPath"><h2>FillPath</h2><p class="signature"><code>FillPath([Flags])</code></p><p>Füllt alle geschlossenen Figuren des aktuellen Pfads mit der aktuellen Zeichenquelle.</p><h3>Parameter</h3><ul><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+
+      AddPathBox(50, 50, 200, 50)
+      AddPathBox(150, 75, 200, 50)
+      VectorSourceColor(RGBA(0, 0, 255, 255))
+      FillPath()
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="PathCursorX"><h2>PathCursorX</h2><p class="signature"><code>Result.d = PathCursorX()</code></p><p>Liefert die aktuelle X-Koordinate des Pfadcursors.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>X-Koordinate des Pfadcursors.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p></article>
+<article id="PathCursorY"><h2>PathCursorY</h2><p class="signature"><code>Result.d = PathCursorY()</code></p><p>Liefert die aktuelle Y-Koordinate des Pfadcursors.</p><h3>Parameter</h3><p>Keine Parameter laut offizieller Funktionssignatur.</p><h3>Rückgabewert</h3><p>Y-Koordinate des Pfadcursors.</p><h3>Hinweise</h3><p>Die offizielle Quelldokumentation enthält im Parameterabschnitt einen Verweis auf Distance.d, obwohl die Funktionssignatur keine Parameter vorsieht. Maßgeblich ist die hier unverändert wiedergegebene Funktionssignatur.</p></article>
+<article id="PathSegments"><h2>PathSegments</h2><p class="signature"><code>Result$ = PathSegments()</code></p><p>Liefert eine Zeichenfolgenbeschreibung der aktuellen Pfadsegmente.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Zeichenfolgenbeschreibung der Pfadsegmente.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+
+    If StartVectorDrawing(CanvasVectorOutput(0))
+      
+      MovePathCursor(40, 20)
+      For i = 1 To 4
+        AddPathLine(80, 0, #PB_Path_Relative)
+        AddPathLine(0, 40, #PB_Path_Relative)
+      Next i
+      
+      ; Show the path segments
+      Debug PathSegments()
+      
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      StrokePath(10, #PB_Path_RoundCorner)
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="VectorSourceColor"><h2>VectorSourceColor</h2><p class="signature"><code>VectorSourceColor(Color)</code></p><p>Legt eine einzelne Farbe als Zeichenquelle für nachfolgende Vektoroperationen fest.</p><h3>Parameter</h3><ul><li><code>Color</code>: Farbwert, der als Zeichenfarbe oder Farbmarke verwendet wird.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Zeichenquelle bleibt aktiv, bis eine andere Zeichenquelle ausgewählt wird. Sie muss nicht vor jeder Pfadausgabe erneut gesetzt werden.</p></article>
+<article id="VectorSourceLinearGradient"><h2>VectorSourceLinearGradient</h2><p class="signature"><code>VectorSourceLinearGradient(x1.d, y1.d, x2.d, y2.d)</code></p><p>Legt einen linearen Farbverlauf als Zeichenquelle fest.</p><h3>Parameter</h3><ul><li><code>x1.d, y1.d</code>: Koordinaten des ersten Übergangs- oder Kontrollpunkts.</li><li><code>x2.d, y2.d</code>: Koordinaten des zweiten Übergangs- oder Kontrollpunkts.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Zeichenquelle bleibt aktiv, bis eine andere Zeichenquelle ausgewählt wird. Sie muss nicht vor jeder Pfadausgabe erneut gesetzt werden.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+
+      VectorSourceLinearGradient(50, 0, 350, 0)
+      VectorSourceGradientColor(RGBA(255, 0, 0, 255), 0.0)
+      VectorSourceGradientColor(RGBA(0, 255, 0, 255), 0.5)
+      VectorSourceGradientColor(RGBA(0, 0, 255, 255), 1.0)
+      
+      AddPathBox(50, 25, 300, 150)
+      FillPath()
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="VectorSourceCircularGradient"><h2>VectorSourceCircularGradient</h2><p class="signature"><code>VectorSourceCircularGradient(x.d, y.d, Radius.d, [CenterX.d, CenterY.d])</code></p><p>Legt einen kreisförmigen Farbverlauf als Zeichenquelle fest.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>Radius.d</code>: Radius des Kreises bzw. Kreisbogens.</li><li><code>CenterX.d, CenterY.d</code> <span class='meta'>(optional)</span>: Wert für die im Befehl angegebene Zeichenoperation.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Zeichenquelle bleibt aktiv, bis eine andere Zeichenquelle ausgewählt wird. Sie muss nicht vor jeder Pfadausgabe erneut gesetzt werden.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+
+      VectorSourceCircularGradient(200, 100, 150, -50, -50)
+      VectorSourceGradientColor(RGBA(255, 255, 255, 255), 0.0)
+      VectorSourceGradientColor(RGBA(0, 0, 0, 255), 1.0)
+      
+      FillVectorOutput()
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="VectorSourceGradientColor"><h2>VectorSourceGradientColor</h2><p class="signature"><code>VectorSourceGradientColor(Color, Position.d)</code></p><p>Fügt dem zuvor definierten linearen oder kreisförmigen Farbverlauf einen Farbstopp hinzu.</p><h3>Parameter</h3><ul><li><code>Color</code>: Farbwert, der als Zeichenfarbe oder Farbmarke verwendet wird.</li><li><code>Position.d</code>: Position des Farbstopps innerhalb des Verlaufs, üblicherweise zwischen 0 und 1.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Zeichenquelle bleibt aktiv, bis eine andere Zeichenquelle ausgewählt wird. Sie muss nicht vor jeder Pfadausgabe erneut gesetzt werden.</p></article>
+<article id="DrawVectorImage"><h2>DrawVectorImage</h2><p class="signature"><code>DrawVectorImage(ImageID [, Alpha [, Width.d, Height.d]])</code></p><p>Zeichnet ein Bild direkt an der aktuellen Position in die Vektorzeichenfläche.</p><h3>Parameter</h3><ul><li><code>ImageID</code> <span class='meta'>(optional)</span>: Kennung des Bildes, das als Zeichenquelle oder Bildinhalt verwendet wird.</li><li><code>Alpha</code> <span class='meta'>(optional)</span>: Deckkraft der Ebene bzw. des Bildes. 0 steht für vollständig transparent, 1 für vollständig deckend.</li><li><code>Width.d, Height.d</code> <span class='meta'>(optional)</span>: Breite und Höhe des Rechtecks bzw. der Ausgabe.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>LoadImage(0, &quot;Data/Spider.png&quot;)
+
+  OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+  CanvasGadget(0, 0, 0, 400, 200)
+      
+  If StartVectorDrawing(CanvasVectorOutput(0))
+
+    MovePathCursor(120, 0)
+    RotateCoordinates(120, 0, 35)
+    DrawVectorImage(ImageID(0), 127)
+    
+    StopVectorDrawing()
+  EndIf</code></pre></article>
+<article id="DrawVectorText"><h2>DrawVectorText</h2><p class="signature"><code>DrawVectorText(Text$)</code></p><p>Zeichnet den angegebenen Text an der aktuellen Position des Pfadcursors.</p><h3>Parameter</h3><ul><li><code>Text$</code>: Zu zeichnender oder zu vermessender Text.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+    LoadFont(0, &quot;Impact&quot;, 20, #PB_Font_Bold)
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+    
+      VectorFont(FontID(0), 25)
+      VectorSourceColor(RGBA(0, 0, 0, 80))
+      Text$ = &quot;The quick brown fox jumped over the lazy doc&quot;
+      
+      For i = 1 To 6
+        MovePathCursor(200 - VectorTextWidth(Text$)/2, 100 - VectorTextHeight(Text$)/2)
+        DrawVectorText(Text$)
+        RotateCoordinates(200, 100, 30)
+      Next i
+
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="VectorFont"><h2>VectorFont</h2><p class="signature"><code>VectorFont(FontID [, Size.d])</code></p><p>Legt die Schriftart und optional die Schriftgröße für die Vektortextausgabe fest.</p><h3>Parameter</h3><ul><li><code>FontID</code>: Kennung der zuvor geladenen Schriftart.</li><li><code>Size.d</code> <span class='meta'>(optional)</span>: Optionale Schriftgröße in der Maßeinheit der Ausgabe.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p></article>
+<article id="VectorTextWidth"><h2>VectorTextWidth</h2><p class="signature"><code>Result.d = VectorTextWidth(Text$ [, Flags])</code></p><p>Ermittelt die Breite des Textes mit der aktuell ausgewählten Vektorschrift.</p><h3>Parameter</h3><ul><li><code>Text$</code>: Zu zeichnender oder zu vermessender Text.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Textbreite in den Maßeinheiten der aktuellen Ausgabe.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 500, 250, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 500, 250)
+    LoadFont(0, &quot;Monotype Corsiva&quot;, 50, #PB_Font_Bold)
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+    
+      VectorFont(FontID(0), 125)
+      Text$ = &quot;Sample&quot;
+      
+      ; draw text
+      MovePathCursor(25, 25)
+      DrawVectorText(Text$)
+      
+      ; draw logical bounding box
+      AddPathBox(25, 25, VectorTextWidth(Text$), VectorTextHeight(Text$))
+      VectorSourceColor(RGBA(0, 0, 255, 255))
+      DashPath(2, 10)
+
+      ; draw visible bounding box
+      AddPathBox(25 + VectorTextWidth(Text$, #PB_VectorText_Visible|#PB_VectorText_Offset), 
+                 25 + VectorTextHeight(Text$, #PB_VectorText_Visible|#PB_VectorText_Offset), 
+                 VectorTextWidth(Text$, #PB_VectorText_Visible), 
+                 VectorTextHeight(Text$, #PB_VectorText_Visible))
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      DotPath(2, 10)        
+      
+      ; draw baseline
+      MovePathCursor(25, 25 + VectorTextHeight(Text$, #PB_VectorText_Baseline))
+      AddPathLine(VectorTextWidth(Text$), 0, #PB_Path_Relative)
+      VectorSourceColor(RGBA(0, 255, 0, 255))
+      DashPath(2, 10)                    
+
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="VectorTextHeight"><h2>VectorTextHeight</h2><p class="signature"><code>Result.d = VectorTextHeight(Text$ [, Flags])</code></p><p>Ermittelt die Höhe des Textes mit der aktuell ausgewählten Vektorschrift.</p><h3>Parameter</h3><ul><li><code>Text$</code>: Zu zeichnender oder zu vermessender Text.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Texthöhe in den Maßeinheiten der aktuellen Ausgabe.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 500, 250, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 500, 250)
+    LoadFont(0, &quot;Monotype Corsiva&quot;, 50, #PB_Font_Italic)
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+    
+      VectorFont(FontID(0), 125)
+      Text$ = &quot;Sample&quot;
+      
+      ; draw text
+      MovePathCursor(25, 25)
+      DrawVectorText(Text$)
+      
+      ; draw logical bounding box
+      AddPathBox(25, 25, VectorTextWidth(Text$), VectorTextHeight(Text$))
+      VectorSourceColor(RGBA(0, 0, 255, 255))
+      DashPath(2, 10)
+
+      ; draw visible bounding box
+      AddPathBox(25 + VectorTextWidth(Text$, #PB_VectorText_Visible|#PB_VectorText_Offset), 
+                 25 + VectorTextHeight(Text$, #PB_VectorText_Visible|#PB_VectorText_Offset), 
+                 VectorTextWidth(Text$, #PB_VectorText_Visible), 
+                 VectorTextHeight(Text$, #PB_VectorText_Visible))
+      VectorSourceColor(RGBA(255, 0, 0, 255))
+      DotPath(2, 10)        
+      
+      ; draw baseline
+      MovePathCursor(25, 25 + VectorTextHeight(Text$, #PB_VectorText_Baseline))
+      AddPathLine(VectorTextWidth(Text$), 0, #PB_Path_Relative)
+      VectorSourceColor(RGBA(0, 255, 0, 255))
+      DashPath(2, 10)                    
+
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="NewVectorPage"><h2>NewVectorPage</h2><p class="signature"><code>NewVectorPage()</code></p><p>Beendet die aktuelle Seite einer mehrseitigen Vektorausgabe und beginnt eine neue Seite.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p></article>
+<article id="PdfVectorOutput"><h2>PdfVectorOutput</h2><p class="signature"><code>Result = PdfVectorOutput(Filename$, Width.d, Height.d [, Unit])</code></p><p>Erstellt eine PDF-Ausgabe mit den angegebenen Abmessungen und liefert die Zeichenflächenkennung.</p><h3>Parameter</h3><ul><li><code>FileName$</code>: Wert für die im Befehl angegebene Zeichenoperation.</li><li><code>Width.d, Height.d</code>: Breite und Höhe des Rechtecks bzw. der Ausgabe.</li><li><code>Unit</code> <span class='meta'>(optional)</span>: Maßeinheit der Ausgabeseite, z. B. Pixel, Punkt, Zoll oder Millimeter.</li></ul><h3>Rückgabewert</h3><p>Ausgabekennung, die an StartVectorDrawing übergeben wird.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>LoadFont(0, &quot;Times New Roman&quot;, 20)
+    
+  If StartVectorDrawing(PdfVectorOutput(&quot;test.pdf&quot;, 595, 842))  
+    VectorFont(FontID(0), 25)
+    
+    MovePathCursor(20, 20)
+    DrawVectorText(&quot;This is page 1...&quot;)
+    
+    NewVectorPage()
+    
+    MovePathCursor(20, 20)
+    DrawVectorText(&quot;This is page 2...&quot;)      
+
+    ExportPdf()
+
+    StopVectorDrawing()
+  EndIf</code></pre></article>
+<article id="ExportPdf"><h2>ExportPdf</h2><p class="signature"><code>ExportPdf()</code></p><p>Exportiert die aktuell mit PdfVectorOutput erzeugte PDF-Datei als Download.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>LoadFont(0, &quot;Times New Roman&quot;, 20)
+    
+  If StartVectorDrawing(PdfVectorOutput(&quot;Hello.pdf&quot;, 595, 842))  
+    VectorFont(FontID(0), 25)
+    
+    MovePathCursor(20, 20)
+    DrawVectorText(&quot;Hello, world&quot;)
+
+    ExportPdf() ; Will export the file as 'Hello.pdf'
+
+    StopVectorDrawing()
+  EndIf</code></pre></article>
+<article id="ExportPdfMemory"><h2>ExportPdfMemory</h2><p class="signature"><code>*Buffer = ExportPdfMemory()</code></p><p>Exportiert die aktuelle PDF-Ausgabe in einen neu reservierten Speicherpuffer.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Zeiger auf einen neu reservierten Speicherpuffer mit dem PDF-Dokument.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>LoadFont(0, &quot;Times New Roman&quot;, 20)
+    
+  If StartVectorDrawing(PdfVectorOutput(&quot;Hello.pdf&quot;, 595, 842))  
+    VectorFont(FontID(0), 25)
+    
+    MovePathCursor(20, 20)
+    DrawVectorText(&quot;Hello, world&quot;)
+
+    ; Export it as a memory buffer
+    *Buffer = ExportPdfMemory()
+    If *Buffer
+      Debug &quot;Export success (size: &quot; + MemorySize(*Buffer) + &quot;) bytes&quot;
+    Else
+      Debug &quot;Export failed&quot;
+    EndIf
+
+    StopVectorDrawing()
+  EndIf</code></pre></article>
+<article id="SvgVectorOutput"><h2>SvgVectorOutput</h2><p class="signature"><code>Result = SvgVectorOutput(Filename$, Width.d, Height.d [, Unit])</code></p><p>Erstellt eine SVG-Ausgabe mit den angegebenen Abmessungen und liefert die Zeichenflächenkennung.</p><h3>Parameter</h3><ul><li><code>Filename$</code>: Dateiname der zu erzeugenden PDF- oder SVG-Datei.</li><li><code>Width.d, Height.d</code>: Breite und Höhe des Rechtecks bzw. der Ausgabe.</li><li><code>Unit</code> <span class='meta'>(optional)</span>: Maßeinheit der Ausgabeseite, z. B. Pixel, Punkt, Zoll oder Millimeter.</li></ul><h3>Rückgabewert</h3><p>Ausgabekennung, die an StartVectorDrawing übergeben wird.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If StartVectorDrawing(SvgVectorOutput(&quot;test.svg&quot;, 400, 200))
+
+    AddPathBox(50, 50, 200, 50)
+    AddPathBox(150, 75, 200, 50)
+    VectorSourceColor(RGBA(255, 0, 0, 255))
+    StrokePath(10)
+    
+    ExportSvg()
+    
+    StopVectorDrawing()
+  EndIf</code></pre></article>
+<article id="ExportSvg"><h2>ExportSvg</h2><p class="signature"><code>ExportSvg()</code></p><p>Exportiert die aktuell mit SvgVectorOutput erzeugte SVG-Datei als Download.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If StartVectorDrawing(SvgVectorOutput(&quot;test.svg&quot;, 400, 200))
+
+    AddPathBox(50, 50, 200, 50)
+    AddPathBox(150, 75, 200, 50)
+    VectorSourceColor(RGBA(255, 0, 0, 255))
+    StrokePath(10)
+    
+    ExportSvg()
+    
+    StopVectorDrawing()
+  EndIf</code></pre></article>
+<article id="ExportSvgString"><h2>ExportSvgString</h2><p class="signature"><code>String$ = ExportSvgString()</code></p><p>Exportiert die aktuelle SVG-Ausgabe als Zeichenfolge.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Zeichenfolge mit dem erzeugten SVG-Dokument.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If StartVectorDrawing(SvgVectorOutput(&quot;test.svg&quot;, 400, 200))
+
+    AddPathBox(50, 50, 200, 50)
+    AddPathBox(150, 75, 200, 50)
+    VectorSourceColor(RGBA(255, 0, 0, 255))
+    StrokePath(10)
+    
+    Debug ExportSvgString() ; Will pring the SVG content in the debug window
+    
+    StopVectorDrawing()
+  EndIf</code></pre></article>
+<article id="ClipPath"><h2>ClipPath</h2><p class="signature"><code>ClipPath([Flags])</code></p><p>Begrenzt die Zeichenfläche auf den Bereich, der durch den aktuellen Vektorpfad definiert wird.</p><h3>Parameter</h3><ul><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Pfadsegmente werden zunächst aufgebaut. Anschließend kann der Pfad mit StrokePath, FillPath, DotPath oder DashPath ausgegeben werden. Nach dem Zeichnen wird der Pfad standardmäßig zurückgesetzt.</p></article>
+<article id="FlipCoordinatesX"><h2>FlipCoordinatesX</h2><p class="signature"><code>FlipCoordinatesX(AxisX.d [, System])</code></p><p>Spiegelt das angegebene Koordinatensystem an der angegebenen X-Achse.</p><h3>Parameter</h3><ul><li><code>AxisX.d</code>: Position der Spiegelachse in X-Richtung.</li><li><code>System</code> <span class='meta'>(optional)</span>: Optionales Koordinatensystem. Mögliche Systeme sind #PB_Coordinate_Device, #PB_Coordinate_Output und #PB_Coordinate_User.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Transformationen beeinflussen nachfolgende Zeichenoperationen. Mit ResetCoordinates kann das gewählte Koordinatensystem zurückgesetzt werden.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)    
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+      VectorFont(LoadFont(0, &quot;Times New Roman&quot;, 60, #PB_Font_Bold))
+
+      VectorSourceColor(RGBA(0, 0, 255, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)
+    
+      FlipCoordinatesX(200)
+    
+      VectorSourceColor(RGBA(255, 0, 0, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)    
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="FlipCoordinatesY"><h2>FlipCoordinatesY</h2><p class="signature"><code>FlipCoordinatesY(AxisY.d [, System])</code></p><p>Spiegelt das angegebene Koordinatensystem an der angegebenen Y-Achse.</p><h3>Parameter</h3><ul><li><code>AxisY.d</code>: Position der Spiegelachse in Y-Richtung.</li><li><code>System</code> <span class='meta'>(optional)</span>: Optionales Koordinatensystem. Mögliche Systeme sind #PB_Coordinate_Device, #PB_Coordinate_Output und #PB_Coordinate_User.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Transformationen beeinflussen nachfolgende Zeichenoperationen. Mit ResetCoordinates kann das gewählte Koordinatensystem zurückgesetzt werden.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)    
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+      VectorFont(LoadFont(0, &quot;Times New Roman&quot;, 60, #PB_Font_Bold))
+
+      VectorSourceColor(RGBA(0, 0, 255, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)
+    
+      FlipCoordinatesY(120)
+    
+      VectorSourceColor(RGBA(255, 0, 0, 128))
+      MovePathCursor(50, 50)
+      DrawVectorText(&quot;Test&quot;)    
+    
+      StopVectorDrawing()
+    EndIf
+  EndIf</code></pre></article>
+<article id="VectorSourceImage"><h2>VectorSourceImage</h2><p class="signature"><code>VectorSourceImage(ImageID [, Alpha [, Width.d, Height.d [, Flags]]])</code></p><p>Legt ein Bild als Zeichenquelle fest, mit dem nachfolgende Pfadoperationen gefüllt oder konturiert werden können.</p><h3>Parameter</h3><ul><li><code>ImageID</code>: Kennung des Bildes, das als Zeichenquelle oder Bildinhalt verwendet wird.</li><li><code>Alpha</code> <span class='meta'>(optional)</span>: Deckkraft der Ebene bzw. des Bildes. 0 steht für vollständig transparent, 1 für vollständig deckend.</li><li><code>Width.d, Height.d</code> <span class='meta'>(optional)</span>: Breite und Höhe des Rechtecks bzw. der Ausgabe.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Zeichenquelle bleibt aktiv, bis eine andere Zeichenquelle ausgewählt wird. Sie muss nicht vor jeder Pfadausgabe erneut gesetzt werden.</p></article>
+<article id="IsInsideStroke"><h2>IsInsideStroke</h2><p class="signature"><code>Result = IsInsideStroke(x.d, y.d, Width.d [, Flags [, CoordinateSystem]])</code></p><p>Prüft, ob der angegebene Punkt innerhalb des Bereichs liegt, der durch das Konturzeichnen des Pfads entstehen würde.</p><h3>Parameter</h3><ul><li><code>x.d, y.d</code>: X- und Y-Koordinaten des Punktes im aktuellen Koordinatensystem.</li><li><code>Width.d</code>: Breite der Linie bzw. Kontur in der Maßeinheit der aktuellen Ausgabe.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Pfad- oder Zeichenverhaltens. Welche Werte gültig sind, hängt vom jeweiligen Befehl ab.</li><li><code>CoordinateSystem</code> <span class='meta'>(optional)</span>: Koordinatensystem, in dem die übergebenen Koordinaten interpretiert werden.</li></ul><h3>Rückgabewert</h3><p>Ungleich 0, wenn der Punkt innerhalb der Kontur liegt; andernfalls 0.</p><h3>Hinweise</h3><p>Die Funktion muss innerhalb einer mit StartVectorDrawing begonnenen Zeichenoperation verwendet werden. Beende die Zeichenfolge mit StopVectorDrawing.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>; This example uses the IsInsideStroke() function to color the figure in green
+  ; while the mouse on its outline and blue otherwise
+  ;
+  Procedure Draw()    
+    x = GetGadgetAttribute(0, #PB_Canvas_MouseX)
+    y = GetGadgetAttribute(0, #PB_Canvas_MouseY)
+    
+    If StartVectorDrawing(CanvasVectorOutput(0))
+      VectorSourceColor(RGBA(255, 255, 255, 255))         ; erase previous content
+      FillVectorOutput()
+      
+      AddPathEllipse(200, 100, 150, 75)                   ; prepare path
+      
+      If IsInsideStroke(x, y, 20, #PB_Path_Default, #PB_Coordinate_Device)  ; check if the mouse is inside
+        VectorSourceColor(RGBA(0, 255, 0, 255))
+      Else
+        VectorSourceColor(RGBA(0, 0, 255, 255))
+      EndIf
+      
+      StrokePath(20)                                      ; stroke path
+      StopVectorDrawing()
+    EndIf      
+  EndProcedure
+  
+  If OpenWindow(0, 0, 0, 400, 200, &quot;VectorDrawing&quot;, #PB_Window_SystemMenu | #PB_Window_ScreenCentered)
+    CanvasGadget(0, 0, 0, 400, 200)
+    Draw()
+    
+    BindGadgetEvent(0, @Draw(), #PB_EventType_MouseMove)
+  EndIf</code></pre></article></main></body></html>
