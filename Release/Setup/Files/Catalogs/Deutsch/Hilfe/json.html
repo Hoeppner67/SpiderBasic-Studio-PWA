@@ -1,0 +1,396 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Deutsche SpiderBasic-Referenz der JSON-Bibliothek zum Parsen, Erzeugen, Ändern und Exportieren von JSON-Daten."><title>JSON – SpiderBasic Hilfe</title><style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Segoe UI",sans-serif}header{padding:24px clamp(18px,5vw,64px);background:var(--panel);border-bottom:1px solid var(--line)}h1{margin:0;font-size:clamp(1.6rem,3vw,2.2rem)}header p{margin:4px 0 0;color:var(--muted)}main{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,900px);gap:24px;max-width:1260px;margin:24px auto;padding:0 20px}nav,.content{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}nav{align-self:start;position:sticky;top:16px}nav a{display:block;color:var(--accent);text-decoration:none;padding:4px 0}h2{font-size:1.3rem;margin-top:1.8em}h2:first-child{margin-top:0}h3{font-size:1.02rem;margin:1.1em 0 .25em}article{padding:4px 0 16px;border-bottom:1px solid var(--line);scroll-margin-top:16px}code{font-family:ui-monospace,Consolas,monospace;background:var(--bg);padding:2px 5px;border-radius:4px}.sig{font-family:ui-monospace,Consolas,monospace;color:var(--accent);overflow-wrap:anywhere}.note{padding:12px 14px;background:var(--bg);border-left:3px solid var(--accent);border-radius:4px;color:var(--muted)}pre{overflow:auto;background:var(--bg);padding:14px;border-radius:8px}footer{max-width:1260px;margin:auto;padding:10px 20px 30px;color:var(--muted);font-size:.85rem}@media(max-width:760px){main{grid-template-columns:1fr}nav{position:static}}</style></head><body><header><h1>JSON-Bibliothek</h1><p>SpiderBasic – Deutsche Befehlsreferenz</p></header><main><nav><strong>Inhaltsverzeichnis</strong><a href="index.html">← Zur Hilfe-Startseite</a><a href="#modell">Datenmodell</a><a href="#erzeugen">Erzeugen und Parsen</a><a href="#werte">Werte lesen und setzen</a><a href="#objekte">Objekte und Arrays</a><a href="#konvertieren">Container und Strukturen</a><a href="#diagnose">Fehlerdiagnose und Export</a><a href="#befehlsdetails">Einzelreferenz aller 50 Befehle</a></nav><section class="content">
+<article id="modell"><h2>Datenmodell</h2><p>Die JSON-Bibliothek verarbeitet JSON-Daten als Baum aus Werten. Ein Wert besitzt einen Typ, der mit <code>JSONType()</code> ermittelt wird. Dazu gehören insbesondere <code>#PB_JSON_Null</code>, <code>#PB_JSON_Boolean</code>, <code>#PB_JSON_Number</code>, <code>#PB_JSON_String</code>, <code>#PB_JSON_Array</code> und <code>#PB_JSON_Object</code>.</p><p>Ein Array enthält Werte in einer Reihenfolge und wird über einen Index angesprochen. Ein Objekt enthält Schlüssel-Wert-Paare. <code>JSONValue(#JSON)</code> liefert den Wurzelwert eines JSON-Dokuments.</p><p class="note">JSON-Indizes und die genaue Behandlung optionaler Flags richten sich nach den SpiderBasic-Konventionen. Bei Dateioperationen erwartet <code>LoadJSON()</code> UTF-8-kodierte Inhalte.</p></article>
+<article id="erzeugen"><h2>JSON-Daten erzeugen und einlesen</h2>
+<h3><code>CreateJSON(#JSON [, Flags])</code></h3><p>Erstellt ein neues, leeres JSON-Dokument. Der anfängliche Wurzelwert ist <code>#PB_JSON_Null</code>.</p>
+<h3><code>ParseJSON(#JSON, Input$ [, Flags])</code></h3><p>Parst JSON aus einer Zeichenkette. Anschließend kann mit <code>JSONValue()</code> auf den Wurzelwert zugegriffen werden.</p>
+<h3><code>LoadJSON(#JSON, Filename$ [, Flags])</code></h3><p>Liest und parst JSON aus einer Datei. Die Datei muss UTF-8-kodiert sein; andere Zeichenkodierungen werden von diesem Befehl nicht unterstützt.</p>
+<h3><code>IsJSON(#JSON)</code></h3><p>Prüft, ob die angegebene JSON-Kennung gültige und korrekt initialisierte JSON-Daten bezeichnet.</p>
+<h3><code>JSONValue(#JSON)</code></h3><p>Liefert den Wurzelwert des angegebenen JSON-Dokuments.</p>
+<h3><code>FreeJSON(#JSON)</code></h3><p>Gibt das JSON-Dokument und alle darin enthaltenen Werte frei.</p></article>
+<article id="werte"><h2>Werte lesen und setzen</h2>
+<h3><code>JSONType(JSONValue)</code></h3><p>Liefert den Typ des angegebenen JSON-Wertes.</p>
+<h3><code>GetJSONBoolean(JSONValue)</code>, <code>GetJSONString(JSONValue)</code></h3><p>Lesen einen booleschen Wert beziehungsweise eine Zeichenkette aus einem JSON-Wert des passenden Typs.</p>
+<h3><code>GetJSONInteger(JSONValue)</code>, <code>GetJSONFloat(JSONValue)</code>, <code>GetJSONDouble(JSONValue)</code>, <code>GetJSONQuad(JSONValue)</code></h3><p>Lesen einen JSON-Zahlenwert und wandeln ihn in den angegebenen numerischen Typ um.</p>
+<h3><code>SetJSONNull(JSONValue)</code></h3><p>Setzt den Wert auf <code>#PB_JSON_Null</code> zurück.</p>
+<h3><code>SetJSONBoolean(JSONValue, Value)</code>, <code>SetJSONString(JSONValue, String$)</code></h3><p>Setzen den Wert auf einen booleschen Wert beziehungsweise eine Zeichenkette.</p>
+<h3><code>SetJSONInteger(JSONValue, Value)</code>, <code>SetJSONFloat(JSONValue, Value.f)</code>, <code>SetJSONDouble(JSONValue, Value.d)</code>, <code>SetJSONQuad(JSONValue, Value.q)</code></h3><p>Setzen den Wert auf einen JSON-Zahlenwert aus dem jeweiligen numerischen Typ.</p>
+<h3><code>SetJSONArray(JSONValue)</code> und <code>SetJSONObject(JSONValue)</code></h3><p>Wandeln den Wert in ein leeres Array beziehungsweise ein leeres Objekt um. Vorhandene Elemente oder Mitglieder dieses Wertes werden dabei entfernt.</p></article>
+<article id="objekte"><h2>Objekte und Arrays bearbeiten</h2>
+<h3><code>AddJSONElement(JSONValue [, Index])</code></h3><p>Fügt einem JSON-Array ein neues Element hinzu, optional an der angegebenen Position.</p>
+<h3><code>GetJSONElement(JSONValue, Index)</code></h3><p>Liefert das Array-Element am angegebenen Index.</p>
+<h3><code>RemoveJSONElement(JSONValue, Index)</code></h3><p>Entfernt das Array-Element am angegebenen Index.</p>
+<h3><code>ClearJSONElements(JSONValue)</code></h3><p>Entfernt alle Elemente eines JSON-Arrays.</p>
+<h3><code>ResizeJSONElements(JSONValue, Size)</code></h3><p>Ändert die Anzahl der Elemente eines JSON-Arrays auf die angegebene Größe.</p>
+<h3><code>JSONArraySize(JSONValue)</code></h3><p>Liefert die Anzahl der Elemente eines JSON-Arrays.</p>
+<h3><code>AddJSONMember(JSONValue, Key$)</code></h3><p>Fügt einem JSON-Objekt ein Mitglied mit dem angegebenen Schlüssel hinzu. Existiert der Schlüssel bereits, wird das bisherige Mitglied ersetzt.</p>
+<h3><code>GetJSONMember(JSONValue, Key$)</code></h3><p>Liefert das Objektmitglied mit dem angegebenen Schlüssel.</p>
+<h3><code>RemoveJSONMember(JSONValue, Key$)</code></h3><p>Entfernt das Mitglied mit dem angegebenen Schlüssel.</p>
+<h3><code>ClearJSONMembers(JSONValue)</code></h3><p>Entfernt alle Mitglieder eines JSON-Objekts.</p>
+<h3><code>JSONObjectSize(JSONValue)</code></h3><p>Liefert die Anzahl der Mitglieder eines JSON-Objekts.</p>
+<h3><code>ExamineJSONMembers(JSONValue)</code> und <code>NextJSONMember(JSONValue)</code></h3><p>Starten und steuern die schrittweise Aufzählung aller Mitglieder eines Objekts.</p>
+<h3><code>JSONMemberKey(JSONValue)</code> und <code>JSONMemberValue(JSONValue)</code></h3><p>Liefert nach <code>NextJSONMember()</code> den Schlüssel beziehungsweise die Referenz auf den Wert des aktuell untersuchten Objektmitglieds.</p></article>
+<article id="konvertieren"><h2>Arrays, Listen, Maps und Strukturen</h2>
+<h3><code>InsertJSONArray(JSONValue, Array())</code> und <code>ExtractJSONArray(JSONValue, Array())</code></h3><p>Übertragen ein SpiderBasic-Array in einen JSON-Wert beziehungsweise extrahieren die Elemente eines JSON-Arrays in ein SpiderBasic-Array. Das Zielarray wird dabei auf die passende Elementanzahl angepasst.</p>
+<h3><code>InsertJSONList(JSONValue, List())</code> und <code>ExtractJSONList(JSONValue, List())</code></h3><p>Übertragen eine Liste in einen JSON-Arraywert beziehungsweise extrahieren JSON-Arrayelemente in eine Liste. Die Zielliste wird passend angepasst.</p>
+<h3><code>InsertJSONMap(JSONValue, Map())</code> und <code>ExtractJSONMap(JSONValue, Map())</code></h3><p>Übertragen eine Map in einen JSON-Objektwert beziehungsweise extrahieren die Mitglieder eines JSON-Objekts in eine Map. Die Zielmap wird passend angepasst.</p>
+<h3><code>InsertJSONStructure(JSONValue, *Buffer, Structure)</code> und <code>ExtractJSONStructure(JSONValue, *Buffer, Structure)</code></h3><p>Übertragen den Inhalt einer Struktur zwischen Speicherbereich und JSON-Objekt. Beim Extrahieren wird der Speicherbereich der Zielstruktur vor dem Einlesen geleert.</p></article>
+<article id="diagnose"><h2>Fehlerdiagnose und Export</h2>
+<h3><code>JSONErrorMessage()</code></h3><p>Liefert eine Meldung zur Ursache des letzten fehlgeschlagenen Parse-Vorgangs mit <code>ParseJSON()</code> oder <code>LoadJSON()</code>.</p>
+<h3><code>JSONErrorLine()</code> und <code>JSONErrorPosition()</code></h3><p>Geben die Zeile beziehungsweise die Zeichenposition innerhalb der Zeile an, an der der letzte Parse-Vorgang fehlgeschlagen ist.</p>
+<h3><code>ComposeJSON(#JSON [, Flags])</code></h3><p>Wandelt die JSON-Daten in eine Zeichenkette um. Diese kann mit <code>ParseJSON()</code> wieder eingelesen werden.</p>
+<h3><code>ExportJSON(#JSON, Filename$ [, Flags])</code></h3><p>Stellt die JSON-Daten als UTF-8-kodierte Datei zum Download bereit.</p>
+</article><article><h2>Beispiel: JSON-Daten erstellen</h2><pre><code>If CreateJSON(0)
+  Root = JSONValue(0)
+  SetJSONObject(Root)
+
+  Member = AddJSONMember(Root, "Sprache")
+  SetJSONString(Member, "SpiderBasic")
+
+  Member = AddJSONMember(Root, "Version")
+  SetJSONString(Member, "4.x")
+
+  Debug ComposeJSON(0)
+  FreeJSON(0)
+EndIf</code></pre><p>Das Beispiel demonstriert das Erstellen eines JSON-Objekts, das Hinzufügen von Mitgliedern und die Ausgabe als JSON-Text.</p></article>
+<article id="befehlsdetails"><h2>Einzelreferenz aller 50 JSON-Befehle</h2><p>Die folgenden Einträge führen die offiziellen Signaturen mit deutschen Erläuterungen zu Parametern, Rückgabewerten und Anwendungshinweisen auf.</p><article class="json-command-detail" id="json-detail-AddJSONElement"><h3>AddJSONElement</h3><p class="signature"><code>Result = AddJSONElement(JSONValue [, Index])</code></p><p>Fügt einem JSON-Array ein neues Element hinzu, optional an der angegebenen Position.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Index</code> <span class='meta'>(optional)</span>: Nullbasierter Index des Array-Elements.</li></ul><h4>Rückgabewert</h4><p>Kennung des neu erzeugten JSON-Array-Elements.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    ArrayValue = SetJSONArray(JSONValue(0))
+    
+    ; add element at the end
+    For i = 1 To 5
+      NumValue = AddJSONElement(ArrayValue)
+      SetJSONInteger(NumValue, i)
+    Next i
+    
+    ; insert at a specific index
+    StrValue = AddJSONElement(ArrayValue, 1)
+    SetJSONString(StrValue, &quot;Hello&quot;)
+    
+    Debug ComposeJSON(0)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-AddJSONMember"><h3>AddJSONMember</h3><p class="signature"><code>Result = AddJSONMember(JSONValue, Key$)</code></p><p>Fügt einem JSON-Objekt ein neues Mitglied mit dem angegebenen Schlüssel hinzu.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Key$</code>: Schlüssel des Objektmitglieds.</li></ul><h4>Rückgabewert</h4><p>Kennung des neu erzeugten JSON-Objektmitglieds.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    ObjectValue = SetJSONObject(JSONValue(0))
+    
+    FirstName = AddJSONMember(ObjectValue, &quot;FirstName&quot;)
+    SetJSONString(FirstName, &quot;John&quot;)
+    
+    LastName = AddJSONMember(ObjectValue, &quot;LastName&quot;)
+    SetJSONString(LastName, &quot;Smith&quot;)    
+    
+    Debug ComposeJSON(0)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-ClearJSONElements"><h3>ClearJSONElements</h3><p class="signature"><code>ClearJSONElements(JSONValue)</code></p><p>Entfernt alle Elemente aus einem JSON-Array.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[1, 2, 3, 4]&quot;)
+  
+  ; clear the values and add a new string
+  ClearJSONElements(JSONValue(0))
+  SetJSONString(AddJSONElement(JSONValue(0)), &quot;Hello&quot;)
+  
+  Debug ComposeJSON(0)</code></pre></article>
+<article class="json-command-detail" id="json-detail-ClearJSONMembers"><h3>ClearJSONMembers</h3><p class="signature"><code>ClearJSONMembers(JSONValue)</code></p><p>Entfernt alle Mitglieder aus einem JSON-Objekt.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Input$ = &quot;{ &quot; + Chr(34) + &quot;x&quot; + Chr(34) + &quot;: 10, &quot; + Chr(34) + &quot;y&quot; + Chr(34) + &quot;: 20 }&quot;
+  Debug Input$  
+  ParseJSON(0, Input$)
+  
+  ; clear the members and add a new one
+  ClearJSONMembers(JSONValue(0))
+  SetJSONString(AddJSONMember(JSONValue(0), &quot;Hello&quot;), &quot;World&quot;)
+  
+  Debug ComposeJSON(0)</code></pre></article>
+<article class="json-command-detail" id="json-detail-ComposeJSON"><h3>ComposeJSON</h3><p class="signature"><code>Result$ = ComposeJSON(#JSON [, Flags])</code></p><p>Wandelt das angegebene JSON-Dokument in eine JSON-Zeichenfolge um.</p><h4>Parameter</h4><ul><li><code>#JSON</code>: Kennung des JSON-Dokuments. #PB_Any kann bei der Erstellung eine Kennung automatisch vergeben.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Parsens, Erzeugens oder Exportierens.</li></ul><h4>Rückgabewert</h4><p>Serialisierte JSON-Daten als Zeichenfolge.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    Person = SetJSONObject(JSONValue(0))
+    SetJSONString(AddJSONMember(Person, &quot;FirstName&quot;), &quot;John&quot;)
+    SetJSONString(AddJSONMember(Person, &quot;LastName&quot;), &quot;Smith&quot;)
+    SetJSONInteger(AddJSONMember(Person, &quot;Age&quot;), 42)
+    
+    Debug ComposeJSON(0, #PB_JSON_PrettyPrint)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-CreateJSON"><h3>CreateJSON</h3><p class="signature"><code>Result = CreateJSON(#JSON [, Flags])</code></p><p>Erstellt ein neues, leeres JSON-Dokument.</p><h4>Parameter</h4><ul><li><code>#JSON</code>: Kennung des JSON-Dokuments. #PB_Any kann bei der Erstellung eine Kennung automatisch vergeben.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Parsens, Erzeugens oder Exportierens.</li></ul><h4>Rückgabewert</h4><p>Ungleich 0 bei erfolgreicher Erstellung; andernfalls 0. Bei #PB_Any wird die neue Kennung zurückgegeben.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    Person = SetJSONObject(JSONValue(0))
+    SetJSONString(AddJSONMember(Person, &quot;FirstName&quot;), &quot;John&quot;)
+    SetJSONString(AddJSONMember(Person, &quot;LastName&quot;), &quot;Smith&quot;)
+    SetJSONInteger(AddJSONMember(Person, &quot;Age&quot;), 42)
+    
+    Debug ComposeJSON(0, #PB_JSON_PrettyPrint)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-ExamineJSONMembers"><h3>ExamineJSONMembers</h3><p class="signature"><code>Result = ExamineJSONMembers(JSONValue)</code></p><p>Startet die Aufzählung der Mitglieder eines JSON-Objekts.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Ungleich 0, wenn die Aufzählung gestartet werden konnte; andernfalls 0.</p><h4>Hinweise</h4><p>Die Mitglieder-Aufzählung wird mit ExamineJSONMembers gestartet. NextJSONMember bewegt den Cursor weiter; die Key- und Value-Funktionen beziehen sich auf das aktuelle Mitglied.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Input$ = &quot;{ &quot; + Chr(34) + &quot;x&quot; + Chr(34) + &quot;: 10, &quot; + 
+                  Chr(34) + &quot;y&quot; + Chr(34) + &quot;: 20, &quot; + 
+                  Chr(34) + &quot;z&quot; + Chr(34) + &quot;: 30 }&quot;
+  
+  ParseJSON(0, Input$)
+  ObjectValue = JSONValue(0)
+  
+  If ExamineJSONMembers(ObjectValue)
+    While NextJSONMember(ObjectValue)
+      Debug JSONMemberKey(ObjectValue) + &quot; = &quot; + GetJSONInteger(JSONMemberValue(ObjectValue))
+    Wend
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-ExportJSON"><h3>ExportJSON</h3><p class="signature"><code>ExportJSON(#JSON, Filename$ [, Flags])</code></p><p>Exportiert das JSON-Dokument als Datei-Download.</p><h4>Parameter</h4><ul><li><code>#JSON</code>: Kennung des JSON-Dokuments. #PB_Any kann bei der Erstellung eine Kennung automatisch vergeben.</li><li><code>Filename$</code>: Dateiname der zu ladenden oder zu exportierenden JSON-Datei.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Parsens, Erzeugens oder Exportierens.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p></article>
+<article class="json-command-detail" id="json-detail-ExtractJSONArray"><h3>ExtractJSONArray</h3><p class="signature"><code>ExtractJSONArray(JSONValue, Array())</code></p><p>Überträgt die Elemente eines JSON-Arrays in ein SpiderBasic-Array.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Array()</code>: SpiderBasic-Array als Quelle oder Ziel der Datenübertragung.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Struktur bzw. der Container muss zum JSON-Wert passen. Für Strukturen muss der Speicherpuffer ausreichend groß und korrekt typisiert sein.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[1, 3, 5, 7, 9]&quot;)
+  
+  Dim a(0)
+  ExtractJSONArray(JSONValue(0), a())
+  
+  For i = 0 To ArraySize(a())
+    Debug a(i)
+  Next i</code></pre></article>
+<article class="json-command-detail" id="json-detail-ExtractJSONList"><h3>ExtractJSONList</h3><p class="signature"><code>ExtractJSONList(JSONValue, List())</code></p><p>Überträgt die Elemente eines JSON-Arrays in eine SpiderBasic-Liste.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>List()</code>: SpiderBasic-Liste als Quelle oder Ziel der Datenübertragung.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Struktur bzw. der Container muss zum JSON-Wert passen. Für Strukturen muss der Speicherpuffer ausreichend groß und korrekt typisiert sein.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Input$ = &quot;[ {&quot; + Chr(34) + &quot;x&quot; + Chr(34) + &quot;: 10, &quot; + Chr(34) + &quot;y&quot; + Chr(34) + &quot;: 20}, &quot; + 
+             &quot;{&quot; + Chr(34) + &quot;x&quot; + Chr(34) + &quot;: 30, &quot; + Chr(34) + &quot;y&quot; + Chr(34) + &quot;: 50}, &quot; + 
+             &quot;{&quot; + Chr(34) + &quot;x&quot; + Chr(34) + &quot;: -5, &quot; + Chr(34) + &quot;y&quot; + Chr(34) + &quot;: 100} ]&quot;
+  
+  Structure Location
+    x.l
+    y.l
+  EndStructure
+  
+  NewList Locations.Location()
+  
+  ParseJSON(0, Input$)
+  ExtractJSONList(JSONValue(0), Locations())
+  
+  ForEach Locations()
+    Debug Str(Locations()\x) + &quot;, &quot; + Str(Locations()\y)
+  Next</code></pre></article>
+<article class="json-command-detail" id="json-detail-ExtractJSONMap"><h3>ExtractJSONMap</h3><p class="signature"><code>ExtractJSONMap(JSONValue, Map())</code></p><p>Überträgt die Mitglieder eines JSON-Objekts in eine SpiderBasic-Map.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Map()</code>: SpiderBasic-Map als Quelle oder Ziel der Datenübertragung.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Struktur bzw. der Container muss zum JSON-Wert passen. Für Strukturen muss der Speicherpuffer ausreichend groß und korrekt typisiert sein.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Input$ = &quot;{&quot; + Chr(34) + &quot;enabled&quot; + Chr(34) + &quot;: 1, &quot; + 
+                 Chr(34) + &quot;displayed&quot; + Chr(34) + &quot;: 1, &quot; + 
+                 Chr(34) + &quot;visible&quot; + Chr(34) + &quot;: 0 }&quot;        
+  ParseJSON(0, Input$)
+  
+  NewMap Options()
+  ExtractJSONMap(JSONValue(0), Options())       
+  
+  Debug Options(&quot;enabled&quot;)
+  Debug Options(&quot;visible&quot;)</code></pre></article>
+<article class="json-command-detail" id="json-detail-ExtractJSONStructure"><h3>ExtractJSONStructure</h3><p class="signature"><code>ExtractJSONStructure(JSONValue, *Buffer, Structure)</code></p><p>Überträgt die Daten eines JSON-Objekts in eine passende Struktur.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>*Buffer</code>: Zeiger auf einen ausreichend großen Speicherpuffer.</li><li><code>Structure</code>: Strukturtyp, der für die Übertragung der Daten verwendet wird.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Struktur bzw. der Container muss zum JSON-Wert passen. Für Strukturen muss der Speicherpuffer ausreichend groß und korrekt typisiert sein.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Structure Person
+    Name$
+    Age.l
+    List Books.s()
+  EndStructure
+
+  Input$ = &quot;{&quot; + Chr(34) + &quot;Name&quot; + Chr(34) + &quot;: &quot; + Chr(34) + &quot;John Smith&quot; + Chr(34) + &quot;, &quot; + 
+                 Chr(34) + &quot;Age&quot; + Chr(34) + &quot;: 42, &quot; + 
+                 Chr(34) + &quot;Books&quot; + Chr(34) + &quot;: [&quot; +
+                           Chr(34) + &quot;Investing For Dummies&quot; + Chr(34) + &quot;, &quot; + 
+                           Chr(34) + &quot;A Little Bit of Everything For Dummies&quot; + Chr(34) + &quot;] }&quot;
+                           
+  ParseJSON(0, Input$)
+  ExtractJSONStructure(JSONValue(0), @P.Person, Person)
+  
+  Debug P\Name$
+  Debug P\Age
+  Debug ListSize(P\Books())</code></pre></article>
+<article class="json-command-detail" id="json-detail-FreeJSON"><h3>FreeJSON</h3><p class="signature"><code>FreeJSON(#JSON)</code></p><p>Gibt das JSON-Dokument und alle zugehörigen Werte frei.</p><h4>Parameter</h4><ul><li><code>#JSON</code>: Kennung des JSON-Dokuments. #PB_Any kann bei der Erstellung eine Kennung automatisch vergeben.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Mit #PB_All können alle noch vorhandenen JSON-Dokumente freigegeben werden. Nicht freigegebene Objekte werden beim Programmende freigegeben.</p></article>
+<article class="json-command-detail" id="json-detail-GetJSONBoolean"><h3>GetJSONBoolean</h3><p class="signature"><code>Result = GetJSONBoolean(JSONValue)</code></p><p>Liest den booleschen Wert eines JSON-Wertes.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Boolescher Wert des JSON-Elements.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[true, true, false]&quot;)
+  
+  Debug GetJSONBoolean(GetJSONElement(JSONValue(0), 0))
+  Debug GetJSONBoolean(GetJSONElement(JSONValue(0), 1))
+  Debug GetJSONBoolean(GetJSONElement(JSONValue(0), 2))</code></pre></article>
+<article class="json-command-detail" id="json-detail-GetJSONDouble"><h3>GetJSONDouble</h3><p class="signature"><code>Result.d = GetJSONDouble(JSONValue)</code></p><p>Liest den JSON-Zahlenwert als Double.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Zahlenwert als Double.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[1, 1.23, 1.23e-3]&quot;)
+  
+  Debug GetJSONDouble(GetJSONElement(JSONValue(0), 0))
+  Debug GetJSONDouble(GetJSONElement(JSONValue(0), 1))
+  Debug GetJSONDouble(GetJSONElement(JSONValue(0), 2))</code></pre></article>
+<article class="json-command-detail" id="json-detail-GetJSONElement"><h3>GetJSONElement</h3><p class="signature"><code>Result = GetJSONElement(JSONValue, Index)</code></p><p>Liefert das Array-Element am angegebenen Index.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Index</code>: Nullbasierter Index des Array-Elements.</li></ul><h4>Rückgabewert</h4><p>Kennung des angeforderten JSON-Array-Elements.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[1, 2, 3, 4, 5]&quot;)
+    
+  For i = 0 To JSONArraySize(JSONValue(0)) - 1
+    Debug GetJSONInteger(GetJSONElement(JSONValue(0), i))
+  Next i</code></pre></article>
+<article class="json-command-detail" id="json-detail-GetJSONFloat"><h3>GetJSONFloat</h3><p class="signature"><code>Result.f = GetJSONFloat(JSONValue)</code></p><p>Liest den JSON-Zahlenwert als Float.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Zahlenwert als Float.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[1, 1.23, 1.23e-3]&quot;)
+  
+  Debug GetJSONFloat(GetJSONElement(JSONValue(0), 0))
+  Debug GetJSONFloat(GetJSONElement(JSONValue(0), 1))
+  Debug GetJSONFloat(GetJSONElement(JSONValue(0), 2))</code></pre></article>
+<article class="json-command-detail" id="json-detail-GetJSONInteger"><h3>GetJSONInteger</h3><p class="signature"><code>Result = GetJSONInteger(JSONValue)</code></p><p>Liest den JSON-Zahlenwert als Integer.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Zahlenwert als Integer.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[1, 2, 3, 4, 5]&quot;)
+    
+  For i = 0 To JSONArraySize(JSONValue(0)) - 1
+    Debug GetJSONInteger(GetJSONElement(JSONValue(0), i))
+  Next i</code></pre></article>
+<article class="json-command-detail" id="json-detail-GetJSONMember"><h3>GetJSONMember</h3><p class="signature"><code>Result = GetJSONMember(JSONValue, Key$)</code></p><p>Liefert den Wert des Mitglieds mit dem angegebenen Schlüssel.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Key$</code>: Schlüssel des Objektmitglieds.</li></ul><h4>Rückgabewert</h4><p>Kennung des JSON-Wertes, der dem Schlüssel zugeordnet ist.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Input$ = &quot;{ &quot; + Chr(34) + &quot;x&quot; + Chr(34) + &quot;: 10, &quot; + 
+                  Chr(34) + &quot;y&quot; + Chr(34) + &quot;: 20, &quot; + 
+                  Chr(34) + &quot;z&quot; + Chr(34) + &quot;: 30 }&quot;
+  
+  ParseJSON(0, Input$)
+  
+  Debug GetJSONInteger(GetJSONMember(JSONValue(0), &quot;x&quot;))
+  Debug GetJSONInteger(GetJSONMember(JSONValue(0), &quot;y&quot;))
+  Debug GetJSONInteger(GetJSONMember(JSONValue(0), &quot;y&quot;))</code></pre></article>
+<article class="json-command-detail" id="json-detail-GetJSONString"><h3>GetJSONString</h3><p class="signature"><code>Result$ = GetJSONString(JSONValue)</code></p><p>Liest den Zeichenfolgenwert eines JSON-Wertes.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Zeichenfolgenwert des JSON-Elements.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, Chr(34) + &quot;The quick brown fox jumped over the lazy dog&quot; + Chr(34))
+  
+  Debug GetJSONString(JSONValue(0))</code></pre></article>
+<article class="json-command-detail" id="json-detail-GetJSONQuad"><h3>GetJSONQuad</h3><p class="signature"><code>Result.q = GetJSONQuad(JSONValue)</code></p><p>Liest den JSON-Zahlenwert als Quad.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Zahlenwert als Quad.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[1, 2, 3, 4, 5]&quot;)
+    
+  For i = 0 To JSONArraySize(JSONValue(0)) - 1
+    Debug GetJSONQuad(GetJSONElement(JSONValue(0), i))
+  Next i</code></pre></article>
+<article class="json-command-detail" id="json-detail-InsertJSONArray"><h3>InsertJSONArray</h3><p class="signature"><code>InsertJSONArray(JSONValue, Array())</code></p><p>Fügt die Werte eines SpiderBasic-Arrays in ein JSON-Array ein.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Array()</code>: SpiderBasic-Array als Quelle oder Ziel der Datenübertragung.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Struktur bzw. der Container muss zum JSON-Wert passen. Für Strukturen muss der Speicherpuffer ausreichend groß und korrekt typisiert sein.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Dim Colors.s(3)
+  Colors(0) = &quot;red&quot;
+  Colors(1) = &quot;yellow&quot;
+  Colors(2) = &quot;green&quot;
+  Colors(3) = &quot;blue&quot;
+  
+  If CreateJSON(0)
+    InsertJSONArray(JSONValue(0), Colors())
+    Debug ComposeJSON(0)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-InsertJSONList"><h3>InsertJSONList</h3><p class="signature"><code>InsertJSONList(JSONValue, List())</code></p><p>Fügt die Werte einer SpiderBasic-Liste in ein JSON-Array ein.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>List()</code>: SpiderBasic-Liste als Quelle oder Ziel der Datenübertragung.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Struktur bzw. der Container muss zum JSON-Wert passen. Für Strukturen muss der Speicherpuffer ausreichend groß und korrekt typisiert sein.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>NewList Names.s()
+  AddElement(Names()): Names() = &quot;John&quot;
+  AddElement(Names()): Names() = &quot;Jane&quot;
+  AddElement(Names()): Names() = &quot;Jim&quot;
+  
+  If CreateJSON(0)
+    InsertJSONList(JSONValue(0), Names())
+    Debug ComposeJSON(0, #PB_JSON_PrettyPrint)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-InsertJSONMap"><h3>InsertJSONMap</h3><p class="signature"><code>InsertJSONMap(JSONValue, Map())</code></p><p>Fügt die Schlüssel-Wert-Paare einer SpiderBasic-Map in ein JSON-Objekt ein.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Map()</code>: SpiderBasic-Map als Quelle oder Ziel der Datenübertragung.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Struktur bzw. der Container muss zum JSON-Wert passen. Für Strukturen muss der Speicherpuffer ausreichend groß und korrekt typisiert sein.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>NewMap Colors()
+  Colors(&quot;red&quot;)   = $0000FF
+  Colors(&quot;green&quot;) = $00FF00
+  Colors(&quot;blue&quot;)  = $FF0000
+  
+  If CreateJSON(0)
+    InsertJSONMap(JSONValue(0), Colors())
+    Debug ComposeJSON(0, #PB_JSON_PrettyPrint)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-InsertJSONStructure"><h3>InsertJSONStructure</h3><p class="signature"><code>InsertJSONStructure(JSONValue, *Buffer, Structure)</code></p><p>Überträgt die Felder einer Struktur in einen JSON-Wert.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>*Buffer</code>: Zeiger auf einen ausreichend großen Speicherpuffer.</li><li><code>Structure</code>: Strukturtyp, der für die Übertragung der Daten verwendet wird.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Struktur bzw. der Container muss zum JSON-Wert passen. Für Strukturen muss der Speicherpuffer ausreichend groß und korrekt typisiert sein.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Structure Person
+    FirstName$
+    LastName$
+    Age.l
+    List Books.s()
+  EndStructure
+  
+  Define P.Person
+  P\FirstName$ = &quot;John&quot;
+  P\LastName$  = &quot;Smith&quot;
+  P\Age        = 42
+  AddElement(P\Books()): P\Books() = &quot;Investing For Dummies&quot;
+  AddElement(P\Books()): P\Books() = &quot;English Grammar For Dummies&quot;
+  AddElement(P\Books()): P\Books() = &quot;A Little Bit of Everything For Dummies&quot;
+  
+  If CreateJSON(0)
+    InsertJSONStructure(JSONValue(0), @P, Person)
+    Debug ComposeJSON(0, #PB_JSON_PrettyPrint)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-IsJSON"><h3>IsJSON</h3><p class="signature"><code>Result = IsJSON(#JSON)</code></p><p>Prüft, ob die angegebene Kennung ein gültiges und initialisiertes JSON-Dokument bezeichnet.</p><h4>Parameter</h4><ul><li><code>#JSON</code>: Kennung des JSON-Dokuments. #PB_Any kann bei der Erstellung eine Kennung automatisch vergeben.</li></ul><h4>Rückgabewert</h4><p>Ungleich 0, wenn die Kennung ein gültiges JSON-Dokument bezeichnet; andernfalls 0.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p></article>
+<article class="json-command-detail" id="json-detail-JSONArraySize"><h3>JSONArraySize</h3><p class="signature"><code>Result = JSONArraySize(JSONValue)</code></p><p>Liefert die Anzahl der Elemente eines JSON-Arrays.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Anzahl der Array-Elemente.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[1, 2, null, true]&quot;)
+  Debug JSONArraySize(JSONValue(0))</code></pre></article>
+<article class="json-command-detail" id="json-detail-JSONErrorLine"><h3>JSONErrorLine</h3><p class="signature"><code>Result = JSONErrorLine()</code></p><p>Liefert die Zeilennummer, in der der letzte JSON-Parsefehler aufgetreten ist.</p><h4>Parameter</h4><p>Keine Parameter.</p><h4>Rückgabewert</h4><p>Zeilennummer des letzten Parsefehlers.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p></article>
+<article class="json-command-detail" id="json-detail-JSONErrorMessage"><h3>JSONErrorMessage</h3><p class="signature"><code>Result$ = JSONErrorMessage()</code></p><p>Liefert eine verständliche Beschreibung des letzten JSON-Parsefehlers.</p><h4>Parameter</h4><p>Keine Parameter.</p><h4>Rückgabewert</h4><p>Fehlerbeschreibung des letzten Parsefehlers.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ParseJSON(0, &quot;[1, 2, 3 4]&quot;)
+    ; work with the data
+  Else
+    Debug JSONErrorMessage()
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-JSONErrorPosition"><h3>JSONErrorPosition</h3><p class="signature"><code>Result = JSONErrorPosition()</code></p><p>Liefert die Zeichenposition des letzten JSON-Parsefehlers.</p><h4>Parameter</h4><p>Keine Parameter.</p><h4>Rückgabewert</h4><p>Zeichenposition des letzten Parsefehlers.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p></article>
+<article class="json-command-detail" id="json-detail-JSONMemberKey"><h3>JSONMemberKey</h3><p class="signature"><code>Result$ = JSONMemberKey(JSONValue)</code></p><p>Liefert den Schlüssel des aktuell untersuchten JSON-Objektmitglieds.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Schlüssel des aktuellen Objektmitglieds.</p><h4>Hinweise</h4><p>Die Mitglieder-Aufzählung wird mit ExamineJSONMembers gestartet. NextJSONMember bewegt den Cursor weiter; die Key- und Value-Funktionen beziehen sich auf das aktuelle Mitglied.</p></article>
+<article class="json-command-detail" id="json-detail-JSONMemberValue"><h3>JSONMemberValue</h3><p class="signature"><code>Result = JSONMemberValue(JSONValue)</code></p><p>Liefert den Wert des aktuell untersuchten JSON-Objektmitglieds.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Kennung des Wertes des aktuellen Objektmitglieds.</p><h4>Hinweise</h4><p>Die Mitglieder-Aufzählung wird mit ExamineJSONMembers gestartet. NextJSONMember bewegt den Cursor weiter; die Key- und Value-Funktionen beziehen sich auf das aktuelle Mitglied.</p></article>
+<article class="json-command-detail" id="json-detail-JSONObjectSize"><h3>JSONObjectSize</h3><p class="signature"><code>Result = JSONObjectSize(JSONValue)</code></p><p>Liefert die Anzahl der Mitglieder eines JSON-Objekts.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Anzahl der Objektmitglieder.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Input$ = &quot;{ &quot; + Chr(34) + &quot;x&quot; + Chr(34) + &quot;: 10, &quot; + 
+                  Chr(34) + &quot;y&quot; + Chr(34) + &quot;: 20, &quot; + 
+                  Chr(34) + &quot;z&quot; + Chr(34) + &quot;: 30 }&quot;
+  
+  ParseJSON(0, Input$)
+  Debug JSONObjectSize(JSONValue(0))</code></pre></article>
+<article class="json-command-detail" id="json-detail-JSONType"><h3>JSONType</h3><p class="signature"><code>Result = JSONType(JSONValue)</code></p><p>Liefert den Typ des angegebenen JSON-Wertes.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Typkennung, beispielsweise #PB_JSON_Null, #PB_JSON_Boolean, #PB_JSON_Number, #PB_JSON_String, #PB_JSON_Array oder #PB_JSON_Object.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>; A procedure that accepts any JSON value and returns a string
+  ;
+  Procedure.s GetAnyValue(Value)
+    Select JSONType(Value)
+      Case #PB_JSON_Null:    ProcedureReturn &quot;null&quot;
+      Case #PB_JSON_String:  ProcedureReturn GetJSONString(Value)
+      Case #PB_JSON_Number:  ProcedureReturn StrD(GetJSONDouble(Value))    
+      Case #PB_JSON_Boolean: ProcedureReturn Str(GetJSONBoolean(Value))
+      Case #PB_JSON_Array:   ProcedureReturn &quot;array&quot;
+      Case #PB_JSON_Object:  ProcedureReturn &quot;object&quot;
+    EndSelect
+  EndProcedure
+  
+  ParseJSON(0, &quot;[1, 2, true, null, &quot; + Chr(34) + &quot;hello&quot; + Chr(34) + &quot;]&quot;)
+  For i = 0 To JSONArraySize(JSONValue(0)) - 1
+    Debug GetAnyValue(GetJSONElement(JSONValue(0), i))
+  Next i</code></pre></article>
+<article class="json-command-detail" id="json-detail-JSONValue"><h3>JSONValue</h3><p class="signature"><code>Result = JSONValue(#JSON)</code></p><p>Liefert den Wurzelwert des angegebenen JSON-Dokuments.</p><h4>Parameter</h4><ul><li><code>#JSON</code>: Kennung des JSON-Dokuments. #PB_Any kann bei der Erstellung eine Kennung automatisch vergeben.</li></ul><h4>Rückgabewert</h4><p>Kennung des Wurzelwertes des Dokuments.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, Chr(34) + &quot;The quick brown fox jumped over the lazy dog&quot; + Chr(34))
+  
+  Debug GetJSONString(JSONValue(0))</code></pre></article>
+<article class="json-command-detail" id="json-detail-LoadJSON"><h3>LoadJSON</h3><p class="signature"><code>Result = LoadJSON(#JSON, Filename$ [, Flags])</code></p><p>Lädt und parst JSON-Daten aus einer UTF-8-kodierten Datei.</p><h4>Parameter</h4><ul><li><code>#JSON</code>: Kennung des JSON-Dokuments. #PB_Any kann bei der Erstellung eine Kennung automatisch vergeben.</li><li><code>Filename$</code>: Dateiname der zu ladenden oder zu exportierenden JSON-Datei.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Parsens, Erzeugens oder Exportierens.</li></ul><h4>Rückgabewert</h4><p>Ungleich 0, wenn das JSON-Dokument erfolgreich geladen und geparst wurde; andernfalls 0.</p><h4>Hinweise</h4><p>Prüfe nach dem Parsen den Rückgabewert und verwende bei Fehlern JSONErrorMessage, JSONErrorLine und JSONErrorPosition. LoadJSON erwartet UTF-8-kodierte Dateien.</p></article>
+<article class="json-command-detail" id="json-detail-NextJSONMember"><h3>NextJSONMember</h3><p class="signature"><code>Result = NextJSONMember(JSONValue)</code></p><p>Wechselt in einer mit ExamineJSONMembers gestarteten Aufzählung zum nächsten Objektmitglied.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Ungleich 0, wenn ein weiteres Mitglied vorhanden ist; andernfalls 0.</p><h4>Hinweise</h4><p>Die Mitglieder-Aufzählung wird mit ExamineJSONMembers gestartet. NextJSONMember bewegt den Cursor weiter; die Key- und Value-Funktionen beziehen sich auf das aktuelle Mitglied.</p></article>
+<article class="json-command-detail" id="json-detail-ParseJSON"><h3>ParseJSON</h3><p class="signature"><code>Result = ParseJSON(#JSON, Input$ [, Flags])</code></p><p>Parst JSON-Daten aus einer Zeichenfolge und erstellt daraus einen JSON-Baum.</p><h4>Parameter</h4><ul><li><code>#JSON</code>: Kennung des JSON-Dokuments. #PB_Any kann bei der Erstellung eine Kennung automatisch vergeben.</li><li><code>Input$</code>: Zeichenfolge mit dem zu parsenden JSON-Text.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Steuerung des Parsens, Erzeugens oder Exportierens.</li></ul><h4>Rückgabewert</h4><p>Ungleich 0 bei erfolgreichem Parsen; andernfalls 0.</p><h4>Hinweise</h4><p>Prüfe nach dem Parsen den Rückgabewert und verwende bei Fehlern JSONErrorMessage, JSONErrorLine und JSONErrorPosition. LoadJSON erwartet UTF-8-kodierte Dateien.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ParseJSON(0, &quot;[1, 2, 3, 4, 5]&quot;)    
+    For i = 0 To JSONArraySize(JSONValue(0)) - 1
+      Debug GetJSONInteger(GetJSONElement(JSONValue(0), i))
+    Next i
+  Else
+    JSONErrorMessage()
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-RemoveJSONElement"><h3>RemoveJSONElement</h3><p class="signature"><code>RemoveJSONElement(JSONValue, Index)</code></p><p>Entfernt das Array-Element am angegebenen Index.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Index</code>: Nullbasierter Index des Array-Elements.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[1, 2, 3, 4, 5]&quot;)
+  RemoveJSONElement(JSONValue(0), 2)
+  Debug ComposeJSON(0)</code></pre></article>
+<article class="json-command-detail" id="json-detail-RemoveJSONMember"><h3>RemoveJSONMember</h3><p class="signature"><code>RemoveJSONMember(JSONValue, Key$)</code></p><p>Entfernt das Mitglied mit dem angegebenen Schlüssel aus einem JSON-Objekt.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Key$</code>: Schlüssel des Objektmitglieds.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Input$ = &quot;{ &quot; + Chr(34) + &quot;x&quot; + Chr(34) + &quot;: 10, &quot; + 
+                  Chr(34) + &quot;y&quot; + Chr(34) + &quot;: 20, &quot; + 
+                  Chr(34) + &quot;z&quot; + Chr(34) + &quot;: 30 }&quot;
+  
+  ParseJSON(0, Input$)
+  RemoveJSONMember(JSONValue(0), &quot;x&quot;)
+  Debug ComposeJSON(0, #PB_JSON_PrettyPrint)</code></pre></article>
+<article class="json-command-detail" id="json-detail-ResizeJSONElements"><h3>ResizeJSONElements</h3><p class="signature"><code>ResizeJSONElements(JSONValue, Size)</code></p><p>Ändert die Anzahl der Elemente eines JSON-Arrays.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Size</code>: Parameter der JSON-Operation.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[1, 2, 3, 4, 5]&quot;) 
+  
+  ResizeJSONElements(JSONValue(0), 3)
+  Debug ComposeJSON(0)
+  
+  ResizeJSONElements(JSONValue(0), 10)
+  Debug ComposeJSON(0)</code></pre></article>
+<article class="json-command-detail" id="json-detail-SetJSONArray"><h3>SetJSONArray</h3><p class="signature"><code>SetJSONArray(JSONValue)</code></p><p>Setzt den JSON-Wert auf ein leeres Array.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    ArrayValue = SetJSONArray(JSONValue(0))
+    SetJSONString(AddJSONElement(ArrayValue), &quot;hello&quot;)
+    SetJSONString(AddJSONElement(ArrayValue), &quot;world&quot;)
+    
+    Debug ComposeJSON(0)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-SetJSONBoolean"><h3>SetJSONBoolean</h3><p class="signature"><code>SetJSONBoolean(JSONValue, Value)</code></p><p>Setzt den JSON-Wert auf einen booleschen Wert.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Value</code>: Zu speichernder boolescher oder numerischer Wert.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    ArrayValue = SetJSONArray(JSONValue(0))
+    SetJSONBoolean(AddJSONElement(ArrayValue), #True)
+    SetJSONBoolean(AddJSONElement(ArrayValue), #False)
+    
+    Debug ComposeJSON(0)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-SetJSONDouble"><h3>SetJSONDouble</h3><p class="signature"><code>SetJSONDouble(JSONValue, Value.d)</code></p><p>Setzt den JSON-Wert auf einen Double-Zahlenwert.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Value.d</code>: Zu speichernder Double-Wert.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    ArrayValue = SetJSONArray(JSONValue(0))
+    SetJSONDouble(AddJSONElement(ArrayValue), 1.23)
+    SetJSONDouble(AddJSONElement(ArrayValue), 4.56)
+    
+    Debug ComposeJSON(0)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-SetJSONFloat"><h3>SetJSONFloat</h3><p class="signature"><code>SetJSONFloat(JSONValue, Value.f)</code></p><p>Setzt den JSON-Wert auf einen Float-Zahlenwert.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Value.f</code>: Zu speichernder Float-Wert.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    ArrayValue = SetJSONArray(JSONValue(0))
+    SetJSONFloat(AddJSONElement(ArrayValue), 1.23)
+    SetJSONFloat(AddJSONElement(ArrayValue), 4.56)
+    
+    Debug ComposeJSON(0)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-SetJSONInteger"><h3>SetJSONInteger</h3><p class="signature"><code>SetJSONInteger(JSONValue, Value)</code></p><p>Setzt den JSON-Wert auf einen Integer-Zahlenwert.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Value</code>: Zu speichernder boolescher oder numerischer Wert.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    ArrayValue = SetJSONArray(JSONValue(0))
+    SetJSONInteger(AddJSONElement(ArrayValue), 1)
+    SetJSONInteger(AddJSONElement(ArrayValue), 2)
+    SetJSONInteger(AddJSONElement(ArrayValue), 3)
+    
+    Debug ComposeJSON(0)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-SetJSONNull"><h3>SetJSONNull</h3><p class="signature"><code>SetJSONNull(JSONValue)</code></p><p>Setzt den JSON-Wert auf null zurück.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>ParseJSON(0, &quot;[1, 2, 3, 4, 5]&quot;) 
+  SetJSONNull(GetJSONElement(JSONValue(0), 2))
+  SetJSONNull(GetJSONElement(JSONValue(0), 3))
+  Debug ComposeJSON(0)</code></pre></article>
+<article class="json-command-detail" id="json-detail-SetJSONObject"><h3>SetJSONObject</h3><p class="signature"><code>SetJSONObject(JSONValue)</code></p><p>Setzt den JSON-Wert auf ein leeres Objekt.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    ObjectValue = SetJSONObject(JSONValue(0))
+    SetJSONInteger(AddJSONMember(ObjectValue, &quot;x&quot;), 10)
+    SetJSONInteger(AddJSONMember(ObjectValue, &quot;y&quot;), 20)
+    SetJSONInteger(AddJSONMember(ObjectValue, &quot;z&quot;), 30)
+
+    Debug ComposeJSON(0, #PB_JSON_PrettyPrint)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-SetJSONQuad"><h3>SetJSONQuad</h3><p class="signature"><code>SetJSONQuad(JSONValue, Value.q)</code></p><p>Setzt den JSON-Wert auf einen Quad-Zahlenwert.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>Value.q</code>: Zu speichernder Quad-Wert.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    ArrayValue = SetJSONArray(JSONValue(0))
+    SetJSONQuad(AddJSONElement(ArrayValue), 1)
+    SetJSONQuad(AddJSONElement(ArrayValue), 2)
+    SetJSONQuad(AddJSONElement(ArrayValue), 3)
+    
+    Debug ComposeJSON(0)
+  EndIf</code></pre></article>
+<article class="json-command-detail" id="json-detail-SetJSONString"><h3>SetJSONString</h3><p class="signature"><code>SetJSONString(JSONValue, String$)</code></p><p>Setzt den JSON-Wert auf eine Zeichenfolge.</p><h4>Parameter</h4><ul><li><code>JSONValue</code>: Kennung des JSON-Wertes, der bearbeitet oder ausgelesen wird.</li><li><code>String$</code>: Zu speichernder Zeichenfolgenwert.</li></ul><h4>Rückgabewert</h4><p>Kein Rückgabewert.</p><h4>Hinweise</h4><p>Die Funktion arbeitet mit einem JSON-Wert innerhalb des angegebenen Dokuments. Der Werttyp muss zur jeweiligen Operation passen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If CreateJSON(0)
+    ArrayValue = SetJSONArray(JSONValue(0))
+    SetJSONString(AddJSONElement(ArrayValue), &quot;with escaped new&quot; + Chr(13) + Chr(10) + &quot;line&quot;)
+    SetJSONString(AddJSONElement(ArrayValue), &quot;with escaped \ backslash&quot;)
+    
+    Debug ComposeJSON(0)
+  EndIf</code></pre></article></article></section></main><footer>Deutsche Arbeitsfassung auf Grundlage von <code>English/Json.txt</code>. Originalbefehle und Parameterbezeichner bleiben unverändert.</footer></body></html>
