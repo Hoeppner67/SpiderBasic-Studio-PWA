@@ -9,7 +9,11 @@ Stand: 19.12.2026. **Gesamtstatus: PARTIAL.**
 - 3.857 ZIP-Einträge, davon 3.721 Dateien; ZIP-CRC-Prüfung ohne Fehler.
 - Quellcode-Wurzel: purebasic-devel/. README.md verweist auf https://github.com/fantaisie-software/purebasic. Exakter Commit/Tag im Snapshot nicht nachgewiesen.
 - README.md nennt GPLv3 und Fantaisie Software License; Lizenzdateien im Archiv vorhanden. Vor Import öffentlicher Quellcodebestand und Lizenz-/Urheberhinweise abgleichen. Keine Compiler-/Runtime-Binärdateien aus Installationen übernehmen.
+<<<<<<< Updated upstream
 - Das bereitgestellte Originalarchiv blieb unverändert. Der Anwender hatte Quellcode nach develop importiert (purebasic-devel/) und RunOnce-Korrekturen eingecheckt (b9fc15d). Der aktuelle develop-Stand enthält nur Skript und Dokumentation; lokale Archivkopie verwenden. Keine Quellcodeänderung durch die x86-Umstellung.
+=======
+- Das Archiv blieb unverändert. Kein Quellcode-Import in das öffentliche Repository bis zur gesonderten Baseline-Übernahme; diese Phase enthält Dokumentation und ein externes Build-Skript, keinen IDE-Source-Import.
+>>>>>>> Stashed changes
 
 ## Windows-Build: statische Befunde
 
@@ -19,14 +23,23 @@ Stand: 19.12.2026. **Gesamtstatus: PARTIAL.**
 | BuildEnv.cmd | PB_JAVASCRIPT=1 im SB-Zweig, PB_PROCESSOR dort nicht erkannt; PUREBASIC_HOME wird auf den Parameter gesetzt. |
 | PureBasicIDE/Makefile | PB_JAVASCRIPT=1 wählt SPIDERBASIC_HOME/SpiderBasic.exe, SB-Icon und /CONSTANT SpiderBasic=1. Native Kompilierung nutzt PUREBASIC_HOME. PB_PROCESSOR erforderlich. |
 | PureBasicIDE/MakeWindows.cmd | PureBasic.exe und PureBasic-Icon fest verdrahtet; keine SB-Variante. |
+<<<<<<< Updated upstream
 | PureBasicIDE/CompilerFlags.pb:27–69 | Plattform-Buildordner `Build/x86/` für x86, #SpiderBasic, Dateiendungen und #CatalogFileIDE = "SB_IDE". |
 | PureBasicIDE/WindowsMisc.pb:84–103 | Interner Debug-Konfigurationszweig fordert ausdrücklich `Use PureBasic x86 to compile the SpiderBasic IDE on Windows`. Projektvorgabe: ausschließlich x86, auch für Release-Builds. |
+=======
+| PureBasicIDE/CompilerFlags.pb:27–69 | Plattform-Buildordner, #SpiderBasic, Dateiendungen und #CatalogFileIDE = "SB_IDE". |
+| PureBasicIDE/WindowsMisc.pb:84–103 | Interner Debug-Konfigurationszweig fordert für SB x86 statt x64; allgemeine Release-Kompatibilität/Architektur noch offen. |
+>>>>>>> Stashed changes
 | PureBasicIDE/tools/makeversion.pb:123–162 | Wählt sbcompiler.exe bei PB_JAVASCRIPT=1; erwartet spezifisches Versionsausgabeformat. |
 | PureBasicIDE/tools/makebuildinfo.pb | Nutzt Git und nativen PureBasic-Compiler für Buildinformationen. |
 | PureBasicIDE/Commandline.pb:435–443 | /PORTABLE für lokale Einstellungen und keine Dateiendungsregistrierung. |
 | PureBasicIDE/PureBasic.pb:62–64 | Sprache laden, Compiler starten. |
 
+<<<<<<< Updated upstream
 Der notwendige genaue PureBasic-Versionsstand ist nicht im statischen Befund belegt. Keine pauschale Behauptung, eine bestimmte Version genüge. Die DLL-/WebView-Abhängigkeiten sind praktisch mit der x86-Zielinstallation zu prüfen. PB 6.50 x86 und SB 4.00 x86 sind nun verbindliche Projektvoraussetzungen.
+=======
+Der notwendige genaue PureBasic-Versionsstand ist nicht im statischen Befund belegt. Keine pauschale Behauptung, eine bestimmte Version genüge. Die DLL-/WebView-Abhängigkeiten sind praktisch mit der Zielinstallation zu prüfen.
+>>>>>>> Stashed changes
 
 ## SpiderBasic 4.00
 
@@ -53,6 +66,7 @@ Phase 0.1.0 verändert weder den Katalog noch Preferences oder Spracheinstellung
 
 ## Windows-Build-Skript (19.12.2026)
 
+<<<<<<< Updated upstream
 Der direkte IDE-Kompilierversuch meldete die fehlende generierte Build/x64/BuildInfo.pb. Deshalb wurde [BuildSpiderBasic.cmd](../BuildSpiderBasic.cmd) neu erstellt: kopiert die drei Eingabeverzeichnisse in einen frischen Build-Ordner, prüft Compiler-Versionen, verwendet die originalen Theme-, BuildInfo- und RC-Generatoren, übernimmt die SB-Makefile-Flags und schreibt das Ergebnis ausschließlich in die neue SB-Testkopie. Behandelt Leerzeichen durch quoted paths / LiteralPath; Leerzeichen sowie die spätere Patch-/Versionsprüfung beim x64-Build wurden vom Anwender bestätigt; der neue x86-Build ist noch offen. Kein IDE-Start und keine Änderung der Ursprungsdateien.
 
 Statisch geprüft: neun referenzierte Upstream-Dateien/-Verzeichnisse im Archiv, Sprungmarken, CMD-Zeilenlängen, Build-/Ressourcenflags, Reihenfolge Erzeugung vor Kompilierung und Prüfung vor Bereitstellung, keine Lösch-/Mirror-Befehle, ASCII/CRLF. Archivhash erneut bestätigt. Diese Teilprüfung ist PASS, keine Ausführung der Windows-Befehle und keine EXE-Prüfung in der Analyseumgebung; Status des Skripts PARTIAL. Die genaue Bedienung und Abnahme stehen in [Build-Windows.md](Build-Windows.md).
@@ -74,6 +88,12 @@ Statisch geprüft: neun referenzierte Upstream-Dateien/-Verzeichnisse im Archiv,
 - Korrigiert: PB_PROCESSOR=X86, alle aktiven Build-Pfade Build/x86, beide Compiler-Versionsprüfungen x86, BuildInfo x86, PE-Machine I386 (0x014c) und PE32-Magic (0x010b). Vorhandene Versionsstrings mit x64-Angabe werden abgelehnt; fehlende Strings bleiben Warnungen. Numerische 4.0.0.0-Prüfungen, RC-Prüfungen und RunOnce-Patch unverändert. Kein x64-Fallback.
 - Statische Prüfung der geänderten Architekturpfade, Versionsmuster, PE-Felder und Reihenfolge der bestehenden Schutzprüfungen. Kein praktischer Windows-x86-Build durch ChatGPT. Erfolgreicher x64-Dateibuild gilt nur als historischer Befund und nicht als Abnahme der x86-Baseline.
 
+=======
+Der direkte IDE-Kompilierversuch meldete die fehlende generierte Build/x64/BuildInfo.pb. Deshalb wurde [BuildSpiderBasic.cmd](../BuildSpiderBasic.cmd) neu erstellt: kopiert die drei Eingabeverzeichnisse in einen frischen Build-Ordner, prüft Compiler-Versionen, verwendet die originalen Theme-, BuildInfo- und RC-Generatoren, übernimmt die SB-Makefile-Flags und schreibt das Ergebnis ausschließlich in die neue SB-Testkopie. Behandelt Leerzeichen durch quoted paths / LiteralPath; die unveränderten Upstream-Programme müssen dies auf Windows noch bestätigen. Kein IDE-Start und keine Änderung der Ursprungsdateien.
+
+Statisch geprüft: neun referenzierte Upstream-Dateien/-Verzeichnisse im Archiv, Sprungmarken, CMD-Zeilenlängen, Build-/Ressourcenflags, Reihenfolge Erzeugung vor Kompilierung und Prüfung vor Bereitstellung, keine Lösch-/Mirror-Befehle, ASCII/CRLF. Archivhash erneut bestätigt. Diese Teilprüfung ist PASS, keine Ausführung der Windows-Befehle und keine EXE-Prüfung in der Analyseumgebung; Status des Skripts PARTIAL. Die genaue Bedienung und Abnahme stehen in [Build-Windows.md](Build-Windows.md).
+
+>>>>>>> Stashed changes
 ## Abnahmeprotokoll
 
 | Prüfung | Status | Nachweis/Offener Punkt |
@@ -81,16 +101,28 @@ Statisch geprüft: neun referenzierte Upstream-Dateien/-Verzeichnisse im Archiv,
 | ZIP-Integrität und Hash | PASS | CRC erfolgreich, SHA-256 oben |
 | Statische Build-Analyse | PASS | Makefile-/Script-Befunde dokumentiert |
 | Deutsche Kataloge statisch untersucht | PASS | Kennungsproblem und Abdeckungsgrenze dokumentiert |
+<<<<<<< Updated upstream
 | PureBasic-Version/Architektur | PARTIAL | PB 6.50 x86 / SB 4.00 x86 laut Anwender; korrigierter Filter statisch geprüft |
 | Native Build-Automatisierung | PARTIAL | x64-Dateibuild historisch erfolgreich; x86-Windows-Ausführung offen |
 | Windows-Kompilierung mit RunOnce-Patch | PARTIAL | x64-PE historisch erzeugt; x86-Kompilierung offen |
 | Korrigiertes Build-Skript / Bereitstellung | PARTIAL | x86 statisch geprüft; neuer Windows-Lauf offen |
 | IDE-Start und SB-4.00-Handshake | PARTIAL | x64-IDE gestartet (Anwenderbericht); vollständiger Handshake und x86-Test offen |
 | Syntaxprüfung, Fehlerdiagnose, Browserlauf, WebApp-Export, Debugger | PARTIAL | App-Start im x64-Build wegen Mongoose fehlgeschlagen; x86-Smoke-Test offen |
+=======
+| PureBasic-Version/Architektur | PARTIAL | Nutzer meldet PureBasic 6.50 x64; Build-Kompatibilität unbestätigt |
+| Native Build-Automatisierung | PARTIAL | Skript statisch geprüft, Windows-Ausführung offen |
+| Unveränderter Windows-Build | NICHT AUSGEFÜHRT | Keine Windows-/PB-/SB-Installation im Analyseumfeld |
+| IDE-Start und SB-4.00-Handshake | NICHT AUSGEFÜHRT | Windows-Test erforderlich |
+| Syntaxprüfung, Fehlerdiagnose, Browserlauf, WebApp-Export, Debugger | NICHT AUSGEFÜHRT | Smoke-Test laut Build-Anleitung |
+>>>>>>> Stashed changes
 | Sprache zur Laufzeit | NICHT AUSGEFÜHRT | SB_IDE-Kennung/Encoding und echte Kataloge prüfen |
 | Originalinstallationen | Nicht angefasst | Nur bereitgestelltes ZIP im Linux-Analyseumfeld gelesen |
 | PWA-/Git-/KI-Implementierung | Nicht begonnen | Absichtlich außerhalb des Phasenumfangs |
 
+<<<<<<< Updated upstream
 **Abnahmegrenze:** Phase 0.2.0 nicht als freigegeben betrachten, bis der x86-Build mit dokumentiertem minimalem Patch und die WebApp-Grundfunktionen unter Windows mit SB 4.00 nachgewiesen sind. Bekannte Katalogprobleme für 0.2.0 vormerken; keine Übersetzungsänderung im Baseline-Build.
 
 Ergänzende statische Prüfung: LF-/CRLF-Prozedurmatch und Transformation, RC-Muster anhand der gemeldeten Zeilen, positive/negative Versionsstring-Beispiele als äquivalente Regex-Prüfungen, Schutzprüfungen/Reihenfolge und CMD-Zeilenlänge. PASS für diese statischen Prüfungen; PowerShell-/CMD-Ausführung auf Windows nicht getestet.
+=======
+**Abnahmegrenze:** Phase 0.2.0 nicht als freigegeben betrachten, bis der unveränderte Build und die WebApp-Grundfunktionen unter Windows mit SB 4.00 nachgewiesen sind. Bekannte Katalogprobleme für 0.2.0 vormerken; keine Übersetzungsänderung im Baseline-Build.
+>>>>>>> Stashed changes
