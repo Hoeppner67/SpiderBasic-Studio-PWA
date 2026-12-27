@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kontrollstrukturen – SpiderBasic</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Segoe UI",sans-serif}header{background:var(--panel);padding:22px max(20px,calc((100vw - 1100px)/2));border-bottom:1px solid var(--line)}main{max-width:1100px;margin:24px auto;padding:0 20px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;margin:16px 0}a{color:var(--accent)}h1{margin:0}h2{margin-top:1.6em}h2:first-child{margin-top:0}h3{margin-bottom:5px}pre{overflow:auto;background:var(--bg);border:1px solid var(--line);padding:14px;border-radius:8px;font:13px/1.55 ui-monospace,Consolas,monospace}code{font-family:ui-monospace,Consolas,monospace}.muted{color:var(--muted)}.toc{display:flex;flex-wrap:wrap;gap:8px 18px}
+</style></head><body>
+<header><div><a href="index.html">← Zur deutschen Hilfe</a> · <a href="sprachreferenz.html">Sprachreferenz</a></div><h1>Kontrollstrukturen</h1><div class="muted">Bedingungen, Schleifen und Ablaufsteuerung</div></header>
+<main>
+<section class="panel"><h2>Inhaltsübersicht</h2><div class="toc"><a href="#if">If : Else : EndIf</a><a href="#select">Select : EndSelect</a><a href="#for">For : Next</a><a href="#foreach">ForEach : Next</a><a href="#while">While : Wend</a><a href="#repeat">Repeat : Until</a><a href="#break">Break : Continue</a></div></section>
+<section class="panel" id="if"><h2><code>If : ElseIf : Else : EndIf</code></h2>
+<p>Die <code>If</code>-Struktur wertet eine Bedingung aus und steuert abhängig davon, ob sie wahr oder falsch ist, welchen Programmteil SpiderBasic ausführt. Mit <code>ElseIf</code> können beliebig viele weitere Bedingungen geprüft werden, sofern die vorherigen nicht erfüllt waren. <code>Else</code> kennzeichnet den Abschnitt, der ausgeführt wird, wenn keine der vorherigen Bedingungen zutrifft. <code>If</code>-Strukturen können beliebig ineinander verschachtelt werden.</p>
+<pre>If a = 10
+  Debug "a ist 10"
+ElseIf a = 20
+  Debug "a ist 20"
+Else
+  Debug "a hat einen anderen Wert"
+EndIf</pre>
+</section>
+<section class="panel" id="select"><h2><code>Select : Case : Default : EndSelect</code></h2>
+<p><code>Select</code> wertet den angegebenen Ausdruck aus und vergleicht dessen Wert anschließend mit den Bedingungen der einzelnen <code>Case</code>-Abschnitte. Trifft ein <code>Case</code> zu, wird dessen Code ausgeführt und die <code>Select</code>-Struktur verlassen. Ein <code>Case</code> kann mehrere Werte sowie – bei numerischen Werten – Wertebereiche mit <code>To</code> enthalten. Wenn kein <code>Case</code> zutrifft, wird gegebenenfalls <code>Default</code> ausgeführt.</p>
+<p><strong>Wichtig:</strong> Wird als Ausdruck ein Float verwendet, rundet <code>Select</code> diesen laut Quelldokumentation auf die nächstniedrigere Ganzzahl ab. Verglichen werden anschließend ganzzahlige Werte.</p>
+<pre>Value = 2
+
+Select Value
+  Case 1
+    Debug "Wert ist 1"
+  Case 2
+    Debug "Wert ist 2"
+  Case 10 To 20, 30
+    Debug "Wert liegt im Bereich 10 bis 20 oder ist 30"
+  Default
+    Debug "Unbekannter Wert"
+EndSelect</pre>
+</section>
+<section class="panel" id="for"><h2><code>For : Next</code></h2>
+<p><code>For : Next</code> erzeugt eine Zählschleife. Die Laufvariable erhält zunächst den Startwert aus <code>expression1</code>. Nach jedem Durchlauf wird sie um 1 oder um den angegebenen Wert von <code>Step</code> erhöht. Sobald der Wert die Endgrenze aus <code>expression2</code> überschreitet, endet die Schleife. Die Ausdrücke und der optionale <code>Step</code>-Wert müssen ganzzahlig sein. Ein negativer Schrittwert ist zulässig.</p>
+<pre>For k = 0 To 10
+  Debug k
+Next</pre>
+<p>Ein rückwärts laufender Zähler verwendet einen negativen Schrittwert:</p>
+<pre>For k = 10 To 1 Step -1
+  Debug k
+Next</pre>
+<p>Schleifen können verschachtelt werden. Der optionale Variablenname hinter <code>Next</code> muss zur zugehörigen <code>For</code>-Schleife passen. Die Endgrenze kann innerhalb der Schleife verändert werden. Das kann bei unbedachter Verwendung zu unerwartet langen oder endlosen Schleifen führen.</p>
+<pre>For x = 0 To 10
+  For y = 0 To 5
+    Debug "x: " + x + " y: " + y
+  Next y
+Next x</pre>
+</section>
+<section class="panel" id="foreach"><h2><code>ForEach : Next</code></h2>
+<p><code>ForEach</code> durchläuft alle Elemente einer angegebenen Liste oder Map – vom ersten bis zum letzten Element. Ist die Liste oder Map leer, wird die Schleife sofort beendet.</p>
+<p>Bei einer Liste dürfen während des Durchlaufs Elemente hinzugefügt oder gelöscht und das aktuelle Element mit <code>ChangeCurrentElement()</code> gewechselt werden. Nach einer solchen Änderung wird der Durchlauf mit dem Element fortgesetzt, das auf das aktuelle Element folgt.</p>
+<pre>NewList Number()
+
+AddElement(Number())
+Number() = 10
+
+AddElement(Number())
+Number() = 20
+
+AddElement(Number())
+Number() = 30
+
+ForEach Number()
+  Debug Number()
+Next</pre>
+<p>Beispiel mit einer Map:</p>
+<pre>NewMap Country.s()
+
+Country("US") = "United States"
+Country("FR") = "France"
+Country("DE") = "Germany"
+
+ForEach Country()
+  Debug Country()
+Next</pre>
+</section>
+<section class="panel" id="while"><h2><code>While : Wend</code></h2>
+<p><code>While</code> wiederholt den Schleifenrumpf, solange der angegebene Ausdruck wahr ist. Die Bedingung wird vor dem ersten Durchlauf geprüft. Ist sie bereits zu Beginn falsch, wird der Schleifenrumpf kein einziges Mal ausgeführt. Wenn der Code mindestens einmal ausgeführt werden muss, ist <code>Repeat : Until</code> eine geeignete Alternative.</p>
+<pre>b = 0
+a = 10
+
+While a = 10
+  b = b + 1
+  If b = 10
+    a = 11
+  EndIf
+Wend</pre>
+</section>
+<section class="panel" id="repeat"><h2><code>Repeat : Until</code></h2>
+<p><code>Repeat</code> führt den Schleifenrumpf zunächst aus und prüft die Abbruchbedingung erst am Ende. Die Schleife wird wiederholt, bis der Ausdruck hinter <code>Until</code> wahr wird. Daher wird der Schleifenrumpf mindestens einmal ausgeführt. Mit <code>Forever</code> statt <code>Until</code> lässt sich eine Endlosschleife formulieren; sie sollte über eine geeignete Ablaufsteuerung verlassen werden.</p>
+<pre>a = 0
+
+Repeat
+  a = a + 1
+  Debug a
+Until a > 10</pre>
+</section>
+<section class="panel" id="break"><h2><code>Break</code> und <code>Continue</code></h2>
+<h3><code>Break</code></h3><p><code>Break</code> beendet die aktuelle Schleife sofort. Es kann in <code>Repeat</code>, <code>For</code>, <code>ForEach</code> und <code>While</code> verwendet werden.</p>
+<pre>For k = 0 To 10
+  If k = 5
+    Break ; Schleife sofort verlassen
+  EndIf
+  Debug k
+Next</pre>
+<h3><code>Continue</code></h3><p><code>Continue</code> überspringt den restlichen Code des aktuellen Schleifendurchlaufs und fährt mit der nächsten Iteration fort. Es ist für dieselben Schleifentypen dokumentiert: <code>Repeat</code>, <code>For</code>, <code>ForEach</code> und <code>While</code>.</p>
+<pre>For k = 0 To 10
+  If k = 5
+    Continue ; Debug-Ausgabe für 5 überspringen
+  EndIf
+  Debug k
+Next</pre>
+</section>
+<section class="panel"><h2>Hinweise zur Verwendung</h2><ul><li>Bei <code>While</code> wird die Bedingung vor dem Schleifenrumpf geprüft; bei <code>Repeat</code> danach.</li><li><code>For</code> arbeitet mit ganzzahligen Werten. Für Rückwärtsläufe ist ein negativer <code>Step</code>-Wert vorgesehen.</li><li><code>ForEach</code> eignet sich zum Durchlaufen von Listen und Maps.</li><li><code>Break</code> beendet die Schleife; <code>Continue</code> beendet nur den aktuellen Durchlauf vorzeitig.</li></ul><p class="muted">Die Erläuterungen wurden aus den englischen Referenzdateien übersetzt. Die Schlüsselwörter und Codebeispiele behalten ihre SpiderBasic-Schreibweise.</p></section>
+</main></body></html>
