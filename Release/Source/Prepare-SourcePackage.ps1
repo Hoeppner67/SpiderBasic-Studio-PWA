@@ -24,7 +24,7 @@ foreach ($Item in $Include) {
 }
 
 # Remove generated build outputs and all binary/runtime payloads from copied source.
-$BinaryExtensions = @('.exe','.dll','.so','.dylib','.a','.lib','.o','.obj','.pdb','.ilk','.class','.jar','.wasm','.chm')
+$BinaryExtensions = @('.exe','.dll','.so','.dylib','.a','.lib','.o','.obj','.pdb','.ilk','.class','.jar','.wasm','.chm','.pbl','.res','.zip')
 Get-ChildItem -LiteralPath $Stage -Recurse -File | Where-Object {
   $BinaryExtensions -contains $_.Extension.ToLowerInvariant()
 } | Remove-Item -Force
