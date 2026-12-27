@@ -31,7 +31,7 @@ jobs:
       - name: Validate package contents
         shell: pwsh
         run: |
-          $setup = './Release/Setup/sbStudioPWA-Setup-0.1.0.zip'
+          $setup = './Release/Setup/sbStudioPWA-Setup-1.0.0.zip'
           $source = './Release/Source/sbStudioPWA-Source-1.0.0.zip'
           if (!(Test-Path $setup)) { throw "Setup archive missing: $setup" }
           if (!(Test-Path $source)) { throw "Source archive missing: $source" }

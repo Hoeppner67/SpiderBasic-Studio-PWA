@@ -50,7 +50,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install.cmd') -Destination $Out
 $Manifest = [ordered]@{
   product = 'sbStudioPWA'
   packageType = 'setup'
-  version = '0.1.0'
+  version = '1.0.0'
   executable = 'Files/sbStudioPWA.exe'
   catalogsDirectory = 'Files/Catalogs'
   catalogFileCount = @(Get-ChildItem -LiteralPath (Join-Path $Files 'Catalogs') -Recurse -File -Filter '*.catalog').Count

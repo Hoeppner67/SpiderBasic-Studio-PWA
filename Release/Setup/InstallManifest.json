@@ -1,7 +1,7 @@
 {
   "product": "sbStudioPWA",
   "packageType": "setup",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "executable": "Files/sbStudioPWA.exe",
   "executablePresent": true,
   "executableSource": "Build/x64/SpiderBasic.exe",
