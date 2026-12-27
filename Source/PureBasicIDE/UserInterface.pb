@@ -1490,11 +1490,11 @@ Procedure MainMenuEvent(MenuItemID)
         GermanHelpFile$ = PureBasicPath$ + #DEFAULT_CatalogPath + "Deutsch" + #Separator + "Hilfe" + #Separator + "index.html"
         If FileSize(GermanHelpFile$) >= 0
           CompilerIf #CompileWindows
-            RunProgram("rundll32.exe", "url.dll,FileProtocolHandler " + Chr(34) + GermanHelpFile$ + Chr(34))
+            RunProgram("rundll32.exe", "url.dll,FileProtocolHandler " + Chr(34) + GermanHelpFile$ + Chr(34), "")
           CompilerElseIf #CompileMac
-            RunProgram("open", Chr(34) + GermanHelpFile$ + Chr(34))
+            RunProgram("open", Chr(34) + GermanHelpFile$ + Chr(34), "")
           CompilerElse
-            RunProgram("xdg-open", Chr(34) + GermanHelpFile$ + Chr(34))
+            RunProgram("xdg-open", Chr(34) + GermanHelpFile$ + Chr(34), "")
           CompilerEndIf
         Else
           MessageRequester(#ProductName$, "Die deutsche SpiderBasic-Hilfe wurde nicht gefunden:" + #NewLine + GermanHelpFile$, #FLAG_Error)
