@@ -9,6 +9,8 @@ $CatalogSource = Join-Path $RepoRoot 'Portable\Catalogs'
 $ThemeSource = Join-Path $RepoRoot 'Portable\Themes\TablerTheme.zip'
 $HelpSource = Join-Path $RepoRoot 'Source\Documentation\SpiderBasic\Deutsch'
 $ExeCandidates = @(
+  (Join-Path $RepoRoot 'Build\x64\sbStudioPWA.exe'),
+  (Join-Path $RepoRoot 'Build\x64\SpiderBasic.exe'),
   (Join-Path $RepoRoot 'Source\PureBasicIDE\Build\x64\sbStudioPWA.exe'),
   (Join-Path $RepoRoot 'Source\PureBasicIDE\Build\x64\SpiderBasic.exe')
 )
@@ -60,6 +62,12 @@ $Manifest = [ordered]@{
 }
 $Manifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $OutputDirectory 'InstallManifest.json') -Encoding UTF8
 
+$ArchivePath = Join-Path $PSScriptRoot ("sbStudioPWA-Setup-" + $Manifest.version + ".zip")
+if (Test-Path -LiteralPath $ArchivePath) { Remove-Item -LiteralPath $ArchivePath -Force }
+Compress-Archive -Path (Join-Path $OutputDirectory '*') -DestinationPath $ArchivePath -CompressionLevel Optimal
+
 Write-Host "Setup-Staging erstellt: $OutputDirectory"
 Write-Host "Katalogdateien: $($Manifest.catalogFileCount)"
+Write-Host "Deutsche Hilfe: $($Manifest.germanHelpHtmlFileCount) HTML-Dateien"
+Write-Host "Download-Paket erstellt: $ArchivePath"
 Write-Host "Portable wurde nicht in das Staging kopiert."
