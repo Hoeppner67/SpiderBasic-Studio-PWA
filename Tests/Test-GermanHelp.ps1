@@ -117,6 +117,17 @@ $libraryCounts = @{
   "sort.html" = 4
   "mobile.html" = 36
 }
+$cipherPage = Get-Content -LiteralPath (Join-Path $HelpRoot "cipher.html") -Raw -Encoding UTF8
+$cipherArticles = [regex]::Matches($cipherPage, '(?is)<article\b[^>]*>.*?</article>')
+Assert-Check ($cipherArticles.Count -eq 22) "cipher.html: $($cipherArticles.Count) Detailartikel gefunden, erwartet 22."
+foreach ($article in $cipherArticles) {
+  $articleText = $article.Value
+  $command = [regex]::Match($articleText, '(?is)<h2>([^<]+)</h2>').Groups[1].Value
+  Assert-Check ($articleText -match '(?is)<h3>Parameter</h3>') "cipher.html / $command`: Parameterabschnitt fehlt."
+  Assert-Check ($articleText -match '(?is)<h3>Rückgabewert</h3>') "cipher.html / $command`: Rückgabewertabschnitt fehlt."
+  Assert-Check ($articleText -match '(?is)<h3>Hinweise</h3>') "cipher.html / $command`: Hinweisabschnitt fehlt."
+}
+
 foreach ($entry in $libraryCounts.GetEnumerator()) {
   $libraryPage = Get-Content -LiteralPath (Join-Path $HelpRoot $entry.Key) -Raw -Encoding UTF8
   $count = [regex]::Matches($libraryPage, '<article id="').Count
