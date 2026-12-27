@@ -1247,6 +1247,7 @@ Enumeration 0
     #MENU_GitHubManager
     #MENU_GitHubSync
     #MENU_ChatGPT
+    #MENU_GermanHelp
   CompilerEndIf
   
   ; For the "Space" option in the Toolbar, we add an empty icon.
