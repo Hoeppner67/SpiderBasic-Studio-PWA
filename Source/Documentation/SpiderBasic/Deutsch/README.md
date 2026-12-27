@@ -1,10 +1,10 @@
 # Deutsche SpiderBasic-Hilfe
 
-Eigenständige, lokal/offline nutzbare HTML-Testfassung der SpiderBasic-Hilfe.
+Eigenständige, lokal und offline nutzbare deutsche HTML-Hilfe für SpiderBasic.
 
 ## Teststart
 
-1. Den aktuellen Stand aus dem Branch `develop` verwenden. Die deutsche Hilfe ist in `develop` integriert.
+1. Den aktuellen Stand aus dem Branch `develop` verwenden. Die deutsche Hilfe ist in `main` und `develop` integriert.
 2. Den Ordner `Source/Documentation/SpiderBasic/Deutsch/` öffnen.
 3. Im Repository-Stammverzeichnis `Tests\\Start-GermanHelp.cmd` doppelklicken. Alternativ `index.html` direkt mit Chromium, Chrome oder Edge öffnen.
 4. Über das Inhaltsverzeichnis den Befehlsindex A–Z öffnen. Dort können alle 857 Funktionssignaturen nach Befehlsname, Bibliothek oder Signatur durchsucht und alphabetisch aufgerufen werden. Die Signaturen verweisen auf die zugehörigen Bibliothekslisten.
@@ -21,7 +21,7 @@ Derzeit sind 56 HTML-Seiten einschließlich Startseite und Befehlsindex vorhande
 
 Die 46 Bibliotheken sind jeweils einer deutschen Übersichts- oder Referenzseite zugeordnet. Ausführliche Funktionsreferenzen mit Beschreibungen, Parametern, Rückgabewerten und Hinweisen liegen unter anderem für Window (41), Gadget (73), Image (17), 2DDrawing (30), Sprite (22), VectorDrawing (60), XML (42), Mobile (36), Memory (26), Preference (27), Cipher (22), Array (3), Clipboard (1), Debugger (3), Requester (4), Sort (4), Runtime (7), System (14), WebSocket (5), HTTP (5) und Reguläre Ausdrücke (7) vor. Für zahlreiche dieser Bibliotheken sind zusätzlich die Beispiele aus den offiziellen Quelldateien enthalten.
 
-JSON wurde um eine Einzelreferenz mit deutschen Parameter-, Rückgabewert- und Hinweisabschnitten für alle 50 Befehle erweitert. Weitere Bibliotheksseiten – insbesondere File, FileSystem, Database und Date – enthalten thematisch gegliederte Funktionsreferenzen und Anwendungshinweise. Die deutsche Fassung bleibt eine Arbeitsversion: Die Übersetzungstiefe ist je nach Bibliothek unterschiedlich; einzelne Remarks und Beispielkommentare können noch ergänzt oder fachlich gegengeprüft werden.
+JSON wurde um eine Einzelreferenz mit deutschen Parameter-, Rückgabewert- und Hinweisabschnitten für alle 50 Befehle erweitert. Weitere Bibliotheksseiten – insbesondere File, FileSystem, Database und Date – enthalten thematisch gegliederte Funktionsreferenzen und Anwendungshinweise. Die Übersetzungstiefe ist je nach Bibliothek unterschiedlich. Einzelne Remarks und Beispielkommentare können bei späteren Aktualisierungen ergänzt oder fachlich präzisiert werden.
 
 ## Automatischer Strukturtest
 
