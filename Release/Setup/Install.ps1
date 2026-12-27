@@ -1,10 +1,39 @@
 [CmdletBinding()]
 param(
   [Parameter(Mandatory=$false)]
-  [string]$SpiderBasicPath
+  [string]$SpiderBasicPath,
+  [switch]$Elevated
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Installing into Program Files requires administrator privileges.
+$Principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+$IsAdministrator = $Principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $IsAdministrator) {
+  if ([string]::IsNullOrWhiteSpace($SpiderBasicPath)) {
+    $SpiderBasicPath = Read-Host "Path to the existing SpiderBasic installation"
+  }
+  try {
+    $SpiderBasicPath = (Resolve-Path -LiteralPath $SpiderBasicPath).Path
+  } catch {
+    Write-Host "ERROR: The selected SpiderBasic directory does not exist." -ForegroundColor Red
+    exit 1
+  }
+
+  Write-Host "Administrator permission is required to install into the SpiderBasic program directory."
+  $ScriptPath = $PSCommandPath.Replace('"','""')
+  $InstallPath = $SpiderBasicPath.Replace('"','""')
+  $Arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -SpiderBasicPath "{1}" -Elevated' -f $ScriptPath, $InstallPath
+  try {
+    $Process = Start-Process -FilePath "powershell.exe" -Verb RunAs -ArgumentList $Arguments -Wait -PassThru
+    exit $Process.ExitCode
+  } catch {
+    Write-Host "ERROR: Administrator permission was not granted. No files were installed." -ForegroundColor Red
+    exit 1
+  }
+}
+
 $PackageRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $FilesRoot = Join-Path $PackageRoot 'Files'
 $CatalogSource = Join-Path $FilesRoot 'Catalogs'
