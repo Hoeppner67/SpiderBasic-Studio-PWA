@@ -72,7 +72,7 @@ if (Test-Path -LiteralPath $indexPath) {
 
 $commandIndex = Get-Content -LiteralPath (Join-Path $HelpRoot "befehlsindex.html") -Raw -Encoding UTF8
 $commandCount = [regex]::Matches($commandIndex, '<li data-search="').Count
-Assert-Check ($commandCount -eq 809) "befehlsindex.html: $commandCount Einträge gefunden, erwartet 809."
+Assert-Check ($commandCount -eq 857) "befehlsindex.html: $commandCount Einträge gefunden, erwartet 857."
 
 $windowPage = Get-Content -LiteralPath (Join-Path $HelpRoot "window.html") -Raw -Encoding UTF8
 $windowCommandCount = [regex]::Matches($windowPage, '<article id="').Count
