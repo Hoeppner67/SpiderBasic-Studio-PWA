@@ -128,7 +128,7 @@ foreach ($article in $cipherArticles) {
   Assert-Check ($articleText -match '(?is)<h3>Hinweise</h3>') "cipher.html / $command`: Hinweisabschnitt fehlt."
 }
 
-$detailPages = @{ "array.html" = 3; "clipboard.html" = 1; "requester.html" = 4; "sort.html" = 4 }
+$detailPages = @{ "array.html" = 3; "clipboard.html" = 1; "requester.html" = 4; "sort.html" = 4; "debugger.html" = 3 }
 foreach ($entry in $detailPages.GetEnumerator()) {
   $detailPage = Get-Content -LiteralPath (Join-Path $HelpRoot $entry.Key) -Raw -Encoding UTF8
   $detailArticles = [regex]::Matches($detailPage, '(?is)<article\b[^>]*>.*?</article>')
