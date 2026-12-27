@@ -4,7 +4,7 @@ Eigenständige, lokal/offline nutzbare HTML-Testfassung der SpiderBasic-Hilfe.
 
 ## Teststart
 
-1. Repository auf den Branch `feature/spiderbasic-vollstaendiger-befehlsindex` wechseln bzw. diesen Branch auschecken.
+1. Den aktuellen Stand aus dem Branch `develop` verwenden. Die deutsche Hilfe ist in `develop` integriert.
 2. Den Ordner `Source/Documentation/SpiderBasic/Deutsch/` öffnen.
 3. Im Repository-Stammverzeichnis `Tests\\Start-GermanHelp.cmd` doppelklicken. Alternativ `index.html` direkt mit Chromium, Chrome oder Edge öffnen.
 4. Über das Inhaltsverzeichnis den Befehlsindex A–Z öffnen. Dort können alle 857 Funktionssignaturen nach Befehlsname, Bibliothek oder Signatur durchsucht und alphabetisch aufgerufen werden. Die Signaturen verweisen auf die zugehörigen Bibliothekslisten.
