@@ -335,7 +335,7 @@ Procedure CreateIDEMenu()
     MenuTitle(Language("MenuTitle","Help"))
     ShortcutMenuItem(#MENU_Help , Language("MenuItem","Help"))
     CompilerIf #SpiderBasic
-      If UCase(CurrentLanguage$) = "DEUTSCH" And FileSize(PureBasicPath$ + #DEFAULT_CatalogPath + "Deutsch" + #Separator + "Hilfe" + #Separator + "index.html") >= 0
+      If UCase(CurrentLanguage$) = "DEUTSCH"
         MenuItem(#MENU_GermanHelp, Language("MenuItem", "GermanHelp"))
       EndIf
     CompilerEndIf
