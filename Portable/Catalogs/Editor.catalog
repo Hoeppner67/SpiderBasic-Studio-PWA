@@ -20,6 +20,7 @@ Tools    = &Tools
 Help     = &Help
 
 [MenuItem]
+GermanHelp        = German SpiderBasic Help
 New               = &New
 Open              = &Open...
 Save              = &Save

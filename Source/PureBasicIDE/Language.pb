@@ -542,6 +542,7 @@ DataSection
   Data$ "AddTools",         "Configure &Tools..."
   
   Data$ "Help",             "&Help..."
+  Data$ "GermanHelp",       "German SpiderBasic Help"
   Data$ "UpdateCheck",      "&Check for updates"
   Data$ "ExternalHelp",     "&External Help"
   Data$ "About",            "&About"
