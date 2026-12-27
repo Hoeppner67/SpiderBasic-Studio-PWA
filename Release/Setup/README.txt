@@ -21,3 +21,9 @@ Die Originaldatei SpiderBasic.exe bleibt unverändert. Die Studio-IDE wird zusä
 Alle Kataloge werden einzeln nach Portable/Catalogs kopiert. Die deutsche Hilfe wird nach Portable/Catalogs/Deutsch/Hilfe kopiert. Die deutsche Hilfe wird nach Portable/Catalogs/Deutsch/Hilfe kopiert. Das TablerTheme wird einzeln nach Portable/Themes/TablerTheme.zip kopiert.
 
 Das Paket enthält kein Portable-Verzeichnis und keine Compiler-, SDK-, Residents- oder Library-Bestandteile. Die vorhandene SpiderBasic-Installation wird vorausgesetzt.
+
+Download-Paket erzeugen:
+Im Repository-Stammverzeichnis PowerShell öffnen und ausführen:
+  .\Release\Setup\Prepare-Setup.ps1
+
+Das Skript verwendet bevorzugt Build\x64\sbStudioPWA.exe bzw. Build\x64\SpiderBasic.exe, erstellt das vollständige Staging und erzeugt anschließend Release\Setup\sbStudioPWA-Setup-0.1.0.zip. Die deutsche Hilfe wird als 56 einzelne HTML-Dateien unter Files\Catalogs\Deutsch\Hilfe aufgenommen.
