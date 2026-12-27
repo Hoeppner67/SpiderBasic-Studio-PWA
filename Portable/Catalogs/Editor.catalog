@@ -1339,6 +1339,7 @@ Enabled           = Enabled
 Disabled          = Disabled
 Status            = Status
 Error             = Error
+TablerThemeLoadError = TablerTheme.zip could not be loaded. The built-in theme will be used until it is restored.
 WebViewCreateFailed = The WebView gadget could not be created.
 Start             = Start
 Stop              = Stop

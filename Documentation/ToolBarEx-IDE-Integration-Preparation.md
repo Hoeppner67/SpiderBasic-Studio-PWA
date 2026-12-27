@@ -21,7 +21,8 @@ Status: ToolBarEx replaces the native main IDE toolbar. Native toolbars in the F
 - Separators and fixed-width spacers are distinct ToolBarEx items. Missing theme icons use the existing fallback image.
 - Theme images are borrowed, not freed by the adapter. The toolbar is released before preference-driven theme reloads.
 - Debugger state is represented by a persistent toggle; compiler and GitHub enabled states are forwarded to ToolBarEx.
-- Only the TablerTheme preview has a text-sized 24 px checkbox beside it; its unchecked size is 32 px. The choice is stored with TablerTheme and restored on startup. Other themes always use 32 px. Existing Tabler SVG icons are reused; no duplicate icon assets are needed.
+- The TablerTheme preview provides an icon-size selector for 16, 24 and 32 px. The choice is stored with TablerTheme and restored on startup. Other themes always use 32 px. Existing Tabler SVG icons are reused; no duplicate icon assets are needed.
+- In SpiderBasic Studio, TablerTheme is the default and existing selections of other themes are migrated to it. Other themes remain visible but disabled in preferences. If TablerTheme cannot be loaded, the IDE warns and temporarily uses the built-in theme.
 - The main toolbar is explicitly freed before closing the IDE window. File Viewer and Diff native toolbar metrics remain independent.
 
 ## Manual verification checklist

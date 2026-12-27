@@ -435,6 +435,11 @@ Procedure CreatePrefsThemeList()
   ; Create all OptionGadgets here, to have them all in one group
   ForEach PrefsThemeList()
     PrefsThemeList()\OptionGadget = OptionGadget(#PB_Any, 0, 0, 0, 0, "")
+    CompilerIf #SpiderBasic
+      If IsTablerTheme(PrefsThemeList()\Filename$) = 0
+        DisableGadget(PrefsThemeList()\OptionGadget, #True)
+      EndIf
+    CompilerEndIf
   Next PrefsThemeList()
   
   ; Create the TextGadgets after the OptionGadgets, so the option group ends here. Else the next OptionGadgets
@@ -689,6 +694,11 @@ Procedure LoadTheme()
     EndIf
     
     If Theme_Open(PureBasicPath$ + #DEFAULT_ThemePath + CurrentTheme$) = 0
+      CompilerIf #SpiderBasic
+        If IsTablerTheme(CurrentTheme$)
+          MessageRequester(#ProductName$, Language("Misc", "TablerThemeLoadError"), #FLAG_Warning)
+        EndIf
+      CompilerEndIf
       CurrentTheme$ = "" ; theme not loadable, revert to default
     EndIf
   EndIf
