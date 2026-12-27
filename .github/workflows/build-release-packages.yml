@@ -1,0 +1,61 @@
+name: Build sbStudioPWA release packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout release branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Build Windows setup package
+        shell: pwsh
+        run: |
+          ./Release/Setup/Prepare-Setup.ps1
+
+      - name: Build source package
+        shell: pwsh
+        run: |
+          ./Release/Source/Prepare-SourcePackage.ps1
+
+      - name: Validate package contents
+        shell: pwsh
+        run: |
+          $setup = './Release/Setup/sbStudioPWA-Setup-0.1.0.zip'
+          $source = './Release/Source/sbStudioPWA-Source-1.0.0.zip'
+          if (!(Test-Path $setup)) { throw "Setup archive missing: $setup" }
+          if (!(Test-Path $source)) { throw "Source archive missing: $source" }
+          $setupList = tar -tf $setup
+          if ($setupList -match '(^|/)Portable/') { throw 'Portable directory found in setup archive.' }
+          $sourceList = tar -tf $source
+          if ($sourceList -match '(^|/)Portable/') { throw 'Portable directory found in source archive.' }
+          if ($sourceList -match '\.(exe|dll|so|dylib|a|lib|o|obj|wasm)$') { throw 'Binary payload found in source archive.' }
+          if (!($setupList -match 'Files/sbStudioPWA.exe')) { throw 'Studio EXE missing from setup archive.' }
+          if (!($setupList -match 'Files/Themes/TablerTheme.zip')) { throw 'Tabler theme missing from setup archive.' }
+          if (!($setupList -match 'Files/Catalogs/Deutsch/Hilfe/index.html')) { throw 'German help missing from setup archive.' }
+
+      - name: Upload setup package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbStudioPWA-Setup-1.0.0
+          path: Release/Setup/sbStudioPWA-Setup-0.1.0.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload source package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbStudioPWA-Source-1.0.0
+          path: Release/Source/sbStudioPWA-Source-1.0.0.zip
+          if-no-files-found: error
+          retention-days: 30
