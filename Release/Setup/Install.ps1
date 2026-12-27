@@ -61,7 +61,7 @@ $HelpTarget = Join-Path $CatalogTarget 'Deutsch\Hilfe'
 if (-not (Test-Path -LiteralPath $HelpTarget -PathType Container)) { New-Item -ItemType Directory -Path $HelpTarget -Force | Out-Null }
 $HelpFiles = Get-ChildItem -LiteralPath $HelpSource -Recurse -File -Filter '*.html'
 foreach ($File in $HelpFiles) {
-  $Relative = $File.FullName.Substring($HelpSource.Length).TrimStart('\\','/')
+  $Relative = $File.FullName.Substring($HelpSource.Length).TrimStart('\','/')
   $Destination = Join-Path $HelpTarget $Relative
   $DestinationDirectory = Split-Path -Parent $Destination
   if (-not (Test-Path -LiteralPath $DestinationDirectory -PathType Container)) { New-Item -ItemType Directory -Path $DestinationDirectory -Force | Out-Null }
