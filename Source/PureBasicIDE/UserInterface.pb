@@ -1118,7 +1118,7 @@ EndProcedure
 Procedure MainMenuEvent(MenuItemID)
   Protected Quit, NbFiles, i, Reverse, *Target.CompileTarget, Index, StartLine, EndLine, RangeStart
   Protected RangeEnd, LineCount, FoldStart, Line, LineEnd, LineStart, RowEnd, *Debugger.DebuggerData
-  Protected ShowLog, Text$, *Current, ActiveWindow
+  Protected ShowLog, Text$, *Current, ActiveWindow, GermanHelpFile$
   
   Quit = 0
   
