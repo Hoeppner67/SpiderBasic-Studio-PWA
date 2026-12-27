@@ -20,6 +20,7 @@ Tools    = &Werkzeuge
 Help     = &Hilfe
 
 [MenuItem]
+GermanHelp        = Deutsche SpiderBasic-Hilfe
 New               = &Neu
 Open              = &Öffnen...
 Save              = &Speichern
