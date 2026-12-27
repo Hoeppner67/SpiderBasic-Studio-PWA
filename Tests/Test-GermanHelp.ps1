@@ -146,6 +146,25 @@ foreach ($entry in $libraryCounts.GetEnumerator()) {
   Assert-Check ($count -eq $entry.Value) "$($entry.Key): $count Befehle gefunden, erwartet $($entry.Value)."
 }
 
+$expandedReferences = @{
+  "runtime.html" = 7
+  "system.html" = 14
+  "websocket.html" = 5
+  "regulaere_ausdruecke.html" = 7
+  "http.html" = 5
+}
+foreach ($entry in $expandedReferences.GetEnumerator()) {
+  $referencePage = Get-Content -LiteralPath (Join-Path $HelpRoot $entry.Key) -Raw -Encoding UTF8
+  $signatures = [regex]::Matches($referencePage, '<h3 class=["'']sig["'']>')
+  $parameterSections = [regex]::Matches($referencePage, '<h3>Parameter</h3>')
+  $returnSections = [regex]::Matches($referencePage, '<h3>Rückgabewert</h3>')
+  $hintSections = [regex]::Matches($referencePage, '<h3>Hinweise</h3>')
+  Assert-Check ($signatures.Count -eq $entry.Value) "$($entry.Key): $($signatures.Count) Funktionssignaturen gefunden, erwartet $($entry.Value)."
+  Assert-Check ($parameterSections.Count -eq $entry.Value) "$($entry.Key): $($parameterSections.Count) Parameterabschnitte gefunden, erwartet $($entry.Value)."
+  Assert-Check ($returnSections.Count -eq $entry.Value) "$($entry.Key): $($returnSections.Count) Rückgabewertabschnitte gefunden, erwartet $($entry.Value)."
+  Assert-Check ($hintSections.Count -eq $entry.Value) "$($entry.Key): $($hintSections.Count) Hinweisabschnitte gefunden, erwartet $($entry.Value)."
+}
+
 $expected = @{
   "datenbank.html" = 30
   "regulaere_ausdruecke.html" = 7
