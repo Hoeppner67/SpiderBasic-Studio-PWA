@@ -17,7 +17,7 @@ Die Hilfe liegt als statische HTML-Ausgabe unter diesem Ordner. Für einen WebVi
 
 ## Umfang der Testfassung
 
-Derzeit sind 56 HTML-Seiten einschließlich Startseite und Befehlsindex vorhanden. Der alphabetische Befehlsindex umfasst 857 Funktionssignaturen aus allen 46 offiziellen Bibliotheksdateien. Die vier alphabetischen Übersichtsseiten verlinken die Befehle nach Anfangsbuchstaben.
+Derzeit sind 56 HTML-Seiten einschließlich Startseite und Befehlsindex vorhanden. Der alphabetische Befehlsindex umfasst 857 Funktionssignaturen aus allen 46 offiziellen Bibliotheksdateien. Die vier alphabetischen Übersichtsseiten verlinken die Befehle nach Anfangsbuchstaben. Ein zusätzlicher Quellabgleich ordnet jede der 857 offiziellen Funktionsdeklarationen aus den 46 englischen Bibliotheksdateien einer deutschen Referenzseite zu.
 
 Die 46 Bibliotheken sind jeweils einer deutschen Übersichts- oder Referenzseite zugeordnet. Ausführliche Funktionsreferenzen mit Beschreibungen, Parametern, Rückgabewerten und Hinweisen liegen unter anderem für Window (41), Gadget (73), Image (17), 2DDrawing (30), Sprite (22), VectorDrawing (60), XML (42), Mobile (36), Memory (26), Preference (27), Cipher (22), Array (3), Clipboard (1), Debugger (3), Requester (4), Sort (4), Runtime (7), System (14), WebSocket (5), HTTP (5) und Reguläre Ausdrücke (7) vor. Für zahlreiche dieser Bibliotheken sind zusätzlich die Beispiele aus den offiziellen Quelldateien enthalten.
 
@@ -36,6 +36,7 @@ Der Test prüft:
 - lokale Links und Sprungmarken,
 - doppelte HTML-IDs,
 - externe Ressourcen-Einbindungen,
+- den Abgleich aller 857 offiziellen Funktionsdeklarationen aus 46 englischen Bibliotheksdateien mit den deutschen Referenzseiten,
 - die abgeglichene Anzahl der Funktionen der bereits übertragenen Bibliotheksseiten sowie die Detailseiten mit 41 Window-, 17 Image-, 9 InAppPurchase-, 6 Accelerometer-, 8 Geolocation-, 8 Notification-, 5 Keyboard-, 10 Mouse-, 7 Joystick- und 6 TouchScreen-, 22 Cipher-, 26 Memory-, 27 Preference-, 22 Sprite-, 60 VectorDrawing-, 42 Xml-, 3 Array-, 1 Clipboard-, 3 Debugger-, 4 Requester-, 4 Sort- und 36 Mobile-Einträgen.
 
 Der Test ist ein Strukturtest. Er ersetzt nicht den visuellen Test in Chromium/WebView und keine fachliche Prüfung der Übersetzungen.
