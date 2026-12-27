@@ -1,37 +1,663 @@
-<!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Deutsche SpiderBasic-Referenz zur Mobile-Bibliothek für native mobile Benutzeroberflächen."><title>Mobile-Bibliothek – SpiderBasic Hilfe</title><style>:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}header,main{max-width:1050px;margin:auto;padding:22px}header{background:var(--panel);border-bottom:1px solid var(--line)}h1{margin:0}article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;scroll-margin-top:12px}h2{font-size:1.05rem;margin:0 0 8px}code{font:.9rem ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.signature{color:var(--accent)}.note{padding:12px 14px;background:var(--panel);border-left:3px solid var(--accent);border-radius:4px;color:var(--muted)}a{color:var(--accent)}</style></head><body><header><h1>Mobile-Bibliothek</h1><p>Die Mobile-Bibliothek stellt Komponenten für mobiltypische Benutzeroberflächen bereit. Laut Originaldokumentation basiert sie auf Onsen UI und richtet sich an Android- und iOS-Anwendungen.</p><p class="note">Wichtiger Ablaufhinweis: MobileStyle() muss – falls verwendet – vor den übrigen Befehlen dieser Bibliothek aufgerufen werden. Container, die durch ContainerMobile(), ToolBarMobile(), TabBarMobile() oder Listeneinträge geöffnet werden, sind nach dem Befüllen mit CloseMobileContainer() zu schließen.</p><p>36 offizielle Funktionssignaturen · Namen und Syntax unverändert aus der englischen Referenz übernommen.</p><a href="index.html">Zur Hilfe</a> · <a href="befehlsindex.html">Zum Befehlsindex</a></header><main><article id="AddListMobileItem"><h2>AddListMobileItem</h2><p class="signature"><code>AddListMobileItem(#Mobile, Text$ [, Flags]])</code></p><p>Fügt der zuvor mit ListMobile erstellten mobilen Liste einen Eintrag hinzu. Flags steuern unter anderem Darstellung, Trennlinien, Tippverhalten und aufklappbare Inhalte.</p></article>
-<article id="RemoveMobileItem"><h2>RemoveMobileItem</h2><p class="signature"><code>RemoveMobileItem(#Mobile, Position)</code></p><p>Entfernt den regulären Eintrag an der angegebenen nullbasierten Position. Header-Einträge werden dabei ignoriert.</p></article>
-<article id="ClearMobileItems"><h2>ClearMobileItems</h2><p class="signature"><code>ClearMobileItems(#Mobile)</code></p><p>Entfernt alle Einträge des angegebenen mobilen Listenobjekts.</p></article>
-<article id="ListMobile"><h2>ListMobile</h2><p class="signature"><code>Result = ListMobile(#Mobile [, Flags])</code></p><p>Erstellt im aktuellen mobilen Container eine Liste. Über Flags lässt sich unter anderem die Darstellung mit einem Rahmen beeinflussen.</p></article>
-<article id="ButtonMobile"><h2>ButtonMobile</h2><p class="signature"><code>Result = ButtonMobile(#Mobile, Text$ [, Flags])</code></p><p>Erstellt eine mobile Schaltfläche im aktuellen Container. Der Text ist die Beschriftung oder bei Verwendung des Icon-Flags der Symbolname.</p></article>
-<article id="CheckBoxMobile"><h2>CheckBoxMobile</h2><p class="signature"><code>Result = CheckBoxMobile(#Mobile, Text$ [, Flags])</code></p><p>Erstellt ein mobiles Kontrollkästchen im aktuellen Container.</p></article>
-<article id="OptionMobile"><h2>OptionMobile</h2><p class="signature"><code>Result = OptionMobile(#Mobile, Text$, Group$ [, Flags])</code></p><p>Erstellt eine Optionsauswahl im aktuellen Container. Group$ ordnet Optionsfelder einer gemeinsamen Auswahlgruppe zu.</p></article>
-<article id="SwitchMobile"><h2>SwitchMobile</h2><p class="signature"><code>Result = SwitchMobile(#Mobile, [, Flags])</code></p><p>Erstellt einen mobilen Ein/Aus-Schalter im aktuellen Container.</p></article>
-<article id="HtmlMobile"><h2>HtmlMobile</h2><p class="signature"><code>HtmlMobile(Text$)</code></p><p>Fügt rohen HTML-Text in den aktuellen Container ein. Dies ermöglicht gezielte Anpassungen des Layouts.</p></article>
-<article id="ContainerMobile"><h2>ContainerMobile</h2><p class="signature"><code>Result = ContainerMobile(#Mobile, Type [, Style$ [, Page$]])</code></p><p>Erstellt einen neuen mobilen Container. Nach dem Hinzufügen der enthaltenen UI-Objekte muss der Container mit CloseMobileContainer geschlossen werden.</p></article>
-<article id="FreeMobile"><h2>FreeMobile</h2><p class="signature"><code>FreeMobile(#Mobile)</code></p><p>Gibt das mobile Objekt frei und entfernt es aus der Anzeige.</p></article>
-<article id="IsMobile"><h2>IsMobile</h2><p class="signature"><code>Result = IsMobile(#Mobile)</code></p><p>Prüft, ob die angegebene mobile Objektkennung gültig und korrekt initialisiert ist.</p></article>
-<article id="DisableMobile"><h2>DisableMobile</h2><p class="signature"><code>DisableMobile(#Mobile, State)</code></p><p>Deaktiviert oder aktiviert das angegebene mobile Objekt entsprechend dem übergebenen Zustand.</p></article>
-<article id="AlertMobile"><h2>AlertMobile</h2><p class="signature"><code>AlertMobile(Text$)</code></p><p>Zeigt eine nicht blockierende mobile Meldung an.</p></article>
-<article id="TextMobile"><h2>TextMobile</h2><p class="signature"><code>Result = TextMobile(#Mobile, Text$ [, Flags])</code></p><p>Erstellt ein Textelement im aktuellen mobilen Container.</p></article>
-<article id="InputMobile"><h2>InputMobile</h2><p class="signature"><code>Result = InputMobile(#Mobile, Text$ [, PlaceHolder$ [, Flags]])</code></p><p>Erstellt ein mobiles Eingabefeld im aktuellen Container. Der optionale Platzhalter wird angezeigt, solange kein Inhalt eingegeben wurde.</p></article>
-<article id="TrackBarMobile"><h2>TrackBarMobile</h2><p class="signature"><code>Result = TrackBarMobile(#Mobile, Min, Max, Step [, Flags])</code></p><p>Erstellt einen mobilen Schieberegler mit Minimalwert, Maximalwert und Schrittweite.</p></article>
-<article id="ProgressBarMobile"><h2>ProgressBarMobile</h2><p class="signature"><code>Result = ProgressBarMobile(#Mobile [, Flags])</code></p><p>Erstellt eine mobile Fortschrittsanzeige im aktuellen Container.</p></article>
-<article id="IconMobile"><h2>IconMobile</h2><p class="signature"><code>Result = IconMobile(#Mobile, Name$ [, Flags])</code></p><p>Erstellt ein mobiles Symbol anhand des angegebenen Symbolnamens.</p></article>
-<article id="ToolBarMobile"><h2>ToolBarMobile</h2><p class="signature"><code>Result = ToolBarMobile(#Mobile)</code></p><p>Erstellt eine mobile Symbolleiste am oberen Rand des aktuellen Containers und öffnet automatisch einen Container mit drei Bereichen. Dieser muss anschließend geschlossen werden.</p></article>
-<article id="CloseMobileContainer"><h2>CloseMobileContainer</h2><p class="signature"><code>CloseMobileContainer()</code></p><p>Schließt den aktuellen mobilen Container und kehrt zum zuvor geöffneten Container zurück. ContainerMobile, ToolBarMobile und AddListMobileItem können neue Container öffnen.</p></article>
-<article id="ImageMobile"><h2>ImageMobile</h2><p class="signature"><code>Result = ImageMobile(#Mobile, ImageID [, Flags])</code></p><p>Erstellt ein Bildelement im aktuellen mobilen Container.</p></article>
-<article id="GetMobileText"><h2>GetMobileText</h2><p class="signature"><code>String$ = GetMobileText(#Mobile)</code></p><p>Liefert den Textinhalt des angegebenen mobilen Objekts.</p></article>
-<article id="SetMobileText"><h2>SetMobileText</h2><p class="signature"><code>SetMobileText(#Mobile, Text$)</code></p><p>Ändert den Textinhalt des angegebenen mobilen Objekts.</p></article>
-<article id="GetMobileAttribute"><h2>GetMobileAttribute</h2><p class="signature"><code>String$ = GetMobileAttribute(#Mobile, Attribute$ [, Item])</code></p><p>Liefert den Wert des angegebenen Attributs des mobilen Objekts. Bei Listen kann Item einen Eintrag spezifizieren.</p></article>
-<article id="SetMobileAttribute"><h2>SetMobileAttribute</h2><p class="signature"><code>SetMobileAttribute(#Mobile, Attribute$, Value$ [, Item])</code></p><p>Setzt den Wert des angegebenen Attributs des mobilen Objekts. Bei Listen kann Item einen Eintrag spezifizieren.</p></article>
-<article id="GetMobileState"><h2>GetMobileState</h2><p class="signature"><code>State = GetMobileState(#Mobile)</code></p><p>Liefert den Zustand des mobilen Objekts. Das Objekt muss zuvor angezeigt worden sein.</p></article>
-<article id="SetMobileState"><h2>SetMobileState</h2><p class="signature"><code>SetMobileState(#Mobile, State)</code></p><p>Ändert den Zustand des angegebenen mobilen Objekts.</p></article>
-<article id="TabBarMobile"><h2>TabBarMobile</h2><p class="signature"><code>Result = TabBarMobile(#Mobile [, Flags])</code></p><p>Erstellt eine mobile Registerleiste und öffnet automatisch einen Container. Register werden mit AddTabBarMobileItem hinzugefügt; danach muss der Container geschlossen werden.</p></article>
-<article id="AddTabBarMobileItem"><h2>AddTabBarMobileItem</h2><p class="signature"><code>AddTabBarMobileItem(#Mobile, Text$, Icon$, ActiveIcon$, Page$ [, NbBadges])</code></p><p>Fügt der zuvor erstellten Registerleiste einen Tab hinzu. Alle Tabs müssen vor dem Schließen des zugehörigen Containers angelegt werden.</p></article>
-<article id="NavigatorMobile"><h2>NavigatorMobile</h2><p class="signature"><code>Result = NavigatorMobile(#Mobile, Page$, [, Flags])</code></p><p>Erstellt eine mobile Navigation mit Seitenstapel. Seiten können dadurch aufgerufen und wieder zurückgenommen werden; zusammen mit einer ToolBarMobile kann eine automatische Zurück-Schaltfläche verwendet werden.</p></article>
-<article id="ChangeNavigatorMobilePage"><h2>ChangeNavigatorMobilePage</h2><p class="signature"><code>ChangeNavigatorMobilePage(#Mobile, Action [, Page$])</code></p><p>Ändert die aktuell angezeigte Seite des mobilen Navigators entsprechend der angegebenen Aktion.</p></article>
-<article id="SplitterMobile"><h2>SplitterMobile</h2><p class="signature"><code>Result = SplitterMobile(#Mobile, MenuPage$, ContentPage$ [, Flags])</code></p><p>Erstellt eine mobile geteilte Ansicht mit dynamischem Menü und Inhaltsseite. Über das Menü kann die angezeigte Seite gewechselt werden.</p></article>
-<article id="ShowMobile"><h2>ShowMobile</h2><p class="signature"><code>ShowMobile(#Mobile, State [, #TargetMobile])</code></p><p>Ändert die Sichtbarkeit des angegebenen mobilen Dialog- oder Popover-Objekts.</p></article>
-<article id="MobileStyle"><h2>MobileStyle</h2><p class="signature"><code>MobileStyle(Style)</code></p><p>Erzwingt den Stil der mobilen Oberfläche. Der Aufruf muss vor allen anderen Befehlen dieser Bibliothek erfolgen. Ohne Vorgabe wird der Stil passend zum Gerät (Android oder iOS) gewählt.</p></article>
-<article id="MobileTheme"><h2>MobileTheme</h2><p class="signature"><code>MobileTheme(Theme)</code></p><p>Ändert das Darstellungsthema der mobilen Oberfläche. Für die Erkennung des Dunkelmodus kann IsDarkMode verwendet werden.</p></article></main></body></html>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Deutsche SpiderBasic-Referenz zur Mobile-Bibliothek mit Beschreibungen aller 36 Befehle."><title>SpiderBasic – Mobile</title><style>:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}header,main{max-width:1000px;margin:auto;padding:22px}header{background:var(--panel);border-bottom:1px solid var(--line)}h1{margin:0}article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;scroll-margin-top:12px}h2{font-size:1.05rem;margin:0 0 8px}h3{font-size:.95rem;margin:14px 0 5px}code{font:.9rem ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.meta{color:var(--muted)}.signature{padding:8px 10px;background:var(--bg);border-radius:6px}a{color:var(--accent)}li{margin:4px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:12px;border-radius:6px}</style></head><body><header><h1>Bibliothek Mobile</h1><p>Mobile Benutzeroberflächen mit Listen, Containern, Eingabeelementen, Navigation und Tabs erstellen.</p><p class="meta">36 offizielle Funktionssignaturen · deutsche Beschreibungen, Parameter, Rückgabewerte, Hinweise und Originalbeispiele.</p><a href="index.html">Zur Hilfe</a> · <a href="befehlsindex.html">Zum Befehlsindex</a></header><main><article id="AddListMobileItem"><h2>AddListMobileItem</h2><p class="signature"><code>AddListMobileItem(#Mobile, Text$ [, Flags]])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Text$</code>: Anzuzeigender Text bzw. Beschriftung des Elements.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Bei Flags wie #PB_Mobile_Expandable oder #PB_Mobile_Container wird ein weiterer Container geöffnet, der nach dem Befüllen mit CloseMobileContainer zu schließen ist.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    ListMobile(0)
+    AddListMobileItem(0, &quot;Header&quot;, #PB_Mobile_Header)
+    AddListMobileItem(0, &quot;Basic item&quot;)
+    AddListMobileItem(0, &quot;Basic item 2&quot;)
+    
+    ; List item with a container With 3 placeholder: left, center, right
+    If AddListMobileItem(0, &quot;Hello&quot;, #PB_Mobile_Container)
+      TextMobile(#PB_Any, &quot;PopOver&quot;, #PB_Mobile_Left)
+      ButtonMobile(1, &quot;Open PopOver !&quot;, #PB_Mobile_Center)
+      SwitchMobile(2, #PB_Mobile_Right)
+      CloseMobileContainer() ; Important to close the container once the item have been added
+    EndIf
+    
+    AddListMobileItem(0, &quot;Another title&quot;, #PB_Mobile_Header)
+    AddListMobileItem(0, &quot;Chevron&quot;, #PB_Mobile_Chevron | #PB_Mobile_Tappable)
+    
+    ; Expandable list item 
+    If AddListMobileItem(0, &quot;Expandable&quot;, #PB_Mobile_Expandable)
+      ButtonMobile(1, &quot;Hidden button !&quot;)
+      CloseMobileContainer() ; Important to close the container once the item have been added
+    EndIf
+  EndIf</code></pre></article>
+<article id="RemoveMobileItem"><h2>RemoveMobileItem</h2><p class="signature"><code>RemoveMobileItem(#Mobile, Position)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Position</code>: Nullbasierter Index des Listeneintrags. Header-Einträge werden bei der Positionszählung ignoriert.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    ListMobile(0)
+    AddListMobileItem(0, &quot;Header&quot;, #PB_Mobile_Header)
+    AddListMobileItem(0, &quot;Basic item 1&quot;)
+    AddListMobileItem(0, &quot;Basic item 2&quot;)
+    AddListMobileItem(0, &quot;Basic item 3&quot;)
+    AddListMobileItem(0, &quot;Basic item 4&quot;)
+    
+    RemoveMobileItem(0, 2) ; Remove 'Mobile item 3'
+  EndIf</code></pre></article>
+<article id="ClearMobileItems"><h2>ClearMobileItems</h2><p class="signature"><code>ClearMobileItems(#Mobile)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    ListMobile(0)
+    AddListMobileItem(0, &quot;Header&quot;, #PB_Mobile_Header)
+    AddListMobileItem(0, &quot;Basic item 1&quot;)
+    AddListMobileItem(0, &quot;Basic item 2&quot;)
+    AddListMobileItem(0, &quot;Basic item 3&quot;)
+    AddListMobileItem(0, &quot;Basic item 4&quot;)
+    
+    ClearMobileItems() ; Remove all items
+  EndIf</code></pre></article>
+<article id="ListMobile"><h2>ListMobile</h2><p class="signature"><code>Result = ListMobile(#Mobile [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    ListMobile(0)
+    AddListMobileItem(0, &quot;Header&quot;, #PB_Mobile_Header)
+    AddListMobileItem(0, &quot;Basic item&quot;)
+    AddListMobileItem(0, &quot;Basic item 2&quot;)
+    
+    ; List item with a container With 3 placeholder: left, center, right
+    If AddListMobileItem(0, &quot;Hello&quot;, #PB_Mobile_Container)
+      TextMobile(#PB_Any, &quot;PopOver&quot;, #PB_Mobile_Left)
+      ButtonMobile(1, &quot;Open PopOver !&quot;, #PB_Mobile_Center)
+      SwitchMobile(2, #PB_Mobile_Right)
+      CloseMobileContainer() ; Important to close the container once the item have been added
+    EndIf
+    
+    AddListMobileItem(0, &quot;Another title&quot;, #PB_Mobile_Header)
+    AddListMobileItem(0, &quot;Chevron&quot;, #PB_Mobile_Chevron | #PB_Mobile_Tappable)
+    
+    ; Expandable list item 
+    If AddListMobileItem(0, &quot;Expandable&quot;, #PB_Mobile_Expandable)
+      ButtonMobile(1, &quot;Hidden button !&quot;)
+      CloseMobileContainer() ; Important to close the container once the item have been added
+    EndIf
+    
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="ButtonMobile"><h2>ButtonMobile</h2><p class="signature"><code>Result = ButtonMobile(#Mobile, Text$ [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Text$</code>: Anzuzeigender Text bzw. Beschriftung des Elements.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;margin:8px&quot;)
+    ButtonMobile(0, &quot;Click me&quot;)
+    HtmlMobile(&quot;&lt;br&gt;&lt;br&gt;&quot;)
+    ButtonMobile(1, &quot;Click me too !&quot;)
+    
+    CloseMobileContainer()
+  EndIf
+
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case 0
+        Debug &quot;Button 0 clicked !&quot;
+        
+      Case 1
+        Debug &quot;Button 1 clicked !&quot;
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="CheckBoxMobile"><h2>CheckBoxMobile</h2><p class="signature"><code>Result = CheckBoxMobile(#Mobile, Text$ [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Text$</code>: Anzuzeigender Text bzw. Beschriftung des Elements.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    ListMobile(0)
+    If AddListMobileItem(0, &quot;&quot;, #PB_Mobile_Container)
+      CheckBoxMobile(1, &quot;Click me left&quot;, #PB_Mobile_Left)
+      CloseMobileContainer()
+    EndIf
+    If AddListMobileItem(0, &quot;&quot;, #PB_Mobile_Container)
+      CheckBoxMobile(2, &quot;Click me right !&quot;, #PB_Mobile_Right)
+      CloseMobileContainer()
+    EndIf
+    
+    CloseMobileContainer()
+  EndIf
+
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case 1
+        Debug &quot;Checkbox 1 clicked. State: &quot; + GetMobileState(1)
+        
+      Case 2
+        Debug &quot;Checkbox 2 clicked. State: &quot; + GetMobileState(2)
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="OptionMobile"><h2>OptionMobile</h2><p class="signature"><code>Result = OptionMobile(#Mobile, Text$, Group$ [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Text$</code>: Anzuzeigender Text bzw. Beschriftung des Elements.</li><li><code>Group$</code>: Name der Optionsgruppe. Optionsfelder mit derselben Gruppenkennung gehören zu einer gemeinsamen Auswahl.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    ListMobile(0)
+    If AddListMobileItem(0, &quot;&quot;, #PB_Mobile_Container)
+      OptionMobile(1, &quot;Red&quot;, &quot;Colors&quot;, #PB_Mobile_Left)
+      CloseMobileContainer()
+    EndIf
+    If AddListMobileItem(0, &quot;&quot;, #PB_Mobile_Container)
+      OptionMobile(2, &quot;Green&quot;, &quot;Colors&quot;, #PB_Mobile_Left)
+      CloseMobileContainer()
+    EndIf
+    If AddListMobileItem(0, &quot;&quot;, #PB_Mobile_Container)
+      OptionMobile(3, &quot;Blue&quot;, &quot;Colors&quot;, #PB_Mobile_Left)
+      SetMobileState(3, #True) ; Selected by default
+      CloseMobileContainer()
+    EndIf
+    
+    CloseMobileContainer()
+  EndIf
+
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case 1, 2, 3
+        Debug &quot;Option &quot;+Str(EventMobile())+&quot; clicked. State: &quot; + GetMobileState(EventMobile())
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="SwitchMobile"><h2>SwitchMobile</h2><p class="signature"><code>Result = SwitchMobile(#Mobile, [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;padding:16px&quot;)
+    SwitchMobile(1)
+    
+    CloseMobileContainer()
+  EndIf
+
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case 1
+        Debug &quot;Switch changed. State: &quot; + GetMobileState(1)
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="HtmlMobile"><h2>HtmlMobile</h2><p class="signature"><code>HtmlMobile(Text$)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>Text$</code>: Anzuzeigender Text bzw. Beschriftung des Elements.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;margin:8px&quot;)
+    ButtonMobile(0, &quot;Click me&quot;)
+    HtmlMobile(&quot;&lt;br&gt;&lt;br&gt;It's a &lt;b&gt;raw&lt;/b&gt; text&lt;br&gt;&lt;br&gt;&quot;)
+    ButtonMobile(1, &quot;Click me too !&quot;)
+  EndIf</code></pre></article>
+<article id="ContainerMobile"><h2>ContainerMobile</h2><p class="signature"><code>Result = ContainerMobile(#Mobile, Type [, Style$ [, Page$]])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Type</code>: Typ des Containers, beispielsweise eine Seite, ein Dialog oder ein Popover.</li><li><code>Style$</code> <span class='meta'>(optional)</span>: Optionaler Stil bzw. zusätzliche Stildefinition für den Container.</li><li><code>Page$</code> <span class='meta'>(optional)</span>: Kennung oder Name der Seite, die dem Container bzw. Navigationselement zugeordnet wird.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p></article>
+<article id="FreeMobile"><h2>FreeMobile</h2><p class="signature"><code>FreeMobile(#Mobile)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p></article>
+<article id="IsMobile"><h2>IsMobile</h2><p class="signature"><code>Result = IsMobile(#Mobile)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li></ul><h3>Rückgabewert</h3><p>Ungleich 0, wenn die Kennung ein gültiges mobiles Objekt bezeichnet; andernfalls 0.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p></article>
+<article id="DisableMobile"><h2>DisableMobile</h2><p class="signature"><code>DisableMobile(#Mobile, State)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>State</code>: Neuer oder abgefragter Zustand. Je nach Befehl steuert er Aktivierung, Auswahl oder Sichtbarkeit.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;margin:8px&quot;)
+    ButtonMobile(0, &quot;Click me&quot;)
+    HtmlMobile(&quot;&lt;br&gt;&lt;br&gt;&quot;)
+    ButtonMobile(1, &quot;Can't click me&quot;)
+    DisableMobile(1, #True) ; Disable the mobile button so it can't be clicked
+    
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="AlertMobile"><h2>AlertMobile</h2><p class="signature"><code>AlertMobile(Text$)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>Text$</code>: Anzuzeigender Text bzw. Beschriftung des Elements.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>AlertMobile(&quot;&lt;br&gt;Do you &lt;b&gt;really&lt;/b&gt; want to do this ?&quot;)</code></pre></article>
+<article id="TextMobile"><h2>TextMobile</h2><p class="signature"><code>Result = TextMobile(#Mobile, Text$ [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Text$</code>: Anzuzeigender Text bzw. Beschriftung des Elements.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;margin:8px&quot;)
+    TextMobile(0, &quot;Hello World !&quot;)
+  EndIf</code></pre></article>
+<article id="InputMobile"><h2>InputMobile</h2><p class="signature"><code>Result = InputMobile(#Mobile, Text$ [, PlaceHolder$ [, Flags]])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Text$</code>: Anzuzeigender Text bzw. Beschriftung des Elements.</li><li><code>PlaceHolder$</code> <span class='meta'>(optional)</span>: Optionaler Platzhaltertext, der angezeigt wird, solange das Eingabefeld leer ist.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    InputMobile(1, &quot;ju&quot;, &quot;Search a name&quot;, #PB_Mobile_Search)
+    
+    CloseMobileContainer()
+  EndIf
+
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case 1
+        Select EventType()
+          Case #PB_EventType_Focus
+            Debug &quot;Got the focus&quot;
+            
+          Case #PB_EventType_LostFocus
+            Debug &quot;Focus lost&quot;
+            
+          Case #PB_EventType_Change
+            Debug &quot;Content changed: &quot;+GetMobileText(1)
+        EndSelect
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="TrackBarMobile"><h2>TrackBarMobile</h2><p class="signature"><code>Result = TrackBarMobile(#Mobile, Min, Max, Step [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Min</code>: Minimalwert des Schiebereglers.</li><li><code>Max</code>: Maximalwert des Schiebereglers.</li><li><code>Step</code>: Schrittweite, in der sich der Schiebereglerwert ändert.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    TrackBarMobile(1, 0, 100, 4) ; We use a step of 4 for the demonstration
+    
+    CloseMobileContainer()
+  EndIf
+
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case 1
+        Select EventType()
+          Case #PB_EventType_Change
+            Debug &quot;Trackbar changed: &quot;+GetMobileState(1)
+        EndSelect
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="ProgressBarMobile"><h2>ProgressBarMobile</h2><p class="signature"><code>Result = ProgressBarMobile(#Mobile [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    ProgressBarMobile(1, #PB_Mobile_Circular | #PB_Mobile_Indeterminate)
+    HtmlMobile(&quot;&lt;br&gt;&quot;)
+    ProgressBarMobile(0)
+    SetMobileState(0, 70) ; Set the progress to 70%
+    
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="IconMobile"><h2>IconMobile</h2><p class="signature"><code>Result = IconMobile(#Mobile, Name$ [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Name$</code>: Name des Symbols, das angezeigt werden soll.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;margin: 8px&quot;)
+    
+    If ContainerMobile(#PB_Any, #PB_Mobile_Row)
+      IconMobile(0, &quot;md-volume-down&quot;, #PB_Mobile_Left) ; Use Material Design icon
+      TrackBarMobile(1, 0, 100, 1, #PB_Mobile_Center)
+      IconMobile(2, &quot;md-volume-up&quot;, #PB_Mobile_Right)
+      CloseMobileContainer()
+    EndIf
+    
+    IconMobile(3, &quot;ion-ios-calendar&quot;) ; Use a Ionic icon
+    HtmlMobile(&quot;&lt;br&gt;&lt;br&gt;&quot;)
+    IconMobile(4, &quot;fa-redhat&quot;)        ; Use a FontAwesome icon
+    
+    CloseMobileContainer()
+  EndIf
+  
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case 4
+        Select EventType()
+          Case #PB_EventType_LeftClick
+            Debug &quot;Icon 4 clicked&quot;
+        EndSelect
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="ToolBarMobile"><h2>ToolBarMobile</h2><p class="signature"><code>Result = ToolBarMobile(#Mobile)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    If ToolBarMobile(0)
+      ButtonMobile(1, &quot;Right&quot;, #PB_Mobile_Right)
+      TextMobile(#PB_Any, &quot;SpiderBasic App&quot;, #PB_Mobile_Center)
+      ButtonMobile(2, &quot;Left&quot;, #PB_Mobile_Left)
+      
+      CloseMobileContainer()
+    EndIf
+  
+    HtmlMobile(&quot;&lt;br&gt;&lt;center&gt;Some Text here&lt;/center&gt;&lt;br&gt;&quot;)
+    
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="CloseMobileContainer"><h2>CloseMobileContainer</h2><p class="signature"><code>CloseMobileContainer()</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Schließt den zuletzt geöffneten Container. ContainerMobile, ToolBarMobile, TabBarMobile und bestimmte Listeneinträge können verschachtelte Container öffnen.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    If ToolBarMobile(0)
+      ButtonMobile(1, &quot;Right&quot;, #PB_Mobile_Right)
+      TextMobile(#PB_Any, &quot;SpiderBasic App&quot;, #PB_Mobile_Center)
+      ButtonMobile(2, &quot;Left&quot;, #PB_Mobile_Left)
+      
+      CloseMobileContainer() ; Close the toolbar container and go back to the main page
+    EndIf
+  
+    HtmlMobile(&quot;&lt;br&gt;&lt;center&gt;Some Text here&lt;/center&gt;&lt;br&gt;&quot;)
+    
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="ImageMobile"><h2>ImageMobile</h2><p class="signature"><code>Result = ImageMobile(#Mobile, ImageID [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>ImageID</code>: Kennung des zuvor geladenen Bildes.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    CreateImage(0, 150, 50, 24, RGB(255, 0, 0))
+    ImageMobile(#PB_Any, ImageID(0))
+    
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="GetMobileText"><h2>GetMobileText</h2><p class="signature"><code>String$ = GetMobileText(#Mobile)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li></ul><h3>Rückgabewert</h3><p>Textinhalt des mobilen Elements.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    ButtonMobile(0, &quot;Hello World&quot;)
+       
+    Debug &quot;Gadget 0 text content: &quot; + GetMobileText(0)
+    
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="SetMobileText"><h2>SetMobileText</h2><p class="signature"><code>SetMobileText(#Mobile, Text$)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Text$</code>: Anzuzeigender Text bzw. Beschriftung des Elements.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p></article>
+<article id="GetMobileAttribute"><h2>GetMobileAttribute</h2><p class="signature"><code>String$ = GetMobileAttribute(#Mobile, Attribute$ [, Item])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Attribute$</code>: Name des auszulesenden oder zu ändernden UI-Attributs.</li><li><code>Item</code> <span class='meta'>(optional)</span>: Optionaler Eintragsindex, auf den sich die Attributoperation bei Listen bezieht.</li></ul><h3>Rückgabewert</h3><p>Wert des angeforderten Attributs als Zeichenfolge.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    
+    ButtonMobile(0, &quot;Hello World&quot;)
+    SetMobileAttribute(0, &quot;style&quot;, &quot;margin:50px;&quot;) ; Set a 50px margin around the button
+    Debug GetMobileAttribute(0, &quot;style&quot;)
+    
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="SetMobileAttribute"><h2>SetMobileAttribute</h2><p class="signature"><code>SetMobileAttribute(#Mobile, Attribute$, Value$ [, Item])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Attribute$</code>: Name des auszulesenden oder zu ändernden UI-Attributs.</li><li><code>Value$</code>: Neuer Attributwert als Zeichenfolge.</li><li><code>Item</code> <span class='meta'>(optional)</span>: Optionaler Eintragsindex, auf den sich die Attributoperation bei Listen bezieht.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    
+    ButtonMobile(0, &quot;Hello World&quot;)
+    SetMobileAttribute(0, &quot;style&quot;, &quot;margin:50px;&quot;) ; Set a 50px margin around the button
+    Debug GetMobileAttribute(0, &quot;style&quot;)
+    
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="GetMobileState"><h2>GetMobileState</h2><p class="signature"><code>State = GetMobileState(#Mobile)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li></ul><h3>Rückgabewert</h3><p>Aktueller Zustand des mobilen Elements.</p><h3>Hinweise</h3><p>Die Abfrage setzt voraus, dass das betreffende mobile Objekt zuvor angezeigt wurde.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;padding:16px&quot;)
+    SwitchMobile(0)
+    
+    Debug &quot;Enabling the switch...&quot;
+    SetMobileState(0, #True)
+    
+    CloseMobileContainer()
+  EndIf
+  
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case 0
+        Debug &quot;Switch state: &quot; + GetMobileState(0)
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="SetMobileState"><h2>SetMobileState</h2><p class="signature"><code>SetMobileState(#Mobile, State)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>State</code>: Neuer oder abgefragter Zustand. Je nach Befehl steuert er Aktivierung, Auswahl oder Sichtbarkeit.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;padding:16px&quot;)
+    SwitchMobile(0)
+    
+    Debug &quot;Enabling the switch...&quot;
+    SetMobileState(0, #True)
+    
+    CloseMobileContainer()
+  EndIf
+  
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case 0
+        Debug &quot;Switch state: &quot; + GetMobileState(0)
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="TabBarMobile"><h2>TabBarMobile</h2><p class="signature"><code>Result = TabBarMobile(#Mobile [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>; Template page 1 for the TabBar.
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;tab1&quot;)
+    HtmlMobile(&quot;Tab 1&quot;)
+    CloseMobileContainer()
+  EndIf
+
+  ; Template page 2 for the TabBar
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;tab2&quot;)
+    HtmlMobile(&quot;Tab 2&quot;)
+    CloseMobileContainer()
+  EndIf
+
+  ; Template page 3 for the TabBar
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;tab3&quot;)
+    HtmlMobile(&quot;Tab 3&quot;)
+    CloseMobileContainer()
+  EndIf
+
+  ; This is the main page
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;&quot;, &quot;&quot;)
+    
+    If TabBarMobile(0, #PB_Mobile_Swipeable)
+      AddTabBarMobileItem(0, &quot;&quot;, &quot;md-face&quot;, &quot;md-face&quot;, &quot;tab1&quot;)
+      AddTabBarMobileItem(0, &quot;Info&quot;, &quot;&quot;, &quot;&quot;, &quot;tab2&quot;)
+      AddTabBarMobileItem(0, &quot;Params&quot;, &quot;md-settings&quot;, &quot;md-settings&quot;, &quot;tab3&quot;, 5)
+      CloseMobileContainer()
+    EndIf
+
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="AddTabBarMobileItem"><h2>AddTabBarMobileItem</h2><p class="signature"><code>AddTabBarMobileItem(#Mobile, Text$, Icon$, ActiveIcon$, Page$ [, NbBadges])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Text$</code>: Anzuzeigender Text bzw. Beschriftung des Elements.</li><li><code>Icon$</code>: Symbolname für den inaktiven Zustand des Tabs.</li><li><code>ActiveIcon$</code>: Symbolname für den aktiven Zustand des Tabs.</li><li><code>Page$</code>: Kennung oder Name der Seite, die dem Container bzw. Navigationselement zugeordnet wird.</li><li><code>NbBadges</code> <span class='meta'>(optional)</span>: Optionale Anzahl bzw. Kennzeichnung für das Badge des Tabs.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>; Template page 1 for the TabBar.
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;tab1&quot;)
+    HtmlMobile(&quot;Tab 1&quot;)
+    CloseMobileContainer()
+  EndIf
+
+  ; Template page 2 for the TabBar
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;tab2&quot;)
+    HtmlMobile(&quot;Tab 2&quot;)
+    CloseMobileContainer()
+  EndIf
+
+  ; Template page 3 for the TabBar
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;tab3&quot;)
+    HtmlMobile(&quot;Tab 3&quot;)
+    CloseMobileContainer()
+  EndIf
+
+  ; This is the main page
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;&quot;, &quot;&quot;)
+    
+    If TabBarMobile(0, #PB_Mobile_Swipeable)
+      AddTabBarMobileItem(0, &quot;&quot;, &quot;md-face&quot;, &quot;md-face&quot;, &quot;tab1&quot;)
+      AddTabBarMobileItem(0, &quot;Info&quot;, &quot;&quot;, &quot;&quot;, &quot;tab2&quot;)
+      AddTabBarMobileItem(0, &quot;Params&quot;, &quot;md-settings&quot;, &quot;md-settings&quot;, &quot;tab3&quot;, 5)
+      CloseMobileContainer()
+    EndIf
+
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="NavigatorMobile"><h2>NavigatorMobile</h2><p class="signature"><code>Result = NavigatorMobile(#Mobile, Page$, [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Page$</code>: Kennung oder Name der Seite, die dem Container bzw. Navigationselement zugeordnet wird.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Enumeration
+    #Navigator
+    #Button1
+    #Button2
+    #Button3
+  EndEnumeration
+
+  ; Create 3 different pages. It needs to be of 'Template' style to be used with the Navigator as they are hidden/shown on demand.
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;page1&quot;)
+    If ToolBarMobile(#PB_Any)
+      TextMobile(#PB_Any, &quot;Page 1&quot;, #PB_Mobile_Center)
+      CloseMobileContainer()
+    EndIf
+    
+    ButtonMobile(#Button1, &quot;Push page 2&quot;, #PB_Mobile_Right)
+    CloseMobileContainer()
+  EndIf
+
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;page2&quot;)
+    If ToolBarMobile(#PB_Any)
+      ButtonMobile(#PB_Any, &quot;Page 1&quot;, #PB_Mobile_Left | #PB_Mobile_BackButton) ; Back button flag adds an automatic back arrow on the toolbar
+      TextMobile(#PB_Any, &quot;Page 2&quot;, #PB_Mobile_Center)
+      CloseMobileContainer()
+    EndIf
+    
+    ButtonMobile(#Button2, &quot;Push page 3&quot;, #PB_Mobile_Right)
+    CloseMobileContainer()
+  EndIf
+
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;page3&quot;)
+    If ToolBarMobile(#PB_Any)
+      ButtonMobile(#PB_Any, &quot;Page 2&quot;, #PB_Mobile_Left | #PB_Mobile_BackButton)
+      TextMobile(#PB_Any, &quot;Page 3&quot;, #PB_Mobile_Center)
+      CloseMobileContainer()
+    EndIf
+    
+    TextMobile(#PB_Any, &quot;Page 3&quot;, #PB_Mobile_Center)
+    ButtonMobile(#Button3, &quot;Back&quot;, #PB_Mobile_Right)
+    CloseMobileContainer()
+  EndIf
+
+  ; Create the Navigator, initialized with the first page
+  ;
+  NavigatorMobile(#Navigator, &quot;page1&quot;) 
+
+
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case #Navigator
+        Debug &quot;Page changed&quot;
+        
+      Case #Button1
+        ChangeNavigatorMobilePage(#Navigator, #PB_Mobile_Push, &quot;page2&quot;)
+        
+      Case #Button2
+        ChangeNavigatorMobilePage(#Navigator, #PB_Mobile_Push, &quot;page3&quot;)
+        
+      Case #Button3
+        ChangeNavigatorMobilePage(#Navigator, #PB_Mobile_Pop)
+     EndSelect
+    
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="ChangeNavigatorMobilePage"><h2>ChangeNavigatorMobilePage</h2><p class="signature"><code>ChangeNavigatorMobilePage(#Mobile, Action [, Page$])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>Action</code>: Navigationsaktion, beispielsweise eine Seite vorwärts öffnen oder zum vorherigen Eintrag zurückkehren.</li><li><code>Page$</code> <span class='meta'>(optional)</span>: Kennung oder Name der Seite, die dem Container bzw. Navigationselement zugeordnet wird.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Enumeration
+    #Navigator
+    #Button1
+    #Button2
+    #Button3
+  EndEnumeration
+
+  ; Create 3 different pages. It needs to be of 'Template' style to be used with the Navigator as they are hidden/shown on demand.
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;page1&quot;)
+    If ToolBarMobile(#PB_Any)
+      TextMobile(#PB_Any, &quot;Page 1&quot;, #PB_Mobile_Center)
+      CloseMobileContainer()
+    EndIf
+    
+    ButtonMobile(#Button1, &quot;Push page 2&quot;, #PB_Mobile_Right)
+    CloseMobileContainer()
+  EndIf
+
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;page2&quot;)
+    If ToolBarMobile(#PB_Any)
+      ButtonMobile(#PB_Any, &quot;Page 1&quot;, #PB_Mobile_Left | #PB_Mobile_BackButton) ; Back button flag adds an automatic back arrow on the toolbar
+      TextMobile(#PB_Any, &quot;Page 2&quot;, #PB_Mobile_Center)
+      CloseMobileContainer()
+    EndIf
+    
+    ButtonMobile(#Button2, &quot;Push page 3&quot;, #PB_Mobile_Right)
+    CloseMobileContainer()
+  EndIf
+
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;page3&quot;)
+    If ToolBarMobile(#PB_Any)
+      ButtonMobile(#PB_Any, &quot;Page 2&quot;, #PB_Mobile_Left | #PB_Mobile_BackButton)
+      TextMobile(#PB_Any, &quot;Page 3&quot;, #PB_Mobile_Center)
+      CloseMobileContainer()
+    EndIf
+    
+    TextMobile(#PB_Any, &quot;Page 3&quot;, #PB_Mobile_Center)
+    ButtonMobile(#Button3, &quot;Back&quot;, #PB_Mobile_Right)
+    CloseMobileContainer()
+  EndIf
+
+  ; Create the Navigator, initialized with the first page
+  ;
+  NavigatorMobile(#Navigator, &quot;page1&quot;) 
+
+
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case #Navigator
+        Debug &quot;Page changed&quot;
+        
+      Case #Button1
+        ChangeNavigatorMobilePage(#Navigator, #PB_Mobile_Push, &quot;page2&quot;)
+        
+      Case #Button2
+        ChangeNavigatorMobilePage(#Navigator, #PB_Mobile_Push, &quot;page3&quot;)
+        
+      Case #Button3
+        ChangeNavigatorMobilePage(#Navigator, #PB_Mobile_Pop)
+     EndSelect
+    
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="SplitterMobile"><h2>SplitterMobile</h2><p class="signature"><code>Result = SplitterMobile(#Mobile, MenuPage$, ContentPage$ [, Flags])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>MenuPage$</code>: Seite, die als Menübereich der geteilten Ansicht verwendet wird.</li><li><code>ContentPage$</code>: Seite, die als Inhaltsbereich der geteilten Ansicht verwendet wird.</li><li><code>Flags</code> <span class='meta'>(optional)</span>: Optionale Flags zur Darstellung oder zum Verhalten. Die zulässigen Konstanten hängen vom jeweiligen Element ab.</li></ul><h3>Rückgabewert</h3><p>Kennung des erstellten mobilen UI-Elements bzw. Containers oder 0, wenn die Erstellung fehlschlägt. Bei #PB_Any wird die automatisch vergebene Kennung geliefert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Enumeration
+    #Splitter
+    #MenuList
+    #SplitterButtton1
+    #ToolBar2
+    #SplitterButtton2
+  EndEnumeration
+
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;page1&quot;)
+    ToolBarMobile(#PB_Any)
+      ButtonMobile(#SplitterButtton1, &quot;md-menu&quot;, #PB_Mobile_Left | #PB_Mobile_Icon)
+      TextMobile(#PB_Any, &quot;Page 1&quot;, #PB_Mobile_Center)
+    CloseMobileContainer()
+    
+    HtmlMobile(&quot;&lt;center&gt;&lt;h1&gt;Page1 !&lt;/h1&gt;&lt;/center&gt;&quot;)
+    CloseMobileContainer()
+  EndIf
+
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;page2&quot;)
+    ToolBarMobile(#PB_Any)
+      ButtonMobile(#SplitterButtton2, &quot;md-menu&quot;, #PB_Mobile_Left | #PB_Mobile_Icon)
+      TextMobile(#PB_Any, &quot;Page 2&quot;, #PB_Mobile_Center)
+    CloseMobileContainer()
+    
+    HtmlMobile(&quot;&lt;center&gt;&lt;h1&gt;Page2 !&lt;/h1&gt;&lt;/center&gt;&quot;)
+    CloseMobileContainer()
+  EndIf
+
+  ; The menu to display when clicking on the hamburger menu
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Template, &quot;&quot;, &quot;menu&quot;)
+    ListMobile(#MenuList)
+    AddListMobileItem(#MenuList, &quot;Page 1&quot;, #PB_Mobile_NoDivider | #PB_Mobile_Tappable)
+    AddListMobileItem(#MenuList, &quot;Page 2&quot;, #PB_Mobile_NoDivider | #PB_Mobile_Tappable)
+    CloseMobileContainer()
+  EndIf
+
+  SplitterMobile(#Splitter, &quot;menu&quot;, &quot;page1&quot;)
+
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case #SplitterButtton1, #SplitterButtton2
+        SetMobileState(#Splitter, 1) ; Display the splitter menu
+    
+      Case #MenuList
+        SetMobileText(0, &quot;page&quot;+Str(GetMobileState(#MenuList)+1))
+        SetMobileState(#Splitter, 0) ; Hide the menu
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="ShowMobile"><h2>ShowMobile</h2><p class="signature"><code>ShowMobile(#Mobile, State [, #TargetMobile])</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>#Mobile</code>: Kennung des mobilen UI-Elements bzw. Containers. Bei Funktionen zur Objekterstellung kann #PB_Any eine Kennung automatisch erzeugen.</li><li><code>State</code>: Neuer oder abgefragter Zustand. Je nach Befehl steuert er Aktivierung, Auswahl oder Sichtbarkeit.</li><li><code>#TargetMobile</code>: Optionales Zielobjekt, relativ zu dem das mobile Element angezeigt wird.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Die Funktion ist für die Mobile-Bibliothek vorgesehen. Beachte die Reihenfolge der Container-Erstellung und schließe geöffnete Container nach dem Befüllen mit CloseMobileContainer().</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>Enumeration
+    #Dialog
+    #Open
+    #Close
+  EndEnumeration
+
+  ; Create the dialog content, will be only visible with ShowMobile()
+  ;
+  If ContainerMobile(#Dialog, #PB_Mobile_Dialog, &quot;padding:8px&quot;)
+    If ContainerMobile(#PB_Any, #PB_Mobile_Row, &quot;padding:8px&quot;)
+      TextMobile(#PB_Any, &quot;This is a dynamic dialog box&quot;, #PB_Mobile_Center)
+      CloseMobileContainer()
+    EndIf
+    
+    If ContainerMobile(#PB_Any, #PB_Mobile_Row, &quot;padding:8px&quot;)
+      ButtonMobile(#Close, &quot;Close&quot;, #PB_Mobile_Center)
+      CloseMobileContainer()
+    EndIf
+    
+    CloseMobileContainer()
+  EndIf
+  
+  ; Create the main page with a single button
+  ;
+  If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;margin:8px&quot;)
+    ButtonMobile(#Open, &quot;Open the dialog&quot;)
+    
+    CloseMobileContainer()
+  EndIf
+  
+  ; Handle the events
+  ;
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case #Open
+        ShowMobile(#Dialog, #True)
+        
+      Case #Close
+        ShowMobile(#Dialog, #False)
+        
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article>
+<article id="MobileStyle"><h2>MobileStyle</h2><p class="signature"><code>MobileStyle(Style)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>Style</code>: Stilvorgabe für die mobile Oberfläche.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Globale Einstellung der mobilen Oberfläche. MobileStyle muss vor den übrigen Befehlen dieser Bibliothek aufgerufen werden.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>MobileStyle(#PB_Mobile_Android)
+  
+  If ContainerMobile(#PB_Any, #PB_Mobile_Page, &quot;padding:16px&quot;)
+    SwitchMobile(1)
+    
+    CloseMobileContainer()
+  EndIf</code></pre></article>
+<article id="MobileTheme"><h2>MobileTheme</h2><p class="signature"><code>MobileTheme(Theme)</code></p><p>Mobile UI-Operation für das angegebene Element.</p><h3>Parameter</h3><ul><li><code>Theme</code>: Darstellungsthema der mobilen Oberfläche.</li></ul><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p><h3>Hinweise</h3><p>Globale Einstellung der mobilen Oberfläche. MobileStyle muss vor den übrigen Befehlen dieser Bibliothek aufgerufen werden.</p><h3>Beispiel aus der Originalreferenz</h3><pre><code>If ContainerMobile(#PB_Any, #PB_Mobile_Page)
+    ListMobile(0)
+    AddListMobileItem(0, &quot;Header&quot;, #PB_Mobile_Header)
+    AddListMobileItem(0, &quot;SpiderBasic dynamic theme example&quot;)
+    
+    AddListMobileItem(0, &quot;&quot;, #PB_Mobile_Container)
+      TextMobile(#PB_Any, &quot;Enable dark mode&quot;, #PB_Mobile_Center)
+      SwitchMobile(1, #PB_Mobile_Right)
+    CloseMobileContainer()
+  EndIf
+  
+  Procedure MobileEvents()
+    Select EventMobile()
+      Case 1
+        Debug &quot;Switch changed. State: &quot; + GetMobileState(1)
+        
+        If GetMobileState(1)
+          MobileTheme(#PB_Mobile_DarkTheme)
+        Else
+          MobileTheme(#PB_Mobile_LightTheme)
+        EndIf
+    EndSelect
+  EndProcedure
+
+  BindEvent(#PB_Event_Mobile, @MobileEvents())</code></pre></article></main></body></html>
