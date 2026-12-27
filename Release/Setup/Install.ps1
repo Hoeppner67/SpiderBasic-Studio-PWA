@@ -9,6 +9,7 @@ $PackageRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $FilesRoot = Join-Path $PackageRoot 'Files'
 $CatalogSource = Join-Path $FilesRoot 'Catalogs'
 $ThemeSource = Join-Path $FilesRoot 'Themes\TablerTheme.zip'
+$HelpSource = Join-Path $CatalogSource 'Deutsch\Hilfe'
 $StudioExe = Join-Path $FilesRoot 'sbStudioPWA.exe'
 
 function Fail([string]$Message) {
@@ -19,6 +20,7 @@ function Fail([string]$Message) {
 if (-not (Test-Path -LiteralPath $StudioExe -PathType Leaf)) { Fail "sbStudioPWA.exe fehlt im Files-Verzeichnis." }
 if (-not (Test-Path -LiteralPath $CatalogSource -PathType Container)) { Fail "Catalogs-Verzeichnis fehlt." }
 if (-not (Test-Path -LiteralPath $ThemeSource -PathType Leaf)) { Fail "Themes\TablerTheme.zip fehlt." }
+if (-not (Test-Path -LiteralPath (Join-Path $HelpSource 'index.html') -PathType Leaf)) { Fail "Deutsche SpiderBasic-Hilfe (Catalogs\Deutsch\Hilfe\index.html) fehlt." }
 
 if ([string]::IsNullOrWhiteSpace($SpiderBasicPath)) {
   $SpiderBasicPath = Read-Host "Pfad zur vorhandenen SpiderBasic-Installation"
@@ -36,7 +38,7 @@ if (-not (Test-Path -LiteralPath $ThemeTarget -PathType Container)) { Fail "Port
 
 Write-Host "Ziel: $SpiderBasicPath"
 Write-Host "Die Originaldatei SpiderBasic.exe bleibt unverändert."
-Write-Host "Es werden nur die Studio-EXE, Katalogdateien und TablerTheme.zip kopiert."
+Write-Host "Es werden Studio-EXE, alle Kataloge, deutsche HTML-Hilfe und TablerTheme.zip kopiert."
 $Confirm = Read-Host "Installation fortsetzen? (J/N)"
 if ($Confirm -notin @('J','j','Y','y')) { Write-Host "Abgebrochen."; exit 0 }
 
@@ -55,6 +57,16 @@ foreach ($File in $CatalogFiles) {
   Copy-Item -LiteralPath $File.FullName -Destination $Destination -Force
 }
 Copy-Item -LiteralPath $ThemeSource -Destination (Join-Path $ThemeTarget 'TablerTheme.zip') -Force
+$HelpTarget = Join-Path $CatalogTarget 'Deutsch\Hilfe'
+if (-not (Test-Path -LiteralPath $HelpTarget -PathType Container)) { New-Item -ItemType Directory -Path $HelpTarget -Force | Out-Null }
+$HelpFiles = Get-ChildItem -LiteralPath $HelpSource -Recurse -File -Filter '*.html'
+foreach ($File in $HelpFiles) {
+  $Relative = $File.FullName.Substring($HelpSource.Length).TrimStart('\\','/')
+  $Destination = Join-Path $HelpTarget $Relative
+  $DestinationDirectory = Split-Path -Parent $Destination
+  if (-not (Test-Path -LiteralPath $DestinationDirectory -PathType Container)) { New-Item -ItemType Directory -Path $DestinationDirectory -Force | Out-Null }
+  Copy-Item -LiteralPath $File.FullName -Destination $Destination -Force
+}
 
 @(
   "sbStudioPWA installation"
@@ -63,6 +75,8 @@ Copy-Item -LiteralPath $ThemeSource -Destination (Join-Path $ThemeTarget 'Tabler
   "Installed: sbStudioPWA.exe"
   "Catalog files copied: $($CatalogFiles.Count)"
   "Installed: Portable\Themes\TablerTheme.zip"
+  "German help HTML files copied: $($HelpFiles.Count)"
+  "Installed: Portable\Catalogs\Deutsch\Hilfe"
   "Original SpiderBasic.exe unchanged"
   "No Portable directory was included in this package"
 ) | Set-Content -LiteralPath $Log -Encoding UTF8
