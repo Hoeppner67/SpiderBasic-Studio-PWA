@@ -20,7 +20,7 @@ Tools    = &Tools
 Help     = &Help
 
 [MenuItem]
-GermanHelp        = German SpiderBasic Help
+GermanHelp        = German Help
 New               = &New
 Open              = &Open...
 Save              = &Save
@@ -1342,6 +1342,8 @@ Status            = Status
 Error             = Error
 TablerThemeLoadError = TablerTheme.zip could not be loaded. The built-in theme will be used until it is restored.
 WebViewCreateFailed = The WebView gadget could not be created.
+GermanHelpMissing = The German help file was not found:%newline%%filename%
+GermanHelpOpenError = The German help window could not be opened.
 Start             = Start
 Stop              = Stop
 Yes               = Yes

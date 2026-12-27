@@ -542,7 +542,7 @@ DataSection
   Data$ "AddTools",         "Configure &Tools..."
   
   Data$ "Help",             "&Help..."
-  Data$ "GermanHelp",       "German SpiderBasic Help"
+  Data$ "GermanHelp",       "German Help"
   Data$ "UpdateCheck",      "&Check for updates"
   Data$ "ExternalHelp",     "&External Help"
   Data$ "About",            "&About"
@@ -2110,6 +2110,8 @@ DataSection
   Data$ "Status",           "Status"
   Data$ "Error",            "Error"
   Data$ "WebViewCreateFailed", "The WebView gadget could not be created."
+  Data$ "GermanHelpMissing", "The German help file was not found:%newline%%filename%"
+  Data$ "GermanHelpOpenError", "The German help window could not be opened."
   
   Data$ "Start",            "Start"
   Data$ "Stop",             "Stop"

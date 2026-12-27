@@ -441,6 +441,9 @@ End
 Procedure ShutdownIDE()
   Protected *PanelToolData.ToolsPanelEntry, PanelTool.ToolsPanelInterface, Tool.ToolsPanelInterface
   Protected Window
+  CompilerIf #SpiderBasic And #CompileLinuxGtk2 = 0
+    GermanHelp_Close()
+  CompilerEndIf
   CompilerIf #SpiderBasic And #CompileWindows
     PWA_Diagnostics_Close()
   CompilerEndIf

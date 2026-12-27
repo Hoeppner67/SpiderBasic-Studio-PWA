@@ -96,6 +96,7 @@ XIncludeFile "SourceParser.pb"
 CompilerIf #SpiderBasic
   XIncludeFile "ChatGPTPromptSupport.pb"
   XIncludeFile "ChatGPTPromptIDE.pb"
+  XIncludeFile "GermanHelp.pb"
 CompilerEndIf
 XIncludeFile "UserInterface.pb"
 XIncludeFile "Misc.pb"

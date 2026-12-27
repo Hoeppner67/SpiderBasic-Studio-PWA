@@ -1118,7 +1118,7 @@ EndProcedure
 Procedure MainMenuEvent(MenuItemID)
   Protected Quit, NbFiles, i, Reverse, *Target.CompileTarget, Index, StartLine, EndLine, RangeStart
   Protected RangeEnd, LineCount, FoldStart, Line, LineEnd, LineStart, RowEnd, *Debugger.DebuggerData
-  Protected ShowLog, Text$, *Current, ActiveWindow, GermanHelpFile$
+  Protected ShowLog, Text$, *Current, ActiveWindow
   
   Quit = 0
   
@@ -1487,18 +1487,7 @@ Procedure MainMenuEvent(MenuItemID)
       
     CompilerIf #SpiderBasic
       Case #MENU_GermanHelp
-        GermanHelpFile$ = PureBasicPath$ + #DEFAULT_CatalogPath + "Deutsch" + #Separator + "Hilfe" + #Separator + "index.html"
-        If FileSize(GermanHelpFile$) >= 0
-          CompilerIf #CompileWindows
-            RunProgram("rundll32.exe", "url.dll,FileProtocolHandler " + Chr(34) + GermanHelpFile$ + Chr(34), "")
-          CompilerElseIf #CompileMac
-            RunProgram("open", Chr(34) + GermanHelpFile$ + Chr(34), "")
-          CompilerElse
-            RunProgram("xdg-open", Chr(34) + GermanHelpFile$ + Chr(34), "")
-          CompilerEndIf
-        Else
-          MessageRequester(#ProductName$, "Die deutsche SpiderBasic-Hilfe wurde nicht gefunden:" + #NewLine + GermanHelpFile$, #FLAG_Error)
-        EndIf
+        GermanHelp_Open()
     CompilerEndIf
       
     Case #MENU_UpdateCheck
@@ -2679,6 +2668,11 @@ Procedure DispatchEvent(EventID)
   ;   EndIf
   
   CompilerIf #SpiderBasic
+    CompilerIf #CompileLinuxGtk2 = 0
+      If GermanHelp_HandleEvent(EventID)
+        ProcedureReturn 0
+      EndIf
+    CompilerEndIf
     If GitHub_HandleEvent(EventID)
       ProcedureReturn 0
     EndIf

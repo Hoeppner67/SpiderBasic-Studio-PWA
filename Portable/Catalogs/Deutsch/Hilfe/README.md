@@ -13,7 +13,7 @@ Ein lokaler Webserver ist für den ersten Test nicht erforderlich. Alle HTML-Sei
 
 ## Test mit SpiderBasic Studio PWA
 
-Die Hilfe liegt als statische HTML-Ausgabe unter diesem Ordner. Für einen WebView-Test kann der Ordner als lokaler Inhalt bereitgestellt werden. Als Startdatei ist `index.html` zu verwenden. Die Hilfe ist nicht vom Debugger-WebView abhängig und benötigt keine PWA-Installation.
+Die Hilfe liegt als statische HTML-Ausgabe unter diesem Ordner. In SpiderBasic Studio PWA öffnet **Hilfe → Deutsche Hilfe** die Startdatei `index.html` in einem eigenen WebView-Fenster mit Zurück-, Vorwärts- und Start-Schaltflächen. Die Hilfe ist nicht vom Debugger-WebView abhängig und benötigt keine PWA-Installation. Unter GTK2 steht WebView nicht zur Verfügung.
 
 ## Umfang der Testfassung
 
