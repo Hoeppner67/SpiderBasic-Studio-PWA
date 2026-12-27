@@ -36,7 +36,7 @@ Copy-Item -LiteralPath $ThemeSource -Destination (Join-Path $Files 'Themes\Table
 $HelpTarget = Join-Path $Files 'Catalogs\Deutsch\Hilfe'
 New-Item -ItemType Directory -Path $HelpTarget -Force | Out-Null
 Get-ChildItem -LiteralPath $HelpSource -Recurse -File -Filter '*.html' | ForEach-Object {
-  $Relative = $_.FullName.Substring($HelpSource.Length).TrimStart('\\','/')
+  $Relative = $_.FullName.Substring($HelpSource.Length).TrimStart('\','/')
   $Target = Join-Path $HelpTarget $Relative
   $TargetDirectory = Split-Path -Parent $Target
   if (-not (Test-Path -LiteralPath $TargetDirectory)) { New-Item -ItemType Directory -Path $TargetDirectory -Force | Out-Null }
