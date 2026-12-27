@@ -6,6 +6,7 @@ Enthalten:
 - Files/sbStudioPWA.exe – fertige Studio-IDE
 - Files/Catalogs/ – sämtliche Sprachkataloge
 - Files/Catalogs/Deutsch/Hilfe/ – vollständige deutsche Offline-HTML-Hilfe (56 HTML-Dateien)
+- Files/Catalogs/Deutsch/Hilfe/ – vollständige deutsche Offline-HTML-Hilfe (56 HTML-Dateien)
 - Files/Themes/TablerTheme.zip
 - Install.cmd / Install.ps1
 - InstallManifest.json
@@ -17,6 +18,6 @@ Installation:
 
 Die Originaldatei SpiderBasic.exe bleibt unverändert. Die Studio-IDE wird zusätzlich als sbStudioPWA.exe installiert.
 
-Alle Kataloge werden einzeln nach Portable/Catalogs kopiert. Die deutsche Hilfe wird nach Portable/Catalogs/Deutsch/Hilfe kopiert. Das TablerTheme wird einzeln nach Portable/Themes/TablerTheme.zip kopiert.
+Alle Kataloge werden einzeln nach Portable/Catalogs kopiert. Die deutsche Hilfe wird nach Portable/Catalogs/Deutsch/Hilfe kopiert. Die deutsche Hilfe wird nach Portable/Catalogs/Deutsch/Hilfe kopiert. Das TablerTheme wird einzeln nach Portable/Themes/TablerTheme.zip kopiert.
 
 Das Paket enthält kein Portable-Verzeichnis und keine Compiler-, SDK-, Residents- oder Library-Bestandteile. Die vorhandene SpiderBasic-Installation wird vorausgesetzt.
