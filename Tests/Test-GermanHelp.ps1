@@ -165,6 +165,15 @@ foreach ($entry in $expandedReferences.GetEnumerator()) {
   Assert-Check ($hintSections.Count -eq $entry.Value) "$($entry.Key): $($hintSections.Count) Hinweisabschnitte gefunden, erwartet $($entry.Value)."
 }
 
+$jsonPage = Get-Content -LiteralPath (Join-Path $HelpRoot "json.html") -Raw -Encoding UTF8
+$jsonArticles = [regex]::Matches($jsonPage, '<article class=["'']json-command-detail["'']')
+Assert-Check ($jsonArticles.Count -eq 50) "json.html: $($jsonArticles.Count) Einzelreferenzen gefunden, erwartet 50."
+foreach ($article in $jsonArticles) {
+  foreach ($section in @("Parameter", "Rückgabewert", "Hinweise")) {
+    Assert-Check ($article.Value.Contains("<h4>$section</h4>")) "json.html: Abschnitt '$section' fehlt."
+  }
+}
+
 $expected = @{
   "datenbank.html" = 30
   "regulaere_ausdruecke.html" = 7
