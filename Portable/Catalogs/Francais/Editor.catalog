@@ -1349,6 +1349,7 @@ Enabled          = Activé
 Disabled         = Désactivé
 Status           = Status
 Error            = Erreur
+TablerThemeLoadError = Impossible de charger TablerTheme.zip. Le thème intégré sera utilisé jusqu'à sa restauration.
 WebViewCreateFailed = Impossible de créer le gadget WebView.
 Start            = Démarrer
 Stop             = Arrêter

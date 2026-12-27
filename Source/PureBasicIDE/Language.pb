@@ -2140,6 +2140,7 @@ DataSection
   
   Data$ "ToolbarError",     "Could not find Toolbar Icon"
   Data$ "ToolbarCreateError", "Could not create the IDE toolbar"
+  Data$ "TablerThemeLoadError", "TablerTheme.zip could not be loaded. The built-in theme will be used until it is restored."
   Data$ "AutomationTimeout","An Automation client failed to respond to communication.%newline%The connection will be terminated."
   Data$ "Welcome",          "Welcome aboard !"
   Data$ "AskScreenReader",  "A Screen Reader software was detected. Do you wish to enable accessibility features?%newline%%newline%(You can change this option later under File - Preferences - General)"

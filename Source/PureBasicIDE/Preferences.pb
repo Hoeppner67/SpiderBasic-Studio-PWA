@@ -148,7 +148,14 @@ Procedure LoadPreferences()
   MemorizeWindow              = ReadPreferenceLong  ("MemorizeWindow"    , 1)
   CurrentLanguage$            = ReadPreferenceString("CurrentLanguage"   , "English")
   LanguageFile$               = ResolvePreferencePath(ReadPreferenceString("LanguageFile", ""))
-  CurrentTheme$               = ReadPreferenceString("CurrentTheme"      , "SilkTheme.zip")
+  CompilerIf #SpiderBasic
+    CurrentTheme$             = ReadPreferenceString("CurrentTheme"      , "TablerTheme.zip")
+    If IsTablerTheme(CurrentTheme$) = 0
+      CurrentTheme$ = "TablerTheme.zip"
+    EndIf
+  CompilerElse
+    CurrentTheme$             = ReadPreferenceString("CurrentTheme"      , "SilkTheme.zip")
+  CompilerEndIf
   EnableBraceMatch            = ReadPreferenceLong  ("EnableBraceMatch"  , 1)
   EnableKeywordMatch          = ReadPreferenceLong  ("EnableKeywordMatch", 1)
   EnableKeywordBolding        = ReadPreferenceLong  ("EnableKeywordBolding", 1)
