@@ -16,11 +16,13 @@ Enumeration
   #CHATGPT_Prompt_Documentation
   #CHATGPT_Prompt_Optimize
   #CHATGPT_Prompt_Generate
+  #CHATGPT_Prompt_FixGitHub
 EndEnumeration
 
 ; Returns a localized-independent prompt title/key for UI selection.
 Procedure.s ChatGPT_PromptModeName(Mode.i)
   Select Mode
+    Case #CHATGPT_Prompt_FixGitHub     : ProcedureReturn "FixGitHub"
     Case #CHATGPT_Prompt_Explain       : ProcedureReturn "Explain"
     Case #CHATGPT_Prompt_Debug         : ProcedureReturn "Debug"
     Case #CHATGPT_Prompt_Review        : ProcedureReturn "Review"
@@ -39,6 +41,8 @@ Procedure.s ChatGPT_BuildPrompt(Mode.i, SourceText$, ErrorText$, UserQuestion$)
   Protected Prompt$, Task$
 
   Select Mode
+    Case #CHATGPT_Prompt_FixGitHub
+      Task$ = "Investigate the reported error and fix its root cause directly if you have access to the relevant files; otherwise provide the smallest actionable correction. Preserve existing behavior and unrelated changes, and verify the fix with appropriate tests. If the error or necessary context is missing, ask for it rather than guessing. If you have the required repository access and authorization, update the appropriate GitHub branch with the verified fix; do not assume the repository or branch, fabricate a successful update, or request credentials in this chat. If an update is not possible, explain what remains to be done."
     Case #CHATGPT_Prompt_Debug
       Task$ = "Analyze the reported problem. Identify the likely cause, explain why it occurs, and propose the smallest safe correction. Do not invent APIs or assume unprovided project context."
     Case #CHATGPT_Prompt_Review

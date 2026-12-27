@@ -2554,6 +2554,7 @@ DataSection
   Data$ "CurrentFile",        "Current file"
   Data$ "Procedure",          "Procedure"
   Data$ "AnalyzeError",       "Analyze error"
+  Data$ "ModeFixGitHub",      "Fix error + GitHub"
   Data$ "ModeExplain",        "Explain"
   Data$ "ModeDebug",          "Debug"
   Data$ "ModeReview",         "Review"

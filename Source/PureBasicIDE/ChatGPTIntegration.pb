@@ -34,13 +34,14 @@ Global ChatGPT_PromptModeGadget = -1
 Global ChatGPT_DiagnosticGadget = -1
 Global ChatGPT_DiagnosticButton = -1
 Global ChatGPT_DiagnosticAlertButton = -1
-Global ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_Explain
+Global ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_FixGitHub
 Global ChatGPT_SelectedProvider = #CHATGPT_ChatGPT
 Global ChatGPT_CurrentURL$ = "https://chatgpt.com/"
 Global ChatGPT_IsOpen = #False
 Global ChatGPT_InsertResult = 0
 Global ChatGPT_InsertRequest = 0
 Global ChatGPT_CompilerPrompt$
+Global ChatGPT_CompilerFixPrompt$
 Global ChatGPT_CompilerPromptVersion = 0
 
 Procedure ChatGPT_DrawDiagnosticButton()
@@ -80,6 +81,7 @@ Procedure ChatGPT_RecordCompilerError(ErrorText$, ErrorFile$)
     ChatGPT_IDE_ReadSource(*ActiveSource, #False, @SourceData)
   EndIf
   ChatGPT_CompilerPrompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_Debug, SourceData\s, ErrorText$, "Analyze this compiler error. If the supplied context is insufficient, state what is missing.")
+  ChatGPT_CompilerFixPrompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_FixGitHub, SourceData\s, ErrorText$, "")
   ChatGPT_CompilerPromptVersion + 1
   If ChatGPT_DiagnosticGadget > 0 And IsGadget(ChatGPT_DiagnosticGadget)
     SetGadgetText(ChatGPT_DiagnosticGadget, ReplaceString(ReplaceString(ErrorText$, #CR$, " "), #LF$, " "))
@@ -91,6 +93,7 @@ EndProcedure
 Procedure ChatGPT_FinishCompilerPrompt(Version, DialogResult)
   If DialogResult >= 0 And Version = ChatGPT_CompilerPromptVersion
     ChatGPT_CompilerPrompt$ = ""
+    ChatGPT_CompilerFixPrompt$ = ""
     ChatGPT_DrawDiagnosticButton()
   EndIf
 EndProcedure
@@ -250,7 +253,7 @@ EndProcedure
 
 
 Procedure.i ChatGPT_CopyIDEContext(SelectionOnly.i)
-  Protected SourceData.String, Prompt$, Preview$, Result
+  Protected SourceData.String, Prompt$, Preview$, ErrorText$, Result
 
   Result = ChatGPT_IDE_ReadSource(*ActiveSource, SelectionOnly, @SourceData)
   If Result <> #CHATGPT_IDE_Ok
@@ -266,13 +269,16 @@ Procedure.i ChatGPT_CopyIDEContext(SelectionOnly.i)
     ProcedureReturn #False
   EndIf
 
-  Prompt$ = ChatGPT_IDE_BuildPrompt(ChatGPT_SelectedPromptMode, SourceData\s, "", "")
+  If ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_FixGitHub And IsGadget(ChatGPT_DiagnosticGadget)
+    ErrorText$ = GetGadgetText(ChatGPT_DiagnosticGadget)
+  EndIf
+  Prompt$ = ChatGPT_IDE_BuildPrompt(ChatGPT_SelectedPromptMode, SourceData\s, ErrorText$, "")
   ProcedureReturn ChatGPT_ShowPromptDialog(Prompt$)
 EndProcedure
 
 ; Supply the cursor line so the provider can identify the relevant procedure.
 Procedure.i ChatGPT_CopyProcedureContext()
-  Protected SourceData.String, Prompt$, Question$, CursorPos, CursorLine, Result
+  Protected SourceData.String, Prompt$, Question$, ErrorText$, CursorPos, CursorLine, Result
   Result = ChatGPT_IDE_ReadSource(*ActiveSource, #False, @SourceData)
   If Result <> #CHATGPT_IDE_Ok
     MessageRequester(Language("ChatGPT", "Title"), Language("ChatGPT", "NoCodeView"), #FLAG_Info)
@@ -281,7 +287,10 @@ Procedure.i ChatGPT_CopyProcedureContext()
   CursorPos = ScintillaSendMessage(*ActiveSource\EditorGadget, #SCI_GETCURRENTPOS)
   CursorLine = ScintillaSendMessage(*ActiveSource\EditorGadget, #SCI_LINEFROMPOSITION, CursorPos) + 1
   Question$ = "Focus on the procedure containing the editor cursor. The cursor is on source line " + Str(CursorLine) + ". Use the complete source only to identify that procedure and its dependencies; do not propose unrelated changes."
-  Prompt$ = ChatGPT_IDE_BuildPrompt(ChatGPT_SelectedPromptMode, SourceData\s, "", Question$)
+  If ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_FixGitHub And IsGadget(ChatGPT_DiagnosticGadget)
+    ErrorText$ = GetGadgetText(ChatGPT_DiagnosticGadget)
+  EndIf
+  Prompt$ = ChatGPT_IDE_BuildPrompt(ChatGPT_SelectedPromptMode, SourceData\s, ErrorText$, Question$)
   ProcedureReturn ChatGPT_ShowPromptDialog(Prompt$)
 EndProcedure
 
@@ -289,7 +298,11 @@ EndProcedure
 Procedure.i ChatGPT_CopyDiagnosticContext()
   Protected SourceData.String, Prompt$, ErrorText$, Result, Version
   If ChatGPT_CompilerPrompt$ <> ""
-    Prompt$ = ChatGPT_CompilerPrompt$
+    If ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_FixGitHub
+      Prompt$ = ChatGPT_CompilerFixPrompt$
+    Else
+      Prompt$ = ChatGPT_CompilerPrompt$
+    EndIf
     Version = ChatGPT_CompilerPromptVersion
     Result = ChatGPT_ShowPromptDialog(Prompt$)
     ChatGPT_FinishCompilerPrompt(Version, Result)
@@ -309,7 +322,11 @@ Procedure.i ChatGPT_CopyDiagnosticContext()
   If Result <> #CHATGPT_IDE_Ok
     SourceData\s = ""
   EndIf
-  Prompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_Debug, SourceData\s, ErrorText$, "Analyze this diagnostic in the context of the supplied active source. If the source is insufficient, state what is missing.")
+  If ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_FixGitHub
+    Prompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_FixGitHub, SourceData\s, ErrorText$, "")
+  Else
+    Prompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_Debug, SourceData\s, ErrorText$, "Analyze this diagnostic in the context of the supplied active source. If the source is insufficient, state what is missing.")
+  EndIf
   ProcedureReturn ChatGPT_ShowPromptDialog(Prompt$)
 EndProcedure
 
@@ -340,10 +357,15 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ChatGPT_ProcedureGadget = ButtonGadget(#PB_Any, 200, 33, 94, 25, Language("ChatGPT", "Procedure"))
   ChatGPT_PromptModeGadget = ComboBoxGadget(#PB_Any, 4, 0, 180, 25)
   If ChatGPT_PromptModeGadget
+    AddGadgetItem(ChatGPT_PromptModeGadget, -1, Language("ChatGPT", "ModeFixGitHub"))
     For Mode = #CHATGPT_Prompt_Explain To #CHATGPT_Prompt_Generate
       AddGadgetItem(ChatGPT_PromptModeGadget, -1, Language("ChatGPT", "Mode" + ChatGPT_PromptModeName(Mode)))
     Next
-    SetGadgetState(ChatGPT_PromptModeGadget, ChatGPT_SelectedPromptMode)
+    If ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_FixGitHub
+      SetGadgetState(ChatGPT_PromptModeGadget, 0)
+    Else
+      SetGadgetState(ChatGPT_PromptModeGadget, ChatGPT_SelectedPromptMode + 1)
+    EndIf
   EndIf
   ChatGPT_DiagnosticGadget = StringGadget(#PB_Any, 192, 0, 320, 25, "")
   ChatGPT_DiagnosticButton = ButtonGadget(#PB_Any, 518, 0, 110, 25, Language("ChatGPT", "AnalyzeError"))
@@ -407,6 +429,7 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
   ChatGPT_DiagnosticAlertButton = -1
   ChatGPT_IsOpen = #False
   ChatGPT_CompilerPrompt$ = ""
+  ChatGPT_CompilerFixPrompt$ = ""
 
 EndProcedure
 
@@ -494,7 +517,7 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
 
   ModeWidth = 180
   If ChatGPT_PromptModeGadget > 0 And IsGadget(ChatGPT_PromptModeGadget)
-    For Mode = #CHATGPT_Prompt_Explain To #CHATGPT_Prompt_Generate
+    For Mode = 0 To CountGadgetItems(ChatGPT_PromptModeGadget) - 1
       ModeWidth = ChatGPT_ControlWidth(ChatGPT_PromptModeGadget, GetGadgetItemText(ChatGPT_PromptModeGadget, Mode), ModeWidth, 42)
     Next
   EndIf
@@ -571,7 +594,11 @@ Procedure ChatGPT_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
   ElseIf ChatGPT_FileGadget > 0 And EventGadgetID = ChatGPT_FileGadget
     ChatGPT_CopyIDEContext(#False)
   ElseIf ChatGPT_PromptModeGadget > 0 And EventGadgetID = ChatGPT_PromptModeGadget
-    ChatGPT_SelectedPromptMode = GetGadgetState(ChatGPT_PromptModeGadget)
+    If GetGadgetState(ChatGPT_PromptModeGadget) = 0
+      ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_FixGitHub
+    ElseIf GetGadgetState(ChatGPT_PromptModeGadget) > 0
+      ChatGPT_SelectedPromptMode = GetGadgetState(ChatGPT_PromptModeGadget) - 1
+    EndIf
   ElseIf ChatGPT_ProcedureGadget > 0 And EventGadgetID = ChatGPT_ProcedureGadget
     ChatGPT_CopyProcedureContext()
   ElseIf ChatGPT_DiagnosticButton > 0 And EventGadgetID = ChatGPT_DiagnosticButton

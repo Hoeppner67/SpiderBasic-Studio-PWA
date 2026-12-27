@@ -142,6 +142,7 @@ Selection = Selección
 CurrentFile = Archivo actual
 Procedure = Procedimiento
 AnalyzeError = Analizar error
+ModeFixGitHub = Corregir error + GitHub
 ModeExplain = Explicar
 ModeDebug = Depurar
 ModeReview = Revisar

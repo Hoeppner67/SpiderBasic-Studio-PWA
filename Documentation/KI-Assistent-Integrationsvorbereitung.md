@@ -40,7 +40,9 @@ Vorhandene Bausteine:
 
 Die Prompt-Aufbereitung nimmt ausschließlich explizit übergebene Strings entgegen. Das Einfügen verwendet die Eingabefelder der Webseite, deren Aufbau sich ändern kann; bei fehlendem Feld oder ausbleibender Bestätigung bleibt die Vorschau geöffnet und zeigt eine Meldung. Vor einem erneuten Versuch das Eingabefeld prüfen. Es werden keine API-Schlüssel benötigt.
 
-Ist der KI-Assistent geöffnet, wird bei einem Compilerfehler automatisch ein Debug-Prompt mit der unveränderten Fehlermeldung ohne zusätzliche Diagnose-Markierungen sowie gegebenenfalls dem zugehörigen aktiven Quelltext vorbereitet. **Fehler analysieren** wird rot und öffnet die Vorschau dieses Prompts. Erst **Einfügen** überträgt ihn in das Eingabefeld; nach erfolgreichem Einfügen oder **Abbrechen** wird die Markierung zurückgesetzt. Ein neuer Compilerfehler ersetzt den zuvor vorbereiteten Prompt.
+Die Prompt-Auswahl beginnt standardmäßig mit **Fehler beheben + GitHub**. Der Prompt bittet das KI-Werkzeug um eine direkte Fehlerbehebung und Prüfung sowie, sofern Zugriff und Berechtigung vorliegen, um Aktualisierung des passenden GitHub-Branches. Der KI-Assistent stellt selbst keinen Repository-Zugriff her und führt keine Git-Aktion aus. Ohne geeigneten Zugriff soll das KI-Werkzeug die verbleibenden Schritte benennen. Bei **Auswahl**, **Aktuelle Datei** und **Prozedur** wird in diesem Modus auch der Text im Diagnosefeld übernommen; fehlt eine Fehlerbeschreibung, fordert der Prompt sie an.
+
+Ist der KI-Assistent geöffnet, wird bei einem Compilerfehler automatisch ein Prompt mit der unveränderten Fehlermeldung ohne zusätzliche Diagnose-Markierungen sowie gegebenenfalls dem zugehörigen aktiven Quelltext vorbereitet. **Fehler analysieren** wird rot und öffnet dessen Vorschau: Im Modus **Fehler beheben + GitHub** fordert der Prompt eine Korrektur an, andernfalls wie bisher eine Analyse. Erst **Einfügen** überträgt ihn in das Eingabefeld; nach erfolgreichem Einfügen oder **Abbrechen** wird die Markierung zurückgesetzt. Ein neuer Compilerfehler ersetzt den zuvor vorbereiteten Prompt.
 
 ## Datenschutz und Sicherheit
 
