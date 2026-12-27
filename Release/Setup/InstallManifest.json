@@ -11,5 +11,9 @@
   "theme": "Files/Themes/TablerTheme.zip",
   "portableDirectoryIncluded": false,
   "sourcePackageIncluded": false,
-  "requiresExistingSpiderBasicInstallation": true
+  "requiresExistingSpiderBasicInstallation": true,
+  "germanHelpDirectory": "Files/Catalogs/Deutsch/Hilfe",
+  "germanHelpSource": "Source/Documentation/SpiderBasic/Deutsch",
+  "germanHelpFormat": "offline-html",
+  "germanHelpHtmlFileCount": 56
 }
