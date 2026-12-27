@@ -1025,6 +1025,7 @@ Procedure LoadProject(Filename$)
       ResetList(ProjectFiles())
       
       BasePath$         = GetPathPart(FileName$)
+      ; Restore the repository association from this project's XML.
       CompilerIf #SpiderBasic
         GitHub_ProjectLoad(*Main, FileName$)
       CompilerEndIf
@@ -1861,6 +1862,7 @@ Procedure SaveProject(ShowErrors)
       EndIf
     Next ProjectTargets()
     
+    ; Store the repository association alongside the project settings.
     CompilerIf #SpiderBasic
       GitHub_ProjectSave(*Main)
     CompilerEndIf
@@ -2048,6 +2050,7 @@ Procedure CloseProject(IsIDEShutdown = #False)
       RemoveProjectInfo()
       
       IsProject = 0
+      ; Discard repository state when its project is closed.
       CompilerIf #SpiderBasic
         GitHub_ProjectClosed()
       CompilerEndIf

@@ -2351,6 +2351,7 @@ Procedure LoadSource()
     Path$ = SourcePath$
   EndIf
   
+  ; Offer SpiderBasic file extensions when opening sources in Studio.
   CompilerIf #SpiderBasic
     FileName$ = OpenFileRequester(Language("FileStuff","OpenFileTitle"), Path$, Language("FileStuff","SpiderBasicPattern"), SelectedFilePattern, #PB_Requester_MultiSelection)
   CompilerElse

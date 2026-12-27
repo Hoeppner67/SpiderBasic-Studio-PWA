@@ -308,6 +308,7 @@ Procedure Theme_LoadImage(Image.i, ImageName$, ImageSize.i=32)
 EndProcedure
 
 
+; Keep toolbar size preferences keyed by the theme archive name.
 Procedure.s ThemeToolbarIconSizeKey(Filename$)
   ProcedureReturn "ToolbarIconSize_" + StringFingerprint(LCase(GetFilePart(Filename$)), #PB_Cipher_MD5)
 EndProcedure

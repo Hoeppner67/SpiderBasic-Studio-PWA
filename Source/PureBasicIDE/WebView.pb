@@ -273,6 +273,7 @@ Procedure WebView_CreateFunction(*Entry.ToolsPanelEntry)
     BindWebViewCallback(#GADGET_WebView_WebView, "spiderDebug", @WebView_Callback())
     WebViewOpen = #True
   Else
+    ; Report a missing WebView instead of leaving the panel marked open.
     WebViewOpen = #False
     MessageRequester(Language("Misc", "Error"), Language("Misc", "WebViewCreateFailed"), #FLAG_Error)
   EndIf

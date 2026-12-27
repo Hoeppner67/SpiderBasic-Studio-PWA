@@ -191,6 +191,7 @@ Procedure SetDebuggerMenuStates()
     NonPBFile = 1
   EndIf
   
+  ; Mirror the debugger state in the Studio toolbar.
   ToolBarEx_SetCommandState(#MENU_Debugger, IsEnabled)
   
   SetMenuItemState(#MENU, #MENU_Debugger, IsEnabled)

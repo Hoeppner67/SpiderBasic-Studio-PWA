@@ -252,6 +252,7 @@ CompilerIf #CompileLinux
   
   
   Procedure UpdateToolbarView()
+    ; The Studio main toolbar is a gadget rather than a native toolbar.
     If ToolBarExGadget >= 0
       ToolBar::Hide(ToolBarExGadget, Bool(ShowMainToolbar = 0))
     EndIf

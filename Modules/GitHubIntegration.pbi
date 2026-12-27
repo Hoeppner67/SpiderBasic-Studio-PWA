@@ -212,6 +212,7 @@ Procedure.s GitHub_UpdateRepositoryName()
   ProcedureReturn ""
 EndProcedure
 
+; Collect Git output and errors while retaining the process exit code.
 Procedure.i GitHub_RunProcess(Executable$, Parameters$, Directory$, *Output.String)
   Protected Program, Result, Line$
   *Output\s = ""
@@ -622,6 +623,7 @@ Procedure.i GitHub_OriginMatches(*Output.String)
   ProcedureReturn #True
 EndProcedure
 
+; Reset the previous association before reading this project's Git settings.
 Procedure GitHub_ProjectLoad(*Main, Filename$)
   Protected *Section, *Repository, Output.String, Result, HasSavedBranch, HasSavedAssociation
 
@@ -1215,6 +1217,7 @@ Procedure.i GitHub_DoFetch(*Output.String)
   ProcedureReturn GitHub_RunGit("fetch --prune origin " + GitHub_Quote(GitHub_Branch$), GitHub_RepoRoot$, *Output)
 EndProcedure
 
+; Pull only into the associated branch with saved files and a clean worktree.
 Procedure.i GitHub_DoPull(*Output.String)
   Protected CurrentBranch$, Details.String, Result
 
@@ -1247,6 +1250,7 @@ Procedure.i GitHub_DoPull(*Output.String)
   ProcedureReturn Result
 EndProcedure
 
+; Push only the associated branch to the verified origin.
 Procedure.i GitHub_DoPush(*Output.String)
   Protected CurrentBranch$, Details.String
 

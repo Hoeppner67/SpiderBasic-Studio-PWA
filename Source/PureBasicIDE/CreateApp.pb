@@ -265,6 +265,7 @@ Procedure.s PWAJsonString(Value$)
 EndProcedure
 
 
+; Replace existing manifest links while preserving a recoverable HTML backup.
 Procedure UpdatePWAHtmlManifestLink(HtmlFilename$, ManifestHref$)
   Protected InputFile, OutputFile, Html$, LowerHtml$, LinkStart, LinkEnd, HeadEnd, Position, Tag$, TempFilename$, BackupFilename$
   

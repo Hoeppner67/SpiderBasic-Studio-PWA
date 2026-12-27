@@ -494,6 +494,7 @@ Procedure DiffWindowEvents(EventID)
     Width  = WindowWidth(#WINDOW_Diff)
     Height = WindowHeight(#WINDOW_Diff)
     If DiffDirectoryMode = 0
+      ; Auxiliary windows use their native toolbar metrics, not ToolBarEx metrics.
       ; only the file splitter
       ResizeGadget(#GADGET_Diff_Splitter, 5, 5+NativeToolbarTopOffset(#TOOLBAR_Diff), Width-10, Height-10-NativeToolbarHeight(#TOOLBAR_Diff))
     Else

@@ -70,6 +70,7 @@ Procedure ChatGPT_DrawDiagnosticButton()
   EndIf
 EndProcedure
 
+; Capture errors only while the assistant is open and attach matching source.
 Procedure ChatGPT_RecordCompilerError(ErrorText$, ErrorFile$)
   Protected SourceData.String
   If ChatGPT_IsOpen = #False Or Trim(ErrorText$) = ""
@@ -86,6 +87,7 @@ Procedure ChatGPT_RecordCompilerError(ErrorText$, ErrorFile$)
   ChatGPT_DrawDiagnosticButton()
 EndProcedure
 
+; Do not clear a newer error if it arrived while the prompt dialog was open.
 Procedure ChatGPT_FinishCompilerPrompt(Version, DialogResult)
   If DialogResult >= 0 And Version = ChatGPT_CompilerPromptVersion
     ChatGPT_CompilerPrompt$ = ""
@@ -126,6 +128,7 @@ Procedure.i ChatGPT_CreateButton(Image.i, Width.i, Fallback$)
 EndProcedure
 
 
+; Match asynchronous WebView responses to the current insertion request.
 Procedure ChatGPT_InsertCallback(Parameters$)
   Protected Json = ParseJSON(#PB_Any, Parameters$), Value
   If Json
@@ -144,6 +147,7 @@ Procedure ChatGPT_InsertCallback(Parameters$)
   ProcedureReturn UTF8("")
 EndProcedure
 
+; Insert into a supported provider editor without submitting the prompt.
 Procedure.s ChatGPT_InsertScript(Prompt$, Request.i)
   Protected Json = CreateJSON(#PB_Any), JSValue$
   If Json = 0 : ProcedureReturn "" : EndIf
@@ -266,6 +270,7 @@ Procedure.i ChatGPT_CopyIDEContext(SelectionOnly.i)
   ProcedureReturn ChatGPT_ShowPromptDialog(Prompt$)
 EndProcedure
 
+; Supply the cursor line so the provider can identify the relevant procedure.
 Procedure.i ChatGPT_CopyProcedureContext()
   Protected SourceData.String, Prompt$, Question$, CursorPos, CursorLine, Result
   Result = ChatGPT_IDE_ReadSource(*ActiveSource, #False, @SourceData)
@@ -280,6 +285,7 @@ Procedure.i ChatGPT_CopyProcedureContext()
   ProcedureReturn ChatGPT_ShowPromptDialog(Prompt$)
 EndProcedure
 
+; Prefer the captured compiler error, then the entered or recent output.
 Procedure.i ChatGPT_CopyDiagnosticContext()
   Protected SourceData.String, Prompt$, ErrorText$, Result, Version
   If ChatGPT_CompilerPrompt$ <> ""

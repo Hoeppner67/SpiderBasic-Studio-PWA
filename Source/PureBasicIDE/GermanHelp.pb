@@ -5,6 +5,7 @@ CompilerIf #SpiderBasic
     Global GermanHelpWindow, GermanHelpWebView, GermanHelpBack, GermanHelpForward, GermanHelpHome
     Global GermanHelpURL$
 
+    ; Encode UTF-8 path bytes for local file URLs, including UNC paths.
     Procedure.s GermanHelp_FileURL(FileName$)
       Protected Path$ = ReplaceString(FileName$, "\", "/"), URL$, Byte, i, *Bytes
       If Left(Path$, 2) = "//"
@@ -47,6 +48,7 @@ CompilerIf #SpiderBasic
       EndIf
     EndProcedure
 
+    ; Reuse the window and load the installed German HTML help.
     Procedure GermanHelp_Open()
       Protected FileName$, URL$
       If GermanHelpWindow And IsWindow(GermanHelpWindow)
@@ -93,6 +95,7 @@ CompilerIf #SpiderBasic
       GermanHelp_Resize()
     EndProcedure
 
+    ; Consume only events belonging to the separate help window.
     Procedure.i GermanHelp_HandleEvent(EventID)
       If GermanHelpWindow = 0 Or EventWindow() <> GermanHelpWindow : ProcedureReturn #False : EndIf
       Select EventID

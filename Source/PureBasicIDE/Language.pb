@@ -68,6 +68,7 @@ Procedure CollectLanguageInfo()
   
   ; find more language files
   ;
+  ; Match catalog extensions case-insensitively on all supported platforms.
   If ExamineDirectory(0, PureBasicPath$ + #DEFAULT_CatalogPath, "*.*")
     While NextDirectoryEntry(0)
       If DirectoryEntryType(0) = 1 And LCase(GetExtensionPart(DirectoryEntryName(0))) = "catalog"

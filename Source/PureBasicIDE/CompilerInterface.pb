@@ -1406,6 +1406,7 @@ Procedure Compiler_HandleCompilerResponse(*Target.CompileTarget)
       
     EndIf
     
+    ; Forward the resolved compiler location to the open AI assistant.
     CompilerIf #SpiderBasic And #CompileLinuxGtk2 = 0
       If CommandlineBuild = 0
         If ErrorFile$ <> ""

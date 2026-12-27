@@ -4,6 +4,7 @@
 
 XIncludeFile "../../Modules/ToolBarExModule.pbi"
 
+; Translate IDE menu command IDs to ToolBarEx button indexes.
 Procedure.i ToolBarEx_FindCommandIndex(CommandID.i)
   If ToolBarExGadget >= 0
     ProcedureReturn ToolBar::GetIndex(ToolBarExGadget, CommandID)
@@ -244,6 +245,7 @@ Procedure ToolBarEx_UpdateDebuggerState()
   EndIf
 EndProcedure
 
+; Keep repository actions and tooltips in sync with the current project.
 Procedure ToolBarEx_UpdateGitHubState()
   Protected ManagerIndex, SyncIndex, ManagerTip$, SyncTip$
 

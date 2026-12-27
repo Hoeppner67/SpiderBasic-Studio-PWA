@@ -10,6 +10,7 @@ Enumeration
   #CHATGPT_IDE_InvalidOutput
 EndEnumeration
 
+; Read the live editor buffer or selection, not the last saved file.
 Procedure.i ChatGPT_IDE_ReadSource(*Source.SourceFile, SelectionOnly.i, *Output.String)
   Protected *Form.FormWindow, Length.i, *Buffer
 

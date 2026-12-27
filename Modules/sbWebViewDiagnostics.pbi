@@ -284,6 +284,7 @@
     EndIf
   EndProcedure
 
+  ; Receive WebView test results and update the native diagnostics window.
   Procedure PWA_Diagnostics_DiagnosticsCallback(JsonParameters$)
     Protected Json, Root, Values
     If DiagServerLabel = 0

@@ -61,6 +61,7 @@ Procedure ToolbarMenuImage(MenuItem)
 EndProcedure
 
 
+; The Studio main toolbar uses ToolBarEx; auxiliary windows keep native toolbars.
 Procedure CreateIDEToolBar()
   If ToolBarEx_Create(0, 0, WindowWidth(#WINDOW_Main, #PB_Window_InnerCoordinate), #WINDOW_Main, MainToolbarIconSize)
     UpdateToolbarView()

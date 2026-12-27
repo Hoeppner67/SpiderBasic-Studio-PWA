@@ -75,6 +75,7 @@ XIncludeFile "HighlightingEngine.pb"
 XIncludeFile "HighlightingFunctions.pb"
 XIncludeFile "ShortcutManagement.pb"
 XIncludeFile "ProjectManagement.pb"
+; Studio extensions depend on the project and toolbar declarations above.
 CompilerIf #SpiderBasic
   XIncludeFile "../../Modules/GitHubIntegration.pbi"
 CompilerEndIf
@@ -93,6 +94,7 @@ XIncludeFile "FormDesigner/mainwindow.pb"
 XIncludeFile "FormDesigner/FormManagement.pb"
 XIncludeFile "SourceManagement.pb"
 XIncludeFile "SourceParser.pb"
+; Load prompt context and local help before the IDE event handlers.
 CompilerIf #SpiderBasic
   XIncludeFile "ChatGPTPromptSupport.pb"
   XIncludeFile "ChatGPTPromptIDE.pb"
@@ -143,6 +145,7 @@ CompilerIf #CompileLinuxGtk2 = 0 ; WebViewGadget needs webkit2gtk, which is GTK3
   XIncludeFile "HelpTool.pb"
 CompilerEndIf
 XIncludeFile "Issues.pb"
+; The AI panel requires WebView support and is not included with GTK2.
 CompilerIf #SpiderBasic
   XIncludeFile "WebView.pb"
   CompilerIf #CompileLinuxGtk2 = 0

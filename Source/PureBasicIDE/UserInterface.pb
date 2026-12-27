@@ -2667,6 +2667,7 @@ Procedure DispatchEvent(EventID)
   ;   ;  Debug "Event: "+Str(EventID)+"   Window: " + Str(EventWindow())
   ;   EndIf
   
+  ; Let Studio-owned windows consume their events before normal IDE dispatch.
   CompilerIf #SpiderBasic
     CompilerIf #CompileLinuxGtk2 = 0
       If GermanHelp_HandleEvent(EventID)

@@ -518,6 +518,7 @@ Declare JumpToProcedure()     ; jump to procedure under cursor (for double-click
 Declare SetWebViewUrl(Url$)
 Declare OpenSpiderWebBrowser(Url$)
 
+; Studio project and diagnostics APIs are implemented in separate includes.
 CompilerIf #SpiderBasic
   Declare GitHub_Initialize()
   Declare GitHub_UpdateToolbarState()

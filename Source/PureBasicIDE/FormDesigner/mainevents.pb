@@ -8474,6 +8474,7 @@ Procedure FD_Event(EventID, EventGadgetID, EventType)
           
           d_x1 = FD_NewWindowMouseX(#WINDOW_Main) - GadgetX(#GADGET_SourceContainer)
           d_y1 = FD_NewWindowMouseY(#WINDOW_Main) - GadgetY(#GADGET_SourceContainer) - MenuHeight()
+          ; Account for the ToolBarEx area only when the main toolbar is visible.
           If ShowMainToolbar
             d_y1 - ToolbarTopOffset
           EndIf

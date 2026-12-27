@@ -172,6 +172,7 @@ Global CompilerWindowSmall, CompilerWindowBig
 Global CompilerWindow_RecentOutput$
 
 Procedure AddCompilerWindowItem(Text$)
+  ; Retain bounded output for the AI diagnostic prompt.
   CompilerWindow_RecentOutput$ + Text$ + #CRLF$
   If Len(CompilerWindow_RecentOutput$) > 16000
     CompilerWindow_RecentOutput$ = Right(CompilerWindow_RecentOutput$, 16000)

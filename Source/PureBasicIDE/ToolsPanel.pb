@@ -144,6 +144,7 @@ Procedure ActivateTool(Name$, PanelOnly = #False)
             WindowHeight = AvailablePanelTools()\ToolMinWindowHeight
           EndIf
           
+          ; Keep the detached assistant owned by the main IDE window.
           If AvailablePanelTools()\ToolID$ = "ChatGPT"
             Window = OpenWindow(#PB_Any, AvailablePanelTools()\ToolWindowX, AvailablePanelTools()\ToolWindowY, WindowWidth, WindowHeight, Title$, Flags, WindowID(#WINDOW_Main))
           Else

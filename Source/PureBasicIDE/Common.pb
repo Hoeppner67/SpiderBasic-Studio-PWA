@@ -1244,6 +1244,7 @@ Enumeration 0
   CompilerEndIf
   
   CompilerIf #SpiderBasic
+    ; Studio menu commands are available only in the SpiderBasic build.
     #MENU_GitHubManager
     #MENU_GitHubSync
     #MENU_ChatGPT

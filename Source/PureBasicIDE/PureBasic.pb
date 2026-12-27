@@ -389,6 +389,7 @@ QuitIDE = 0
 Repeat
   DispatchEvent(WaitWindowEvent(50))
   EventLoopCallback()
+  ; Service local preview connections on the IDE event thread.
   CompilerIf #SpiderBasic And #CompileWindows
     sbWebServer::Pump()
   CompilerEndIf
@@ -441,6 +442,7 @@ End
 Procedure ShutdownIDE()
   Protected *PanelToolData.ToolsPanelEntry, PanelTool.ToolsPanelInterface, Tool.ToolsPanelInterface
   Protected Window
+  ; Close Studio-owned windows before their parent IDE window.
   CompilerIf #SpiderBasic And #CompileLinuxGtk2 = 0
     GermanHelp_Close()
   CompilerEndIf

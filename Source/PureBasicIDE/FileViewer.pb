@@ -59,6 +59,7 @@ EndProcedure
 Procedure ResizeFileViewer()
   Protected PanelWidth, PanelHeight
   
+  ; The viewer retains its own native toolbar after the main toolbar replacement.
   ResizeGadget(#GADGET_FileViewer_Panel, 0, NativeToolbarTopOffset(#TOOLBAR_FileViewer), WindowWidth(#WINDOW_FileViewer), WindowHeight(#WINDOW_FileViewer)-NativeToolbarHeight(#TOOLBAR_FileViewer)-StatusBarHeight)
   
   PanelWidth = GetPanelWidth(#GADGET_FileViewer_Panel)

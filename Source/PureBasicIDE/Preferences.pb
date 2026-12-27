@@ -148,6 +148,7 @@ Procedure LoadPreferences()
   MemorizeWindow              = ReadPreferenceLong  ("MemorizeWindow"    , 1)
   CurrentLanguage$            = ReadPreferenceString("CurrentLanguage"   , "English")
   LanguageFile$               = ResolvePreferencePath(ReadPreferenceString("LanguageFile", ""))
+  ; Studio requires Tabler icons; migrate older theme selections on load.
   CompilerIf #SpiderBasic
     CurrentTheme$             = ReadPreferenceString("CurrentTheme"      , "TablerTheme.zip")
     If IsTablerTheme(CurrentTheme$) = 0
@@ -175,6 +176,7 @@ Procedure LoadPreferences()
     MainToolbarIconSize = 32
   EndIf
 
+  ; Restore the supported Tabler toolbar size independently of legacy themes.
   ClearMap(ThemeToolbarIconSizes())
   ThemeIconSize = 32
   If IsTablerTheme(CurrentTheme$)
