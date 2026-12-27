@@ -18,7 +18,7 @@ FILETYPE 1
       VALUE "InternalName", "SpiderBasicIDE\0"
       VALUE "OriginalFilename", "SpiderBasic.exe\0"
       VALUE "LegalCopyright", "(c) 2026 Fantaisie Software\0"
-      VALUE "Comment", "Build Date:  12/27/2026 - 12:31:39\0"
+      VALUE "Comment", "Build Date:  12/27/2026 - 18:15:32\0"
     }
   }
   BLOCK "VarFileInfo"
