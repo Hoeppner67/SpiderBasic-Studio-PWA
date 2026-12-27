@@ -1,4 +1,35 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Deutsche SpiderBasic-Referenz: Bibliothek Debugger."><title>SpiderBasic – Debugger</title><style>:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}header,main{max-width:1000px;margin:auto;padding:22px}header{background:var(--panel);border-bottom:1px solid var(--line)}h1{margin:0}article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;scroll-margin-top:12px}h2{font-size:1.05rem;margin:0 0 8px}code{font:.9rem ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.meta{color:var(--muted)}a{color:var(--accent)}</style></head><body><header><h1>Bibliothek Debugger</h1><p>Die Debugger-Bibliothek steuert die Debug-Ausgabe. Ihre Befehle werden nur berücksichtigt, wenn der Debugger beim Kompilieren aktiviert ist.</p><p class="meta">3 offizielle Funktionssignaturen · Namen und Syntax unverändert aus der englischen Referenz übernommen.</p><a href="index.html">Zur Hilfe</a> · <a href="befehlsindex.html">Zum Befehlsindex</a></header><main><article id="ShowDebugOutput"><h2>ShowDebugOutput</h2><p class="signature"><code>ShowDebugOutput()</code></p><p>Öffnet das Debug-Ausgabefenster oder bringt ein bereits geöffnetes Fenster in den Vordergrund.</p></article>
-<article id="CloseDebugOutput"><h2>CloseDebugOutput</h2><p class="signature"><code>CloseDebugOutput()</code></p><p>Schließt das Debug-Ausgabefenster.</p></article>
-<article id="ClearDebugOutput"><h2>ClearDebugOutput</h2><p class="signature"><code>ClearDebugOutput()</code></p><p>Löscht den Inhalt des Debug-Ausgabefensters.</p></article></main></body></html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Deutsche SpiderBasic-Referenz zur Debugger-Bibliothek."><title>SpiderBasic – Debugger</title><style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--panel:#fff;--fg:#202938;--muted:#667085;--accent:#2878c8;--line:#dce3ed}
+@media(prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#202733;--fg:#e8edf5;--muted:#a8b2c2;--accent:#75b7ff;--line:#394454}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}
+header,main{max-width:1000px;margin:auto;padding:22px}header{background:var(--panel);border-bottom:1px solid var(--line)}
+h1{margin:0}article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;scroll-margin-top:12px}
+h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:14px 0 4px}code{font:.9rem ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.meta{color:var(--muted)}a{color:var(--accent)}pre{overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+</style></head><body><header><h1>Bibliothek Debugger</h1>
+<p>Die Debugger-Bibliothek steuert das Debug-Ausgabefenster, beispielsweise zum Öffnen, Schließen oder Leeren der Ausgabe.</p>
+<p class="meta">3 offizielle Funktionssignaturen · Beschreibungen, Voraussetzungen und Beispiel anhand der englischen Originalreferenz.</p>
+<p><strong>Wichtig:</strong> Diese Funktionen werden nur in das Programm aufgenommen, wenn der Debugger beim Kompilieren aktiviert ist. Ist der Debugger deaktiviert, werden die Aufrufe vollständig ignoriert.</p>
+<a href="index.html">Zur Hilfe</a> · <a href="befehlsindex.html">Zum Befehlsindex</a></header><main>
+<article id="ShowDebugOutput"><h2>ShowDebugOutput</h2><p><code>ShowDebugOutput()</code></p>
+<p>Öffnet das Debug-Ausgabefenster. Ist es bereits geöffnet, wird es in den Vordergrund gebracht.</p>
+<h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p>
+<h3>Hinweise</h3><p>Die Funktion wirkt nur, wenn der Debugger beim Kompilieren eingeschaltet wurde. Sie dient dazu, das Ausgabefenster gezielt sichtbar zu machen.</p></article>
+<article id="CloseDebugOutput"><h2>CloseDebugOutput</h2><p><code>CloseDebugOutput()</code></p>
+<p>Schließt das Debug-Ausgabefenster.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p>
+<h3>Hinweise</h3><p>Der Aufruf schließt nur das Fenster der Debug-Ausgabe. Wie bei den übrigen Funktionen dieser Bibliothek muss der Debugger beim Kompilieren aktiviert sein.</p></article>
+<article id="ClearDebugOutput"><h2>ClearDebugOutput</h2><p><code>ClearDebugOutput()</code></p>
+<p>Löscht den gesamten aktuellen Inhalt des Debug-Ausgabefensters.</p><h3>Parameter</h3><p>Keine Parameter.</p><h3>Rückgabewert</h3><p>Kein Rückgabewert.</p>
+<h3>Hinweise</h3><p>Die Funktion entfernt die bisherige Ausgabe, ohne das Debug-Ausgabefenster zu schließen. Sie kann beispielsweise in einer wiederholten Diagnoseausgabe verwendet werden, damit nur die jeweils aktuellen Werte sichtbar bleiben.</p>
+<h3>Beispiel</h3><pre><code>; Nur zehn Debug-Werte gleichzeitig anzeigen
+Repeat
+  ClearDebugOutput()
+  For i = 1 To 10
+    Debug x
+    x + 1
+  Next i
+
+  Delay(500)
+ForEver</code></pre></article>
+</main></body></html>
