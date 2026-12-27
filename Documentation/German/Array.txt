@@ -1,0 +1,355 @@
+﻿;
+;     Array library documentation
+;
+;      (c) 2026 - Fantaisie Software
+;
+
+@Library Array
+
+@Overview
+  Arrays sind Strukturen zum Speichern von indizierten Elementen. Anders als bei
+  einer @LibraryLink "list" "verknüpften Liste" oder bei einer @LibraryLink "Map" "Map"
+  werden die Elemente in einer zusammenhängenden Weise im Speicher angelegt. 
+  Somit ist es nicht so einfach möglich, ein Element einzufügen oder zu entfernen.
+  Auf der anderen Seite bietet dies sehr schnellen und direkten Zugriff auf ein
+  beliebiges Element.
+@LineBreak
+@LineBreak
+  Um mit Arrays zu arbeiten, müssen diese zuerst deklariert werden. Dies kann mit
+  Hilfe des Schlüsselworts @ReferenceLink "dim" "Dim" erfolgen. Sie können ebenso in
+  ihrer Größe verändert werden, was mit Hilfe von @ReferenceLink "dim" "ReDim" geschieht.
+@LineBreak
+@LineBreak
+  Arrays können mit Hilfe von @@SortArray bzw. @@SortStructuredArray sortiert werden,
+  und können mittels @@RandomizeArray auch in einer zufälligen Reihenfolge neu angeordnet
+  werden.
+@LineBreak
+@LineBreak
+  Hinweis: Diese Arrays werden "dynamisch" genannt, da sich ihre Größe ändern kann. Daneben
+  gibt es auch sogenannte "statische" Arrays, die nicht in ihrer Größe verändert
+  und nur innerhalb von Strukturen verwendet werden können. Diese Arrays werden mit
+  eckigen Klammern geschrieben. Zum Beispiel: ArrayStatic[2]. Siehe @ReferenceLink "structures" "hier".
+  Die Funktionen dieser Array-Bibliothek können mit diesem Typ von Arrays nicht verwendet werden.
+
+@CommandList
+
+@Section Sortieren & Verschiedenes
+  @@SortArray @LineBreak
+  @@SortStructuredArray @LineBreak
+  @@RandomizeArray @LineBreak
+
+@Section Text-Konvertierung
+  @@ExtractArray @LineBreak
+  @@JoinArray @LineBreak
+
+@ExampleFile All Array.pb
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function Ergebnis = ArraySize(Array() [, Dimension])
+
+@Description
+  Gibt die Größe des Arrays zurück, wie diese mit @Keyword Dim oder @Keyword ReDim angegeben wurde.
+
+@Parameter "Array()"
+  Das Array, von dem die Größe ermittelt werden soll.
+
+@OptionalParameter "Dimension"
+  Für mehrdimensionale Arrays kann dieser Parameter angegeben werden, um eine bestimmte Dimensions-Größe
+  zu erhalten. Die erste Dimension beginnt bei 1.
+
+@ReturnValue
+  Gibt die Größe der Array-Dimension zurück.
+  Wenn das Array noch nicht deklariert wurde (zum Beispiel nach einem @FastLink "FreeArray()"
+  oder wenn das Allokieren fehlgeschlagen ist), wird -1 zurückgegeben.
+
+@Remarks
+  Wie bei @ReferenceLink "dim" "Dim" angegeben, entspricht die Anzahl der Elemente gleich Größe + 1.
+  Zum Beispiel: Dim a(2) beinhaltet 3 Elemente von a(0) bis a(2) bei einer Größe von 2.
+  @LineBreak
+  @LineBreak
+  Funktioniert nicht mit statischen Arrays, die in @ReferenceLink "structures" "Strukturen" deklariert wurden. @LineBreak
+  Verwenden Sie hier stattdessen @ReferenceLink "compilerfunctions" "SizeOf".
+
+@Example 
+@Code
+  Dim MyArray.l(10)
+  Debug ArraySize(MyArray()) ; wird '10' ausgeben
+  
+  Dim MultiArray.l(10, 20, 30)
+  Debug ArraySize(MultiArray(), 2) ; wird '20' ausgeben
+  
+  Dim MultiArray2.l(2, 2, 2)
+  For n = 0 To ArraySize(MultiArray2(), 2)
+    MultiArray2(0, n, 0) = n + 1
+  Next n
+  Debug MultiArray2(0, 0, 0)  ; wird '1' ausgeben
+  Debug MultiArray2(0, 1, 0)  ; wird '2' ausgeben
+  Debug MultiArray2(0, 2, 0)  ; wird '3' ausgeben
+  Debug ArraySize(MultiArray2(), 2)  ; wird '2' ausgeben
+@EndCode
+
+@Example 
+@Code
+  Dim Test.q(99999999999999999)
+  
+  If ArraySize(Test()) <> -1
+    Test(12345) = 123  ; alles ist ok
+  Else
+    Debug "Array 'Test()' konnte nicht deklariert werden."
+  EndIf
+@EndCode
+
+@Example 
+@Code
+  Structure MyStructure
+    ArrayStatic.l[3]        ; Statisches Array, nur innerhalb von Strukturen
+    Array ArrayDynamic.l(4) ; Dynamisches Array
+  EndStructure
+  
+  Debug SizeOf(MyStructure\ArrayStatic)  ; wird 12 anzeigen
+  Debug SizeOf(MyStructure\ArrayDynamic) ; wird 8 anzeigen
+  
+  Ex.MyStructure
+  Debug ArraySize(Ex\ArrayDynamic())  ; wird 4 anzeigen
+@EndCode
+
+@SeeAlso
+  @@ListSize, @@MapSize
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function Ergebnis = CompareArray(Array1(), Array2() [, Flags])
+
+@Description
+  Vergleicht alle Elemente der beiden Arrays auf Gleichheit. Vergleicht rekursiv auch Inhalte
+  @ReferenceLink "Structures" "strukturierter" Arrays mit dynamischen Elementen (wie eingebetteter
+  Arrays, Listen oder Maps).
+  @LineBreak
+  Die beiden Arrays gelten als gleich, wenn sie den gleichen Typ und die gleichen Dimensionen haben und
+  wenn jedes Elemente-Paar gleich ist.
+
+@Parameter "Array1(), Array2()"
+  Die zu vergleichenden Arrays.
+  
+@OptionalParameter "Flags"
+  Kann eine Kombination der folgenden Werte sein:
+@FixedFont
+  @#PB_String_CaseSensitive : Beim String-Vergleich wird die Groß-/Kleinschreibung beachtet (a=a). (Standard)
+  @#PB_String_NoCase        : Beim String-Vergleich wird die Groß-/Kleinschreibung nicht beachtet (a=A).
+  @#PB_Memory_FollowPointers: Wenn ein Strukturelement ein Zeiger (Pointer) ist, der nicht 0 ist, wird das Ziel des
+                             Zeigers rekursiv verglichen.
+                             Standardmäßig wird nur der Zeigerwert selbst verglichen.
+                             Siehe die Anmerkungen unten für weitere Details.
+@EndFixedFont
+
+@ReturnValue
+  Gibt einen Wert ungleich Null zurück, wenn beide Arrays gleich sind, oder Null, wenn sie sich unterscheiden.
+
+@Remarks
+  Die Option @#PB_Memory_FollowPointers ist für fortgeschrittene Benutzer gedacht und erfordert besondere Sorgfalt,
+  um Abstürze zu vermeiden. Wenn diese Option verwendet wird, müssen alle Zeigerwerte auf einen gültigen und
+  initialisierten Speicher zeigen oder den Wert 0 haben. Es ist auch nicht erlaubt, Schleifen in den pointierten
+  Elementen (englisch "pointed elements" - eine Kette von Zeigern, die auf sich selbst verweist) zu haben.
+
+@Example
+@Code
+  Dim A(4)
+  A(0) = 10
+  A(1) = 20
+  A(2) = 30
+  A(3) = 40
+
+  Dim B(4)
+  B(0) = 10
+  B(1) = 20
+  B(2) = 50 ; Nicht gleich zu A(2)
+  B(3) = 40
+
+  Debug CompareArray(A(), B()) ; Nicht gleich
+@EndCode
+
+@SeeAlso
+  @@CompareList, @@CompareMap
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function Ergebnis = CopyArray(QuellArray(), ZielArray())
+
+@Description
+  Kopiert jedes Element vom 'QuellArray()' in das 'ZielArray()'. 
+  Nach erfolgreichem Kopieren sind beide Arrays identisch.
+  Die Arrays müssen die gleiche Anzahl an Dimensionen haben.
+
+@Parameter "QuellArray()"
+  Das Array, von dem kopiert werden soll.
+
+@Parameter "ZielArray()"
+  Das Array, in welches kopiert werden soll. Alle zuvor in diesem Array
+  zu findenden Elemente werden gelöscht.
+  Dieses Array muss vom gleichen Typ (nativ oder strukturiert) sein und die gleiche
+  Anzahl an Dimensionen wie das Quell-Array haben.
+
+@ReturnValue
+  Gibt einen Wert ungleich Null zurück, wenn das Kopieren erfolgreich war, oder Null,
+  wenn es fehlschlug.
+
+@Example 
+
+@Code
+  Dim Numbers(5)
+  Dim NumbersCopy(10)
+  
+  Numbers(0) = 128
+  Numbers(5) = 256
+  
+  Debug "Array-Größe vor dem Kopieren: "+Str(ArraySize(NumbersCopy())) ; wird 10 ausgeben
+  
+  CopyArray(Numbers(), NumbersCopy())
+  
+  Debug "Array-Größe nach dem Kopieren: "+Str(ArraySize(NumbersCopy())) ; wird 5 ausgeben
+  Debug NumbersCopy(0)
+  Debug NumbersCopy(5)
+@EndCode
+
+@SeeAlso
+  @@CopyList, @@CopyMap
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function Ergebnis = ExtractArray(Array(), Text$ [, Separator$ [, Start [, Anzahl]]])
+
+@Description
+  Zerlegt 'Text$' in das 'Array()' und verwendet dabei den 'Separator$', um die einzelnen
+  Elemente zu ermitteln. 'Array()' wird so in der Größe angepasst, dass es genau die Anzahl
+  der gefundenen Elemente aufnimmt.
+
+@Parameter "Array()"
+  Das Ziel-Array. Es muss vom Typ String, Integer oder Double sein und über eine einzige
+  Dimension verfügen.
+
+@Parameter "Text$"
+  Der zu teilende Text.
+
+@OptionalParameter "Separator$"
+  Das zwischen den einzelnen Elementen zu verwendende Trennzeichen. Standardmäßig ist dies ein
+  Komma (",") und kann aus mehreren Zeichen bestehen. Handelt es sich um einen leeren String,
+  wird 'Text$' nicht aufgeteilt, sondern als einzelnes Element in das 'Array()' kopiert.
+
+@OptionalParameter "Start"
+  Die Position des ersten zu extrahierenden Elements. Das erste Element von 'Text$' befindet
+  sich an Position 1. Wird der Wert weggelassen oder ist er kleiner als 1, beginnt die
+  Extraktion beim ersten Element. Ist 'Start' größer als die Anzahl der Elemente in 'Text$',
+  wird nichts extrahiert.
+
+@OptionalParameter "Anzahl"
+  Die maximale Anzahl der zu extrahierenden Elemente, beginnend bei 'Start'. Wird dieser Wert
+  weggelassen, ist er null oder negativ, so werden alle Elemente von 'Start' bis zum Ende von
+  'Text$' extrahiert.
+
+@ReturnValue
+  Gibt die Anzahl der extrahierten (und in 'Array()' gespeicherten) Elemente zurück.
+
+@Example
+@Code
+  Dim MyArray.s(0)
+
+  Result = ExtractArray(MyArray(), "Apple,Orange,Cherry")
+
+  Debug Result       ; wird '3' ausgeben
+  Debug MyArray(0)   ; wird 'Apple' ausgeben
+  Debug MyArray(1)   ; wird 'Orange' ausgeben
+  Debug MyArray(2)   ; wird 'Cherry' ausgeben
+@EndCode
+
+@Example
+@Code
+  ; Es kann auch ein numerisches Array verwendet werden
+  Dim Numbers.i(0)
+  ExtractArray(Numbers(), "10|20|30", "|")
+  Debug Numbers(0) + Numbers(1) + Numbers(2) ; wird '60' ausgeben
+@EndCode
+
+@Example
+@Code
+  ; Nur einen Teil der Elemente extrahieren
+  Dim Fruits.s(0)
+
+  Result = ExtractArray(Fruits(), "Apple,Orange,Cherry,Banana,Pear", ",", 2, 3)
+
+  Debug Result     ; wird '3' ausgeben
+  Debug Fruits(0)  ; wird 'Orange' ausgeben
+  Debug Fruits(1)  ; wird 'Cherry' ausgeben
+  Debug Fruits(2)  ; wird 'Banana' ausgeben
+@EndCode
+
+@SeeAlso
+  @@JoinArray, @@ExtractList, @@ExtractRegularExpression, @@StringField
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function FreeArray(Array())
+
+@Description
+  Gibt das angegebene 'Array()' und all seinen zugehörigen Speicher frei.
+  Um erneut darauf zuzugreifen, muss @ReferenceLink "dim" "Dim" aufgerufen werden.
+
+@Parameter "Array()"
+  Das freizugebende Array.
+
+@NoReturnValue
+
+@SeeAlso
+  @@FreeList, @@FreeMap
+
+@SupportedOS
+
+;--------------------------------------------------------------------------------------------------------
+
+@Function Ergebnis$ = JoinArray(Array() [, Separator$ [, Limit]])
+
+@Description
+  Verbindet alle Elemente vom 'Array()' zu einem einzigen String, wobei 'Separator$' zwischen
+  den einzelnen Elementen verwendet wird.
+
+@Parameter "Array()"
+  Das Quell-Array. Es muss vom Typ String, Integer oder Double sein und über eine einzige
+  Dimension verfügen.
+
+@OptionalParameter "Separator$"
+  Das Trennzeichen, das zwischen die einzelnen Elemente eingefügt wird. Standardmäßig ist dies
+  ein Komma (","), es kann auch aus mehreren Zeichen bestehen.
+
+@OptionalParameter "Limit"
+  Wird der Parameter angegeben und ist größer als Null, werden nur die ersten 'Limit' Elemente
+  vom 'Array()' zusammengefügt. 
+  Wird er weggelassen, ist Null oder negativ, werden alle Elemente zusammengefügt.
+
+@ReturnValue
+  Gibt den resultierenden String zurück.
+
+@Example
+@Code
+  Dim MyArray.s(2)
+  MyArray(0) = "Apple"
+  MyArray(1) = "Orange"
+  MyArray(2) = "Cherry"
+
+  Debug JoinArray(MyArray())        ; wird 'Apple,Orange,Cherry' ausgeben
+  Debug JoinArray(MyArray(), " - ") ; wird 'Apple - Orange - Cherry' ausgeben
+@EndCode
+
+@SeeAlso
+  @@ExtractArray, @@JoinList
+
+@SupportedOS
