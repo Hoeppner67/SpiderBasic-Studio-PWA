@@ -1,29 +1,30 @@
-sbStudioPWA – Anwenderpaket
+sbStudioPWA – User Setup Package
 
-Dieses Paket ergänzt eine vorhandene SpiderBasic-Installation.
+This package adds sbStudioPWA to an existing SpiderBasic installation.
 
-Enthalten:
-- Files/sbStudioPWA.exe – fertige Studio-IDE
-- Files/Catalogs/ – sämtliche Sprachkataloge
-- Files/Catalogs/Deutsch/Hilfe/ – vollständige deutsche Offline-HTML-Hilfe (56 HTML-Dateien)
-- Files/Catalogs/Deutsch/Hilfe/ – vollständige deutsche Offline-HTML-Hilfe (56 HTML-Dateien)
+Included:
+- Files/sbStudioPWA.exe – the Studio IDE
+- Files/Catalogs/ – all language catalogs
+- Files/Catalogs/Deutsch/Hilfe/ – German offline HTML help (56 HTML files)
 - Files/Themes/TablerTheme.zip
 - Install.cmd / Install.ps1
 - InstallManifest.json
 
 Installation:
-1. Install.cmd starten.
-2. Das Verzeichnis der vorhandenen SpiderBasic-Installation angeben.
-3. Die Zusammenfassung prüfen und bestätigen.
+1. Extract the package to a folder.
+2. Run Install.cmd.
+3. Enter the root directory of your existing SpiderBasic installation.
+4. Review the target path and confirm the installation.
 
-Die Originaldatei SpiderBasic.exe bleibt unverändert. Die Studio-IDE wird zusätzlich als sbStudioPWA.exe installiert.
+The original SpiderBasic.exe is not modified. The Studio IDE is installed alongside it as sbStudioPWA.exe.
 
-Alle Kataloge werden einzeln nach Catalogs im SpiderBasic-Stammverzeichnis kopiert. Die deutsche Hilfe wird nach Catalogs/Deutsch/Hilfe kopiert. Die deutsche Hilfe wird nach Catalogs/Deutsch/Hilfe kopiert. Das TablerTheme wird einzeln nach Themes/TablerTheme.zip kopiert.
+All language catalogs are copied to the Catalogs directory in the SpiderBasic installation root. German help is copied to Catalogs/Deutsch/Hilfe. The Tabler theme is copied to Themes/TablerTheme.zip.
 
-Das Paket enthält kein Portable-Verzeichnis und keine Compiler-, SDK-, Residents- oder Library-Bestandteile. Die vorhandene SpiderBasic-Installation wird vorausgesetzt.
+This package does not contain a Portable directory, compiler, SDK, Residents, or library binaries. An existing licensed SpiderBasic installation is required.
 
-Download-Paket erzeugen:
-Im Repository-Stammverzeichnis PowerShell öffnen und ausführen:
+Create the setup package:
+Open PowerShell in the repository root and run:
   .\Release\Setup\Prepare-Setup.ps1
 
-Das Skript verwendet bevorzugt Build\x64\sbStudioPWA.exe bzw. Build\x64\SpiderBasic.exe, erstellt das vollständige Staging und erzeugt anschließend Release\Setup\sbStudioPWA-Setup-0.1.0.zip. Die deutsche Hilfe wird als 56 einzelne HTML-Dateien unter Files\Catalogs\Deutsch\Hilfe aufgenommen.
+The script reads the current executable from Build\x64\sbStudioPWA.exe or Build\x64\SpiderBasic.exe, creates the staging directory, and generates:
+  Release\Setup\sbStudioPWA-Setup-1.0.0.zip
