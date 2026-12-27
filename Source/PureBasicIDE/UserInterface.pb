@@ -334,6 +334,11 @@ Procedure CreateIDEMenu()
     
     MenuTitle(Language("MenuTitle","Help"))
     ShortcutMenuItem(#MENU_Help , Language("MenuItem","Help"))
+    CompilerIf #SpiderBasic
+      If UCase(CurrentLanguage$) = "DEUTSCH" Or FindString(UCase(LanguageFile$), "DEUTSCH") > 0
+        MenuItem(#MENU_GermanHelp, Language("MenuItem", "GermanHelp"))
+      EndIf
+    CompilerEndIf
     
     If AddHelpFiles_Count > 0
       MenuBar()
@@ -1479,6 +1484,22 @@ Procedure MainMenuEvent(MenuItemID)
       
     Case #MENU_Help
       DisplayHelp(GetCurrentWord())
+      
+    CompilerIf #SpiderBasic
+      Case #MENU_GermanHelp
+        GermanHelpFile$ = PureBasicPath$ + #DEFAULT_CatalogPath + "Deutsch" + #Separator + "Hilfe" + #Separator + "index.html"
+        If FileSize(GermanHelpFile$) >= 0
+          CompilerIf #CompileWindows
+            RunProgram("rundll32.exe", "url.dll,FileProtocolHandler " + Chr(34) + GermanHelpFile$ + Chr(34))
+          CompilerElseIf #CompileMac
+            RunProgram("open", Chr(34) + GermanHelpFile$ + Chr(34))
+          CompilerElse
+            RunProgram("xdg-open", Chr(34) + GermanHelpFile$ + Chr(34))
+          CompilerEndIf
+        Else
+          MessageRequester(#ProductName$, "Die deutsche SpiderBasic-Hilfe wurde nicht gefunden:" + #NewLine + GermanHelpFile$, #FLAG_Error)
+        EndIf
+    CompilerEndIf
       
     Case #MENU_UpdateCheck
       CheckForUpdatesManual()
