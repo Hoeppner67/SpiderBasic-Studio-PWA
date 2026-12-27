@@ -6,14 +6,16 @@
   "executablePresent": true,
   "executableSource": "Build/x64/SpiderBasic.exe",
   "executableRenamedFrom": "SpiderBasic.exe",
-  "catalogsDirectory": "Files/Catalogs",
+  "catalogsDirectory": "Catalogs",
   "catalogsIncludeAllLanguages": true,
-  "theme": "Files/Themes/TablerTheme.zip",
+  "theme": "Themes/TablerTheme.zip",
   "portableDirectoryIncluded": false,
   "sourcePackageIncluded": false,
   "requiresExistingSpiderBasicInstallation": true,
-  "germanHelpDirectory": "Files/Catalogs/Deutsch/Hilfe",
+  "germanHelpDirectory": "Catalogs/Deutsch/Hilfe",
   "germanHelpSource": "Source/Documentation/SpiderBasic/Deutsch",
   "germanHelpFormat": "offline-html",
-  "germanHelpHtmlFileCount": 56
+  "germanHelpHtmlFileCount": 56,
+  "installRoot": "SpiderBasic installation root",
+  "installCreatesPortableDirectory": false
 }

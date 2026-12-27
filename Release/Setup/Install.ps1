@@ -27,14 +27,12 @@ if ([string]::IsNullOrWhiteSpace($SpiderBasicPath)) {
 }
 $SpiderBasicPath = (Resolve-Path -LiteralPath $SpiderBasicPath).Path
 $OriginalExe = Join-Path $SpiderBasicPath 'SpiderBasic.exe'
-$PortablePath = Join-Path $SpiderBasicPath 'Portable'
-$CatalogTarget = Join-Path $PortablePath 'Catalogs'
-$ThemeTarget = Join-Path $PortablePath 'Themes'
+$CatalogTarget = Join-Path $SpiderBasicPath 'Catalogs'
+$ThemeTarget = Join-Path $SpiderBasicPath 'Themes'
 
 if (-not (Test-Path -LiteralPath $OriginalExe -PathType Leaf)) { Fail "SpiderBasic.exe wurde im angegebenen Verzeichnis nicht gefunden." }
-if (-not (Test-Path -LiteralPath $PortablePath -PathType Container)) { Fail "Das vorhandene Portable-Verzeichnis fehlt. Es wird nicht angelegt oder ersetzt." }
-if (-not (Test-Path -LiteralPath $CatalogTarget -PathType Container)) { Fail "Portable\Catalogs fehlt in der vorhandenen Installation." }
-if (-not (Test-Path -LiteralPath $ThemeTarget -PathType Container)) { Fail "Portable\Themes fehlt in der vorhandenen Installation." }
+if (-not (Test-Path -LiteralPath $CatalogTarget -PathType Container)) { New-Item -ItemType Directory -Path $CatalogTarget -Force | Out-Null }
+if (-not (Test-Path -LiteralPath $ThemeTarget -PathType Container)) { New-Item -ItemType Directory -Path $ThemeTarget -Force | Out-Null }
 
 Write-Host "Ziel: $SpiderBasicPath"
 Write-Host "Die Originaldatei SpiderBasic.exe bleibt unverändert."
@@ -74,11 +72,11 @@ foreach ($File in $HelpFiles) {
   "Target: $SpiderBasicPath"
   "Installed: sbStudioPWA.exe"
   "Catalog files copied: $($CatalogFiles.Count)"
-  "Installed: Portable\Themes\TablerTheme.zip"
+  "Installed: Themes\TablerTheme.zip"
   "German help HTML files copied: $($HelpFiles.Count)"
-  "Installed: Portable\Catalogs\Deutsch\Hilfe"
+  "Installed: Catalogs\Deutsch\Hilfe"
   "Original SpiderBasic.exe unchanged"
-  "No Portable directory was included in this package"
+  "No Portable directory is required or created"
 ) | Set-Content -LiteralPath $Log -Encoding UTF8
 
 Write-Host "Installation abgeschlossen." -ForegroundColor Green

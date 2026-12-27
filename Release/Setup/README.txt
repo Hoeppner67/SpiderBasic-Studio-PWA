@@ -18,7 +18,7 @@ Installation:
 
 Die Originaldatei SpiderBasic.exe bleibt unverändert. Die Studio-IDE wird zusätzlich als sbStudioPWA.exe installiert.
 
-Alle Kataloge werden einzeln nach Portable/Catalogs kopiert. Die deutsche Hilfe wird nach Portable/Catalogs/Deutsch/Hilfe kopiert. Die deutsche Hilfe wird nach Portable/Catalogs/Deutsch/Hilfe kopiert. Das TablerTheme wird einzeln nach Portable/Themes/TablerTheme.zip kopiert.
+Alle Kataloge werden einzeln nach Catalogs im SpiderBasic-Stammverzeichnis kopiert. Die deutsche Hilfe wird nach Catalogs/Deutsch/Hilfe kopiert. Die deutsche Hilfe wird nach Catalogs/Deutsch/Hilfe kopiert. Das TablerTheme wird einzeln nach Themes/TablerTheme.zip kopiert.
 
 Das Paket enthält kein Portable-Verzeichnis und keine Compiler-, SDK-, Residents- oder Library-Bestandteile. Die vorhandene SpiderBasic-Installation wird vorausgesetzt.
 
