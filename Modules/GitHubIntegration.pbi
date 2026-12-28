@@ -35,6 +35,9 @@ Global GitHub_RemoteGadget
 Global GitHub_BranchGadget
 Global GitHub_StatusGadget
 Global GitHub_StatusDetailsGadget
+Global GitHub_ChangedFilesGadget
+Global GitHub_DiffGadget
+Global GitHub_FileListError$
 Global GitHub_CommitMessageGadget
 Global GitHub_BrowseButton
 Global GitHub_InitButton
@@ -57,6 +60,16 @@ Global GitHub_Ahead
 Global GitHub_Behind
 Global GitHub_ComparisonError$
 Global GitHub_CloseButton
+Structure GitHub_ChangedFile
+  Status.s
+  Path.s
+  OriginalPath.s
+EndStructure
+Structure GitHub_RawOutput
+  *Data
+  Size.i
+EndStructure
+Global NewList GitHub_ChangedFiles.GitHub_ChangedFile()
 Declare GitHub_UpdateToolbarState()
 Declare ToolBarEx_UpdateGitHubState()
 
@@ -383,6 +396,192 @@ Procedure.i GitHub_RunGit(Parameters$, Directory$, *Output.String)
   ProcedureReturn Result
 EndProcedure
 
+; Git's NUL-delimited status output must be read as bytes, not text lines.
+Procedure.i GitHub_RunGitRaw(Parameters$, *Output.GitHub_RawOutput, *Error.String)
+  Protected Program, Result, Available, Count, Line$, *Chunk, SizeLimit = 8 * 1024 * 1024
+  *Output\Data = 0
+  *Output\Size = 0
+  *Error\s = ""
+  If GitHub_GitExe$ = "" Or GitHub_OperationActive
+    *Error\s = Language("GitHub", "GitUnavailable")
+    ProcedureReturn -1000
+  EndIf
+  *Output\Data = AllocateMemory(SizeLimit + 1)
+  *Chunk = AllocateMemory(8192)
+  If *Output\Data = 0 Or *Chunk = 0
+    If *Output\Data : FreeMemory(*Output\Data) : *Output\Data = 0 : EndIf
+    If *Chunk : FreeMemory(*Chunk) : EndIf
+    *Error\s = Language("GitHub", "PreviewMemoryError")
+    ProcedureReturn -1004
+  EndIf
+
+  GitHub_OperationActive = #True
+  Program = RunProgram(GitHub_GitExe$, "--no-pager " + Parameters$, GitHub_RepoRoot$,
+                       #PB_Program_Open | #PB_Program_Read | #PB_Program_Error | #PB_Program_Hide | #PB_Program_UTF8)
+  If Program = 0
+    *Error\s = Language("GitHub", "GenericGitFailure")
+    Result = -1001
+  Else
+    While ProgramRunning(Program) Or AvailableProgramOutput(Program)
+      Available = AvailableProgramOutput(Program)
+      While Available > 0
+        Count = ReadProgramData(Program, *Chunk, Min(Available, 8192))
+        If Count <= 0 : Break : EndIf
+        If *Output\Size + Count > SizeLimit
+          *Error\s = Language("GitHub", "PreviewTooLarge")
+          KillProgram(Program)
+          Result = -1005
+          Break
+        EndIf
+        CopyMemory(*Chunk, *Output\Data + *Output\Size, Count)
+        *Output\Size + Count
+        Available = AvailableProgramOutput(Program)
+      Wend
+      If Result = -1005 : Break : EndIf
+      Line$ = ReadProgramError(Program)
+      If Line$ <> "" : *Error\s + Line$ + #NewLine : EndIf
+      Delay(10)
+    Wend
+    If Result <> -1005
+      Repeat
+        Line$ = ReadProgramError(Program)
+        If Line$ <> "" : *Error\s + Line$ + #NewLine : EndIf
+      Until Line$ = ""
+      Result = ProgramExitCode(Program)
+    EndIf
+    CloseProgram(Program)
+  EndIf
+  GitHub_OperationActive = #False
+  FreeMemory(*Chunk)
+  If Result < 0
+    FreeMemory(*Output\Data)
+    *Output\Data = 0
+    *Output\Size = 0
+  EndIf
+  ProcedureReturn Result
+EndProcedure
+
+Procedure.s GitHub_DisplayPath(Path$)
+  Path$ = ReplaceString(Path$, #TAB$, "\t")
+  Path$ = ReplaceString(Path$, #CR$, "\r")
+  ProcedureReturn ReplaceString(Path$, #LF$, "\n")
+EndProcedure
+
+Procedure.i GitHub_ParseChangedFiles(*Raw.GitHub_RawOutput)
+  Protected Offset, Start, Record$, Original$
+  ClearList(GitHub_ChangedFiles())
+  While Offset < *Raw\Size
+    Start = Offset
+    While Offset < *Raw\Size And PeekA(*Raw\Data + Offset) <> 0 : Offset + 1 : Wend
+    If Offset >= *Raw\Size : ClearList(GitHub_ChangedFiles()) : ProcedureReturn #False : EndIf
+    Record$ = PeekS(*Raw\Data + Start, -1, #PB_UTF8)
+    Offset + 1
+    If Len(Record$) < 4 Or Mid(Record$, 3, 1) <> " "
+      ClearList(GitHub_ChangedFiles())
+      ProcedureReturn #False
+    EndIf
+    Original$ = ""
+    If FindString(Left(Record$, 2), "R") Or FindString(Left(Record$, 2), "C")
+      Start = Offset
+      While Offset < *Raw\Size And PeekA(*Raw\Data + Offset) <> 0 : Offset + 1 : Wend
+      If Offset >= *Raw\Size : ClearList(GitHub_ChangedFiles()) : ProcedureReturn #False : EndIf
+      Original$ = PeekS(*Raw\Data + Start, -1, #PB_UTF8)
+      Offset + 1
+    EndIf
+    AddElement(GitHub_ChangedFiles())
+    GitHub_ChangedFiles()\Status = Left(Record$, 2)
+    GitHub_ChangedFiles()\Path = Mid(Record$, 4)
+    GitHub_ChangedFiles()\OriginalPath = Original$
+  Wend
+  ProcedureReturn #True
+EndProcedure
+
+Procedure.i GitHub_BuildDiffPreview(*Entry.GitHub_ChangedFile, *Output.String)
+  Protected Raw.GitHub_RawOutput, Error.String
+  Protected Params$, Text$, Result, Part, PathArgs$
+  *Output\s = ""
+  PathArgs$ = GitHub_Quote(*Entry\Path)
+  If *Entry\OriginalPath <> "" : PathArgs$ + " " + GitHub_Quote(*Entry\OriginalPath) : EndIf
+
+  For Part = 0 To 1
+    If *Entry\Status = "??"
+      If Part = 1 : Break : EndIf
+      Params$ = "diff --no-index --no-ext-diff --no-textconv --no-color -- " + GitHub_Quote("/dev/null") + " " + GitHub_Quote(*Entry\Path)
+    ElseIf Part = 0
+      Params$ = "--literal-pathspecs diff --cached --no-ext-diff --no-textconv --no-color -- " + PathArgs$
+    Else
+      Params$ = "--literal-pathspecs diff --no-ext-diff --no-textconv --no-color -- " + PathArgs$
+    EndIf
+    Result = GitHub_RunGitRaw(Params$, @Raw, @Error)
+    If Result <> 0 And Not (*Entry\Status = "??" And Result = 1)
+      If Raw\Data : FreeMemory(Raw\Data) : EndIf
+      If Trim(Error\s) = "" : Error\s = Language("GitHub", "GenericGitFailure") : EndIf
+      *Output\s = LanguagePattern("GitHub", "DiffReadFailed", "%OUTPUT%", Trim(Error\s))
+      ProcedureReturn #False
+    EndIf
+    If Raw\Size > 0
+      If Part = 0 And *Entry\Status <> "??"
+        Text$ + Language("GitHub", "StagedDiff") + #NewLine
+      Else
+        Text$ + Language("GitHub", "WorkingDiff") + #NewLine
+      EndIf
+      Text$ + PeekS(Raw\Data, -1, #PB_UTF8) + #NewLine
+    EndIf
+    If Raw\Data : FreeMemory(Raw\Data) : EndIf
+  Next
+  If Text$ = "" : Text$ = Language("GitHub", "NoDiffAvailable") : EndIf
+  *Output\s = Text$
+  ProcedureReturn #True
+EndProcedure
+
+Procedure GitHub_UpdateDiffPreview()
+  Protected Item, *Entry.GitHub_ChangedFile, Output.String
+  If IsGadget(GitHub_ChangedFilesGadget) = 0 Or IsGadget(GitHub_DiffGadget) = 0 : ProcedureReturn : EndIf
+  Item = GetGadgetState(GitHub_ChangedFilesGadget)
+  If Item < 0 : SetGadgetText(GitHub_DiffGadget, "") : ProcedureReturn : EndIf
+  *Entry = GetGadgetItemData(GitHub_ChangedFilesGadget, Item)
+  If *Entry = 0 : SetGadgetText(GitHub_DiffGadget, "") : ProcedureReturn : EndIf
+  GitHub_BuildDiffPreview(*Entry, @Output)
+  SetGadgetText(GitHub_DiffGadget, Output\s)
+EndProcedure
+
+Procedure GitHub_RefreshChangedFiles()
+  Protected Raw.GitHub_RawOutput, Error.String, Result, Index, Display$
+  If IsGadget(GitHub_ChangedFilesGadget) = 0 : ProcedureReturn : EndIf
+  ClearGadgetItems(GitHub_ChangedFilesGadget)
+  ClearList(GitHub_ChangedFiles())
+  GitHub_FileListError$ = ""
+  SetGadgetText(GitHub_DiffGadget, "")
+  If GitHub_RepositoryValid = #False : ProcedureReturn : EndIf
+  Result = GitHub_RunGitRaw("--no-optional-locks -c core.quotepath=false status --porcelain=v1 -z --untracked-files=all", @Raw, @Error)
+  If Result = 0 And GitHub_ParseChangedFiles(@Raw) = #False
+    Error\s = Language("GitHub", "InvalidStatusOutput")
+    Result = -1
+  EndIf
+  If Raw\Data : FreeMemory(Raw\Data) : EndIf
+  If Result <> 0
+    If Trim(Error\s) = "" : Error\s = Language("GitHub", "GenericGitFailure") : EndIf
+    GitHub_FileListError$ = LanguagePattern("GitHub", "StatusReadFailed", "%OUTPUT%", Trim(Error\s))
+    SetGadgetText(GitHub_DiffGadget, GitHub_FileListError$)
+    ProcedureReturn
+  EndIf
+  ForEach GitHub_ChangedFiles()
+    Display$ = GitHub_DisplayPath(GitHub_ChangedFiles()\Path)
+    If GitHub_ChangedFiles()\OriginalPath <> ""
+      Display$ = GitHub_DisplayPath(GitHub_ChangedFiles()\OriginalPath) + " -> " + Display$
+    EndIf
+    AddGadgetItem(GitHub_ChangedFilesGadget, -1, GitHub_ChangedFiles()\Status + #LF$ + Display$)
+    SetGadgetItemData(GitHub_ChangedFilesGadget, Index, @GitHub_ChangedFiles())
+    Index + 1
+  Next
+  If Index > 0
+    SetGadgetState(GitHub_ChangedFilesGadget, 0)
+    GitHub_UpdateDiffPreview()
+  Else
+    SetGadgetText(GitHub_DiffGadget, Language("GitHub", "WorkingTreeClean"))
+  EndIf
+EndProcedure
+
 Procedure.s GitHub_CurrentBranch()
   Protected Output.String
   If GitHub_RunGit("branch --show-current", GitHub_RepoRoot$, @Output) = 0
@@ -596,6 +795,10 @@ Procedure GitHub_CloseManager()
   GitHub_BranchGadget = 0
   GitHub_StatusGadget = 0
   GitHub_StatusDetailsGadget = 0
+  GitHub_ChangedFilesGadget = 0
+  GitHub_DiffGadget = 0
+  GitHub_FileListError$ = ""
+  ClearList(GitHub_ChangedFiles())
   GitHub_CommitMessageGadget = 0
   GitHub_BrowseButton = 0
   GitHub_InitButton = 0
@@ -643,6 +846,7 @@ Procedure GitHub_RefreshStatus()
 
   GitHub_UpdateToolbarState()
   GitHub_UpdateComparison()
+  GitHub_RefreshChangedFiles()
 
   If GitHub_RepositoryValid
     Result = GitHub_RunGit("status --short --branch", GitHub_RepoRoot$, @Output)
@@ -676,7 +880,9 @@ Procedure GitHub_RefreshStatus()
     SetGadgetText(GitHub_StatusDetailsGadget, Details$)
   EndIf
 
-  If GitHub_ConfigWarning$ <> ""
+  If GitHub_FileListError$ <> ""
+    GitHub_ManagerStatus(GitHub_FileListError$, #True)
+  ElseIf GitHub_ConfigWarning$ <> ""
     GitHub_ManagerStatus(GitHub_ConfigWarning$, #True)
   ElseIf GitHub_AssociationPending
     GitHub_ManagerStatus(Language("GitHub", "AssociationPending"), #True)
@@ -956,7 +1162,7 @@ Procedure GitHub_OpenManager()
     GitHub_RepoRoot$ = GitHub_ProjectDir$
   EndIf
 
-  GitHub_ManagerWindow = OpenWindow(#PB_Any, 0, 0, 760, 430,
+  GitHub_ManagerWindow = OpenWindow(#PB_Any, 0, 0, 760, 690,
                                     LanguagePattern("GitHub", "WindowTitle", "%PROJECT%", ProjectName(ProjectFile$)),
                                     #PB_Window_SystemMenu | #PB_Window_ScreenCentered,
                                     WindowID(#WINDOW_Main))
@@ -1005,7 +1211,13 @@ Procedure GitHub_OpenManager()
   TextGadget(#PB_Any, 12, 342, 108, 22, Language("GitHub", "CommitMessageLabel"))
   GitHub_CommitMessageGadget = StringGadget(#PB_Any, 126, 338, 496, 26, "")
   GitHub_CommitButton = ButtonGadget(#PB_Any, 632, 338, 116, 30, Language("GitHub", "CommitButton"))
-  GitHub_CloseButton = ButtonGadget(#PB_Any, 658, 384, 90, 28, Language("GitHub", "CloseButton"))
+  TextGadget(#PB_Any, 12, 380, 250, 22, Language("GitHub", "ChangedFiles"))
+  TextGadget(#PB_Any, 290, 380, 458, 22, Language("GitHub", "DiffPreview"))
+  GitHub_ChangedFilesGadget = ListIconGadget(#PB_Any, 12, 402, 266, 238, Language("GitHub", "FileStatus"), 45, #PB_ListIcon_FullRowSelect | #PB_ListIcon_AlwaysShowSelection)
+  AddGadgetColumn(GitHub_ChangedFilesGadget, 1, Language("GitHub", "FilePath"), 210)
+  GitHub_DiffGadget = EditorGadget(#PB_Any, 290, 402, 458, 238, #PB_Editor_ReadOnly | #PB_Editor_WordWrap)
+  GadgetToolTip(GitHub_DiffGadget, Language("GitHub", "SavedFilesOnly"))
+  GitHub_CloseButton = ButtonGadget(#PB_Any, 658, 650, 90, 28, Language("GitHub", "CloseButton"))
 
   GitHub_RefreshStatus()
 EndProcedure
@@ -1634,6 +1846,10 @@ Procedure.i GitHub_HandleEvent(EventID)
         ProcedureReturn #True
       EndIf
       Select EventGadget()
+        Case GitHub_ChangedFilesGadget
+          If EventType() = #PB_EventType_Change Or EventType() = #PB_EventType_LeftDoubleClick
+            GitHub_UpdateDiffPreview()
+          EndIf
         Case GitHub_RemoteGadget
           If EventType() = #PB_EventType_Change
             GitHub_UpdateRepositoryName()
