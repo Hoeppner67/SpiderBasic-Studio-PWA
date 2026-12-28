@@ -159,3 +159,94 @@ ProcedureUnit GitHubSwitchToMissingBranchFails()
   GitHub_BranchGadget = 0
   Assert(Result = #False, "A missing local branch was reported as a successful switch.")
 EndProcedureUnit
+
+ProcedureUnit GitHubCommitIncludesOnlyCheckedFiles()
+  Protected Path$, Output.String, Window, File, Index
+  Protected SelectedIndex = -1, UnselectedIndex = -1, NewFileIndex = -1
+  Protected Result
+
+  Path$ = UnitTestDirectory$ + "GitHubSelectiveCommit"
+  Assert(CreateGitHubTestRepository(Path$), "A temporary local Git repository could not be created.")
+  Assert(GitHub_RunGit("config user.name UnitTest", Path$, @Output) = 0, Output\s)
+  Assert(GitHub_RunGit("config user.email unit@example.invalid", Path$, @Output) = 0, Output\s)
+
+  File = CreateFile(#PB_Any, Path$ + #Separator + "selected.txt", #PB_UTF8)
+  Assert(File <> 0, "The selected test file could not be created.")
+  WriteString(File, "selected-base")
+  CloseFile(File)
+  File = CreateFile(#PB_Any, Path$ + #Separator + "unselected.txt", #PB_UTF8)
+  Assert(File <> 0, "The unselected test file could not be created.")
+  WriteString(File, "unselected-base")
+  CloseFile(File)
+  Assert(GitHub_RunGit("add --all", Path$, @Output) = 0, Output\s)
+  Assert(GitHub_RunGit("commit -m baseline", Path$, @Output) = 0, Output\s)
+
+  File = CreateFile(#PB_Any, Path$ + #Separator + "selected.txt", #PB_UTF8)
+  Assert(File <> 0, "The selected test file could not be changed.")
+  WriteString(File, "selected-change")
+  CloseFile(File)
+  File = CreateFile(#PB_Any, Path$ + #Separator + "unselected.txt", #PB_UTF8)
+  Assert(File <> 0, "The unselected test file could not be changed.")
+  WriteString(File, "unselected-change")
+  CloseFile(File)
+  Assert(GitHub_RunGit("add -- unselected.txt", Path$, @Output) = 0, Output\s)
+  File = CreateFile(#PB_Any, Path$ + #Separator + "new file.txt", #PB_UTF8)
+  Assert(File <> 0, "The new test file could not be created.")
+  WriteString(File, "new-content")
+  CloseFile(File)
+
+  Window = OpenWindow(#PB_Any, 0, 0, 320, 180, "", #PB_Window_Invisible)
+  Assert(Window <> 0, "A temporary test window could not be created.")
+  GitHub_RepoRoot$ = Path$
+  GitHub_Branch$ = "main"
+  GitHub_Remote$ = ""
+  GitHub_SyncEnabled = #False
+  GitHub_RepositoryValid = #True
+  GitHub_ChangedFilesGadget = ListIconGadget(#PB_Any, 0, 0, 300, 120, "Status", 60, #PB_ListIcon_CheckBoxes)
+  AddGadgetColumn(GitHub_ChangedFilesGadget, 1, "File", 220)
+  GitHub_CommitMessageGadget = StringGadget(#PB_Any, 0, 130, 200, 24, "select one")
+  GitHub_RefreshChangedFiles()
+  Assert(CountGadgetItems(GitHub_ChangedFilesGadget) = 3)
+
+  For Index = 0 To CountGadgetItems(GitHub_ChangedFilesGadget) - 1
+    Assert(GetGadgetItemState(GitHub_ChangedFilesGadget, Index) & #PB_ListIcon_Checked,
+           "Changed files should be selected for commit by default.")
+    If GetGadgetItemText(GitHub_ChangedFilesGadget, Index, 1) = "selected.txt"
+      SelectedIndex = Index
+    ElseIf GetGadgetItemText(GitHub_ChangedFilesGadget, Index, 1) = "unselected.txt"
+      UnselectedIndex = Index
+    ElseIf GetGadgetItemText(GitHub_ChangedFilesGadget, Index, 1) = "new file.txt"
+      NewFileIndex = Index
+    EndIf
+  Next
+  Assert(SelectedIndex >= 0 And UnselectedIndex >= 0 And NewFileIndex >= 0,
+         "All modified and untracked files must be listed.")
+
+  SetGadgetItemState(GitHub_ChangedFilesGadget, SelectedIndex, 0)
+  SetGadgetItemState(GitHub_ChangedFilesGadget, UnselectedIndex, 0)
+  SetGadgetItemState(GitHub_ChangedFilesGadget, NewFileIndex, 0)
+  Result = GitHub_DoCommit(@Output)
+  Assert(Result = -5, "A commit with no checked files must be rejected.")
+  GitHub_RefreshChangedFiles()
+  For Index = 0 To CountGadgetItems(GitHub_ChangedFilesGadget) - 1
+    Assert((GetGadgetItemState(GitHub_ChangedFilesGadget, Index) & #PB_ListIcon_Checked) = 0,
+           "Refreshing changed files must preserve unchecked selections.")
+  Next
+
+  SetGadgetItemState(GitHub_ChangedFilesGadget, SelectedIndex, #PB_ListIcon_Checked)
+  SetGadgetItemState(GitHub_ChangedFilesGadget, NewFileIndex, #PB_ListIcon_Checked)
+  Result = GitHub_DoCommit(@Output)
+  Assert(Result = 0, Output\s)
+  Assert(GitHub_RunGit("show HEAD:selected.txt", Path$, @Output) = 0, Output\s)
+  AssertString(Output\s, "selected-change")
+  Assert(GitHub_RunGit("show " + GitHub_Quote("HEAD:new file.txt"), Path$, @Output) = 0, Output\s)
+  AssertString(Output\s, "new-content")
+  Assert(GitHub_RunGit("show HEAD:unselected.txt", Path$, @Output) = 0, Output\s)
+  AssertString(Output\s, "unselected-base")
+  Assert(GitHub_RunGit("diff --cached --quiet -- unselected.txt", Path$, @Output) = 1,
+         "The unchecked file's staged changes must remain staged.")
+
+  CloseWindow(Window)
+  GitHub_ChangedFilesGadget = 0
+  GitHub_CommitMessageGadget = 0
+EndProcedureUnit

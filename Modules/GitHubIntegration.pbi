@@ -547,7 +547,19 @@ EndProcedure
 
 Procedure GitHub_RefreshChangedFiles()
   Protected Raw.GitHub_RawOutput, Error.String, Result, Index, Display$
+  Protected *Entry.GitHub_ChangedFile
+  NewList UncheckedFiles.GitHub_ChangedFile()
   If IsGadget(GitHub_ChangedFilesGadget) = 0 : ProcedureReturn : EndIf
+  For Index = 0 To CountGadgetItems(GitHub_ChangedFilesGadget) - 1
+    If (GetGadgetItemState(GitHub_ChangedFilesGadget, Index) & #PB_ListIcon_Checked) = 0
+      *Entry = GetGadgetItemData(GitHub_ChangedFilesGadget, Index)
+      If *Entry
+        AddElement(UncheckedFiles())
+        UncheckedFiles()\Path = *Entry\Path
+        UncheckedFiles()\OriginalPath = *Entry\OriginalPath
+      EndIf
+    EndIf
+  Next
   ClearGadgetItems(GitHub_ChangedFilesGadget)
   ClearList(GitHub_ChangedFiles())
   GitHub_FileListError$ = ""
@@ -572,6 +584,14 @@ Procedure GitHub_RefreshChangedFiles()
     EndIf
     AddGadgetItem(GitHub_ChangedFilesGadget, -1, GitHub_ChangedFiles()\Status + #LF$ + Display$)
     SetGadgetItemData(GitHub_ChangedFilesGadget, Index, @GitHub_ChangedFiles())
+    SetGadgetItemState(GitHub_ChangedFilesGadget, Index, #PB_ListIcon_Checked)
+    ForEach UncheckedFiles()
+      If GitHub_ChangedFiles()\Path = UncheckedFiles()\Path And
+         GitHub_ChangedFiles()\OriginalPath = UncheckedFiles()\OriginalPath
+        SetGadgetItemState(GitHub_ChangedFilesGadget, Index, 0)
+        Break
+      EndIf
+    Next
     Index + 1
   Next
   If Index > 0
@@ -1213,8 +1233,9 @@ Procedure GitHub_OpenManager()
   GitHub_CommitButton = ButtonGadget(#PB_Any, 632, 338, 116, 30, Language("GitHub", "CommitButton"))
   TextGadget(#PB_Any, 12, 380, 250, 22, Language("GitHub", "ChangedFiles"))
   TextGadget(#PB_Any, 290, 380, 458, 22, Language("GitHub", "DiffPreview"))
-  GitHub_ChangedFilesGadget = ListIconGadget(#PB_Any, 12, 402, 266, 238, Language("GitHub", "FileStatus"), 45, #PB_ListIcon_FullRowSelect | #PB_ListIcon_AlwaysShowSelection)
+  GitHub_ChangedFilesGadget = ListIconGadget(#PB_Any, 12, 402, 266, 238, Language("GitHub", "FileStatus"), 45, #PB_ListIcon_CheckBoxes | #PB_ListIcon_FullRowSelect | #PB_ListIcon_AlwaysShowSelection)
   AddGadgetColumn(GitHub_ChangedFilesGadget, 1, Language("GitHub", "FilePath"), 210)
+  GadgetToolTip(GitHub_ChangedFilesGadget, Language("GitHub", "CommitSelectionHint"))
   GitHub_DiffGadget = EditorGadget(#PB_Any, 290, 402, 458, 238, #PB_Editor_ReadOnly | #PB_Editor_WordWrap)
   GadgetToolTip(GitHub_DiffGadget, Language("GitHub", "SavedFilesOnly"))
   GitHub_CloseButton = ButtonGadget(#PB_Any, 658, 650, 90, 28, Language("GitHub", "CloseButton"))
@@ -1506,7 +1527,8 @@ Procedure.i GitHub_DoSwitchBranch(*Output.String)
 EndProcedure
 
 Procedure.i GitHub_DoCommit(*Output.String)
-  Protected Message$, Details.String, Result, CurrentBranch$
+  Protected Message$, Details.String, Result, CurrentBranch$, PathArgs$, Index
+  Protected *Entry.GitHub_ChangedFile
 
   If GitHub_CheckRepository() = #False
     *Output\s = Language("GitHub", "RepositoryUnavailable")
@@ -1535,12 +1557,30 @@ Procedure.i GitHub_DoCommit(*Output.String)
     ProcedureReturn -4
   EndIf
 
-  Result = GitHub_RunGit("add --all", GitHub_RepoRoot$, *Output)
+  For Index = 0 To CountGadgetItems(GitHub_ChangedFilesGadget) - 1
+    If GetGadgetItemState(GitHub_ChangedFilesGadget, Index) & #PB_ListIcon_Checked
+      *Entry = GetGadgetItemData(GitHub_ChangedFilesGadget, Index)
+      If *Entry
+        PathArgs$ + " " + GitHub_Quote(*Entry\Path)
+        If *Entry\OriginalPath <> ""
+          PathArgs$ + " " + GitHub_Quote(*Entry\OriginalPath)
+        EndIf
+      EndIf
+    EndIf
+  Next
+
+  If PathArgs$ = ""
+    *Output\s = Language("GitHub", "NoFilesSelected")
+    ProcedureReturn -5
+  EndIf
+
+  Result = GitHub_RunGit("--literal-pathspecs add --all --" + PathArgs$, GitHub_RepoRoot$, *Output)
   If Result <> 0
     ProcedureReturn Result
   EndIf
 
-  Result = GitHub_RunGit("commit -m " + GitHub_Quote(Message$), GitHub_RepoRoot$, *Output)
+  Result = GitHub_RunGit("--literal-pathspecs commit --only -m " + GitHub_Quote(Message$) +
+                         " --" + PathArgs$, GitHub_RepoRoot$, *Output)
   If Result = 0
     SetGadgetText(GitHub_CommitMessageGadget, "")
     GitHub_RefreshStatus()
