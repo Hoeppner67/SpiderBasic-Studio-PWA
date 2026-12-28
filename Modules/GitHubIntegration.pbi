@@ -46,6 +46,16 @@ Global GitHub_CommitButton
 Global GitHub_FetchButton
 Global GitHub_PullButton
 Global GitHub_PushButton
+Global GitHub_FetchRecommendedButton
+Global GitHub_PullRecommendedButton
+Global GitHub_PushRecommendedButton
+Global GitHub_FetchedCommit$
+Global GitHub_FetchedRoot$
+Global GitHub_FetchedRemote$
+Global GitHub_FetchedBranch$
+Global GitHub_Ahead
+Global GitHub_Behind
+Global GitHub_ComparisonError$
 Global GitHub_CloseButton
 Declare GitHub_UpdateToolbarState()
 Declare ToolBarEx_UpdateGitHubState()
@@ -481,6 +491,99 @@ Procedure.s GitHub_ActivityText()
   ProcedureReturn Text$
 EndProcedure
 
+Procedure GitHub_ResetFetchState()
+  GitHub_FetchedCommit$ = ""
+  GitHub_FetchedRoot$ = ""
+  GitHub_FetchedRemote$ = ""
+  GitHub_FetchedBranch$ = ""
+  GitHub_Ahead = 0
+  GitHub_Behind = 0
+  GitHub_ComparisonError$ = ""
+EndProcedure
+
+Procedure GitHub_UpdateComparison()
+  Protected Output.String, Result, Counts$, Ahead$, Behind$
+
+  GitHub_Ahead = 0
+  GitHub_Behind = 0
+  GitHub_ComparisonError$ = ""
+  If GitHub_FetchedCommit$ = ""
+    ProcedureReturn
+  EndIf
+  If GitHub_SyncEnabled = #False Or GitHub_RepoRoot$ <> GitHub_FetchedRoot$ Or
+     GitHub_Remote$ <> GitHub_FetchedRemote$ Or GitHub_Branch$ <> GitHub_FetchedBranch$
+    GitHub_ResetFetchState()
+    ProcedureReturn
+  EndIf
+
+  Result = GitHub_RunGit("rev-list --left-right --count HEAD..." + GitHub_FetchedCommit$, GitHub_RepoRoot$, @Output)
+  Counts$ = ReplaceString(Trim(Output\s), #TAB$, " ")
+  Ahead$ = StringField(Counts$, 1, " ")
+  Behind$ = StringField(Counts$, 2, " ")
+  If Result <> 0 Or Ahead$ = "" Or Behind$ = "" Or StringField(Counts$, 3, " ") <> ""
+    GitHub_ComparisonError$ = Trim(Output\s)
+    If GitHub_ComparisonError$ = "" : GitHub_ComparisonError$ = Language("GitHub", "GenericGitFailure") : EndIf
+    ProcedureReturn
+  EndIf
+  For Result = 1 To Len(Ahead$)
+    If Asc(Mid(Ahead$, Result, 1)) < '0' Or Asc(Mid(Ahead$, Result, 1)) > '9'
+      GitHub_ComparisonError$ = Counts$
+      ProcedureReturn
+    EndIf
+  Next
+  For Result = 1 To Len(Behind$)
+    If Asc(Mid(Behind$, Result, 1)) < '0' Or Asc(Mid(Behind$, Result, 1)) > '9'
+      GitHub_ComparisonError$ = Counts$
+      ProcedureReturn
+    EndIf
+  Next
+  GitHub_Ahead = Val(Ahead$)
+  GitHub_Behind = Val(Behind$)
+EndProcedure
+
+Procedure GitHub_ShowRecommendedButton(Button, Highlight, Recommended, Label$)
+  Protected Focused, Width, Height
+  If IsGadget(Button) = 0 Or IsGadget(Highlight) = 0 : ProcedureReturn : EndIf
+  Focused = GetActiveGadget()
+  HideGadget(Button, Recommended)
+  HideGadget(Highlight, Bool(Not Recommended))
+  If Recommended And Focused = Button
+    SetActiveGadget(Highlight)
+  ElseIf Not Recommended And Focused = Highlight
+    SetActiveGadget(Button)
+  EndIf
+  If Recommended And StartDrawing(CanvasOutput(Highlight))
+    Width = OutputWidth()
+    Height = OutputHeight()
+    Box(0, 0, Width, Height, RGB(25, 100, 45))
+    Box(1, 1, Width - 2, Height - 3, RGB(35, 145, 65))
+    DrawingMode(#PB_2DDrawing_Transparent)
+    DrawingFont(GetGadgetFont(Highlight))
+    DrawText((Width - TextWidth(Label$)) / 2, (Height - TextHeight(Label$)) / 2, Label$, RGB(255, 255, 255))
+    StopDrawing()
+  EndIf
+EndProcedure
+
+EnumerationBinary
+  #GitHub_RecommendFetch
+  #GitHub_RecommendPull
+  #GitHub_RecommendPush
+EndEnumeration
+
+Procedure.i GitHub_RecommendedActions()
+  Protected Actions, ComparisonReady
+  ComparisonReady = Bool(GitHub_SyncEnabled And GitHub_FetchedCommit$ <> "" And GitHub_ComparisonError$ = "")
+  If GitHub_RemoteValid And (GitHub_FetchedCommit$ = "" Or GitHub_ComparisonError$ <> "")
+    Actions | #GitHub_RecommendFetch
+  EndIf
+  If ComparisonReady And GitHub_Behind > 0 And GitHub_Ahead = 0
+    Actions | #GitHub_RecommendPull
+  ElseIf ComparisonReady And GitHub_Ahead > 0 And GitHub_Behind = 0
+    Actions | #GitHub_RecommendPush
+  EndIf
+  ProcedureReturn Actions
+EndProcedure
+
 Procedure GitHub_CloseManager()
   If GitHub_ManagerWindow And IsWindow(GitHub_ManagerWindow)
     CloseWindow(GitHub_ManagerWindow)
@@ -504,14 +607,23 @@ Procedure GitHub_CloseManager()
   GitHub_FetchButton = 0
   GitHub_PullButton = 0
   GitHub_PushButton = 0
+  GitHub_FetchRecommendedButton = 0
+  GitHub_PullRecommendedButton = 0
+  GitHub_PushRecommendedButton = 0
   GitHub_CloseButton = 0
+  GitHub_ResetFetchState()
 EndProcedure
 
 Procedure GitHub_UpdateManagerControls()
+  Protected Actions, FetchNeeded, PullNeeded, PushNeeded
   If GitHub_ManagerWindow = 0 Or IsWindow(GitHub_ManagerWindow) = 0
     ProcedureReturn
   EndIf
 
+  Actions = GitHub_RecommendedActions()
+  FetchNeeded = Bool(Actions & #GitHub_RecommendFetch)
+  PullNeeded = Bool(Actions & #GitHub_RecommendPull)
+  PushNeeded = Bool(Actions & #GitHub_RecommendPush)
   DisableGadget(GitHub_InitButton, GitHub_RepositoryValid)
   DisableGadget(GitHub_SaveButton, Bool(GitHub_GitExe$ = ""))
   DisableGadget(GitHub_RemoveButton, Bool(GitHub_Remote$ = "" And GitHub_AssociationDisabled))
@@ -519,14 +631,18 @@ Procedure GitHub_UpdateManagerControls()
   DisableGadget(GitHub_RefreshButton, Bool(GitHub_RepositoryValid = #False))
   DisableGadget(GitHub_CommitButton, Bool(GitHub_RepositoryValid = #False))
   DisableGadget(GitHub_FetchButton, Bool(GitHub_RemoteValid = #False))
-  DisableGadget(GitHub_PullButton, Bool(GitHub_SyncEnabled = #False))
-  DisableGadget(GitHub_PushButton, Bool(GitHub_SyncEnabled = #False))
+  DisableGadget(GitHub_PullButton, Bool(Not PullNeeded))
+  DisableGadget(GitHub_PushButton, Bool(Not PushNeeded))
+  GitHub_ShowRecommendedButton(GitHub_FetchButton, GitHub_FetchRecommendedButton, FetchNeeded, Language("GitHub", "FetchButton"))
+  GitHub_ShowRecommendedButton(GitHub_PullButton, GitHub_PullRecommendedButton, PullNeeded, Language("GitHub", "PullButton"))
+  GitHub_ShowRecommendedButton(GitHub_PushButton, GitHub_PushRecommendedButton, PushNeeded, Language("GitHub", "PushButton"))
 EndProcedure
 
 Procedure GitHub_RefreshStatus()
   Protected Output.String, Details$, Result
 
   GitHub_UpdateToolbarState()
+  GitHub_UpdateComparison()
 
   If GitHub_RepositoryValid
     Result = GitHub_RunGit("status --short --branch", GitHub_RepoRoot$, @Output)
@@ -574,8 +690,18 @@ Procedure GitHub_RefreshStatus()
     GitHub_ManagerStatus(Language("GitHub", "InvalidBranch"), #True)
   ElseIf GitHub_ActiveBranch$ <> GitHub_Branch$
     GitHub_ManagerStatus(Language("GitHub", "BranchMismatchStatus"), #True)
+  ElseIf GitHub_ComparisonError$ <> ""
+    GitHub_ManagerStatus(LanguagePattern("GitHub", "ComparisonFailed", "%OUTPUT%", GitHub_ComparisonError$), #True)
+  ElseIf GitHub_FetchedCommit$ <> "" And GitHub_Ahead > 0 And GitHub_Behind > 0
+    GitHub_ManagerStatus(Language("GitHub", "BranchesDiverged"), #True)
+  ElseIf GitHub_SyncEnabled And GitHub_FetchedCommit$ = ""
+    GitHub_ManagerStatus(Language("GitHub", "FetchRequired"))
+  ElseIf GitHub_SyncEnabled And GitHub_Behind > 0
+    GitHub_ManagerStatus(Language("GitHub", "PullRequired"))
+  ElseIf GitHub_SyncEnabled And GitHub_Ahead > 0
+    GitHub_ManagerStatus(Language("GitHub", "PushRequired"))
   ElseIf GitHub_SyncEnabled
-    GitHub_ManagerStatus(Language("GitHub", "SyncStatusReady"))
+    GitHub_ManagerStatus(Language("GitHub", "BranchesCurrent"))
   Else
     GitHub_ManagerStatus(Language("GitHub", "RemoteMismatch"), #True)
   EndIf
@@ -627,6 +753,7 @@ EndProcedure
 Procedure GitHub_ProjectLoad(*Main, Filename$)
   Protected *Section, *Repository, Output.String, Result, HasSavedBranch, HasSavedAssociation
 
+  GitHub_ResetFetchState()
   GitHub_ProjectFile$ = Filename$
   GitHub_ProjectDir$ = GitHub_NormalizePath(GetPathPart(Filename$))
   GitHub_RepoRoot$ = GitHub_ProjectDir$
@@ -871,6 +998,9 @@ Procedure GitHub_OpenManager()
   GitHub_FetchButton = ButtonGadget(#PB_Any, 556, 296, 58, 30, Language("GitHub", "FetchButton"))
   GitHub_PullButton = ButtonGadget(#PB_Any, 620, 296, 58, 30, Language("GitHub", "PullButton"))
   GitHub_PushButton = ButtonGadget(#PB_Any, 684, 296, 64, 30, Language("GitHub", "PushButton"))
+  GitHub_FetchRecommendedButton = CanvasGadget(#PB_Any, 556, 296, 58, 30, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
+  GitHub_PullRecommendedButton = CanvasGadget(#PB_Any, 620, 296, 58, 30, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
+  GitHub_PushRecommendedButton = CanvasGadget(#PB_Any, 684, 296, 64, 30, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
 
   TextGadget(#PB_Any, 12, 342, 108, 22, Language("GitHub", "CommitMessageLabel"))
   GitHub_CommitMessageGadget = StringGadget(#PB_Any, 126, 338, 496, 26, "")
@@ -1207,6 +1337,8 @@ Procedure.i GitHub_DoCommit(*Output.String)
 EndProcedure
 
 Procedure.i GitHub_DoFetch(*Output.String)
+  Protected Result, Commit.String
+  GitHub_ResetFetchState()
   If GitHub_Remote$ = "" Or GitHub_Branch$ = "" Or GitHub_CheckRepository() = #False
     *Output\s = Language("GitHub", "AssociationOrRepositoryUnavailable")
     ProcedureReturn -1
@@ -1214,7 +1346,19 @@ Procedure.i GitHub_DoFetch(*Output.String)
   If GitHub_OriginMatches(*Output) = #False
     ProcedureReturn -2
   EndIf
-  ProcedureReturn GitHub_RunGit("fetch --prune origin " + GitHub_Quote(GitHub_Branch$), GitHub_RepoRoot$, *Output)
+  Result = GitHub_RunGit("fetch --prune origin " + GitHub_Quote(GitHub_Branch$), GitHub_RepoRoot$, *Output)
+  If Result = 0
+    Result = GitHub_RunGit("rev-parse --verify " + GitHub_Quote("FETCH_HEAD^{commit}"), GitHub_RepoRoot$, @Commit)
+    If Result <> 0
+      *Output\s + #NewLine + LanguagePattern("GitHub", "ComparisonFailed", "%OUTPUT%", Trim(Commit\s))
+      ProcedureReturn Result
+    EndIf
+    GitHub_FetchedCommit$ = Trim(Commit\s)
+    GitHub_FetchedRoot$ = GitHub_RepoRoot$
+    GitHub_FetchedRemote$ = GitHub_Remote$
+    GitHub_FetchedBranch$ = GitHub_Branch$
+  EndIf
+  ProcedureReturn Result
 EndProcedure
 
 ; Pull only into the associated branch with saved files and a clean worktree.
@@ -1287,6 +1431,7 @@ Procedure GitHub_ManagerAction(Action$)
       Result = GitHub_DoPull(@Output)
     Case "Push"
       Result = GitHub_DoPush(@Output)
+      GitHub_ResetFetchState()
   EndSelect
 
   ActionName$ = Language("GitHub", Action$)
@@ -1308,10 +1453,11 @@ Procedure GitHub_ManagerAction(Action$)
 
   GitHub_RecordActivity(ActionName$, Result, Output\s)
   GitHub_RefreshStatus()
-  If Result = 0
+  If Result = 0 And GitHub_ComparisonError$ = "" And
+     Not (GitHub_FetchedCommit$ <> "" And GitHub_Ahead > 0 And GitHub_Behind > 0)
     GitHub_ManagerStatus(ReplaceString(LanguagePattern("GitHub", "ActionSuccessStatus", "%ACTION%", ActionName$),
                                        "%OUTPUT%", Trim(Output\s)))
-  Else
+  ElseIf Result <> 0
     GitHub_ManagerStatus(ReplaceString(LanguagePattern("GitHub", "ActionFailureStatus", "%ACTION%", ActionName$),
                                        "%OUTPUT%", Trim(Output\s)), #True)
   EndIf
@@ -1380,6 +1526,7 @@ Procedure GitHub_Synchronize()
   EndIf
 
   Result = GitHub_DoPush(@Output)
+  GitHub_ResetFetchState()
   GitHub_RecordActivity(Language("GitHub", "Push"), Result, Output\s)
   If Result <> 0
     GitHub_LastSync$ = FormatDate("%yyyy-%mm-%dd %hh:%ii:%ss", Date()) + Language("GitHub", "LastPushFailed")
@@ -1474,6 +1621,18 @@ Procedure.i GitHub_HandleEvent(EventID)
       ProcedureReturn #True
 
     Case #PB_Event_Gadget
+      If (EventGadget() = GitHub_FetchRecommendedButton Or EventGadget() = GitHub_PullRecommendedButton Or
+          EventGadget() = GitHub_PushRecommendedButton) And
+         (EventType() = #PB_EventType_LeftClick Or
+          (EventType() = #PB_EventType_KeyDown And (GetGadgetAttribute(EventGadget(), #PB_Canvas_Key) = #PB_Shortcut_Return Or
+                                                    GetGadgetAttribute(EventGadget(), #PB_Canvas_Key) = #PB_Shortcut_Space)))
+        Select EventGadget()
+          Case GitHub_FetchRecommendedButton : GitHub_ManagerAction("Fetch")
+          Case GitHub_PullRecommendedButton : GitHub_ManagerAction("Pull")
+          Case GitHub_PushRecommendedButton : GitHub_ManagerAction("Push")
+        EndSelect
+        ProcedureReturn #True
+      EndIf
       Select EventGadget()
         Case GitHub_RemoteGadget
           If EventType() = #PB_EventType_Change
