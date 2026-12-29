@@ -31,6 +31,7 @@ Global ChatGPT_SelectionGadget = -1
 Global ChatGPT_FileGadget = -1
 Global ChatGPT_ProcedureGadget = -1
 Global ChatGPT_PromptsLabelGadget = -1
+Global ChatGPT_PromptsFont = -1
 Global ChatGPT_PromptModeGadget = -1
 Global ChatGPT_DiagnosticGadget = -1
 Global ChatGPT_DiagnosticButton = -1
@@ -353,7 +354,11 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ChatGPT_OpenBrowserGadget = ChatGPT_CreateButton(#IMAGE_WebView_OpenBrowser, 25, "...")
 
   ; Prompt context actions; no automatic upload to the provider.
-  ChatGPT_PromptsLabelGadget = TextGadget(#PB_Any, 4, 33, 58, 25, "Prompts:")
+  ChatGPT_PromptsLabelGadget = TextGadget(#PB_Any, 4, 33, 58, 25, "Prompts:", #PB_Text_VerticalCenter)
+  ChatGPT_PromptsFont = LoadFont(#PB_Any, "Segoe UI", 10, #PB_Font_Bold)
+  If ChatGPT_PromptsLabelGadget > 0 And ChatGPT_PromptsFont > 0
+    SetGadgetFont(ChatGPT_PromptsLabelGadget, FontID(ChatGPT_PromptsFont))
+  EndIf
   ChatGPT_SelectionGadget = ButtonGadget(#PB_Any, 66, 33, 94, 25, Language("ChatGPT", "Selection"))
   ChatGPT_FileGadget = ButtonGadget(#PB_Any, 164, 33, 94, 25, Language("ChatGPT", "CurrentFile"))
   ChatGPT_ProcedureGadget = ButtonGadget(#PB_Any, 262, 33, 94, 25, Language("ChatGPT", "Procedure"))
@@ -426,6 +431,8 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
   ChatGPT_FileGadget = -1
   ChatGPT_ProcedureGadget = -1
   ChatGPT_PromptsLabelGadget = -1
+  If ChatGPT_PromptsFont > 0 And IsFont(ChatGPT_PromptsFont) : FreeFont(ChatGPT_PromptsFont) : EndIf
+  ChatGPT_PromptsFont = -1
   ChatGPT_PromptModeGadget = -1
   ChatGPT_DiagnosticGadget = -1
   ChatGPT_DiagnosticButton = -1
