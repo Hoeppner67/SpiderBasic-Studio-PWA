@@ -264,10 +264,16 @@ EndProcedure
 
 
 
+XIncludeFile "WebViewReset.pbi"
+
 Procedure WebView_CreateFunction(*Entry.ToolsPanelEntry)
   
   StringGadget(#GADGET_WebView_Url, 4, 4, 0, 25, "", #PB_String_ReadOnly)
   ButtonImageGadget(#GADGET_WebView_OpenBrowser, 0, 4, 25, 25, ImageID(#IMAGE_WebView_OpenBrowser))
+  CompilerIf #CompileWindows
+    ButtonGadget(#GADGET_WebView_Reset, 0, 4, 56, 25, Language("ToolsPanel", "WebViewReset"))
+    DisableGadget(#GADGET_WebView_Reset, WebViewResetPending)
+  CompilerEndIf
   
   If WebViewGadget(#GADGET_WebView_WebView, 0, 33, 0, 0, #PB_WebView_Debug)
     BindWebViewCallback(#GADGET_WebView_WebView, "spiderDebug", @WebView_Callback())
@@ -291,7 +297,15 @@ Procedure WebView_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   Protected UrlWidth, WebViewHeight
   
   If IsGadget(#GADGET_WebView_Url)
-    UrlWidth = PanelWidth - 35
+    CompilerIf #CompileWindows
+      If PanelWidth >= 94
+        UrlWidth = PanelWidth - 94
+      Else
+        UrlWidth = PanelWidth - 35
+      EndIf
+    CompilerElse
+      UrlWidth = PanelWidth - 35
+    CompilerEndIf
     If UrlWidth < 0 : UrlWidth = 0 : EndIf
     ResizeGadget(#GADGET_WebView_Url, #PB_Ignore, #PB_Ignore, UrlWidth, #PB_Ignore)
   EndIf
@@ -299,6 +313,16 @@ Procedure WebView_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   If IsGadget(#GADGET_WebView_OpenBrowser)
     ResizeGadget(#GADGET_WebView_OpenBrowser, PanelWidth - 27, #PB_Ignore, #PB_Ignore, #PB_Ignore)
   EndIf
+  CompilerIf #CompileWindows
+    If IsGadget(#GADGET_WebView_Reset)
+      If PanelWidth >= 94
+        HideGadget(#GADGET_WebView_Reset, #False)
+        ResizeGadget(#GADGET_WebView_Reset, PanelWidth - 86, #PB_Ignore, #PB_Ignore, #PB_Ignore)
+      Else
+        HideGadget(#GADGET_WebView_Reset, #True)
+      EndIf
+    EndIf
+  CompilerEndIf
   
   If IsGadget(#GADGET_WebView_WebView)
     If PanelWidth < 0 : PanelWidth = 0 : EndIf
@@ -310,6 +334,10 @@ EndProcedure
 
 Procedure WebView_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
   Select EventGadgetID
+    CompilerIf #CompileWindows
+      Case #GADGET_WebView_Reset
+        WebView_Reset()
+    CompilerEndIf
     Case #GADGET_WebView_OpenBrowser
       If IsGadget(#GADGET_WebView_Url)
         OpenSpiderWebBrowser(GetGadgetText(#GADGET_WebView_Url))

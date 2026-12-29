@@ -34,6 +34,9 @@ Check(Bool(Server1 > 0), "First instance starts")
 Port1 = sbWebServer::GetPort(Server1)
 URL1 = sbWebServer::GetURL(Server1)
 Check(Bool(Port1 >= 19080 And Port1 <= 19111 And URL1 = "http://127.0.0.1:" + Str(Port1) + "/"), "First instance reports its actual port and URL")
+Check(Bool(sbWebServer::OriginForURL(URL1 + "test.html") = Left(URL1, Len(URL1) - 1)), "Active server origin is accepted")
+Check(Bool(sbWebServer::OriginForURL("https://127.0.0.1:" + Str(Port1) + "/") = ""), "Different scheme is rejected")
+Check(Bool(sbWebServer::OriginForURL("http://127.0.0.1:" + Str(Port1) + ".example/") = ""), "Lookalike host is rejected")
 
 Server2 = sbWebServer::Start(Root, 0)
 Check(Bool(Server2 > 0 And Server2 <> Server1), "Second instance starts with a distinct ID")
@@ -46,6 +49,7 @@ Check(Bool(sbWebServer::Start(Root, Port1) = 0), "Occupied explicit port is reje
 Check(Bool(sbWebServer::IsRunning(Server1) And sbWebServer::IsRunning(Server2)), "Failed third start does not affect active instances")
 
 sbWebServer::Stop(Server1)
+Check(Bool(sbWebServer::OriginForURL(URL1 + "test.html") = ""), "Stopped server origin is rejected")
 Check(Bool(Not sbWebServer::IsRunning(Server1) And sbWebServer::GetPort(Server1) = 0), "Stopping first instance clears only its state")
 Check(Bool(sbWebServer::IsRunning(Server2) And sbWebServer::GetURL(Server2) = URL2), "Second instance remains available after first stop")
 

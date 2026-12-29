@@ -569,6 +569,11 @@ DataSection
   
   Data$ "WebViewShort", "WebView"
   Data$ "WebViewLong",  "WebView / PWA-Test"
+  Data$ "WebViewReset", "Reset"
+  Data$ "WebViewResetConfirm", "Reset browser data for %origin%? All applications using this address in the IDE WebView will lose their stored data and service workers. Cookies may also be shared with other ports. The IDE WebView's entire HTTP cache will be cleared. External browsers are not affected."
+  Data$ "WebViewResetUnavailable", "Reset is available only for a page served by the active internal web server."
+  Data$ "WebViewResetFailed", "Browser data reset failed: %error%"
+  Data$ "WebViewResetReloadFailed", "Browser data was cleared, but the page could not be reloaded. Please reload it manually."
   Data$ "ChatGPT",      "AI Assistant"
   Data$ "PwaTestLong",  "PWA-Test"
   Data$ "PwaTestOpen", "PWA-Datei öffnen"

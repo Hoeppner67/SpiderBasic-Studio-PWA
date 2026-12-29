@@ -9,6 +9,7 @@ DeclareModule sbWebServer
   Declare.i IsRunning(ServerID.i)
   Declare.i GetPort(ServerID.i)
   Declare.s GetURL(ServerID.i)
+  Declare.s OriginForURL(URL.s)
   Declare.s GetLastError(ServerID.i)
 EndDeclareModule
 
@@ -318,6 +319,19 @@ Module sbWebServer
     If FindMapElement(Servers(), Str(ServerID)) And Servers()\Server
       ProcedureReturn "http://127.0.0.1:" + Str(Servers()\ActivePort) + "/"
     EndIf
+    ProcedureReturn ""
+  EndProcedure
+
+  Procedure.s OriginForURL(URL.s)
+    Protected Base.s
+    ForEach Servers()
+      If Servers()\Server
+        Base = "http://127.0.0.1:" + Str(Servers()\ActivePort) + "/"
+        If Left(URL, Len(Base)) = Base
+          ProcedureReturn Left(Base, Len(Base) - 1)
+        EndIf
+      EndIf
+    Next
     ProcedureReturn ""
   EndProcedure
 

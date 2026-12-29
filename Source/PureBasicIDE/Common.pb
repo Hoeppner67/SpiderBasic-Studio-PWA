@@ -215,6 +215,7 @@ Runtime Enumeration 1 ; 0 is reserved for uninitialized #PB_Any
     #GADGET_WebView_DiagCache
     #GADGET_WebView_DiagManifest
     #GADGET_WebView_WebView
+    #GADGET_WebView_Reset
   CompilerEndIf
   
   #GADGET_Build_Targets
