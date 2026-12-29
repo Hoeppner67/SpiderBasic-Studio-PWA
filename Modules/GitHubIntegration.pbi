@@ -38,6 +38,7 @@ Global GitHub_BranchGadget
 Global GitHub_StatusGadget
 Global GitHub_StatusDetailsGadget
 Global GitHub_ChangedFilesGadget
+Global GitHub_IgnoreButton
 Global GitHub_DiffGadget
 Global GitHub_FileListError$
 Global GitHub_CommitMessageGadget
@@ -514,6 +515,100 @@ Procedure.s GitHub_DisplayPath(Path$)
   ProcedureReturn ReplaceString(Path$, #LF$, "\n")
 EndProcedure
 
+Procedure.s GitHub_IgnorePattern(Path$)
+  Protected Index, Character$, Pattern$ = "/"
+  If Path$ = "" Or Left(Path$, 1) = "/" Or FindString(Path$, Chr(10)) Or
+     FindString(Path$, Chr(13)) Or FindString(Path$, "\")
+    ProcedureReturn ""
+  EndIf
+  For Index = 1 To Len(Path$)
+    Character$ = Mid(Path$, Index, 1)
+    If FindString("*?[] ", Character$)
+      Pattern$ + "\"
+    EndIf
+    Pattern$ + Character$
+  Next
+  ProcedureReturn Pattern$
+EndProcedure
+
+Declare FindSourceFile(FileName$)
+
+Procedure.i GitHub_AppendIgnore(Directory$, Path$, *Output.String)
+  Protected Pattern$, File$, File, Length.q, LastByte, PreviousByte, Byte, Prefix$, Text$, NewLine$ = #LF$
+  Pattern$ = GitHub_IgnorePattern(Path$)
+  If Pattern$ = ""
+    *Output\s = Language("GitHub", "IgnoreInvalidPath")
+    ProcedureReturn #False
+  EndIf
+  File$ = Directory$ + #Separator + ".gitignore"
+  If FindSourceFile(File$)
+    *Output\s = Language("GitHub", "IgnoreCloseEditor")
+    ProcedureReturn #False
+  EndIf
+  CompilerIf #CompileWindows
+    If FileSize(File$) <> -1 And (GetFileAttributes_(File$) & #FILE_ATTRIBUTE_REPARSE_POINT)
+      *Output\s = Language("GitHub", "IgnoreWriteFailed")
+      ProcedureReturn #False
+    EndIf
+  CompilerEndIf
+  File = OpenFile(#PB_Any, File$, #PB_UTF8 | #PB_File_NoBuffering)
+  If File = 0
+    *Output\s = Language("GitHub", "IgnoreWriteFailed")
+    ProcedureReturn #False
+  EndIf
+  Length = Lof(File)
+  If Length >= 2
+    If (ReadByte(File) & $FF) = $FF And (ReadByte(File) & $FF) = $FE
+      CloseFile(File)
+      *Output\s = Language("GitHub", "IgnoreEncoding")
+      ProcedureReturn #False
+    EndIf
+    FileSeek(File, 0)
+    If (ReadByte(File) & $FF) = $FE And (ReadByte(File) & $FF) = $FF
+      CloseFile(File)
+      *Output\s = Language("GitHub", "IgnoreEncoding")
+      ProcedureReturn #False
+    EndIf
+  EndIf
+  FileSeek(File, 0)
+  If Length >= 3 And (ReadByte(File) & $FF) = $EF And (ReadByte(File) & $FF) = $BB And (ReadByte(File) & $FF) = $BF
+    FileSeek(File, 3)
+  Else
+    FileSeek(File, 0)
+  EndIf
+  While Eof(File) = 0
+    If ReadString(File, #PB_UTF8) = Pattern$
+      CloseFile(File)
+      *Output\s = ""
+      ProcedureReturn 2
+    EndIf
+  Wend
+  If Length > 0
+    FileSeek(File, 0)
+    While Loc(File) < Length
+      Byte = ReadByte(File) & $FF
+      If Byte = 10
+        If PreviousByte = 13 : NewLine$ = #CRLF$ : EndIf
+        Break
+      EndIf
+      PreviousByte = Byte
+    Wend
+    FileSeek(File, Length - 1)
+    LastByte = ReadByte(File) & $FF
+    If LastByte <> 10 : Prefix$ = NewLine$ : EndIf
+  EndIf
+  FileSeek(File, Length)
+  Text$ = Prefix$ + Pattern$ + NewLine$
+  If WriteString(File, Text$, #PB_UTF8) = 0
+    CloseFile(File)
+    *Output\s = Language("GitHub", "IgnoreWriteFailed")
+    ProcedureReturn #False
+  EndIf
+  CloseFile(File)
+  *Output\s = ""
+  ProcedureReturn #True
+EndProcedure
+
 Procedure.i GitHub_ParseChangedFiles(*Raw.GitHub_RawOutput)
   Protected Offset, Start, Record$, Original$
   ClearList(GitHub_ChangedFiles())
@@ -971,6 +1066,7 @@ Procedure GitHub_CloseManager()
   GitHub_StatusGadget = 0
   GitHub_StatusDetailsGadget = 0
   GitHub_ChangedFilesGadget = 0
+  GitHub_IgnoreButton = 0
   GitHub_DiffGadget = 0
   GitHub_FileListError$ = ""
   ClearList(GitHub_ChangedFiles())
@@ -1008,6 +1104,7 @@ Procedure GitHub_UpdateManagerControls()
   DisableGadget(GitHub_SwitchBranchButton, Bool(GitHub_RepositoryValid = #False))
   DisableGadget(GitHub_RefreshButton, Bool(GitHub_RepositoryValid = #False))
   DisableGadget(GitHub_CommitButton, Bool(GitHub_RepositoryValid = #False))
+  DisableGadget(GitHub_IgnoreButton, Bool(GitHub_RepositoryValid = #False))
   DisableGadget(GitHub_AccountGadget, Bool(GitHub_RepositoryValid = #False))
   DisableGadget(GitHub_AccountSaveButton, Bool(GitHub_RepositoryValid = #False))
   DisableGadget(GitHub_FetchButton, Bool(GitHub_RemoteValid = #False))
@@ -1389,7 +1486,8 @@ Procedure GitHub_OpenManager()
   GitHub_PullRecommendedButton = CanvasGadget(#PB_Any, 620, 314, 58, 30, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
   GitHub_PushRecommendedButton = CanvasGadget(#PB_Any, 684, 314, 64, 30, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
 
-  TextGadget(#PB_Any, 12, 356, 250, 22, Language("GitHub", "ChangedFiles"))
+  TextGadget(#PB_Any, 12, 356, 135, 22, Language("GitHub", "ChangedFiles"))
+  GitHub_IgnoreButton = ButtonGadget(#PB_Any, 148, 350, 130, 24, Language("GitHub", "IgnoreButton"))
   TextGadget(#PB_Any, 290, 356, 458, 22, Language("GitHub", "DiffPreview"))
   GitHub_ChangedFilesGadget = ListIconGadget(#PB_Any, 12, 378, 266, 230,  Language("GitHub", "FileStatus"), 45, #PB_ListIcon_CheckBoxes | #PB_ListIcon_FullRowSelect | #PB_ListIcon_AlwaysShowSelection)
   AddGadgetColumn(GitHub_ChangedFilesGadget, 1, Language("GitHub", "FilePath"), 210)
@@ -1404,6 +1502,47 @@ Procedure GitHub_OpenManager()
 
   GitHub_RefreshStatus()
   GitHub_LoadAccount()
+EndProcedure
+
+Procedure GitHub_IgnoreSelectedFile()
+  Protected Index, *Entry.GitHub_ChangedFile, Output.String, Result, AppendResult, Path$, Tracked
+  If GitHub_RepositoryValid = #False : ProcedureReturn : EndIf
+  Index = GetGadgetState(GitHub_ChangedFilesGadget)
+  If Index < 0
+    GitHub_ManagerStatus(Language("GitHub", "IgnoreSelectFile"), #True)
+    ProcedureReturn
+  EndIf
+  *Entry = GetGadgetItemData(GitHub_ChangedFilesGadget, Index)
+  If *Entry = 0
+    GitHub_ManagerStatus(Language("GitHub", "IgnoreSelectFile"), #True)
+    ProcedureReturn
+  EndIf
+  Path$ = *Entry\Path
+  Tracked = Bool(*Entry\Status <> "??")
+  If Tracked And MessageRequester(Language("GitHub", "Title"),
+                                  LanguagePattern("GitHub", "IgnoreTrackedConfirm", "%PATH%", GitHub_DisplayPath(Path$)),
+                                  #PB_MessageRequester_YesNo | #FLAG_Question) <> #PB_MessageRequester_Yes
+    ProcedureReturn
+  EndIf
+  AppendResult = GitHub_AppendIgnore(GitHub_RepoRoot$, Path$, @Output)
+  If AppendResult = #False
+    GitHub_ShowActionError(Language("GitHub", "Title"), Language("GitHub", "IgnoreButton"), Output\s)
+    ProcedureReturn
+  EndIf
+  Result = GitHub_RunGit("check-ignore --no-index -q -- " + GitHub_Quote(Path$), GitHub_RepoRoot$, @Output)
+  GitHub_RefreshStatus()
+  If Result = 0
+    If AppendResult = 2
+      GitHub_ManagerStatus(Language("GitHub", "IgnoreAlready"))
+    ElseIf Tracked
+      GitHub_ManagerStatus(Language("GitHub", "IgnoreTrackedAdded"))
+    Else
+      GitHub_ManagerStatus(Language("GitHub", "IgnoreAdded"))
+    EndIf
+  Else
+    If Result = 1 : Output\s = Language("GitHub", "IgnoreOverridden") : EndIf
+    GitHub_ShowActionError(Language("GitHub", "Title"), Language("GitHub", "IgnoreButton"), Output\s)
+  EndIf
 EndProcedure
 
 Procedure.i GitHub_SaveAssociation()
@@ -2077,6 +2216,8 @@ Procedure.i GitHub_HandleEvent(EventID)
           GitHub_OpenManagerFolder()
         Case GitHub_AccountSaveButton
           GitHub_SaveAccount()
+        Case GitHub_IgnoreButton
+          GitHub_IgnoreSelectedFile()
         Case GitHub_InitButton
           Result = GitHub_DoInitialize(@Output)
           If Result = #False And Trim(Output\s) = ""

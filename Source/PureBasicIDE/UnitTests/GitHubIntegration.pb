@@ -29,6 +29,30 @@ Procedure.i CreateGitHubTestRepository(Path$)
   ProcedureReturn #True
 EndProcedure
 
+ProcedureUnit GitHubIgnoreAddsLiteralRootRelativeRule()
+  Protected Path$, IgnoreFile$, File, Output.String, Content$
+  Path$ = UnitTestDirectory$ + "GitHubIgnore"
+  Assert(CreateGitHubTestRepository(Path$), "Could not create the ignore test repository.")
+  CreateDirectory(Path$ + #Separator + "folder")
+  IgnoreFile$ = Path$ + #Separator + ".gitignore"
+  File = CreateFile(#PB_Any, IgnoreFile$)
+  Assert(File <> 0)
+  Assert(WriteString(File, "# existing" + #CRLF$ + "other", #PB_UTF8))
+  CloseFile(File)
+  Assert(GitHub_AppendIgnore(Path$, "folder/[test] # file.txt", @Output), Output\s)
+  File = ReadFile(#PB_Any, IgnoreFile$)
+  Assert(File <> 0)
+  Content$ = ReadString(File, #PB_UTF8) + "|" + ReadString(File, #PB_UTF8) + "|" + ReadString(File, #PB_UTF8)
+  CloseFile(File)
+  AssertString(Content$, "# existing|other|/folder/\[test\]\ #\ file.txt")
+  Assert(GitHub_AppendIgnore(Path$, "folder/[test] # file.txt", @Output) = 2)
+  Assert(GitHub_RunGit("check-ignore --no-index -q -- " +
+                      GitHub_Quote("folder/[test] # file.txt"), Path$, @Output) = 0)
+  Assert(GitHub_RunGit("check-ignore --no-index -q -- " +
+                      GitHub_Quote("folder/t # file.txt"), Path$, @Output) = 1)
+  Assert(GitHub_AppendIgnore(Path$, "invalid" + #LF$ + "name", @Output) = #False)
+EndProcedureUnit
+
 ProcedureUnit GitHubRemoteValidationAcceptsCredentialFreeUrls()
   Assert(GitHub_RemoteIsSafe("https://github.com/owner/repository.git"))
   Assert(GitHub_RemoteIsSafe("ssh://git@github.com/owner/repository.git"))
