@@ -354,7 +354,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ChatGPT_OpenBrowserGadget = ChatGPT_CreateButton(#IMAGE_WebView_OpenBrowser, 25, "...")
 
   ; Prompt context actions; no automatic upload to the provider.
-  ChatGPT_PromptsLabelGadget = TextGadget(#PB_Any, 4, 33, 58, 25, "Prompts:", #PB_Text_VerticalCenter)
+  ChatGPT_PromptsLabelGadget = TextGadget(#PB_Any, 4, 36, 58, 19, "Prompts:")
   ChatGPT_PromptsFont = LoadFont(#PB_Any, "Segoe UI", 10, #PB_Font_Bold)
   If ChatGPT_PromptsLabelGadget > 0 And ChatGPT_PromptsFont > 0
     SetGadgetFont(ChatGPT_PromptsLabelGadget, FontID(ChatGPT_PromptsFont))
@@ -511,7 +511,7 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   ActionGadgets(1) = ChatGPT_FileGadget
   ActionGadgets(2) = ChatGPT_ProcedureGadget
   If ChatGPT_PromptsLabelGadget > 0 And IsGadget(ChatGPT_PromptsLabelGadget)
-    ResizeGadget(ChatGPT_PromptsLabelGadget, 4, FunctionY, 58, 25)
+    ResizeGadget(ChatGPT_PromptsLabelGadget, 4, FunctionY + 3, 58, 19)
   EndIf
   X = 66
   For Index = 0 To 2
