@@ -235,6 +235,11 @@ ProcedureUnit GitHubCommitIncludesOnlyCheckedFiles()
 
   SetGadgetItemState(GitHub_ChangedFilesGadget, SelectedIndex, #PB_ListIcon_Checked)
   SetGadgetItemState(GitHub_ChangedFilesGadget, NewFileIndex, #PB_ListIcon_Checked)
+  GitHub_RefreshChangedFiles()
+  Assert(GetGadgetItemState(GitHub_ChangedFilesGadget, SelectedIndex) & #PB_ListIcon_Checked,
+         "Refreshing changed files must preserve checked selections.")
+  Assert(GetGadgetItemData(GitHub_ChangedFilesGadget, SelectedIndex) <> 0,
+         "Refreshed entries must keep their file data for the diff preview.")
   Result = GitHub_DoCommit(@Output)
   Assert(Result = 0, Output\s)
   Assert(GitHub_RunGit("show HEAD:selected.txt", Path$, @Output) = 0, Output\s)
@@ -249,4 +254,31 @@ ProcedureUnit GitHubCommitIncludesOnlyCheckedFiles()
   CloseWindow(Window)
   GitHub_ChangedFilesGadget = 0
   GitHub_CommitMessageGadget = 0
+EndProcedureUnit
+
+ProcedureUnit GitHubDiffPreviewColorsAddedAndRemovedLines()
+  Protected Window, Gadget, Text$
+
+  Window = OpenWindow(#PB_Any, 0, 0, 320, 120, "", #PB_Window_Invisible)
+  Assert(Window <> 0, "A temporary test window could not be created.")
+  Gadget = ScintillaGadget(#PB_Any, 0, 0, 300, 100, #Null)
+  Assert(Gadget <> 0, "A temporary Scintilla gadget could not be created.")
+  GitHub_DiffGadget = Gadget
+  GitHub_ConfigureDiffPreview()
+
+  Text$ = "+++ b/file.txt" + #LF$ + "@@ -1 +1 @@" + #LF$ + "-removed" + #LF$ + "+added"
+  GitHub_SetDiffText(Text$)
+  ; A second update must replace the text although the preview is read-only.
+  GitHub_SetDiffText(Text$)
+  Assert(ScintillaSendMessage(Gadget, #SCI_GETLENGTH, 0, 0) = StringByteLength(Text$, #PB_UTF8),
+         "The preview must contain the complete diff.")
+  Assert(ScintillaSendMessage(Gadget, #SCI_GETSTYLEAT, 0, 0) = 0,
+         "Diff file headers must not be styled as added lines.")
+  Assert(ScintillaSendMessage(Gadget, #SCI_GETSTYLEAT, 27, 0) = #GitHub_DiffStyleRemoved,
+         "Removed lines must use the red diff style.")
+  Assert(ScintillaSendMessage(Gadget, #SCI_GETSTYLEAT, 36, 0) = #GitHub_DiffStyleAdded,
+         "Added lines must use the green diff style.")
+
+  CloseWindow(Window)
+  GitHub_DiffGadget = 0
 EndProcedureUnit

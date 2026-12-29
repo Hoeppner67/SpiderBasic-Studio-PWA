@@ -70,6 +70,8 @@ Structure GitHub_RawOutput
   Size.i
 EndStructure
 Global NewList GitHub_ChangedFiles.GitHub_ChangedFile()
+#GitHub_DiffStyleRemoved = 5
+#GitHub_DiffStyleAdded = 6
 Declare GitHub_UpdateToolbarState()
 Declare ToolBarEx_UpdateGitHubState()
 
@@ -534,15 +536,79 @@ Procedure.i GitHub_BuildDiffPreview(*Entry.GitHub_ChangedFile, *Output.String)
   ProcedureReturn #True
 EndProcedure
 
+Procedure GitHub_ConfigureDiffPreview()
+  Protected Background, AddedForeground, AddedBackground, RemovedForeground, RemovedBackground
+
+  Background = Colors(#COLOR_GlobalBackground)\DisplayValue
+  If Red(Background) + Green(Background) + Blue(Background) > 382
+    AddedForeground = RGB(0, 120, 0)
+    AddedBackground = RGB(230, 248, 230)
+    RemovedForeground = RGB(180, 0, 0)
+    RemovedBackground = RGB(255, 235, 235)
+  Else
+    AddedForeground = RGB(110, 220, 130)
+    AddedBackground = RGB(25, 65, 35)
+    RemovedForeground = RGB(255, 120, 120)
+    RemovedBackground = RGB(75, 35, 35)
+  EndIf
+
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_STYLESETFONT, #STYLE_DEFAULT, ToAscii(EditorFontName$))
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_STYLESETSIZE, #STYLE_DEFAULT, EditorFontSize)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_STYLESETBACK, #STYLE_DEFAULT, Background)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_STYLESETFORE, #STYLE_DEFAULT, Colors(#COLOR_NormalText)\DisplayValue)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_STYLECLEARALL, 0, 0)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_STYLESETFORE, #GitHub_DiffStyleAdded, AddedForeground)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_STYLESETBACK, #GitHub_DiffStyleAdded, AddedBackground)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_STYLESETEOLFILLED, #GitHub_DiffStyleAdded, #True)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_STYLESETFORE, #GitHub_DiffStyleRemoved, RemovedForeground)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_STYLESETBACK, #GitHub_DiffStyleRemoved, RemovedBackground)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_STYLESETEOLFILLED, #GitHub_DiffStyleRemoved, #True)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_SETWRAPMODE, 1, 0)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_SETREADONLY, 1, 0)
+EndProcedure
+
+; ScintillaGadget does not support SetGadgetText(): pass UTF-8 directly and style the lines here.
+Procedure GitHub_SetDiffText(Text$)
+  Protected *Buffer, Line, LineCount, Position, Character, Style, InHunk
+
+  *Buffer = UTF8(Text$)
+  If *Buffer = 0 : ProcedureReturn : EndIf
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_SETREADONLY, 0, 0)
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_SETTEXT, 0, *Buffer)
+  FreeMemory(*Buffer)
+
+  LineCount = ScintillaSendMessage(GitHub_DiffGadget, #SCI_GETLINECOUNT, 0, 0)
+  For Line = 0 To LineCount - 1
+    Position = ScintillaSendMessage(GitHub_DiffGadget, #SCI_POSITIONFROMLINE, Line, 0)
+    Character = ScintillaSendMessage(GitHub_DiffGadget, #SCI_GETCHARAT, Position, 0)
+    Style = 0
+    ; Only lines inside a hunk are changes; "+++" and "---" file headers precede the first "@@".
+    Select Character
+      Case '@'
+        InHunk = #True
+      Case 'd'
+        InHunk = #False
+      Case '+'
+        If InHunk : Style = #GitHub_DiffStyleAdded : EndIf
+      Case '-'
+        If InHunk : Style = #GitHub_DiffStyleRemoved : EndIf
+    EndSelect
+    ScintillaSendMessage(GitHub_DiffGadget, #SCI_STARTSTYLING, Position, $FF)
+    ScintillaSendMessage(GitHub_DiffGadget, #SCI_SETSTYLING,
+                         ScintillaSendMessage(GitHub_DiffGadget, #SCI_LINELENGTH, Line, 0), Style)
+  Next
+  ScintillaSendMessage(GitHub_DiffGadget, #SCI_SETREADONLY, 1, 0)
+EndProcedure
+
 Procedure GitHub_UpdateDiffPreview()
   Protected Item, *Entry.GitHub_ChangedFile, Output.String
   If IsGadget(GitHub_ChangedFilesGadget) = 0 Or IsGadget(GitHub_DiffGadget) = 0 : ProcedureReturn : EndIf
   Item = GetGadgetState(GitHub_ChangedFilesGadget)
-  If Item < 0 : SetGadgetText(GitHub_DiffGadget, "") : ProcedureReturn : EndIf
+  If Item < 0 : GitHub_SetDiffText("") : ProcedureReturn : EndIf
   *Entry = GetGadgetItemData(GitHub_ChangedFilesGadget, Item)
-  If *Entry = 0 : SetGadgetText(GitHub_DiffGadget, "") : ProcedureReturn : EndIf
+  If *Entry = 0 : GitHub_SetDiffText("") : ProcedureReturn : EndIf
   GitHub_BuildDiffPreview(*Entry, @Output)
-  SetGadgetText(GitHub_DiffGadget, Output\s)
+  GitHub_SetDiffText(Output\s)
 EndProcedure
 
 Procedure GitHub_RefreshChangedFiles()
@@ -563,7 +629,7 @@ Procedure GitHub_RefreshChangedFiles()
   ClearGadgetItems(GitHub_ChangedFilesGadget)
   ClearList(GitHub_ChangedFiles())
   GitHub_FileListError$ = ""
-  SetGadgetText(GitHub_DiffGadget, "")
+  GitHub_SetDiffText("")
   If GitHub_RepositoryValid = #False : ProcedureReturn : EndIf
   Result = GitHub_RunGitRaw("--no-optional-locks -c core.quotepath=false status --porcelain=v1 -z --untracked-files=all", @Raw, @Error)
   If Result = 0 And GitHub_ParseChangedFiles(@Raw) = #False
@@ -574,9 +640,10 @@ Procedure GitHub_RefreshChangedFiles()
   If Result <> 0
     If Trim(Error\s) = "" : Error\s = Language("GitHub", "GenericGitFailure") : EndIf
     GitHub_FileListError$ = LanguagePattern("GitHub", "StatusReadFailed", "%OUTPUT%", Trim(Error\s))
-    SetGadgetText(GitHub_DiffGadget, GitHub_FileListError$)
+    GitHub_SetDiffText(GitHub_FileListError$)
     ProcedureReturn
   EndIf
+  Index = 0
   ForEach GitHub_ChangedFiles()
     Display$ = GitHub_DisplayPath(GitHub_ChangedFiles()\Path)
     If GitHub_ChangedFiles()\OriginalPath <> ""
@@ -598,7 +665,7 @@ Procedure GitHub_RefreshChangedFiles()
     SetGadgetState(GitHub_ChangedFilesGadget, 0)
     GitHub_UpdateDiffPreview()
   Else
-    SetGadgetText(GitHub_DiffGadget, Language("GitHub", "WorkingTreeClean"))
+    GitHub_SetDiffText(Language("GitHub", "WorkingTreeClean"))
   EndIf
 EndProcedure
 
@@ -1182,7 +1249,7 @@ Procedure GitHub_OpenManager()
     GitHub_RepoRoot$ = GitHub_ProjectDir$
   EndIf
 
-  GitHub_ManagerWindow = OpenWindow(#PB_Any, 0, 0, 760, 690,
+  GitHub_ManagerWindow = OpenWindow(#PB_Any, 0, 0, 760, 694,
                                     LanguagePattern("GitHub", "WindowTitle", "%PROJECT%", ProjectName(ProjectFile$)),
                                     #PB_Window_SystemMenu | #PB_Window_ScreenCentered,
                                     WindowID(#WINDOW_Main))
@@ -1215,30 +1282,31 @@ Procedure GitHub_OpenManager()
   TextGadget(#PB_Any, 484, 114, 264, 22, Language("GitHub", "GitVersionLabel") + GitHub_GitVersion$)
 
   GitHub_StatusGadget = TextGadget(#PB_Any, 12, 146, 736, 22, "")
-  GitHub_StatusDetailsGadget = EditorGadget(#PB_Any, 12, 170, 736, 116, #PB_Editor_ReadOnly)
+  GitHub_StatusDetailsGadget = EditorGadget(#PB_Any, 12, 170, 736, 134, #PB_Editor_ReadOnly)
 
-  GitHub_InitButton = ButtonGadget(#PB_Any, 12, 296, 112, 30, Language("GitHub", "InitializeButton"))
-  GitHub_SaveButton = ButtonGadget(#PB_Any, 132, 296, 142, 30, Language("GitHub", "SaveAssociationButton"))
-  GitHub_RemoveButton = ButtonGadget(#PB_Any, 282, 296, 138, 30, Language("GitHub", "RemoveAssociationButton"))
-  GitHub_RefreshButton = ButtonGadget(#PB_Any, 428, 296, 120, 30, Language("GitHub", "RefreshStatusButton"))
-  GitHub_FetchButton = ButtonGadget(#PB_Any, 556, 296, 58, 30, Language("GitHub", "FetchButton"))
-  GitHub_PullButton = ButtonGadget(#PB_Any, 620, 296, 58, 30, Language("GitHub", "PullButton"))
-  GitHub_PushButton = ButtonGadget(#PB_Any, 684, 296, 64, 30, Language("GitHub", "PushButton"))
-  GitHub_FetchRecommendedButton = CanvasGadget(#PB_Any, 556, 296, 58, 30, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
-  GitHub_PullRecommendedButton = CanvasGadget(#PB_Any, 620, 296, 58, 30, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
-  GitHub_PushRecommendedButton = CanvasGadget(#PB_Any, 684, 296, 64, 30, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
+  GitHub_InitButton = ButtonGadget(#PB_Any, 12, 314, 112, 30, Language("GitHub", "InitializeButton"))
+  GitHub_SaveButton = ButtonGadget(#PB_Any, 132, 314, 142, 30, Language("GitHub", "SaveAssociationButton"))
+  GitHub_RemoveButton = ButtonGadget(#PB_Any, 282, 314, 138, 30, Language("GitHub", "RemoveAssociationButton"))
+  GitHub_RefreshButton = ButtonGadget(#PB_Any, 428, 314, 120, 30, Language("GitHub", "RefreshStatusButton"))
+  GitHub_FetchButton = ButtonGadget(#PB_Any, 556, 314, 58, 30, Language("GitHub", "FetchButton"))
+  GitHub_PullButton = ButtonGadget(#PB_Any, 620, 314, 58, 30, Language("GitHub", "PullButton"))
+  GitHub_PushButton = ButtonGadget(#PB_Any, 684, 314, 64, 30, Language("GitHub", "PushButton"))
+  GitHub_FetchRecommendedButton = CanvasGadget(#PB_Any, 556, 314, 58, 30, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
+  GitHub_PullRecommendedButton = CanvasGadget(#PB_Any, 620, 314, 58, 30, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
+  GitHub_PushRecommendedButton = CanvasGadget(#PB_Any, 684, 314, 64, 30, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
 
-  TextGadget(#PB_Any, 12, 342, 108, 22, Language("GitHub", "CommitMessageLabel"))
-  GitHub_CommitMessageGadget = StringGadget(#PB_Any, 126, 338, 496, 26, "")
-  GitHub_CommitButton = ButtonGadget(#PB_Any, 632, 338, 116, 30, Language("GitHub", "CommitButton"))
-  TextGadget(#PB_Any, 12, 380, 250, 22, Language("GitHub", "ChangedFiles"))
-  TextGadget(#PB_Any, 290, 380, 458, 22, Language("GitHub", "DiffPreview"))
-  GitHub_ChangedFilesGadget = ListIconGadget(#PB_Any, 12, 402, 266, 238, Language("GitHub", "FileStatus"), 45, #PB_ListIcon_CheckBoxes | #PB_ListIcon_FullRowSelect | #PB_ListIcon_AlwaysShowSelection)
+  TextGadget(#PB_Any, 12, 356, 250, 22, Language("GitHub", "ChangedFiles"))
+  TextGadget(#PB_Any, 290, 356, 458, 22, Language("GitHub", "DiffPreview"))
+  GitHub_ChangedFilesGadget = ListIconGadget(#PB_Any, 12, 378, 266, 230,  Language("GitHub", "FileStatus"), 45, #PB_ListIcon_CheckBoxes | #PB_ListIcon_FullRowSelect | #PB_ListIcon_AlwaysShowSelection)
   AddGadgetColumn(GitHub_ChangedFilesGadget, 1, Language("GitHub", "FilePath"), 210)
   GadgetToolTip(GitHub_ChangedFilesGadget, Language("GitHub", "CommitSelectionHint"))
-  GitHub_DiffGadget = EditorGadget(#PB_Any, 290, 402, 458, 238, #PB_Editor_ReadOnly | #PB_Editor_WordWrap)
+  GitHub_DiffGadget = ScintillaGadget(#PB_Any, 290, 378, 458, 230, #Null)
+  GitHub_ConfigureDiffPreview()
   GadgetToolTip(GitHub_DiffGadget, Language("GitHub", "SavedFilesOnly"))
-  GitHub_CloseButton = ButtonGadget(#PB_Any, 658, 650, 90, 28, Language("GitHub", "CloseButton"))
+  TextGadget(#PB_Any, 12, 622, 108, 22, Language("GitHub", "CommitMessageLabel"))
+  GitHub_CommitMessageGadget = StringGadget(#PB_Any, 126, 618, 496, 26, "")
+  GitHub_CommitButton = ButtonGadget(#PB_Any, 632, 616, 116, 30, Language("GitHub", "CommitButton"))
+  GitHub_CloseButton = ButtonGadget(#PB_Any, 658, 656, 90, 28, Language("GitHub", "CloseButton"))
 
   GitHub_RefreshStatus()
 EndProcedure
@@ -1676,6 +1744,15 @@ EndProcedure
 Procedure GitHub_ManagerAction(Action$)
   Protected Output.String, Result, ActionName$
 
+  ; Start each manual action with an empty log so its result stands out.
+  ClearList(GitHub_ActivityLog())
+  If GitHub_StatusDetailsGadget And IsGadget(GitHub_StatusDetailsGadget)
+    SetGadgetText(GitHub_StatusDetailsGadget, "")
+    CompilerIf #CompileWindows
+      UpdateWindow_(GadgetID(GitHub_StatusDetailsGadget))
+    CompilerEndIf
+  EndIf
+
   Select Action$
     Case "Fetch"
       Result = GitHub_DoFetch(@Output)
@@ -1712,6 +1789,11 @@ Procedure GitHub_ManagerAction(Action$)
   ElseIf Result <> 0
     GitHub_ManagerStatus(ReplaceString(LanguagePattern("GitHub", "ActionFailureStatus", "%ACTION%", ActionName$),
                                        "%OUTPUT%", Trim(Output\s)), #True)
+  EndIf
+
+  ; Git child processes may take the focus away from the IDE.
+  If GitHub_ManagerWindow And IsWindow(GitHub_ManagerWindow)
+    SetActiveWindow(GitHub_ManagerWindow)
   EndIf
 EndProcedure
 
