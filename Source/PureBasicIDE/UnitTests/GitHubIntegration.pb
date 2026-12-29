@@ -42,6 +42,33 @@ ProcedureUnit GitHubRemoteValidationRejectsCredentialsAndUrlDecorations()
   Assert(GitHub_RemoteIsSafe("https://github.com/owner/repository.git#fragment") = #False)
 EndProcedureUnit
 
+ProcedureUnit GitHubAccountPreferenceIsLocalAndCanBeCleared()
+  Protected Path$, OtherPath$, Output.String
+  Path$ = UnitTestDirectory$ + "GitHubAccountPreference"
+  OtherPath$ = UnitTestDirectory$ + "GitHubAccountOther"
+  Assert(CreateGitHubTestRepository(Path$), "Could not create the account test repository.")
+  Assert(CreateGitHubTestRepository(OtherPath$), "Could not create the second repository.")
+  Assert(GitHub_ReadAccount(Path$, @Output) = 0)
+  AssertString(Output\s, "")
+  Assert(GitHub_WriteAccount(Path$, "test-user", @Output) = 0, Output\s)
+  Assert(GitHub_RunGit("config --get-urlmatch credential.username https://github.com/owner/repo", Path$, @Output) = 0, Output\s)
+  AssertString(Output\s, "test-user")
+  Assert(GitHub_ReadAccount(OtherPath$, @Output) = 0)
+  AssertString(Output\s, "", "The other repository must not acquire the preference.")
+  Assert(GitHub_WriteAccount(Path$, "other-user", @Output) = 0, Output\s)
+  Assert(GitHub_WriteAccount(Path$, "bad account", @Output) <> 0, "Invalid account names must be rejected.")
+  Assert(GitHub_ReadAccount(Path$, @Output) = 0)
+  AssertString(Output\s, "other-user")
+  Assert(GitHub_WriteAccount(Path$, "", @Output) = 0, Output\s)
+  Assert(GitHub_ReadAccount(Path$, @Output) = 0)
+  AssertString(Output\s, "")
+  Assert(GitHub_WriteAccount(Path$, "", @Output) = 0, "Clearing an absent preference must succeed.")
+  Assert(GitHub_RunGit("config --local credential.https://github.com.username " + GitHub_Quote(""), Path$, @Output) = 0)
+  Assert(GitHub_WriteAccount(Path$, "", @Output) = 0, Output\s)
+  Assert(GitHub_RunGit("config --local --get credential.https://github.com.username", Path$, @Output) = 1,
+         "Clearing must remove even an explicitly empty local preference.")
+EndProcedureUnit
+
 ProcedureUnit GitHubActivityLogKeepsNewestResultsAndOutput()
   Protected Text$, i
 

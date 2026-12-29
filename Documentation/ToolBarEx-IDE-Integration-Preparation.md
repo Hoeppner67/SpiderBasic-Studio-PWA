@@ -56,5 +56,6 @@ Status: ToolBarEx replaces the native main IDE toolbar. Native toolbars in the F
 - Before pull, direct synchronization or branch switching, the manager offers to save modified IDE buffers; declining or any remaining unsaved buffer aborts the operation.
 - Replacing an existing, different `origin` requires explicit confirmation before the remote or project association is changed.
 - Authentication is delegated to Git Credential Manager or SSH; credentials are not stored in the project configuration. Git integration is available only on Windows, with toolbar actions disabled on unsupported platforms.
+- An optional GitHub account can be saved in the selected repository's local Git configuration as `credential.https://github.com.username`. This selects an HTTPS account for Git Credential Manager without storing a token; clearing the field removes the local preference, while inherited Git configuration can still apply. It does not affect SSH.
 - Automated test runs were not performed; the checklist is for the user's manual verification.
 

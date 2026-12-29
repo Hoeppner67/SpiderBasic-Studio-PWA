@@ -31,6 +31,8 @@ Global GitHub_Initialized
 Global GitHub_ManagerWindow
 Global GitHub_RootGadget
 Global GitHub_RepositoryGadget
+Global GitHub_AccountGadget
+Global GitHub_AccountSaveButton
 Global GitHub_RemoteGadget
 Global GitHub_BranchGadget
 Global GitHub_StatusGadget
@@ -398,6 +400,49 @@ Procedure.i GitHub_RunGit(Parameters$, Directory$, *Output.String)
   ProcedureReturn Result
 EndProcedure
 
+Procedure.i GitHub_AccountIsValid(Account$)
+  Protected Index, Code
+  If Account$ = "" : ProcedureReturn #True : EndIf
+  If Len(Account$) > 39 Or Left(Account$, 1) = "-" Or Right(Account$, 1) = "-" Or FindString(Account$, "--")
+    ProcedureReturn #False
+  EndIf
+  For Index = 1 To Len(Account$)
+    Code = Asc(Mid(Account$, Index, 1))
+    If Not ((Code >= 65 And Code <= 90) Or (Code >= 97 And Code <= 122) Or
+            (Code >= 48 And Code <= 57) Or Code = 45)
+      ProcedureReturn #False
+    EndIf
+  Next
+  ProcedureReturn #True
+EndProcedure
+
+Procedure.i GitHub_ReadAccount(Directory$, *Output.String)
+  Protected Result
+  Result = GitHub_RunGit("config --local --get credential.https://github.com.username", Directory$, *Output)
+  If Result = 1 And Trim(*Output\s) = ""
+    *Output\s = ""
+    ProcedureReturn 0
+  EndIf
+  ProcedureReturn Result
+EndProcedure
+
+Procedure.i GitHub_WriteAccount(Directory$, Account$, *Output.String)
+  Protected Result
+  If GitHub_AccountIsValid(Account$) = #False
+    *Output\s = Language("GitHub", "AccountInvalid")
+    ProcedureReturn -1
+  EndIf
+  If Account$ <> ""
+    ProcedureReturn GitHub_RunGit("config --local --replace-all credential.https://github.com.username " +
+                                  GitHub_Quote(Account$), Directory$, *Output)
+  EndIf
+  Result = GitHub_RunGit("config --local --unset-all credential.https://github.com.username", Directory$, *Output)
+  If Result = 5 And Trim(*Output\s) = ""
+    ProcedureReturn 0
+  EndIf
+  ProcedureReturn Result
+EndProcedure
+
 ; Git's NUL-delimited status output must be read as bytes, not text lines.
 Procedure.i GitHub_RunGitRaw(Parameters$, *Output.GitHub_RawOutput, *Error.String)
   Protected Program, Result, Available, Count, Line$, *Chunk, SizeLimit = 8 * 1024 * 1024
@@ -739,6 +784,47 @@ Procedure GitHub_ManagerStatus(Message$, IsError = #False)
   EndIf
 EndProcedure
 
+Procedure GitHub_LoadAccount()
+  Protected Output.String, Result
+  If IsGadget(GitHub_AccountGadget) = 0 : ProcedureReturn : EndIf
+  SetGadgetText(GitHub_AccountGadget, "")
+  If GitHub_RepositoryValid = #False : ProcedureReturn : EndIf
+  Result = GitHub_ReadAccount(GitHub_RepoRoot$, @Output)
+  If Result = 0
+    SetGadgetText(GitHub_AccountGadget, Trim(Output\s))
+  Else
+    If Trim(Output\s) = "" : Output\s = LanguagePattern("GitHub", "GitOperationFailedCode", "%CODE%", Str(Result)) : EndIf
+    GitHub_ManagerStatus(LanguagePattern("GitHub", "AccountReadFailed", "%OUTPUT%", Trim(Output\s)), #True)
+  EndIf
+EndProcedure
+
+Procedure GitHub_SaveAccount()
+  Protected Output.String, Result, Directory$, Account$
+  Directory$ = GitHub_NormalizePath(GetGadgetText(GitHub_RootGadget))
+  If GitHub_RepositoryValid = #False Or Directory$ = "" Or FileSize(Directory$) <> -2
+    GitHub_ManagerStatus(Language("GitHub", "AccountRepositoryRequired"), #True)
+    ProcedureReturn
+  EndIf
+  Result = GitHub_RunGit("rev-parse --show-toplevel", Directory$, @Output)
+  If Result <> 0 Or LCase(GitHub_NormalizePath(Output\s)) <> LCase(GitHub_NormalizePath(GitHub_RepoRoot$))
+    GitHub_ManagerStatus(Language("GitHub", "AccountRepositoryRequired"), #True)
+    ProcedureReturn
+  EndIf
+  Account$ = Trim(GetGadgetText(GitHub_AccountGadget))
+  If GitHub_AccountIsValid(Account$) = #False
+    GitHub_ManagerStatus(Language("GitHub", "AccountInvalid"), #True)
+    ProcedureReturn
+  EndIf
+  Result = GitHub_WriteAccount(GitHub_RepoRoot$, Account$, @Output)
+  If Result <> 0
+    If Trim(Output\s) = "" : Output\s = LanguagePattern("GitHub", "GitOperationFailedCode", "%CODE%", Str(Result)) : EndIf
+    GitHub_ManagerStatus(LanguagePattern("GitHub", "AccountSaveFailed", "%OUTPUT%", Trim(Output\s)), #True)
+  Else
+    SetGadgetText(GitHub_AccountGadget, Account$)
+    GitHub_ManagerStatus(Language("GitHub", "AccountSaved"))
+  EndIf
+EndProcedure
+
 Procedure GitHub_RecordActivity(Action$, Result, Output$)
   Protected Entry$
 
@@ -878,6 +964,8 @@ Procedure GitHub_CloseManager()
   GitHub_ManagerWindow = 0
   GitHub_RootGadget = 0
   GitHub_RepositoryGadget = 0
+  GitHub_AccountGadget = 0
+  GitHub_AccountSaveButton = 0
   GitHub_RemoteGadget = 0
   GitHub_BranchGadget = 0
   GitHub_StatusGadget = 0
@@ -920,6 +1008,8 @@ Procedure GitHub_UpdateManagerControls()
   DisableGadget(GitHub_SwitchBranchButton, Bool(GitHub_RepositoryValid = #False))
   DisableGadget(GitHub_RefreshButton, Bool(GitHub_RepositoryValid = #False))
   DisableGadget(GitHub_CommitButton, Bool(GitHub_RepositoryValid = #False))
+  DisableGadget(GitHub_AccountGadget, Bool(GitHub_RepositoryValid = #False))
+  DisableGadget(GitHub_AccountSaveButton, Bool(GitHub_RepositoryValid = #False))
   DisableGadget(GitHub_FetchButton, Bool(GitHub_RemoteValid = #False))
   DisableGadget(GitHub_PullButton, Bool(Not PullNeeded))
   DisableGadget(GitHub_PushButton, Bool(Not PushNeeded))
@@ -1264,6 +1354,10 @@ Procedure GitHub_OpenManager()
     SetGadgetText(GitHub_RepositoryGadget, GitHub_RepositoryName$)
   EndIf
   GadgetToolTip(GitHub_RepositoryGadget, "Repositoryname auf GitHub, ohne Benutzername oder URL." + #NewLine + "Beispiel: mein-projekt")
+  TextGadget(#PB_Any, 438, 12, 72, 22, Language("GitHub", "AccountLabel"))
+  GitHub_AccountGadget = StringGadget(#PB_Any, 510, 8, 151, 26, "")
+  GadgetToolTip(GitHub_AccountGadget, Language("GitHub", "AccountHint"))
+  GitHub_AccountSaveButton = ButtonGadget(#PB_Any, 669, 8, 79, 26, Language("GitHub", "AccountSaveButton"))
   TextGadget(#PB_Any, 12, 46, 108, 22, Language("GitHub", "LocalFolderLabel"))
   GitHub_RootGadget = StringGadget(#PB_Any, 126, 42, 540, 26, GitHub_RepoRoot$)
   GitHub_BrowseButton = ButtonGadget(#PB_Any, 674, 42, 74, 26, Language("GitHub", "BrowseButton"))
@@ -1309,6 +1403,7 @@ Procedure GitHub_OpenManager()
   GitHub_CloseButton = ButtonGadget(#PB_Any, 658, 656, 90, 28, Language("GitHub", "CloseButton"))
 
   GitHub_RefreshStatus()
+  GitHub_LoadAccount()
 EndProcedure
 
 Procedure.i GitHub_SaveAssociation()
@@ -1406,6 +1501,7 @@ Procedure.i GitHub_SaveAssociation()
     SetGadgetText(GitHub_RepositoryGadget, GitHub_RepositoryName$)
     SetGadgetText(GitHub_RootGadget, GitHub_RepoRoot$)
     GitHub_RefreshStatus()
+    GitHub_LoadAccount()
     GitHub_UpdateToolbarState()
     If RemoteFailure$ <> ""
       GitHub_ManagerStatus(RemoteFailure$, #True)
@@ -1936,6 +2032,7 @@ Procedure GitHub_OpenManagerFolder()
     EndIf
 
     GitHub_RefreshStatus()
+    GitHub_LoadAccount()
     If IsRepository = #False
       GitHub_ManagerStatus(Language("GitHub", "SelectedFolderNotRepository"), #True)
     EndIf
@@ -1978,6 +2075,8 @@ Procedure.i GitHub_HandleEvent(EventID)
           EndIf
         Case GitHub_BrowseButton
           GitHub_OpenManagerFolder()
+        Case GitHub_AccountSaveButton
+          GitHub_SaveAccount()
         Case GitHub_InitButton
           Result = GitHub_DoInitialize(@Output)
           If Result = #False And Trim(Output\s) = ""
@@ -1986,6 +2085,7 @@ Procedure.i GitHub_HandleEvent(EventID)
           GitHub_RecordActivity(Language("GitHub", "InitializeButton"), Bool(Result = #False), Output\s)
           GitHub_RefreshStatus()
           GitHub_ManagerStatus(Trim(Output\s), Bool(Result = #False))
+          If Result : GitHub_LoadAccount() : EndIf
         Case GitHub_SaveButton
           GitHub_SaveAssociation()
         Case GitHub_RemoveButton
