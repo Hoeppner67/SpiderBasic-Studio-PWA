@@ -30,6 +30,7 @@ Global ChatGPT_HomeGadget = -1
 Global ChatGPT_SelectionGadget = -1
 Global ChatGPT_FileGadget = -1
 Global ChatGPT_ProcedureGadget = -1
+Global ChatGPT_PromptsLabelGadget = -1
 Global ChatGPT_PromptModeGadget = -1
 Global ChatGPT_DiagnosticGadget = -1
 Global ChatGPT_DiagnosticButton = -1
@@ -354,7 +355,10 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ; Explicit source-context actions; no automatic upload to the provider.
   ChatGPT_SelectionGadget = ButtonGadget(#PB_Any, 4, 33, 94, 25, Language("ChatGPT", "Selection"))
   ChatGPT_FileGadget = ButtonGadget(#PB_Any, 102, 33, 94, 25, Language("ChatGPT", "CurrentFile"))
-  ChatGPT_ProcedureGadget = ButtonGadget(#PB_Any, 200, 33, 94, 25, Language("ChatGPT", "Procedure"))
+  ChatGPT_PromptsLabelGadget = TextGadget(#PB_Any, 4, 33, 58, 25, "Prompts:")
+  ChatGPT_SelectionGadget = ButtonGadget(#PB_Any, 66, 33, 94, 25, Language("ChatGPT", "Selection"))
+  ChatGPT_FileGadget = ButtonGadget(#PB_Any, 164, 33, 94, 25, Language("ChatGPT", "CurrentFile"))
+  ChatGPT_ProcedureGadget = ButtonGadget(#PB_Any, 262, 33, 94, 25, Language("ChatGPT", "Procedure"))
   ChatGPT_PromptModeGadget = ComboBoxGadget(#PB_Any, 4, 0, 180, 25)
   If ChatGPT_PromptModeGadget
     AddGadgetItem(ChatGPT_PromptModeGadget, -1, Language("ChatGPT", "ModeFixGitHub"))
@@ -423,6 +427,7 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
   ChatGPT_SelectionGadget = -1
   ChatGPT_FileGadget = -1
   ChatGPT_ProcedureGadget = -1
+  ChatGPT_PromptsLabelGadget = -1
   ChatGPT_PromptModeGadget = -1
   ChatGPT_DiagnosticGadget = -1
   ChatGPT_DiagnosticButton = -1
@@ -500,7 +505,10 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   ActionGadgets(0) = ChatGPT_SelectionGadget
   ActionGadgets(1) = ChatGPT_FileGadget
   ActionGadgets(2) = ChatGPT_ProcedureGadget
-  X = 4
+  If ChatGPT_PromptsLabelGadget > 0 And IsGadget(ChatGPT_PromptsLabelGadget)
+    ResizeGadget(ChatGPT_PromptsLabelGadget, 4, FunctionY, 58, 25)
+  EndIf
+  X = 66
   For Index = 0 To 2
     If ActionGadgets(Index) > 0 And IsGadget(ActionGadgets(Index))
       Width = ChatGPT_ControlWidth(ActionGadgets(Index), GetGadgetText(ActionGadgets(Index)), 94, 24)
