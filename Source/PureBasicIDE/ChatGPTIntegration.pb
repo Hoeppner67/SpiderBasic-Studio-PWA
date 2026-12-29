@@ -352,9 +352,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ; The four navigation buttons are positioned before the provider selector.
   ChatGPT_OpenBrowserGadget = ChatGPT_CreateButton(#IMAGE_WebView_OpenBrowser, 25, "...")
 
-  ; Explicit source-context actions; no automatic upload to the provider.
-  ChatGPT_SelectionGadget = ButtonGadget(#PB_Any, 4, 33, 94, 25, Language("ChatGPT", "Selection"))
-  ChatGPT_FileGadget = ButtonGadget(#PB_Any, 102, 33, 94, 25, Language("ChatGPT", "CurrentFile"))
+  ; Prompt context actions; no automatic upload to the provider.
   ChatGPT_PromptsLabelGadget = TextGadget(#PB_Any, 4, 33, 58, 25, "Prompts:")
   ChatGPT_SelectionGadget = ButtonGadget(#PB_Any, 66, 33, 94, 25, Language("ChatGPT", "Selection"))
   ChatGPT_FileGadget = ButtonGadget(#PB_Any, 164, 33, 94, 25, Language("ChatGPT", "CurrentFile"))
