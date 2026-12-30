@@ -110,7 +110,13 @@ Procedure ChatGPT_RecordCompilerError(ErrorText$, ErrorFile$)
   If *ActiveSource And ErrorFile$ <> "" And IsEqualFile(*ActiveSource\FileName$, ErrorFile$)
     ChatGPT_IDE_ReadSource(*ActiveSource, #False, @SourceData)
   EndIf
-  ChatGPT_CompilerError$ = "File: " + ErrorFile$ + #CRLF$ + Trim(ErrorText$)
+  ; Keep one English file header; the compiler message may already contain a German file line.
+  ChatGPT_CompilerError$ = Trim(ErrorText$)
+  ChatGPT_CompilerError$ = ReplaceString(ChatGPT_CompilerError$, "Datei: " + ErrorFile$ + #CRLF$, "")
+  ChatGPT_CompilerError$ = ReplaceString(ChatGPT_CompilerError$, "Datei: " + ErrorFile$ + #LF$, "")
+  ChatGPT_CompilerError$ = ReplaceString(ChatGPT_CompilerError$, "Zeile ", "Line ")
+  ChatGPT_CompilerError$ = ReplaceString(ChatGPT_CompilerError$, "Modul nicht gefunden:", "Module not found:")
+  ChatGPT_CompilerError$ = "File: " + ErrorFile$ + #CRLF$ + Trim(ChatGPT_CompilerError$)
   ChatGPT_CompilerPrompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_Debug, SourceData\s, ErrorText$, "Analyze this compiler error. If the supplied context is insufficient, state what is missing.")
   ChatGPT_CompilerFixPrompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_FixGitHub, SourceData\s, ErrorText$, "")
   ChatGPT_CompilerPromptVersion + 1
