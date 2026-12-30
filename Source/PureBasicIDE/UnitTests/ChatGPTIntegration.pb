@@ -15,6 +15,8 @@ ProcedureUnit ChatGPTCompilerErrorsPrepareAndClearPrompt()
   ChatGPT_DiagnosticGadget = StringGadget(#PB_Any, 0, 0, 200, 25, "")
   ChatGPT_DiagnosticButton = ButtonGadget(#PB_Any, 210, 0, 120, 25, "Analyze error")
   ChatGPT_DiagnosticAlertButton = CanvasGadget(#PB_Any, 210, 0, 120, 25, #PB_Canvas_Keyboard)
+  ChatGPT_ErrorGadget = ButtonGadget(#PB_Any, 0, 120, 72, 25, "Error")
+  ChatGPT_ErrorAlertGadget = CanvasGadget(#PB_Any, 0, 120, 72, 25, #PB_Canvas_Keyboard)
   Source\EditorGadget = Editor
   Source\Parser\Encoding = 1
   Source\FileName$ = UnitTestDirectory$ + "test.sb"
@@ -43,9 +45,16 @@ ProcedureUnit ChatGPTCompilerErrorsPrepareAndClearPrompt()
   StopDrawing()
   Assert(Pixel = RGB(180, 35, 35), "Compiler error button is not red")
   Assert(TopEdge = RGB(180, 35, 35) And BottomEdge = RGB(105, 20, 20), "Alert button does not have a raised lower edge")
+  Assert(ChatGPT_ErrorAlert, "Error button did not record the alert")
+  Assert(StartDrawing(CanvasOutput(ChatGPT_ErrorAlertGadget)))
+  Pixel = Point(5, 5)
+  StopDrawing()
+  Assert(Pixel = RGB(180, 35, 35), "Error button does not use the diagnostic alert color")
   CompilerIf #CompileWindows
     Assert(GetWindowLongPtr_(GadgetID(ChatGPT_DiagnosticButton), #GWL_STYLE) & #WS_VISIBLE = 0)
     Assert(GetWindowLongPtr_(GadgetID(ChatGPT_DiagnosticAlertButton), #GWL_STYLE) & #WS_VISIBLE)
+    Assert(GetWindowLongPtr_(GadgetID(ChatGPT_ErrorGadget), #GWL_STYLE) & #WS_VISIBLE = 0)
+    Assert(GetWindowLongPtr_(GadgetID(ChatGPT_ErrorAlertGadget), #GWL_STYLE) & #WS_VISIBLE)
   CompilerEndIf
   Version = ChatGPT_CompilerPromptVersion
   ChatGPT_FinishCompilerPrompt(Version, -1)
@@ -57,6 +66,7 @@ ProcedureUnit ChatGPTCompilerErrorsPrepareAndClearPrompt()
   Assert(ChatGPT_CompilerPrompt$ <> "", "An older dialog cleared a newer error")
   ChatGPT_FinishCompilerPrompt(ChatGPT_CompilerPromptVersion, 0)
   Assert(ChatGPT_CompilerPrompt$ = "", "Cancel did not clear the pending error")
+  Assert(ChatGPT_ErrorAlert = #False, "Clearing the diagnostic did not clear the error alert")
   CompilerIf #CompileWindows
     Assert(GetWindowLongPtr_(GadgetID(ChatGPT_DiagnosticButton), #GWL_STYLE) & #WS_VISIBLE)
     Assert(GetWindowLongPtr_(GadgetID(ChatGPT_DiagnosticAlertButton), #GWL_STYLE) & #WS_VISIBLE = 0)
@@ -68,6 +78,8 @@ ProcedureUnit ChatGPTCompilerErrorsPrepareAndClearPrompt()
   ChatGPT_DiagnosticGadget = -1
   ChatGPT_DiagnosticButton = -1
   ChatGPT_DiagnosticAlertButton = -1
+  ChatGPT_ErrorGadget = -1
+  ChatGPT_ErrorAlertGadget = -1
   ChatGPT_IsOpen = OldOpen
   CloseWindow(Window)
 EndProcedureUnit
@@ -126,6 +138,27 @@ ProcedureUnit ChatGPTInsertsIntoWebViewOffline()
     WaitWindowEvent(50)
   Wend
   Assert(ChatGPTTestWebReady And ChatGPTTestWebValue$ = "ready", "Offline WebView page did not load")
+  ChatGPT_RecordCompilerError("test compiler error", "test.sb")
+  Assert(ChatGPT_ErrorAlert)
+  PostEvent(#PB_Event_Gadget, Window, ChatGPT_ErrorAlertGadget, #PB_EventType_LeftClick)
+  Deadline = ElapsedMilliseconds() + 5000
+  Repeat
+    WaitWindowEvent(50)
+  Until EventGadget() = ChatGPT_ErrorAlertGadget Or ElapsedMilliseconds() >= Deadline
+  Assert(EventGadget() = ChatGPT_ErrorAlertGadget, "Error button event was not delivered")
+  ChatGPT_EventHandler(@Entry, ChatGPT_ErrorAlertGadget)
+  Assert(ChatGPT_ErrorAlert = #False, "Click did not restore the normal error button")
+  Assert(ChatGPT_InsertResult = 1, "The compiler error was not inserted")
+  Assert(ChatGPT_CompilerPrompt$ <> "", "Error click cleared the diagnostic prompt")
+  Assert(ChatGPT_CompilerError$ <> "", "Error click cleared the reusable compiler error")
+  CompilerIf #CompileWindows
+    Assert(GetWindowLongPtr_(GadgetID(ChatGPT_ErrorGadget), #GWL_STYLE) & #WS_VISIBLE)
+    Assert(GetWindowLongPtr_(GadgetID(ChatGPT_ErrorAlertGadget), #GWL_STYLE) & #WS_VISIBLE = 0)
+    Assert(GetWindowLongPtr_(GadgetID(ChatGPT_DiagnosticAlertButton), #GWL_STYLE) & #WS_VISIBLE)
+  CompilerEndIf
+  ChatGPT_RecordCompilerError("another compiler error", "test.sb")
+  Assert(ChatGPT_ErrorAlert, "A new error did not restore the alert")
+  WebViewExecuteScript(ChatGPT_WebView, "document.querySelector('textarea').value='beforeAFTER';")
   ChatGPT_InsertResult = 0
   ChatGPT_InsertRequest + 1
   ChatGPTTestWebReady = #False

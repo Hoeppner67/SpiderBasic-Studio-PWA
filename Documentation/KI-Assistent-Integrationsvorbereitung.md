@@ -44,6 +44,8 @@ Die Prompt-Auswahl beginnt standardmäßig mit **Fehler beheben + GitHub**. Der 
 
 Ist der KI-Assistent geöffnet, wird bei einem Compilerfehler automatisch ein Prompt mit der unveränderten Fehlermeldung ohne zusätzliche Diagnose-Markierungen sowie gegebenenfalls dem zugehörigen aktiven Quelltext vorbereitet. **Fehler analysieren** wird rot und öffnet dessen Vorschau: Im Modus **Fehler beheben + GitHub** fordert der Prompt eine Korrektur an, andernfalls wie bisher eine Analyse. Erst **Einfügen** überträgt ihn in das Eingabefeld; nach erfolgreichem Einfügen oder **Abbrechen** wird die Markierung zurückgesetzt. Ein neuer Compilerfehler ersetzt den zuvor vorbereiteten Prompt.
 
+Auch **Error** wird bei einem erfassten Compilerfehler rot. Ein Klick stellt seine ursprüngliche Farbe wieder her und versucht, die Fehlermeldung in den Chat einzufügen; die Markierung von **Fehler analysieren** bleibt dabei erhalten.
+
 ## Datenschutz und Sicherheit
 
 - Keine Zugangsdaten oder API-Schlüssel in der IDE speichern.

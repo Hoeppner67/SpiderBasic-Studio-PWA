@@ -31,6 +31,7 @@ Global ChatGPT_SelectionGadget = -1
 Global ChatGPT_FileGadget = -1
 Global ChatGPT_ProcedureGadget = -1
 Global ChatGPT_ErrorGadget = -1
+Global ChatGPT_ErrorAlertGadget = -1
 Global ChatGPT_PromptsLabelGadget = -1
 Global ChatGPT_PromptsFont = -1
 Global ChatGPT_PromptModeGadget = -1
@@ -47,34 +48,42 @@ Global ChatGPT_CompilerPrompt$
 Global ChatGPT_CompilerError$
 Global ChatGPT_CompilerFixPrompt$
 Global ChatGPT_CompilerPromptVersion = 0
+Global ChatGPT_ErrorAlert = #False
 
 Declare.s ChatGPT_InsertScript(Prompt$, Request.i)
 
-Procedure ChatGPT_DrawDiagnosticButton()
-  Protected IsAlert, Focused, Label$ = Language("ChatGPT", "AnalyzeError"), Width, Height
-  If ChatGPT_DiagnosticButton > 0 And IsGadget(ChatGPT_DiagnosticButton) And
-     ChatGPT_DiagnosticAlertButton > 0 And IsGadget(ChatGPT_DiagnosticAlertButton)
-    IsAlert = Bool(ChatGPT_CompilerPrompt$ <> "")
+Procedure ChatGPT_DrawAlertButton(Button, AlertButton, Label$, IsAlert)
+  Protected Focused, Width, Height
+  If Button > 0 And IsGadget(Button) And AlertButton > 0 And IsGadget(AlertButton)
     Focused = GetActiveGadget()
-    HideGadget(ChatGPT_DiagnosticButton, IsAlert)
-    HideGadget(ChatGPT_DiagnosticAlertButton, Bool(Not IsAlert))
-    If IsAlert And Focused = ChatGPT_DiagnosticButton
-      SetActiveGadget(ChatGPT_DiagnosticAlertButton)
-    ElseIf IsAlert = #False And Focused = ChatGPT_DiagnosticAlertButton
-      SetActiveGadget(ChatGPT_DiagnosticButton)
+    HideGadget(Button, IsAlert)
+    HideGadget(AlertButton, Bool(Not IsAlert))
+    If IsAlert And Focused = Button
+      SetActiveGadget(AlertButton)
+    ElseIf IsAlert = #False And Focused = AlertButton
+      SetActiveGadget(Button)
     EndIf
-    If StartDrawing(CanvasOutput(ChatGPT_DiagnosticAlertButton))
+    If StartDrawing(CanvasOutput(AlertButton))
       Width = OutputWidth()
       Height = OutputHeight()
       Box(0, 0, Width, Height, ToolsPanelBackColor)
       RoundBox(0, 0, Width, Height, DesktopScaledX(3), DesktopScaledY(3), RGB(105, 20, 20))
       RoundBox(1, 1, Width - 2, Height - 3, DesktopScaledX(3), DesktopScaledY(3), RGB(180, 35, 35))
       DrawingMode(#PB_2DDrawing_Transparent)
-      DrawingFont(GetGadgetFont(ChatGPT_DiagnosticAlertButton))
+      DrawingFont(GetGadgetFont(AlertButton))
       DrawText((Width - TextWidth(Label$)) / 2, (Height - TextHeight(Label$)) / 2, Label$, RGB(255, 255, 255))
       StopDrawing()
     EndIf
   EndIf
+EndProcedure
+
+Procedure ChatGPT_DrawDiagnosticButton()
+  ChatGPT_DrawAlertButton(ChatGPT_DiagnosticButton, ChatGPT_DiagnosticAlertButton,
+                          Language("ChatGPT", "AnalyzeError"), Bool(ChatGPT_CompilerPrompt$ <> ""))
+EndProcedure
+
+Procedure ChatGPT_DrawErrorButton()
+  ChatGPT_DrawAlertButton(ChatGPT_ErrorGadget, ChatGPT_ErrorAlertGadget, "Error", ChatGPT_ErrorAlert)
 EndProcedure
 
 ; Insert plain compiler diagnostic text at the current cursor in the provider chat.
@@ -120,10 +129,12 @@ Procedure ChatGPT_RecordCompilerError(ErrorText$, ErrorFile$)
   ChatGPT_CompilerPrompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_Debug, SourceData\s, ErrorText$, "Analyze this compiler error. If the supplied context is insufficient, state what is missing.")
   ChatGPT_CompilerFixPrompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_FixGitHub, SourceData\s, ErrorText$, "")
   ChatGPT_CompilerPromptVersion + 1
+  ChatGPT_ErrorAlert = #True
   If ChatGPT_DiagnosticGadget > 0 And IsGadget(ChatGPT_DiagnosticGadget)
     SetGadgetText(ChatGPT_DiagnosticGadget, ReplaceString(ReplaceString(ErrorText$, #CR$, " "), #LF$, " "))
   EndIf
   ChatGPT_DrawDiagnosticButton()
+  ChatGPT_DrawErrorButton()
 EndProcedure
 
 ; Do not clear a newer error if it arrived while the prompt dialog was open.
@@ -132,7 +143,9 @@ Procedure ChatGPT_FinishCompilerPrompt(Version, DialogResult)
     ChatGPT_CompilerPrompt$ = ""
     ChatGPT_CompilerFixPrompt$ = ""
     ChatGPT_CompilerError$ = ""
+    ChatGPT_ErrorAlert = #False
     ChatGPT_DrawDiagnosticButton()
+    ChatGPT_DrawErrorButton()
   EndIf
 EndProcedure
 
@@ -399,6 +412,8 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ChatGPT_FileGadget = ButtonGadget(#PB_Any, 164, 33, 94, 25, Language("ChatGPT", "CurrentFile"))
   ChatGPT_ProcedureGadget = ButtonGadget(#PB_Any, 262, 33, 94, 25, Language("ChatGPT", "Procedure"))
   ChatGPT_ErrorGadget = ButtonGadget(#PB_Any, 0, 33, 72, 25, "Error")
+  ChatGPT_ErrorAlertGadget = CanvasGadget(#PB_Any, 0, 33, 72, 25, #PB_Canvas_Keyboard | #PB_Canvas_DrawFocus)
+  ChatGPT_DrawErrorButton()
   ChatGPT_PromptModeGadget = ComboBoxGadget(#PB_Any, 4, 0, 180, 25)
   If ChatGPT_PromptModeGadget
     AddGadgetItem(ChatGPT_PromptModeGadget, -1, Language("ChatGPT", "ModeFixGitHub"))
@@ -419,6 +434,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   If ChatGPT_FileGadget : GadgetToolTip(ChatGPT_FileGadget, Language("ChatGPT", "CurrentFileTip")) : EndIf
   If ChatGPT_ProcedureGadget : GadgetToolTip(ChatGPT_ProcedureGadget, Language("ChatGPT", "ProcedureTip")) : EndIf
   If ChatGPT_ErrorGadget : GadgetToolTip(ChatGPT_ErrorGadget, "Insert the latest compiler error into the chat input") : EndIf
+  If ChatGPT_ErrorAlertGadget : GadgetToolTip(ChatGPT_ErrorAlertGadget, "Insert the latest compiler error into the chat input") : EndIf
   If ChatGPT_DiagnosticGadget : GadgetToolTip(ChatGPT_DiagnosticGadget, Language("ChatGPT", "DiagnosticTip")) : EndIf
   If ChatGPT_DiagnosticButton : GadgetToolTip(ChatGPT_DiagnosticButton, Language("ChatGPT", "AnalyzeErrorTip")) : EndIf
   If ChatGPT_DiagnosticAlertButton : GadgetToolTip(ChatGPT_DiagnosticAlertButton, Language("ChatGPT", "AnalyzeErrorTip")) : EndIf
@@ -469,6 +485,8 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
   ChatGPT_FileGadget = -1
   ChatGPT_ProcedureGadget = -1
   ChatGPT_ErrorGadget = -1
+  ChatGPT_ErrorAlertGadget = -1
+  ChatGPT_ErrorAlert = #False
   ChatGPT_PromptsLabelGadget = -1
   If ChatGPT_PromptsFont > 0 And IsFont(ChatGPT_PromptsFont) : FreeFont(ChatGPT_PromptsFont) : EndIf
   ChatGPT_PromptsFont = -1
@@ -479,6 +497,7 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
   ChatGPT_IsOpen = #False
   ChatGPT_CompilerPrompt$ = ""
   ChatGPT_CompilerFixPrompt$ = ""
+  ChatGPT_CompilerError$ = ""
 
 EndProcedure
 
@@ -567,6 +586,10 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   Next
   If ChatGPT_ErrorGadget > 0 And IsGadget(ChatGPT_ErrorGadget)
     ResizeGadget(ChatGPT_ErrorGadget, Max(4, PanelWidth - 76), FunctionY, 72, 25)
+  EndIf
+  If ChatGPT_ErrorAlertGadget > 0 And IsGadget(ChatGPT_ErrorAlertGadget)
+    ResizeGadget(ChatGPT_ErrorAlertGadget, Max(4, PanelWidth - 76), FunctionY, 72, 25)
+    ChatGPT_DrawErrorButton()
   EndIf
   WebViewY = FunctionY + 29
 
@@ -658,6 +681,13 @@ Procedure ChatGPT_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
     ChatGPT_CopyProcedureContext()
   ElseIf ChatGPT_ErrorGadget > 0 And EventGadgetID = ChatGPT_ErrorGadget
     ChatGPT_InsertCompilerError()
+  ElseIf ChatGPT_ErrorAlertGadget > 0 And EventGadgetID = ChatGPT_ErrorAlertGadget
+    If EventType() = #PB_EventType_LeftClick Or
+       (EventType() = #PB_EventType_KeyDown And (GetGadgetAttribute(ChatGPT_ErrorAlertGadget, #PB_Canvas_Key) = #PB_Shortcut_Return Or GetGadgetAttribute(ChatGPT_ErrorAlertGadget, #PB_Canvas_Key) = #PB_Shortcut_Space))
+      ChatGPT_ErrorAlert = #False
+      ChatGPT_DrawErrorButton()
+      ChatGPT_InsertCompilerError()
+    EndIf
   ElseIf ChatGPT_DiagnosticButton > 0 And EventGadgetID = ChatGPT_DiagnosticButton
     ChatGPT_CopyDiagnosticContext()
   ElseIf ChatGPT_DiagnosticAlertButton > 0 And EventGadgetID = ChatGPT_DiagnosticAlertButton

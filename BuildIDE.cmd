@@ -30,7 +30,7 @@ if not "%BUILD_RESULT%"=="0" goto build_failed
 REM Copy only the freshly built IDE executable into the Portable runtime.
 set "BUILD_EXE=%BUILD_ROOT%\x64\SpiderBasic.exe"
 set "PORTABLE_DIR=%SCRIPT_DIR%Portable"
-set "PORTABLE_EXE=%PORTABLE_DIR%\SpiderBasic.exe"
+set "PORTABLE_EXE=%PORTABLE_DIR%\sbStudioPWA.exe"
 
 if not exist "%BUILD_EXE%" (
   echo ERROR: Build reported success, but the executable is missing: "%BUILD_EXE%"
@@ -45,7 +45,7 @@ if not exist "%PORTABLE_DIR%\" (
 
 REM Stage the new executable first. The existing Portable EXE remains intact
 REM if staging fails or Windows cannot replace a running executable.
-set "STAGED_EXE=%PORTABLE_DIR%\\SpiderBasic.exe.new"
+set "STAGED_EXE=%PORTABLE_DIR%\sbStudioPWA.exe.new"
 if exist "%STAGED_EXE%" del /Q "%STAGED_EXE%"
 copy /Y "%BUILD_EXE%" "%STAGED_EXE%" >nul
 if errorlevel 1 (
@@ -65,14 +65,14 @@ if errorlevel 1 (
 
 move /Y "%STAGED_EXE%" "%PORTABLE_EXE%" >nul
 if errorlevel 1 (
-  echo ERROR: Could not replace Portable\\SpiderBasic.exe. Close the IDE and retry.
+  echo ERROR: Could not replace Portable\sbStudioPWA.exe. Close the IDE and retry.
   if exist "%STAGED_EXE%" del /Q "%STAGED_EXE%"
   set "BUILD_RESULT=1"
   goto build_finished
 )
 
 echo.
-echo Portable executable updated and verified: "%PORTABLE_EXE%"
+echo sbStudioPWA executable updated and verified: "%PORTABLE_EXE%"
 goto build_finished
 
 :build_failed
