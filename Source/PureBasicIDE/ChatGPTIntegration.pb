@@ -30,6 +30,7 @@ Global ChatGPT_HomeGadget = -1
 Global ChatGPT_SelectionGadget = -1
 Global ChatGPT_FileGadget = -1
 Global ChatGPT_ProcedureGadget = -1
+Global ChatGPT_ErrorGadget = -1
 Global ChatGPT_PromptsLabelGadget = -1
 Global ChatGPT_PromptsFont = -1
 Global ChatGPT_PromptModeGadget = -1
@@ -43,6 +44,7 @@ Global ChatGPT_IsOpen = #False
 Global ChatGPT_InsertResult = 0
 Global ChatGPT_InsertRequest = 0
 Global ChatGPT_CompilerPrompt$
+Global ChatGPT_CompilerError$
 Global ChatGPT_CompilerFixPrompt$
 Global ChatGPT_CompilerPromptVersion = 0
 
@@ -73,6 +75,30 @@ Procedure ChatGPT_DrawDiagnosticButton()
   EndIf
 EndProcedure
 
+; Insert plain compiler diagnostic text at the current cursor in the provider chat.
+Procedure.i ChatGPT_InsertCompilerError()
+  Protected Script$, Started.q
+  If ChatGPT_CompilerError$ = ""
+    MessageRequester(Language("ChatGPT", "Title"), "No compiler error is available.", #FLAG_Info)
+    ProcedureReturn #False
+  EndIf
+  If ChatGPT_WebView < 0 Or IsGadget(ChatGPT_WebView) = 0
+    MessageRequester(Language("ChatGPT", "Title"), Language("ChatGPT", "WebViewUnavailable"), #FLAG_Warning)
+    ProcedureReturn #False
+  EndIf
+  ChatGPT_InsertRequest + 1
+  Script$ = ChatGPT_InsertScript(ChatGPT_CompilerError$, ChatGPT_InsertRequest)
+  If Script$ = "" : ProcedureReturn #False : EndIf
+  ChatGPT_InsertResult = 0
+  WebViewExecuteScript(ChatGPT_WebView, Script$)
+  Started = ElapsedMilliseconds()
+  Repeat
+    WindowEvent()
+    Delay(10)
+  Until ChatGPT_InsertResult <> 0 Or ElapsedMilliseconds() - Started > 5000
+  ProcedureReturn Bool(ChatGPT_InsertResult = 1)
+EndProcedure
+
 ; Capture errors only while the assistant is open and attach matching source.
 Procedure ChatGPT_RecordCompilerError(ErrorText$, ErrorFile$)
   Protected SourceData.String
@@ -82,6 +108,7 @@ Procedure ChatGPT_RecordCompilerError(ErrorText$, ErrorFile$)
   If *ActiveSource And ErrorFile$ <> "" And IsEqualFile(*ActiveSource\FileName$, ErrorFile$)
     ChatGPT_IDE_ReadSource(*ActiveSource, #False, @SourceData)
   EndIf
+  ChatGPT_CompilerError$ = "File: " + ErrorFile$ + #CRLF$ + Trim(ErrorText$)
   ChatGPT_CompilerPrompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_Debug, SourceData\s, ErrorText$, "Analyze this compiler error. If the supplied context is insufficient, state what is missing.")
   ChatGPT_CompilerFixPrompt$ = ChatGPT_IDE_BuildPrompt(#CHATGPT_Prompt_FixGitHub, SourceData\s, ErrorText$, "")
   ChatGPT_CompilerPromptVersion + 1
@@ -96,6 +123,7 @@ Procedure ChatGPT_FinishCompilerPrompt(Version, DialogResult)
   If DialogResult >= 0 And Version = ChatGPT_CompilerPromptVersion
     ChatGPT_CompilerPrompt$ = ""
     ChatGPT_CompilerFixPrompt$ = ""
+    ChatGPT_CompilerError$ = ""
     ChatGPT_DrawDiagnosticButton()
   EndIf
 EndProcedure
@@ -362,6 +390,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ChatGPT_SelectionGadget = ButtonGadget(#PB_Any, 66, 33, 94, 25, Language("ChatGPT", "Selection"))
   ChatGPT_FileGadget = ButtonGadget(#PB_Any, 164, 33, 94, 25, Language("ChatGPT", "CurrentFile"))
   ChatGPT_ProcedureGadget = ButtonGadget(#PB_Any, 262, 33, 94, 25, Language("ChatGPT", "Procedure"))
+  ChatGPT_ErrorGadget = ButtonGadget(#PB_Any, 0, 33, 72, 25, "Error")
   ChatGPT_PromptModeGadget = ComboBoxGadget(#PB_Any, 4, 0, 180, 25)
   If ChatGPT_PromptModeGadget
     AddGadgetItem(ChatGPT_PromptModeGadget, -1, Language("ChatGPT", "ModeFixGitHub"))
@@ -381,6 +410,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   If ChatGPT_SelectionGadget : GadgetToolTip(ChatGPT_SelectionGadget, Language("ChatGPT", "SelectionTip")) : EndIf
   If ChatGPT_FileGadget : GadgetToolTip(ChatGPT_FileGadget, Language("ChatGPT", "CurrentFileTip")) : EndIf
   If ChatGPT_ProcedureGadget : GadgetToolTip(ChatGPT_ProcedureGadget, Language("ChatGPT", "ProcedureTip")) : EndIf
+  If ChatGPT_ErrorGadget : GadgetToolTip(ChatGPT_ErrorGadget, "Insert the latest compiler error into the chat input") : EndIf
   If ChatGPT_DiagnosticGadget : GadgetToolTip(ChatGPT_DiagnosticGadget, Language("ChatGPT", "DiagnosticTip")) : EndIf
   If ChatGPT_DiagnosticButton : GadgetToolTip(ChatGPT_DiagnosticButton, Language("ChatGPT", "AnalyzeErrorTip")) : EndIf
   If ChatGPT_DiagnosticAlertButton : GadgetToolTip(ChatGPT_DiagnosticAlertButton, Language("ChatGPT", "AnalyzeErrorTip")) : EndIf
@@ -430,6 +460,7 @@ Procedure ChatGPT_DestroyFunction(*Entry.ToolsPanelEntry)
   ChatGPT_SelectionGadget = -1
   ChatGPT_FileGadget = -1
   ChatGPT_ProcedureGadget = -1
+  ChatGPT_ErrorGadget = -1
   ChatGPT_PromptsLabelGadget = -1
   If ChatGPT_PromptsFont > 0 And IsFont(ChatGPT_PromptsFont) : FreeFont(ChatGPT_PromptsFont) : EndIf
   ChatGPT_PromptsFont = -1
@@ -526,6 +557,9 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
       X + Width + 4
     EndIf
   Next
+  If ChatGPT_ErrorGadget > 0 And IsGadget(ChatGPT_ErrorGadget)
+    ResizeGadget(ChatGPT_ErrorGadget, Max(4, PanelWidth - 76), FunctionY, 72, 25)
+  EndIf
   WebViewY = FunctionY + 29
 
   ModeWidth = 180
@@ -614,6 +648,8 @@ Procedure ChatGPT_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
     EndIf
   ElseIf ChatGPT_ProcedureGadget > 0 And EventGadgetID = ChatGPT_ProcedureGadget
     ChatGPT_CopyProcedureContext()
+  ElseIf ChatGPT_ErrorGadget > 0 And EventGadgetID = ChatGPT_ErrorGadget
+    ChatGPT_InsertCompilerError()
   ElseIf ChatGPT_DiagnosticButton > 0 And EventGadgetID = ChatGPT_DiagnosticButton
     ChatGPT_CopyDiagnosticContext()
   ElseIf ChatGPT_DiagnosticAlertButton > 0 And EventGadgetID = ChatGPT_DiagnosticAlertButton
