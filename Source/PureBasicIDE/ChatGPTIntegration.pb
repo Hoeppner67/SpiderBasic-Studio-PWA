@@ -48,6 +48,8 @@ Global ChatGPT_CompilerError$
 Global ChatGPT_CompilerFixPrompt$
 Global ChatGPT_CompilerPromptVersion = 0
 
+Declare.s ChatGPT_InsertScript(Prompt$, Request.i)
+
 Procedure ChatGPT_DrawDiagnosticButton()
   Protected IsAlert, Focused, Label$ = Language("ChatGPT", "AnalyzeError"), Width, Height
   If ChatGPT_DiagnosticButton > 0 And IsGadget(ChatGPT_DiagnosticButton) And
