@@ -23,6 +23,8 @@ EndEnumeration
 
 Global ChatGPT_WebView = -1
 Global ChatGPT_ProviderGadget = -1
+Global ChatGPT_SettingsGadget = -1
+Global ChatGPT_OpenWebUIURL$ = ""
 Global ChatGPT_OpenBrowserGadget = -1
 Global ChatGPT_BackGadget = -1
 Global ChatGPT_ForwardGadget = -1
@@ -157,11 +159,29 @@ Procedure.s ChatGPT_ProviderURL(Provider.i)
     Case #CHATGPT_Gemini   : ProcedureReturn "https://gemini.google.com/"
     Case #CHATGPT_DeepSeek : ProcedureReturn "https://chat.deepseek.com/"
     Case #CHATGPT_Qwen     : ProcedureReturn "https://chat.qwen.ai/"
-    Case #CHATGPT_OpenWebUI : ProcedureReturn "http://192.168.0.12:3000/"
+    Case #CHATGPT_OpenWebUI : ProcedureReturn ChatGPT_OpenWebUIURL$
   EndSelect
   ProcedureReturn "https://chatgpt.com/"
 EndProcedure
 
+
+Procedure ChatGPT_ConfigureOpenWebUI()
+  Protected Address$
+  Address$ = InputRequester("Open WebUI Settings", "Open WebUI server URL:", ChatGPT_OpenWebUIURL$)
+  If Address$ = "" : ProcedureReturn : EndIf
+  Address$ = Trim(Address$)
+  If FindString(Address$, "http://") <> 1 And FindString(Address$, "https://") <> 1
+    MessageRequester("Open WebUI Settings", "Please enter a URL starting with http:// or https://.", #FLAG_Warning)
+    ProcedureReturn
+  EndIf
+  ChatGPT_OpenWebUIURL$ = Address$
+  If ChatGPT_ProviderGadget > 0 And IsGadget(ChatGPT_ProviderGadget)
+    If CountGadgetItems(ChatGPT_ProviderGadget) = 5
+      AddGadgetItem(ChatGPT_ProviderGadget, -1, "Open WebUI")
+    EndIf
+  EndIf
+  MessageRequester("Open WebUI Settings", "The address is configured for this session. Persistent settings storage will be added after the IDE preferences location is confirmed.", #FLAG_Info)
+EndProcedure
 
 Procedure ChatGPT_SelectProvider(Provider.i)
   If Provider < #CHATGPT_ChatGPT Or Provider > #CHATGPT_OpenWebUI
@@ -391,6 +411,8 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ChatGPT_ForwardGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Forward, 27, ">")
   ChatGPT_ReloadGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Reload, 27, "R")
 
+  ChatGPT_SettingsGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Settings, 25, "⚙")
+
   ChatGPT_ProviderGadget = ComboBoxGadget(#PB_Any, 4, 4, 210, 25)
   If ChatGPT_ProviderGadget
     AddGadgetItem(ChatGPT_ProviderGadget, -1, "ChatGPT")
@@ -398,7 +420,12 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
     AddGadgetItem(ChatGPT_ProviderGadget, -1, "Google Gemini")
     AddGadgetItem(ChatGPT_ProviderGadget, -1, "DeepSeek")
     AddGadgetItem(ChatGPT_ProviderGadget, -1, "Qwen")
-    AddGadgetItem(ChatGPT_ProviderGadget, -1, "Open WebUI")
+    If ChatGPT_OpenWebUIURL$ <> ""
+      AddGadgetItem(ChatGPT_ProviderGadget, -1, "Open WebUI")
+    EndIf
+    If ChatGPT_SelectedProvider = #CHATGPT_OpenWebUI And ChatGPT_OpenWebUIURL$ = ""
+      ChatGPT_SelectedProvider = #CHATGPT_ChatGPT
+    EndIf
     SetGadgetState(ChatGPT_ProviderGadget, ChatGPT_SelectedProvider)
   EndIf
 
@@ -447,6 +474,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   If ChatGPT_ReloadGadget : GadgetToolTip(ChatGPT_ReloadGadget, Language("ChatGPT", "Reload")) : EndIf
   If ChatGPT_HomeGadget : GadgetToolTip(ChatGPT_HomeGadget, Language("ChatGPT", "Home")) : EndIf
   If ChatGPT_OpenBrowserGadget : GadgetToolTip(ChatGPT_OpenBrowserGadget, Language("ChatGPT", "OpenBrowser")) : EndIf
+  If ChatGPT_SettingsGadget : GadgetToolTip(ChatGPT_SettingsGadget, "Configure Open WebUI server address") : EndIf
   CompilerIf #CompileWindows
     If IsGadget(ChatGPT_BackGadget) And GadgetType(ChatGPT_BackGadget) = #PB_GadgetType_ButtonImage : SetGadgetText(ChatGPT_BackGadget, Language("ChatGPT", "Back")) : EndIf
     If IsGadget(ChatGPT_ForwardGadget) And GadgetType(ChatGPT_ForwardGadget) = #PB_GadgetType_ButtonImage : SetGadgetText(ChatGPT_ForwardGadget, Language("ChatGPT", "Forward")) : EndIf
@@ -566,6 +594,9 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
   If ChatGPT_OpenBrowserGadget > 0 And IsGadget(ChatGPT_OpenBrowserGadget)
     ResizeGadget(ChatGPT_OpenBrowserGadget, BrowserX, ButtonY, 25, 25)
   EndIf
+  If ChatGPT_SettingsGadget > 0 And IsGadget(ChatGPT_SettingsGadget)
+    ResizeGadget(ChatGPT_SettingsGadget, BrowserX + 29, ButtonY, 25, 25)
+  EndIf
 
   AvailableWidth = Max(0, PanelWidth - 8)
   ActionGadgets(0) = ChatGPT_SelectionGadget
@@ -670,6 +701,8 @@ Procedure ChatGPT_EventHandler(*Entry.ToolsPanelEntry, EventGadgetID)
     ChatGPT_SelectProvider(ChatGPT_SelectedProvider)
   ElseIf ChatGPT_OpenBrowserGadget > 0 And EventGadgetID = ChatGPT_OpenBrowserGadget
     OpenSpiderWebBrowser(ChatGPT_CurrentURL$)
+  ElseIf ChatGPT_SettingsGadget > 0 And EventGadgetID = ChatGPT_SettingsGadget
+    ChatGPT_ConfigureOpenWebUI()
   ElseIf ChatGPT_SelectionGadget > 0 And EventGadgetID = ChatGPT_SelectionGadget
     ChatGPT_CopyIDEContext(#True)
   ElseIf ChatGPT_FileGadget > 0 And EventGadgetID = ChatGPT_FileGadget
