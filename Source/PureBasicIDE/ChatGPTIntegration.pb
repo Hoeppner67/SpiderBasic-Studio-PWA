@@ -411,7 +411,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   ChatGPT_ForwardGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Forward, 27, ">")
   ChatGPT_ReloadGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Reload, 27, "R")
 
-  ChatGPT_SettingsGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Settings, 25, "⚙")
+  ChatGPT_SettingsGadget = ButtonGadget(#PB_Any, 0, 4, 25, 25, "⚙")
 
   ChatGPT_ProviderGadget = ComboBoxGadget(#PB_Any, 4, 4, 210, 25)
   If ChatGPT_ProviderGadget
