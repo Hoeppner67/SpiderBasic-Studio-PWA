@@ -18,6 +18,7 @@ Enumeration
   #CHATGPT_Gemini
   #CHATGPT_DeepSeek
   #CHATGPT_Qwen
+  #CHATGPT_OpenWebUI
 EndEnumeration
 
 Global ChatGPT_WebView = -1
@@ -156,13 +157,14 @@ Procedure.s ChatGPT_ProviderURL(Provider.i)
     Case #CHATGPT_Gemini   : ProcedureReturn "https://gemini.google.com/"
     Case #CHATGPT_DeepSeek : ProcedureReturn "https://chat.deepseek.com/"
     Case #CHATGPT_Qwen     : ProcedureReturn "https://chat.qwen.ai/"
+    Case #CHATGPT_OpenWebUI : ProcedureReturn "http://192.168.0.12:3000/"
   EndSelect
   ProcedureReturn "https://chatgpt.com/"
 EndProcedure
 
 
 Procedure ChatGPT_SelectProvider(Provider.i)
-  If Provider < #CHATGPT_ChatGPT Or Provider > #CHATGPT_Qwen
+  If Provider < #CHATGPT_ChatGPT Or Provider > #CHATGPT_OpenWebUI
     Provider = #CHATGPT_ChatGPT
   EndIf
 
@@ -396,6 +398,7 @@ Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
     AddGadgetItem(ChatGPT_ProviderGadget, -1, "Google Gemini")
     AddGadgetItem(ChatGPT_ProviderGadget, -1, "DeepSeek")
     AddGadgetItem(ChatGPT_ProviderGadget, -1, "Qwen")
+    AddGadgetItem(ChatGPT_ProviderGadget, -1, "Open WebUI")
     SetGadgetState(ChatGPT_ProviderGadget, ChatGPT_SelectedProvider)
   EndIf
 
