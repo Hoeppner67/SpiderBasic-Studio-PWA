@@ -709,13 +709,14 @@ Procedure LoadTheme()
   EndIf
 
   CompilerIf #SpiderBasic
-    For i = #IMAGE_ChatGPT_Back To #IMAGE_ChatGPT_Home
+    For i = #IMAGE_ChatGPT_Back To #IMAGE_ChatGPT_Settings
       SVG::Free(i)
     Next i
     Theme_LoadImage(#IMAGE_ChatGPT_Back,    "ChatGPT:Back", 16)
     Theme_LoadImage(#IMAGE_ChatGPT_Forward, "ChatGPT:Forward", 16)
     Theme_LoadImage(#IMAGE_ChatGPT_Reload,  "ChatGPT:Reload", 16)
     Theme_LoadImage(#IMAGE_ChatGPT_Home,    "ChatGPT:Home", 16)
+    Theme_LoadImage(#IMAGE_ChatGPT_Settings, "Menu:Preferences", 16)
   CompilerEndIf
   
   ; Load Menu icons
