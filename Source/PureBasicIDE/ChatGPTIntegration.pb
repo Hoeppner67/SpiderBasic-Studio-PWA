@@ -24,7 +24,6 @@ EndEnumeration
 Global ChatGPT_WebView = -1
 Global ChatGPT_ProviderGadget = -1
 Global ChatGPT_SettingsGadget = -1
-Global ChatGPT_OpenWebUIURL$ = ""
 Global ChatGPT_OpenWebUIConfigured = #False
 Global ChatGPT_OpenBrowserGadget = -1
 Global ChatGPT_BackGadget = -1
