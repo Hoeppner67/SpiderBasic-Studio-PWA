@@ -141,6 +141,10 @@ Procedure LoadPreferences()
   
   OpenPreferences(PreferencesFile$)
   
+  ; Open WebUI endpoint is kept in the same preference file.
+  PreferenceGroup("ChatGPT")
+  ChatGPT_OpenWebUIURL$ = ReadPreferenceString("OpenWebUI_URL", "")
+  
   ;- - Global
   PreferenceGroup("Global")
   PrefsVersion                = ReadPreferenceLong  ("Version", 0)
@@ -1205,6 +1209,10 @@ Procedure SavePreferences()
   If CreatePreferences(PreferencesFile$)
     PreferenceComment(" PureBasic IDE Preference File")
     PreferenceComment("")
+    
+    ;- - ChatGPT
+    PreferenceGroup("ChatGPT")
+    WritePreferenceString("OpenWebUI_URL", ChatGPT_OpenWebUIURL$)
     
     ;- - Global
     PreferenceComment("")
