@@ -55,6 +55,7 @@ Global ChatGPT_CompilerPromptVersion = 0
 Global ChatGPT_ErrorAlert = #False
 
 Declare.s ChatGPT_InsertScript(Prompt$, Request.i)
+Declare ChatGPT_SelectProvider(Provider.i)
 
 Procedure ChatGPT_DrawAlertButton(Button, AlertButton, Label$, IsAlert)
   Protected Focused, Width, Height
