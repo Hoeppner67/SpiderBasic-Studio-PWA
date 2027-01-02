@@ -558,14 +558,16 @@ Procedure ChatGPT_ResizeHandler(*Entry.ToolsPanelEntry, PanelWidth, PanelHeight)
 
   If PanelWidth >= 500
     ProviderX = 124
-    ProviderWidth = PanelWidth - 165
+    ; Reserve space for both the external-browser and settings buttons.
+    ProviderWidth = PanelWidth - 194
     If ProviderWidth < 100 : ProviderWidth = 100 : EndIf
     BrowserX = ProviderX + ProviderWidth + 4
     ButtonY = 4
     FunctionY = 33
   Else
     ProviderX = 4
-    ProviderWidth = PanelWidth - 37
+    ; Keep both buttons inside the panel in the compact layout as well.
+    ProviderWidth = PanelWidth - 66
     If ProviderWidth < 0 : ProviderWidth = 0 : EndIf
     BrowserX = ProviderX + ProviderWidth + 4
     ButtonY = 33
