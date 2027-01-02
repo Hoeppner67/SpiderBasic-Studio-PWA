@@ -25,6 +25,7 @@ Global ChatGPT_WebView = -1
 Global ChatGPT_ProviderGadget = -1
 Global ChatGPT_SettingsGadget = -1
 Global ChatGPT_OpenWebUIURL$ = ""
+Global ChatGPT_OpenWebUIConfigured = #False
 Global ChatGPT_OpenBrowserGadget = -1
 Global ChatGPT_BackGadget = -1
 Global ChatGPT_ForwardGadget = -1
@@ -174,13 +175,25 @@ Procedure ChatGPT_ConfigureOpenWebUI()
     MessageRequester("Open WebUI Settings", "Please enter a URL starting with http:// or https://.", #FLAG_Warning)
     ProcedureReturn
   EndIf
+  ; Store the endpoint in the existing IDE preferences file.
+  If OpenPreferences(PreferencesFile$)
+    PreferenceGroup("ChatGPT")
+    WritePreferenceString("OpenWebUI_URL", Address$)
+    ClosePreferences()
+  Else
+    MessageRequester("Open WebUI Settings", "The IDE preferences file could not be opened. The address was not saved.", #FLAG_Error)
+    ProcedureReturn
+  EndIf
   ChatGPT_OpenWebUIURL$ = Address$
+  ChatGPT_OpenWebUIConfigured = #True
   If ChatGPT_ProviderGadget > 0 And IsGadget(ChatGPT_ProviderGadget)
     If CountGadgetItems(ChatGPT_ProviderGadget) = 5
       AddGadgetItem(ChatGPT_ProviderGadget, -1, "Open WebUI")
     EndIf
   EndIf
-  MessageRequester("Open WebUI Settings", "The address is configured for this session. Persistent settings storage will be added after the IDE preferences location is confirmed.", #FLAG_Info)
+  If ChatGPT_SelectedProvider = #CHATGPT_OpenWebUI
+    ChatGPT_SelectProvider(#CHATGPT_OpenWebUI)
+  EndIf
 EndProcedure
 
 Procedure ChatGPT_SelectProvider(Provider.i)
@@ -405,6 +418,20 @@ EndProcedure
 
 Procedure ChatGPT_CreateFunction(*Entry.ToolsPanelEntry)
   Protected Mode
+
+  ; Load the optional Open WebUI endpoint from the existing IDE preferences.
+  ChatGPT_OpenWebUIURL$ = ""
+  ChatGPT_OpenWebUIConfigured = #False
+  If OpenPreferences(PreferencesFile$)
+    PreferenceGroup("ChatGPT")
+    ChatGPT_OpenWebUIURL$ = Trim(ReadPreferenceString("OpenWebUI_URL", ""))
+    ClosePreferences()
+  EndIf
+  If Left(ChatGPT_OpenWebUIURL$, 7) = "http://" Or Left(ChatGPT_OpenWebUIURL$, 8) = "https://"
+    ChatGPT_OpenWebUIConfigured = #True
+  Else
+    ChatGPT_OpenWebUIURL$ = ""
+  EndIf
 
   ChatGPT_HomeGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Home, 27, "H")
   ChatGPT_BackGadget = ChatGPT_CreateButton(#IMAGE_ChatGPT_Back, 27, "<")
