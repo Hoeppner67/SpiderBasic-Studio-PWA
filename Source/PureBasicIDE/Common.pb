@@ -2661,6 +2661,7 @@ Global ProjectInfoFrameHeight
 ;
 Global PureBasicPath$, PreferencesFile$, SourcePath$, TempPath$, ExplorerPath$
 Global ChatGPT_OpenWebUIURL$ = ""
+Global ChatGPT_SelectedProvider = 0
 Global FileViewerPath$, RunOnceFile$, CurrentDirectory$, AddToolsFile$, BookmarksFile$
 Global TemplatesFile$, SourcePathSet, UpdateCheckFile$
 

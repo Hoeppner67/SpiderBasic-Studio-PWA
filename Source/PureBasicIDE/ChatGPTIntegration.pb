@@ -42,7 +42,6 @@ Global ChatGPT_DiagnosticGadget = -1
 Global ChatGPT_DiagnosticButton = -1
 Global ChatGPT_DiagnosticAlertButton = -1
 Global ChatGPT_SelectedPromptMode = #CHATGPT_Prompt_FixGitHub
-Global ChatGPT_SelectedProvider = #CHATGPT_ChatGPT
 Global ChatGPT_CurrentURL$ = "https://chatgpt.com/"
 Global ChatGPT_IsOpen = #False
 Global ChatGPT_InsertResult = 0

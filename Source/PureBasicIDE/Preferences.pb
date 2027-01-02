@@ -144,6 +144,7 @@ Procedure LoadPreferences()
   ; Open WebUI endpoint is kept in the same preference file.
   PreferenceGroup("ChatGPT")
   ChatGPT_OpenWebUIURL$ = ReadPreferenceString("OpenWebUI_URL", "")
+  ChatGPT_SelectedProvider = ReadPreferenceLong("SelectedProvider", 0)
   
   ;- - Global
   PreferenceGroup("Global")
@@ -1213,6 +1214,7 @@ Procedure SavePreferences()
     ;- - ChatGPT
     PreferenceGroup("ChatGPT")
     WritePreferenceString("OpenWebUI_URL", ChatGPT_OpenWebUIURL$)
+    WritePreferenceLong("SelectedProvider", ChatGPT_SelectedProvider)
     
     ;- - Global
     PreferenceComment("")
